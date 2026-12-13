@@ -1,2 +1,109 @@
 # jp-trains-2
 Japanese Trains 2
+
+3D models for every train in the Japanese Trains mod for Subway Builder (version 5.7.3, 284 trains). Five trains have detailed low poly sets; the other trains have plain placeholder models at true size, with their wheels on the right track gauge.
+
+## Contents
+
+| Folder | What it holds |
+|---|---|
+| `models/detailed/` | The detailed low poly sets: E231-500, E233-3000, Odakyu 4000, JNR 381 and N700S. Each folder has the car .glb files, `formation.json` and the set's own README. |
+| `models/placeholders/<city>/<train id>/` | One placeholder per train: `<train id>.glb` and `formation.json`. The city folders match the mod's `src/data/trains/cities/` files. |
+| `models/trains.csv` | Every train in the mod: which model it uses, its track gauge and where the gauge came from, car length, width and height, car counts and the wheel layout used. |
+| `generators/detailed/` | The Python generators for the detailed sets (with the shared `lowpoly_kit.py`). |
+| `generators/placeholders/` | `placeholder_builder.py`, which builds every placeholder from the mod's train data, and `quickview.py`, a small side and front view renderer used for checking. |
+
+### Detailed sets and the mod entries they stand for
+
+| Set | Mod entry | Gauge |
+|---|---|---|
+| E231-500 (Yamanote, 11 cars) | JRE E231-500 6 Door (`tyo-e231-500-6-door`) | 1,067 mm |
+| E233-3000 (Shonan livery, 15 cars) | JRE E233 Commuter (`tyo-e233-commuter`) | 1,067 mm |
+| Odakyu 4000 (10 cars) | ODQ 4000 EMU (`odq-4000-emu`) | 1,067 mm |
+| JNR 381 (Yakumo, 6 cars) | JNR 381 Limited Express (`jp-jnr-381-limited-express`) | 1,067 mm |
+| N700S (J set, 16 cars) | JP N700S Shinkansen (`jp-n700s-shinkansen`) | 1,435 mm |
+
+The E231-500 set has the standard four door cars; it is mapped to the E231-500 entry because that is the only E231-500 entry in the mod.
+
+The E235-0 and E235-1000 sets are still being built, so they are not in this repo yet, and those two trains have no model here for now.
+
+## Conventions
+
+Same as the detailed sets:
+
+- Units are metres. Each car runs along +X from x = 0 (front coupler face) to x = car length, centred across Y, with Y up in the .glb.
+- The rail top (or running surface) is at height 0.
+- `formation.json` lists the cars front to rear as `file`, `flip` (car turned round), `gap` (extra space in front of the car) and `length`.
+
+## Placeholders
+
+Each placeholder is a white box standing on octagonal wheels, with no other detail. The box is the car's real size:
+
+- Length and width are the mod's own `carLength` and `trainWidth` for that train.
+- Height is the roof line above the rail, without pantographs or roof equipment. The mod data has no heights, so these are estimates by type and are not checked against sources (see below). Each .glb also carries its dimensions in the node's `extras`.
+- The formation has the train's `maxCars` cars, except the JRF locomotives, which are one locomotive each.
+
+Heights used (in metres):
+
+| Type | Height |
+|---|---|
+| Standard JR, private railway and through-running subway cars, DMUs, limited expresses | 3.65 |
+| Full size Shinkansen | 3.65 (500 series 3.69, E2 3.70, 0, 100 and 200 series 4.00, E1 and E4 4.485) |
+| Mini Shinkansen | E3 and 400 series 4.08, E6 and E8 3.65 |
+| Small profile third rail subways (Ginza, Marunouchi, Nagoya Higashiyama and Meijo, Kyoto Tozai and Keihan 800) | 3.50 |
+| Linear motor subways | 3.10 |
+| Trams | 3.60 |
+| Rubber tyred AGT | 3.30 |
+| Sapporo rubber tyred subway | 3.60 |
+| Straddle monorails (above the beam top) | 3.90 |
+| Suspended monorails (car body only) | 2.90 |
+| L0 maglev / Linimo | 3.10 / 3.45 |
+| EF210 and EF510 / DF200 | 3.98 / 4.08 |
+
+### Gauge
+
+Wheels on every rail train sit at the train's track gauge: 1,360 mm back to back on 1,435 mm gauge, and the same 75 mm allowance on the other gauges (992 mm on 1,067 mm and 1,297 mm on 1,372 mm), 125 mm wide. That puts the middle of each tread over the rail.
+
+- The gauge comes from the train's own track codes in the mod (for example 1067JP, 1372KT, 1435HD). The shared dual gauge entries (1067JP/1435TK and 1067JP/1435JP) are left out, since they only let a train run there.
+- 12 trains have no gauge in the mod data, so their gauge is the real line's: Ginza, Oedo, Nanakuma, Kaigan, Sendai Tozai, Nagoya Higashiyama, Meijo, Hankai and the Nishitetsu 1000 tram on 1,435 mm; Sakura-dori, Eizan and Enoden on 1,067 mm. The Nishitetsu 1000 entry does not say which line it is from, so its 1,435 mm is a guess.
+- Totals: 166 trains on 1,067 mm, 90 on 1,435 mm, 8 on 1,372 mm (Keio and Toei Shinjuku Line, Toden Arakawa), 20 with no rail gauge.
+
+The 20 trains with no rail gauge (AGT, monorails, Sapporo subway and the two maglevs) have octagonal tyres placed as follows. These spacings are my estimates, not published figures:
+
+- AGT: two axles per car, tyres 0.75 m across, 1.70 m apart centre to centre.
+- Straddle monorails: two pairs of running tyres per car on the beam top, 1.0 m across, 0.40 m apart. The Tokyo and Okinawa beams are 0.80 m wide and the Osaka beam 0.85 m.
+- Suspended monorails: two pairs of tyres per car running 0.9 m above the roof, inside where the girder would be, 0.60 m apart.
+- Sapporo subway: tyres 0.90 m across, 1.90 m apart.
+- L0 and Linimo: small support wheels 0.60 m across, 1.70 m apart. Linimo has no wheels on the real cars; they are there only to keep every placeholder alike.
+
+### Wheel layout
+
+| Type | Wheel size | Layout |
+|---|---|---|
+| Standard rail cars | 0.86 m | Two bogies, 2.1 m wheelbase, centres 69% of the car length apart |
+| Shinkansen | 0.86 m | Two bogies, 2.5 m wheelbase, centres 70% of the car length apart |
+| Small profile subways | 0.82 m | Two bogies, 2.0 m wheelbase |
+| Linear motor subways | 0.68 m | Two bogies, 1.9 m wheelbase |
+| Trams | 0.66 m | Two bogies, 1.8 m wheelbase; three on the 30 m Green Mover cars |
+| Locomotives | 1.12 m | Three two axle bogies |
+
+## Changes to the detailed sets
+
+- N700S: the wheels had their inside faces on the gauge line (1,435 mm apart), so the flanges would have run on top of the rails. They now sit at 1,360 mm back to back, 125 mm wide, and the set was rebuilt. Nothing else changed.
+- E231-500, E233-3000, Odakyu 4000 and JNR 381 were already on 1,067 mm gauge (1,000 mm back to back, within 5 mm a side of the standard 990 mm), so they are unchanged.
+
+## Building
+
+Needs Python 3 with numpy (and mapbox_earcut for the detailed sets).
+
+```
+python generators/placeholders/placeholder_builder.py <japanese-trains repo> <out dir> tyo-e231-500-6-door,tyo-e233-commuter,odq-4000-emu,jp-jnr-381-limited-express,jp-n700s-shinkansen,tyo-e235-yamanote,tyo-e235-1000
+```
+
+The last argument lists the trains that have detailed sets, so they get no placeholder. The builder also writes `trains.csv`.
+
+## Sources
+
+- Train data: Japanese Trains 5.7.3, https://github.com/kaicardenas0618/japanese-trains (`src/data/trains/cities/*.json`)
+- Monorail beam sizes: Hitachi Monorail, English Wikipedia, https://en.wikipedia.org/wiki/Hitachi_Monorail
+- Track gauges of the standalone lines, the heights and the rubber tyre spacings are from general knowledge and are not checked against a source.

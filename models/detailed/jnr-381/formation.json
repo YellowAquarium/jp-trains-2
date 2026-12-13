@@ -1,0 +1,38 @@
+[
+ {
+  "file": "car6_kumoha_381",
+  "flip": false,
+  "gap": 0.0,
+  "length": 21.05
+ },
+ {
+  "file": "car5_moha_380",
+  "flip": true,
+  "gap": 0.0,
+  "length": 21.3
+ },
+ {
+  "file": "car4_saha_381",
+  "flip": true,
+  "gap": 0.0,
+  "length": 21.3
+ },
+ {
+  "file": "car3_moha_381",
+  "flip": true,
+  "gap": 0.0,
+  "length": 21.3
+ },
+ {
+  "file": "car2_moha_380",
+  "flip": true,
+  "gap": 0.0,
+  "length": 21.3
+ },
+ {
+  "file": "car1_kuha_381",
+  "flip": true,
+  "gap": 0.0,
+  "length": 21.05
+ }
+]

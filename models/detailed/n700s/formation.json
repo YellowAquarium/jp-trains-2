@@ -1,0 +1,98 @@
+[
+ {
+  "file": "car01_743",
+  "flip": false,
+  "gap": 0.0,
+  "length": 27.35
+ },
+ {
+  "file": "car02_747",
+  "flip": false,
+  "gap": 0.0,
+  "length": 25.0
+ },
+ {
+  "file": "car03_746_500",
+  "flip": false,
+  "gap": 0.0,
+  "length": 25.0
+ },
+ {
+  "file": "car04_745",
+  "flip": false,
+  "gap": 0.0,
+  "length": 25.0
+ },
+ {
+  "file": "car05_745_300",
+  "flip": false,
+  "gap": 0.0,
+  "length": 25.0
+ },
+ {
+  "file": "car06_746",
+  "flip": false,
+  "gap": 0.0,
+  "length": 25.0
+ },
+ {
+  "file": "car07_747_400",
+  "flip": false,
+  "gap": 0.0,
+  "length": 25.0
+ },
+ {
+  "file": "car08_735",
+  "flip": false,
+  "gap": 0.0,
+  "length": 25.0
+ },
+ {
+  "file": "car09_736",
+  "flip": false,
+  "gap": 0.0,
+  "length": 25.0
+ },
+ {
+  "file": "car10_737",
+  "flip": false,
+  "gap": 0.0,
+  "length": 25.0
+ },
+ {
+  "file": "car11_746_700",
+  "flip": false,
+  "gap": 0.0,
+  "length": 25.0
+ },
+ {
+  "file": "car12_745_600",
+  "flip": false,
+  "gap": 0.0,
+  "length": 25.0
+ },
+ {
+  "file": "car13_745_500",
+  "flip": false,
+  "gap": 0.0,
+  "length": 25.0
+ },
+ {
+  "file": "car14_746_200",
+  "flip": false,
+  "gap": 0.0,
+  "length": 25.0
+ },
+ {
+  "file": "car15_747_500",
+  "flip": false,
+  "gap": 0.0,
+  "length": 25.0
+ },
+ {
+  "file": "car16_744",
+  "flip": true,
+  "gap": 0.0,
+  "length": 27.35
+ }
+]
