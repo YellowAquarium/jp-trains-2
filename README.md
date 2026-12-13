@@ -17,8 +17,8 @@ Japanese Trains 2
 
 | Set | Mod entry | Gauge |
 |---|---|---|
-| E231-500 (Yamanote, 11 cars) | JRE E231-500 6 Door (`tyo-e231-500-6-door`) | 1,067 mm |
-| E233-3000 (Shonan livery, 15 cars) | JRE E233 Commuter (`tyo-e233-commuter`) | 1,067 mm |
+| E231-500 (11 cars, stripe in grey) | JRE E231-500 6 Door (`tyo-e231-500-6-door`) | 1,067 mm |
+| E233-3000 (15 cars, stripes in grey) | JRE E233 Commuter (`tyo-e233-commuter`) | 1,067 mm |
 | Odakyu 4000 (10 cars) | ODQ 4000 EMU (`odq-4000-emu`) | 1,067 mm |
 | JNR 381 (Yakumo, 6 cars) | JNR 381 Limited Express (`jp-jnr-381-limited-express`) | 1,067 mm |
 | N700S (J set, 16 cars) | JP N700S Shinkansen (`jp-n700s-shinkansen`) | 1,435 mm |
@@ -87,6 +87,17 @@ The 20 trains with no rail gauge (AGT, monorails, Sapporo subway and the two mag
 | Trams | 0.66 m | Two bogies, 1.8 m wheelbase; three on the 30 m Green Mover cars |
 | Locomotives | 1.12 m | Three two axle bogies |
 
+## Liveries
+
+Subway Builder 2 uses a base train with liveries coloured on afterwards, so the models here carry no line colours where a train has more than one livery.
+
+- E231-500 and E233-3000: the stripes are flat greys, only to show where a livery's stripe goes. On the E231-500 the green stripe is dark grey (`livery_stripe`). On the E233-3000 the Shonan green is dark grey (`livery_stripe`) and the Shonan orange is mid grey (`livery_stripe_2`). Nothing else on these cars changed.
+- JNR 381 (Yakumo) and N700S: no distinct liveries to strip, so they keep their colours.
+- Odakyu 4000: as far as I know it runs in one livery only (the blue band), so it keeps its colours.
+- Placeholders: plain white, so nothing to strip.
+
+The preview renders and the full colour models stay outside this repo. `generators/detailed/base_livery.py` turns the full colour E231-500 and E233-3000 cars from the generators into these base models.
+
 ## Changes to the detailed sets
 
 - N700S: the wheels had their inside faces on the gauge line (1,435 mm apart), so the flanges would have run on top of the rails. They now sit at 1,360 mm back to back, 125 mm wide, and the set was rebuilt. Nothing else changed.
@@ -98,6 +109,7 @@ Needs Python 3 with numpy (and mapbox_earcut for the detailed sets).
 
 ```
 python generators/placeholders/placeholder_builder.py <japanese-trains repo> <out dir> tyo-e231-500-6-door,tyo-e233-commuter,odq-4000-emu,jp-jnr-381-limited-express,jp-n700s-shinkansen,tyo-e235-yamanote,tyo-e235-1000
+python generators/detailed/base_livery.py models/detailed/e231-500 models/detailed/e233-3000
 ```
 
 The last argument lists the trains that have detailed sets, so they get no placeholder. The builder also writes `trains.csv`.

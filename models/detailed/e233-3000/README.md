@@ -4,6 +4,10 @@ Simplified low poly versions of the JR East E231-500 (Yamanote Line, 11 cars) an
 
 This is the third version. It keeps the low poly style and the character details of the real cars, and the E233 cab front matches your reference drawing. The E231-500 is unchanged from the second version.
 
+## In this repo: base livery
+
+The cars in this repo are base models for Subway Builder 2, which colours liveries on afterwards. The stripes are flat greys, only to show where a livery's stripe goes: on the E231-500 the green stripe is dark grey (`livery_stripe`); on the E233-3000 the Shonan green is dark grey (`livery_stripe`) and the Shonan orange is mid grey (`livery_stripe_2`). The colours below describe the full colour cars that the generators build; `generators/detailed/base_livery.py` turns those into these base models.
+
 ## What changed in the third version (E233-3000 only)
 
 - The grey lamp housings round the headlamps are gone. The round headlamps and small tail lamps now sit straight in the black glazed band, as in your photo.
