@@ -1,0 +1,57 @@
+[
+ {
+  "file": "kuha_e231_500",
+  "flip": false,
+  "gap": 0.0
+ },
+ {
+  "file": "saha_e231_500",
+  "flip": false,
+  "gap": 0.0
+ },
+ {
+  "file": "moha_e231_500",
+  "flip": false,
+  "gap": 0.0
+ },
+ {
+  "file": "moha_e230_500",
+  "flip": false,
+  "gap": 0.0
+ },
+ {
+  "file": "saha_e231_500",
+  "flip": false,
+  "gap": 0.0
+ },
+ {
+  "file": "moha_e231_500",
+  "flip": false,
+  "gap": 0.0
+ },
+ {
+  "file": "moha_e230_500",
+  "flip": false,
+  "gap": 0.0
+ },
+ {
+  "file": "saha_e231_500",
+  "flip": false,
+  "gap": 0.0
+ },
+ {
+  "file": "moha_e231_500",
+  "flip": false,
+  "gap": 0.0
+ },
+ {
+  "file": "moha_e230_500",
+  "flip": false,
+  "gap": 0.0
+ },
+ {
+  "file": "kuha_e230_500_tail",
+  "flip": true,
+  "gap": 0.0
+ }
+]
