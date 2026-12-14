@@ -198,8 +198,8 @@ tokyo,tyo-shonan-monorail-5000,TYO Shonan Monorail 5000,suspended,n/a,"no rail g
 tokyo,tyo-chiba-monorail-1000,TYO Chiba Monorail 1000,suspended,n/a,"no rail gauge (rubber tyres, monorail beam or maglev guideway)",13.42,2.65,2,4,4,2.9,class estimate (not checked against a source),placeholders/tokyo/tyo-chiba-monorail-1000,268,0.6,0.8
 tokyo,tyo-chiba-monorail-0,TYO Chiba Monorail 0 Urban Flyer,suspended,n/a,"no rail gauge (rubber tyres, monorail beam or maglev guideway)",13.42,2.65,2,4,4,2.9,class estimate (not checked against a source),placeholders/tokyo/tyo-chiba-monorail-0,268,0.6,0.8
 tokyo,tyo-yamaman-1000-yukarigaoka,TYO Yamaman 1000 Yukarigaoka,agt,n/a,"no rail gauge (rubber tyres, monorail beam or maglev guideway)",8.0,2.4,3,3,3,3.3,class estimate (not checked against a source),placeholders/tokyo/tyo-yamaman-1000-yukarigaoka,140,1.7,0.75
-tokyo,tyo-e235-yamanote,JRE E235-0 1067JP,rail,1067,track codes 1067JP,20,2.95,8,11,11,3.65,class estimate (not checked against a source),none yet (E235-0 set in progress),,,
-tokyo,tyo-e235-1000,JRE E235-1000 1067JP,rail,1067,track codes 1067JP,20,2.95,4,15,15,3.65,class estimate (not checked against a source),none yet (E235-1000 set in progress),,,
+tokyo,tyo-e235-yamanote,JRE E235-0 1067JP,rail,1067,track codes 1067JP,20,2.95,8,11,11,3.65,class estimate (not checked against a source),detailed/e235-0,,,
+tokyo,tyo-e235-1000,JRE E235-1000 1067JP,rail,1067,track codes 1067JP,20,2.95,4,15,15,3.65,class estimate (not checked against a source),detailed/e235-1000,,,
 tokyo,tyo-e233-commuter,JRE E233 Commuter 1067JP,rail,1067,track codes 1067JP,20,2.95,2,15,15,3.65,class estimate (not checked against a source),detailed/e233-3000,,,
 tokyo,tyo-e331-keiyo,JRE E331 Keiyo 1067JP,rail,1067,track codes 1067JP,14.285,2.99,14,14,14,3.65,class estimate (not checked against a source),placeholders/tokyo/tyo-e331-keiyo,268,1.117,0.86
 tokyo,tyo-e233-urban,JRE E233 Urban 1067JP/ST,rail,1067,"track codes 1067JP, 1067ST",20,2.95,4,12,12,3.65,class estimate (not checked against a source),placeholders/tokyo/tyo-e233-urban,268,1.117,0.86
