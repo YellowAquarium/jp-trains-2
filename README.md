@@ -12,6 +12,7 @@ Japanese Trains 2
 | `models/trains.csv` | Every train in the mod: which model it uses, its track gauge and where the gauge came from, car length, width and height, car counts and the wheel layout used. |
 | `generators/detailed/` | The Python generators for the detailed sets (with the shared `lowpoly_kit.py`). |
 | `generators/placeholders/` | `placeholder_builder.py`, which builds every placeholder from the mod's train data, and `quickview.py`, a small side and front view renderer used for checking. |
+| `showcase/` | Renders of all seven detailed sets lined up in a depot, and the renderer that made them. |
 
 ### Detailed sets and the mod entries they stand for
 

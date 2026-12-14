@@ -54,8 +54,8 @@ def tip_ring(zc=1.00, w=0.30, h=0.18):
     return [(w * np.cos(a), zc + h * np.sin(a)) for a in np.radians(np.linspace(-90, 90, 13))]
 
 NOSE = [
-    (0.00, tip_ring(w=0.15, h=0.10, zc=0.97)),
-    (0.25, [(0, .45), (.45, .46), (.75, .56), (.90, .80), (.96, .98), (.95, 1.12), (.90, 1.22), (.80, 1.29), (.68, 1.33), (.50, 1.33), (.30, 1.345), (.15, 1.355), (0, 1.36)]),
+    (0.00, tip_ring(w=0.42, h=0.13, zc=0.86)),
+    (0.25, [(0, .42), (.48, .43), (.80, .52), (.97, .70), (1.04, .90), (1.03, 1.04), (.97, 1.13), (.87, 1.19), (.72, 1.23), (.54, 1.25), (.34, 1.26), (.17, 1.265), (0, 1.27)]),
     (0.80, [(0, .24), (.70, .25), (1.05, .37), (1.20, .66), (1.29, .95), (1.27, 1.30), (1.17, 1.52), (1.05, 1.60), (.88, 1.62), (.65, 1.63), (.42, 1.60), (.20, 1.615), (0, 1.62)]),
     (1.60, [(0, .15), (.85, .155), (1.25, .24), (1.38, .55), (1.47, .95), (1.46, 1.40), (1.36, 1.70), (1.24, 1.82), (1.08, 1.85), (.85, 1.86), (.55, 1.82), (.28, 1.86), (0, 1.88)]),
     (3.00, [(0, .11), (.95, .115), (1.38, .21), (1.52, .50), (1.60, 1.00), (1.59, 1.55), (1.49, 1.90), (1.38, 2.06), (1.22, 2.12), (1.00, 2.14), (.62, 2.17), (.30, 2.225), (0, 2.25)]),
@@ -81,18 +81,54 @@ def _edge(sec, d, j=7):
 # Cab canopy (raised cab): points 8 to 11 give a valley inside the wing edge and a narrower, steeper-sided canopy,
 # so the cab stands clear of the nose as in the head-on photos and the N700S CG. The centre line (point 12), the
 # wing edge (point 7) and everything below it are unchanged, so the side and front outlines stay as fitted.
+# Cab canopy (raised cab), reshaped 14 December: the canopy is a separate pod that stands clear of the nose.
+# Each entry gives points 8 to 11 (valley outer slope, valley floor, canopy side, canopy shoulder) and the centre line
+# height (point 12). The valleys either side are deep troughs below the wing shoulder, the canopy sides rise steeply out
+# of them, and the centre line dips slightly ahead of the canopy and swells at the canopy front (3.3 to 4.3 m), as on the
+# Kamome side photo (measured on its overlay: up to 0.07 m lower ahead of 3.7 m, up to 0.09 m higher at 4 to 6 m), so the pod reads as rising out of the nose. Points 0 to 7 (wing edge and below) are unchanged.
 CANOPY = {
-    0.80: [(.78, 1.645), (.40, 1.55), (.22, 1.615), (.11, 1.62)],
-    1.60: [(1.06, 1.86), (.58, 1.69), (.34, 1.83), (.17, 1.875)],
-    3.00: [(1.18, 2.08), (.85, 1.78), (.62, 2.12), (.33, 2.235)],
-    4.60: [(1.28, 2.38), (1.12, 2.02), (.86, 2.56), (.55, 2.77)],
-    4.90: [(1.30, 2.45), (1.14, 2.09), (.87, 2.65), (.57, 2.845)],
-    6.20: [(1.40, 2.92), (1.20, 2.50), (.88, 3.03), (.62, 3.19)],
-    7.80: [(1.48, 3.16), (1.28, 2.88), (.94, 3.25), (.60, 3.36)],
-    8.90: [(1.55, 3.29), (1.37, 3.25), (1.04, 3.44), (.56, 3.48)],
+    0.80: ([(.80, 1.64), (.44, 1.555), (.24, 1.585), (.11, 1.597)], 1.60),
+    1.60: ([(1.08, 1.845), (.64, 1.64), (.36, 1.77), (.18, 1.825)], 1.84),
+    2.20: ([(1.15, 1.94), (.72, 1.65), (.40, 1.88), (.20, 1.965)], 1.99),
+    3.00: ([(1.18, 2.03), (.80, 1.68), (.46, 1.97), (.24, 2.14)], 2.18),
+    3.40: ([(1.20, 2.09), (.88, 1.71), (.64, 2.06), (.36, 2.29)], 2.33),
+    3.80: ([(1.23, 2.16), (.95, 1.75), (.77, 2.20), (.46, 2.45)], 2.49),
+    4.20: ([(1.26, 2.24), (1.00, 1.81), (.83, 2.37), (.51, 2.65)], 2.70),
+    4.60: ([(1.29, 2.31), (1.04, 1.87), (.86, 2.46), (.55, 2.77)], 2.84),
+    4.90: ([(1.31, 2.38), (1.06, 1.93), (.87, 2.55), (.57, 2.85)], 2.92),
+    5.40: ([(1.35, 2.56), (1.10, 2.07), (.89, 2.72), (.59, 2.98)], 3.04),
+    6.20: ([(1.41, 2.88), (1.16, 2.37), (.92, 2.96), (.62, 3.16)], 3.21),
+    7.00: ([(1.46, 3.03), (1.22, 2.63), (.95, 3.14), (.62, 3.30)], 3.33),
+    7.80: ([(1.50, 3.16), (1.29, 2.90), (.98, 3.27), (.60, 3.36)], 3.38),
+    8.90: ([(1.55, 3.29), (1.37, 3.25), (1.04, 3.44), (.56, 3.48)], 3.50),
 }
-NOSE = [(x, h[:8] + CANOPY[x] + h[12:] if x in CANOPY else h) for x, h in NOSE]
-NOSE = [(x, _edge(h, EDGE[x]) if x in EDGE else h) for x, h in NOSE]
+# Refit 14 December (third pass) to the user's N700 references: the N700-7000 front and side drawing, the 3dexport
+# "Shinkansen N700" previews and the FlatPyramid N700 previews. DRAW is the top line measured on the drawing (83.5 px/m,
+# rail top and nose tip as datum). The centre line and the canopy follow it; the dips either side of the canopy are kept
+# but made shallow, as on the 3dexport top view, so the canopy reads as a gentle raised pod round the windscreen.
+DRAW = [(0.51, 1.58), (0.99, 1.76), (1.59, 1.92), (2.19, 2.04), (2.79, 2.16), (3.39, 2.27), (3.99, 2.49), (4.59, 2.69),
+        (5.18, 2.90), (5.78, 3.09), (6.38, 3.20), (6.98, 3.27), (7.58, 3.32), (8.18, 3.37), (8.78, 3.42), (9.20, 3.46)]
+def _draw_top(x): return float(np.interp(x, [a for a, _ in DRAW], [b for _, b in DRAW]))
+def DIP(x): return float(np.interp(x, [0.8, 2.2, 3.4, 4.6, 6.2, 8.9], [0.30, 0.45, 0.80, 0.90, 0.80, 0.50]))   # share of the earlier dip depth kept: deep beside the windscreen, as on the 3dexport top view, shallow towards the tip
+for _x in list(CANOPY):
+    (_p8, _p9, _p10, _p11), _c = CANOPY[_x]
+    _n = min(_draw_top(_x), 3.50) if _x < 8.9 else _c
+    _dz = _n - _c
+    _p10 = (_p10[0], min(_p10[1] + _dz, _n - 0.10)); _p11 = (_p11[0], min(_p11[1] + _dz, _n - 0.03))
+    _rim = min(_p8[1], _p10[1])
+    _p9 = (_p9[0], _rim - DIP(_x) * max(0.0, min(_p8[1], CANOPY[_x][0][2][1]) - CANOPY[_x][0][1][1]))
+    CANOPY[_x] = ([_p8, _p9, _p10, _p11], _n)
+def _base_at(x):
+    for (xa, ha), (xb, hb) in zip(NOSE, NOSE[1:]):
+        if xa <= x <= xb:
+            t = (x - xa) / (xb - xa)
+            return [(ya + (yb - ya) * t, za + (zb - za) * t) for (ya, za), (yb, zb) in zip(ha, hb)]
+    return NOSE[-1][1]
+_xs = sorted(set([x for x, _ in NOSE]) | set(CANOPY))
+NOSE = [(x, _base_at(x)) for x in _xs]
+NOSE = [(x, h[:8] + CANOPY[x][0] + [(0.0, CANOPY[x][1])] if x in CANOPY else h) for x, h in NOSE]
+_EX = sorted(EDGE)
+NOSE = [(x, _edge(h, float(np.interp(x, _EX, [EDGE[k] for k in _EX]))) if 0.25 <= x <= 4.90 else h) for x, h in NOSE]
 
 # Grey lower hull: on the low nose, point 3 is moved onto the white/grey line (0.78 m behind the tip, 0.74 m at 4.6 m),
 # so everything below point 3 is grey on every section, nose and body alike.
@@ -103,83 +139,204 @@ def _grey_line(sec, z):
         if za <= z <= zb:
             sec[3] = (ya + (yb - ya) * (z - za) / (zb - za), z); break
     return sec
-NOSE = [(x, _grey_line(h, float(np.interp(x, [0.25, 4.60], [0.78, 0.74]))) if 0 < x <= 4.60 else h) for x, h in NOSE]
+# Nose structure, 14 December (eighth change), from the user's breakdown of the N700 nose: an arched lower shell (red)
+# with a wine-glass upper part (green) standing out of it. The glass is a cup round the cab, full roof width at the back,
+# narrowing to a stem down the centre line to the tip; its edge (point 7) is the V crease. The shell runs from the skirt
+# up and over to that edge on a convex arc (points 4 to 6), so in plan the shell seen from above is one teardrop, narrow
+# beside the cab and widening to the full width of the tip. Where they meet, the glass steps up out of the shell
+# (point 8 is its shoulder). Inside the cup the canopy rises with a shallow dip either side; ahead of it the stem is a
+# low dome.
+# Tenth change, 14 December, from the user's red lines on the wireframe comparisons and the N700S photo. Two feature
+# lines, each one smooth curve: U, the roof shoulder edge, runs nearly level from the body and falls in one long curve
+# round the side of the nose, staying wide; L, the wing crease, starts behind the cab door, arches over the lamp and
+# runs down to the tip, below and outside U. The tip is a wide, rounded end, and the white/grey line is level at 0.73 m
+# all the way to the tip.
+def _pchip1(xk, yk):
+    xk = np.asarray(xk, float); yk = np.asarray(yk, float)
+    h = np.diff(xk); d = np.diff(yk) / h; m = np.zeros_like(yk)
+    for i in range(1, len(xk) - 1):
+        if d[i - 1] * d[i] > 0:
+            w1 = 2 * h[i] + h[i - 1]; w2 = h[i] + 2 * h[i - 1]
+            m[i] = (w1 + w2) / (w1 / d[i - 1] + w2 / d[i])
+    m[0] = d[0]; m[-1] = d[-1]
+    def f(x):
+        x = float(np.clip(x, xk[0], xk[-1])); i = int(np.clip(np.searchsorted(xk, x) - 1, 0, len(xk) - 2))
+        hh = h[i]; t = (x - xk[i]) / hh
+        return float((2*t**3 - 3*t**2 + 1) * yk[i] + (t**3 - 2*t**2 + t) * hh * m[i] + (-2*t**3 + 3*t**2) * yk[i + 1] + (t**3 - t**2) * hh * m[i + 1])
+    return f
+UY = _pchip1([0.25, 0.5, 1, 2, 3, 4, 5, 5.8, 6.6, 7.4, 8.4, 10.7], [0.78, 0.86, 1.03, 1.18, 1.28, 1.32, 1.34, 1.40, 1.52, 1.62, 1.64, 1.64])   # inner edge of the rounded corner; out at the wall from the crew door back
+UZ = _pchip1([0.25, 0.5, 1, 2, 3, 4, 5, 5.8, 6.4, 7.0, 7.6, 8.4, 9.0, 10.7], [1.14, 1.34, 1.62, 1.85, 2.04, 2.12, 2.20, 2.28, 2.42, 2.70, 2.98, 3.12, 3.17, 3.18])   # flat top of the hood and wings; drops ahead of the crew door
+DU = _pchip1([0.25, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10.7], [0.12, 0.12, 0.17, 0.26, 0.37, 0.43, 0.40, 0.31, 0.25, 0.24, 0.42])   # U below the centre line
+LZ = _pchip1([0.25, 0.5, 1, 2, 3, 4, 5, 6, 6.8, 8, 9.0, 9.6, 10.2, 10.7], [0.90, 0.98, 1.08, 1.18, 1.30, 1.42, 1.58, 1.80, 1.96, 2.00, 2.06, 2.18, 2.40, 2.62])   # lower edge of the full wing flank, under the lamp
+LY = _pchip1([0.25, 0.5, 1, 2, 3, 4, 5, 6.5, 10.7], [0.90, 1.04, 1.22, 1.42, 1.52, 1.58, 1.61, 1.65, 1.66])
+CZ = _pchip1([0.25, 0.5, 1, 2, 3, 4, 6, 7.6, 10.7], [1.12, 1.28, 1.45, 1.62, 1.75, 1.85, 1.98, 2.05, 2.10])   # lower edge of the narrow cheek face: from ahead of the crew door, nearly level, closing on the shoulder line at the tip
+ZBOT = _pchip1([0.25, 0.6, 1.2, 3.0, 4.6], [0.30, 0.20, 0.14, 0.11, 0.11])   # hull bottom, straight until it lifts at the tip
+GREY_Z = 0.73
+CUP_DIP = 0.04
+def _ss(u): u = float(np.clip(u, 0.0, 1.0)); return u * u * (3 - 2 * u)
+def _glass(sec, x):
+    sec = list(sec); zt = sec[12][1]; k = list(sec)
+    y4, z4 = sec[4]
+    # Rounded box, after the three-quarter photo: a vertical side up to L, a rounded corner from L to U, then a broad,
+    # gently crowned top. From the crew door back the side is a flat vertical wall right up to a softly rounded roof edge.
+    ww = _ss((x - 6.2) / 1.2)
+    zU = min(UZ(x), zt - 0.08)
+    yU = UY(x)
+    yL, zL = y4 - 0.02, LZ(x)
+    c5 = (yL, zL)
+    zC = min(CZ(x), zU - 0.02)
+    c6 = (yU + (yL - yU) * 0.35, zC)                                 # lower edge of the narrow, steep cheek face; the full flank runs from here out and down to L
+    yUw = y4 - 0.07                                                  # on the wall: roof edge rounded off over about 0.15 m
+    yU = yU + (yUw - yU) * ww
+    c6 = (c6[0] + (y4 - 0.01 - c6[0]) * ww, c6[1] + (zU - 0.16 - c6[1]) * ww)
+    k[5], k[6], k[7] = c5, c6, (yU, zU)
+    sh = (yU - 0.16 + 0.04 * (1 - ww), zU + 0.03 + 0.02 * ww)   # just inside the roof edge, continuing the flat top
+    sp = [sh] + [(sh[0] * f, zt - (zt - sh[1]) * f ** 1.4) for f in (0.66, 0.40, 0.18)]   # ahead of the cab: crowned hood with a soft central ridge
+    y10, z10 = sec[10]
+    dip = (sh[0] + 0.45 * (y10 - sh[0]), min(sh[1], z10) - CUP_DIP)
+    cp = [sh, dip, sec[10], sec[11]]                 # round the cab: shallow dip, then the canopy
+    w = _ss((x - 3.0) / 1.2)
+    for j in range(4):
+        (ya, za), (yb, zb) = sp[j], cp[j]
+        k[8 + j] = (ya + (yb - ya) * w, za + (zb - za) * w)
+    f = 1.0 - _ss((x - 8.7) / (NOSE_LEN - 8.7))      # fades into the body section over 8.7 m to the end of the nose
+    return [(a + (c - a) * f, b + (d - b) * f) for (a, b), (c, d) in zip(sec, k)]
+_nose_half0 = None
 CREW_X, PASS_X = 8.00, 9.05     # crew door and front passenger door centres
-NOSE_X = [0.0, 0.02, 0.08, 0.16, 0.25, 0.50, 0.80, 1.20, 1.60, 2.20, 3.00, 3.80, 4.60, 5.40, 6.20, 7.00, 7.80, 8.70, 9.55, 9.62, 10.70]
+NOSE_X = [0.0, 0.015, 0.05, 0.10, 0.17, 0.25, 0.34, 0.44, 0.55, 0.70, 0.85, 1.00, 1.20, 1.40] + [round(1.6 + 0.2 * i, 2) for i in range(38)] + [9.20, 9.40, 9.55, 9.62, 9.80, 10.00, 10.20, 10.45, 10.70]
 SKIRT_END = 10.70      # the nose skirt covers the front bogie and runs into the body skirt at the end of the nose
 ZB = [(3.0, 0.11), (4.6, 0.11), (7.45, 0.12), (9.6, 0.155), (10.7, 0.20)]
 SKIRT = [(0.0, 0.20), (1.40, 0.24), (1.52, 0.45), (1.575, 0.73)]   # body skirt, bottom centre to the white/grey line
 
+_NK = np.array([x for x, _ in NOSE]); _NV = np.array([h for _, h in NOSE], float)
+def _pchip_d(xk, yk):
+    h = np.diff(xk); d = np.diff(yk, axis=0) / h[:, None, None]
+    m = np.zeros_like(yk)
+    for i in range(1, len(xk) - 1):
+        a, b = d[i - 1], d[i]; w1 = 2 * h[i] + h[i - 1]; w2 = h[i] + 2 * h[i - 1]
+        with np.errstate(divide="ignore", invalid="ignore"):
+            hm = (w1 + w2) / (w1 / a + w2 / b)
+        m[i] = np.where(a * b > 0, hm, 0.0)
+    m[0] = d[0]; m[-1] = d[-1]
+    return m
+_NM = _pchip_d(_NK[1:], _NV[1:])
 def _nose_table(x):
     if x <= NOSE[0][0]: return NOSE[0][1]
     if x < NOSE[1][0]:     # rounded tip: the section grows like a cap, not linearly
         t = (x / NOSE[1][0]) ** 0.5
         return [(ya + (yb - ya) * t, za + (zb - za) * t) for (ya, za), (yb, zb) in zip(NOSE[0][1], NOSE[1][1])]
-    for (xa, ha), (xb, hb) in zip(NOSE, NOSE[1:]):
-        if xa <= x <= xb:
-            t = (x - xa) / (xb - xa)
-            return [(ya + (yb - ya) * t, za + (zb - za) * t) for (ya, za), (yb, zb) in zip(ha, hb)]
-    return NOSE[-1][1]
+    xk = _NK[1:]
+    if x >= xk[-1]: return NOSE[-1][1]
+    i = int(np.searchsorted(xk, x) - 1); h = xk[i + 1] - xk[i]; t = (x - xk[i]) / h
+    v0, v1, m0, m1 = _NV[1 + i], _NV[2 + i], _NM[i], _NM[i + 1]
+    v = (2*t**3 - 3*t**2 + 1) * v0 + (t**3 - 2*t**2 + t) * h * m0 + (-2*t**3 + 3*t**2) * v1 + (t**3 - t**2) * h * m1
+    return [tuple(p) for p in v]
 
-def nose_half(x):
+def _full_half(x):
     h = _nose_table(x)
     if 4.6 < x <= SKIRT_END:      # skirt over the front bogie, blending from the low nose into the body skirt
         zb = float(np.interp(x, [p[0] for p in ZB], [p[1] for p in ZB]))
         s = min(max((x - 4.6) / (SKIRT_END - 4.6), 0.0), 1.0)
         h = [(0.0, zb), (1.00 + 0.40 * s, zb + 0.04 * s), (1.44 + 0.08 * s, zb + 0.12 + 0.13 * s)] + h[3:]
+    elif x <= 4.6:
+        zb = ZBOT(x)
+        h = [(0.0, zb), (h[1][0], zb + 0.005), (h[2][0], max(h[2][1], zb + 0.09))] + h[3:]
+    if x < NOSE_LEN: h = _glass(h, x)
+    h = _grey_line(h, GREY_Z)
+    w = 0.5 * (1.0 - _ss((x - 0.25) / 0.5))   # soften the section a little near the tip, keeping it boxy
+    if w > 0:
+        for _ in range(1):
+            g = [h[j] if j in (0, 1, 2, 3, 12) else
+                 ((h[j - 1][0] + 2 * h[j][0] + h[j + 1][0]) / 4, (h[j - 1][1] + 2 * h[j][1] + h[j + 1][1]) / 4) for j in range(13)]
+            h = [(a + (c - a) * w, b + (d - b) * w) for (a, b), (c, d) in zip(h, g)]
     return h
+TIP_L, TIP_SY, TIP_SZ = 0.55, 0.18, 0.24   # tip rounding: length (m) and end size as a share of the section at TIP_L
+_H25 = None
+def nose_half(x):
+    """Half section at x. Ahead of 0.25 m the 0.25 m section shrinks towards the tip on a rounded profile, about the
+    white/grey line, so the tip is a wide, rounded end and the grey line stays level."""
+    global _H25
+    if x >= TIP_L: return _full_half(x)
+    if _H25 is None: _H25 = _full_half(TIP_L)
+    u = max(x, 0.0) / TIP_L
+    e = (max(0.0, 1.0 - (1.0 - u) ** 2)) ** 0.5     # quarter ellipse: the end is rounded in plan and in side view
+    sy, sz = TIP_SY + (1 - TIP_SY) * e, TIP_SZ + (1 - TIP_SZ) * e     # closes to a small rounded end, no single point
+    return [(y * sy, GREY_Z + (z - GREY_Z) * sz) for y, z in _H25]
 
 class Surface:
     """Grid of rings (stations along x, 26 points round each ring) that the nose mesh is built from.
-    Decals (windscreen, blue lines, lamps, door outlines) are cut to the grid cells and laid just above them."""
+    Each cell is split NT times across the section on its bilinear patch, so twisted cells don't show as a saw-tooth of
+    light and dark triangles. Decals (windscreen, blue lines, lamps, door outlines) are cut to the same sub-cells."""
+    NT = 2
     def __init__(self, xs, half_fn, sx=1.0):
         self.xs = list(xs); self.sx = sx
         self.H = [half_fn(x) for x in xs]
     def P(self, i, side, j):
         y, z = self.H[i][j]
         return A(self.sx * self.xs[i], side * y, z)
+    def Q(self, i, side, j, s, u):
+        """Point on cell (i, j) at sub-row s (0..NT) and x fraction u (0 or 1)."""
+        v = s / self.NT
+        a = self.P(i + u, side, j); b = self.P(i + u, side, j + 1)
+        return a + (b - a) * v
+    def corners(self, i, side, j, s):
+        return self.Q(i, side, j, s, 0), self.Q(i, side, j, s + 1, 0), self.Q(i, side, j, s, 1), self.Q(i, side, j, s + 1, 1)
     def build(self, M, mat="white", cap=True, lower=("cover", GREY_J)):
         n = len(self.xs)
         for i in range(n - 1):
             for side in (-1, 1):
                 for j in range(12):
-                    a, b = self.P(i, side, j), self.P(i, side, j + 1)
-                    c, d = self.P(i + 1, side, j + 1), self.P(i + 1, side, j)
                     m = lower[0] if j < lower[1] else mat
-                    if side < 0: M.quad(m, a, b, c, d)
-                    else: M.quad(m, a, d, c, b)
-        if cap:
-            R = [self.P(0, -1, j) for j in range(13)] + [self.P(0, 1, j) for j in range(11, 0, -1)]
-            M.fan(mat, R)
-    def at(self, x, t, side):
+                    for s in range(self.NT):
+                        a, b, d, c = self.corners(i, side, j, s)
+                        if side < 0: M.quad(m, a, b, c, d)
+                        else: M.quad(m, a, d, c, b)
+        if cap:     # the flat front of the tip, filled with strips across it rather than a fan from one point
+            for j in range(12):
+                m = lower[0] if j < lower[1] else mat
+                a, b = self.P(0, -1, j), self.P(0, -1, j + 1)
+                c, d = self.P(0, 1, j + 1), self.P(0, 1, j)
+                if j == 0: M.tri(m, a, b, c)
+                elif j == 11: M.tri(m, a, b, d)
+                else: M.quad(m, a, b, c, d)
+    def pos(self, x, t, side):
         """Point on the faceted surface at station position x and section position t (0 to 12)."""
         xs = self.xs
+        x = min(max(x, xs[0]), xs[-1]); t = min(max(t, 0.0), 12.0)
         i = int(np.clip(np.searchsorted(xs, x) - 1, 0, len(xs) - 2)); j = int(np.clip(np.floor(t), 0, 11))
-        u = (x - xs[i]) / (xs[i + 1] - xs[i]); v = t - j
-        p00, p01 = self.P(i, side, j), self.P(i, side, j + 1)
-        p10, p11 = self.P(i + 1, side, j), self.P(i + 1, side, j + 1)
-        # pick the triangle of the quad the point is in (quads are split along p00-p11)
-        if u >= v: p = p00 + u * (p10 - p00) + v * (p11 - p10)
-        else: p = p00 + v * (p01 - p00) + u * (p11 - p01)
-        nrm = np.cross(p10 - p00, p01 - p00) * (-side)
+        u = (x - xs[i]) / (xs[i + 1] - xs[i]); w = (t - j) * self.NT
+        s = int(np.clip(np.floor(w), 0, self.NT - 1)); v = w - s
+        p00, p01, p10, p11 = self.corners(i, side, j, s)
+        if u >= v: return p00 + u * (p10 - p00) + v * (p11 - p10)     # sub-cells are split along p00-p11
+        return p00 + v * (p01 - p00) + u * (p11 - p01)
+    def at(self, x, t, side):
+        """Point and outward normal. The normal comes from the surface around the point, not from one facet, so decal
+        pieces on neighbouring facets meet without a crack."""
+        p = self.pos(x, t, side)
+        ex, et = 0.06, 0.15
+        dx = self.pos(x + ex, t, side) - self.pos(x - ex, t, side)
+        dt = self.pos(x, t + et, side) - self.pos(x, t - et, side)
+        nrm = np.cross(dx, dt) * (-side)
         if t >= 11.999: nrm[1] = 0.0     # on the centre line both halves share one normal, so decals meet without a seam
         nrm = nrm / (np.linalg.norm(nrm) + 1e-12)
         return p, nrm
     def decal(self, M, mat, poly, side, off=0.012):
-        """poly: outline in (x, t) space. Cut to the grid cells, each piece laid flat on its facet."""
-        xs = self.xs
+        """poly: outline in (x, t) space. Cut to the sub-cells, each piece laid flat on its facet."""
+        xs = self.xs; N = self.NT
         for i in range(len(xs) - 1):
             for j in range(12):
-                piece = clip_rect(poly, xs[i], xs[i + 1], j, j + 1)
-                if len(piece) < 3: continue
-                idx = earcut.triangulate_float64(np.array(piece, float), np.array([len(piece)], np.uint32))
-                P = []
-                for x, t in piece:
-                    p, n = self.at(min(max(x, xs[i]), xs[i + 1]), min(max(t, j), j + 1), side)
-                    P.append(p + n * off)
-                for k in range(0, len(idx), 3):
-                    a, b, c = P[idx[k]], P[idx[k + 1]], P[idx[k + 2]]
-                    M.tri(mat, a, b, c)
+                for s in range(N):
+                    t0, t1 = j + s / N, j + (s + 1) / N
+                    piece = clip_rect(poly, xs[i], xs[i + 1], t0, t1)
+                    if len(piece) < 3: continue
+                    idx = earcut.triangulate_float64(np.array(piece, float), np.array([len(piece)], np.uint32))
+                    P = []
+                    for x, t in piece:
+                        p, n = self.at(min(max(x, xs[i]), xs[i + 1]), min(max(t, t0 + 1e-9), t1 - 1e-9), side)
+                        P.append(p + n * off)
+                    for k in range(0, len(idx), 3):
+                        a, b, c = P[idx[k]], P[idx[k + 1]], P[idx[k + 2]]
+                        M.tri(mat, a, b, c)
 
 def clip_rect(poly, x0, x1, t0, t1):
     P = list(poly)
@@ -202,6 +359,13 @@ def clip_rect(poly, x0, x1, t0, t1):
         if not Q or abs(p[0] - Q[-1][0]) + abs(p[1] - Q[-1][1]) > 1e-9: Q.append(p)
     if len(Q) > 2 and abs(Q[0][0] - Q[-1][0]) + abs(Q[0][1] - Q[-1][1]) < 1e-9: Q.pop()
     return Q if len(Q) >= 3 else []
+
+def mesh_half(x):
+    """Section of the faceted nose mesh at x: straight between the stations it is built from, so decals sit where the mesh is."""
+    xs = NOSE_X
+    if x <= xs[0] or x >= xs[-1]: return nose_half(min(max(x, xs[0]), xs[-1]))
+    i = int(np.searchsorted(xs, x)) - 1; u = (x - xs[i]) / (xs[i + 1] - xs[i])
+    return [(ya + (yb - ya) * u, za + (zb - za) * u) for (ya, za), (yb, zb) in zip(nose_half(xs[i]), nose_half(xs[i + 1]))]
 
 def t_of_z(half, z, j0=1, j1=8):
     """Section position t (0 to 12) of height z on the side of a half section."""
@@ -352,6 +516,9 @@ WWG = 0.64               # Green car window width
 def wins(x0, n, pitch=PITCH, w=WW):
     return [(x0 + k * pitch - w / 2, x0 + k * pitch + w / 2) for k in range(n)]
 
+LAMP_DX = 0.30   # headlamps 0.7 to 1.5 m behind the tip, as on the N700 drawing
+LAMP_DT = -1.3   # and lower on the section, about 1.3 m above the rail and 1.05 m out from the centre line
+def LTS(t): return 6.85 + LAMP_DT + (t - 6.85) * 0.6   # lens 40% narrower across the section
 def build_cab(lamps, rows, cab_doors=True):
     """lamps 'head' or 'tail'. rows: seat rows (one window each). Nose at x = 0."""
     M = Mesh()
@@ -360,41 +527,56 @@ def build_cab(lamps, rows, cab_doors=True):
     S.build(M)
     # windscreen on the cab canopy
     for side in (-1, 1):
-        S.decal(M, "screen", smooth([(3.60, 12.4), (3.62, 11.60), (3.75, 11.00), (4.00, 10.65), (4.50, 10.50), (5.50, 10.55), (6.50, 10.65), (7.10, 10.80), (7.30, 11.40), (7.30, 12.4)]), side)
+        S.decal(M, "screen", smooth([(3.90, 12.4), (3.92, 11.70), (4.05, 11.10), (4.30, 10.75), (4.80, 10.55), (5.40, 10.55), (5.85, 10.70), (6.02, 11.20), (6.05, 12.4)]), side)   # 3.9 to 6.0 m (N700 drawing)
     # headlamps (N700S): a larger lens, pointed at the front, on the nose edge, with two round lamps inside it
     lit = "head" if lamps == "head" else "headoff"
     for side in (-1, 1):
-        S.decal(M, "screen", smooth([(0.36, 7.05), (0.55, 6.55), (0.80, 6.10), (1.00, 5.92), (1.16, 6.12), (1.10, 6.85), (0.94, 7.55), (0.72, 7.82), (0.52, 7.50)]), side, off=0.012)
-        for xc, tc in ((1.02, 6.32), (0.93, 6.80)):      # the two round lamps at the wide rear end of the lens
-            ring = [(xc + 0.075 * np.cos(a), tc + 0.23 * np.sin(a)) for a in np.radians(np.arange(0, 360, 45))]
+        # lens placed by height on the section, at the N700 drawing's lamp: 0.7 to 1.5 m behind the tip, 1.23 to 1.43 m high
+        def lt(x, z): return t_of_z(mesh_half(x), z, 1, 8)
+        lens = [(0.70, 1.31), (0.85, 1.26), (1.10, 1.235), (1.35, 1.225), (1.50, 1.25), (1.49, 1.32), (1.36, 1.37), (1.10, 1.38), (0.86, 1.36)]
+        S.decal(M, "screen", smooth([(x, lt(x, z)) for x, z in lens]), side, off=0.012)
+        for xc, zc in ((1.33, 1.28), (1.18, 1.32)):      # the two round lamps at the wide rear end of the lens
+            ring = [(xc + 0.065 * np.cos(a), lt(xc, zc + 0.03 * np.sin(a))) for a in np.radians(np.arange(0, 360, 45))]
             S.decal(M, lit, ring, side, off=0.02)
         if lamps == "tail":
-            S.decal(M, "tail", smooth([(0.50, 7.20), (0.66, 6.80), (0.72, 7.10), (0.62, 7.45)]), side, off=0.026)
+            S.decal(M, "tail", smooth([(x, lt(x, z)) for x, z in [(0.80, 1.36), (0.95, 1.30), (1.05, 1.33), (0.95, 1.39)]]), side, off=0.026)
     # Tokaido blue on the nose
     for side in (-1, 1):
-        def tz(x, z): return t_of_z(nose_half(x), z)
-        # N700S: the thick line runs on over both doors and narrows to a point under the windscreen, the "S" of Supreme;
-        # the thin line stops at the front passenger door (design sheet, N700S CG and photo of J0)
-        XS = [7.96, 7.4, 6.8, 6.2, 5.6, 5.0, 4.4, 3.9]
-        def zc(x): return 1.855 + (2.10 - 1.855) * (7.96 - x) / (7.96 - 3.30)
-        def hz(x): return 0.10 * (x - 3.30) / (7.96 - 3.30)
+        def tz(x, z): return t_of_z(mesh_half(x), z)
+        # The thick line runs on over both doors and narrows to a point 5.8 m behind the tip, under the back of the
+        # windscreen, as on the Series N700 side drawing (measured 14 December); the thin line stops at the front passenger door
+        XS = [7.96, 7.6, 7.2, 6.8, 6.4, 6.0]
+        XE = 5.80
+        def zc(x): return 1.855 - (1.855 - 1.835) * (7.96 - x) / (7.96 - XE)   # just below the wing crease, along it
+        def hz(x): return 0.07 * (x - XE) / (7.96 - XE)
         up = [(x, tz(x, zc(x) + hz(x))) for x in XS]; lo = [(x, tz(x, zc(x) - hz(x))) for x in XS]
-        band = ([(NOSE_LEN, tz(NOSE_LEN, BAND[1])), (8.6, tz(8.6, BAND[1]))] + up + [(3.30, tz(3.30, 2.10))] + lo[::-1]
-                + [(8.6, tz(8.6, BAND[0])), (NOSE_LEN, tz(NOSE_LEN, BAND[0]))])
+        # vertices every 0.1 m, so the line keeps its height across the faceted nose
+        def zc2(x): return zc(x) if x < 7.96 else 1.855
+        def hz2(x): return hz(x) if x < 7.96 else 0.07
+        BX = [float(v) for v in np.round(np.arange(8.6, XE + 0.05, -0.1), 3)]
+        band = [(x, tz(x, zc2(x) + hz2(x))) for x in BX] + [(XE, tz(XE, zc(XE)))] + [(x, tz(x, zc2(x) - hz2(x))) for x in BX[::-1]]
         S.decal(M, "blue", band, side)
-        thin = [(NOSE_LEN, tz(NOSE_LEN, THIN[1])), (8.95, tz(8.95, THIN[1])), (8.40, tz(8.40, 1.70)), (8.95, tz(8.95, THIN[0])), (NOSE_LEN, tz(NOSE_LEN, THIN[0]))]
+        TX = [8.95]
+        thin = [(x, tz(x, THIN[1])) for x in TX] + [(8.70, tz(8.70, 1.68)), (8.40, tz(8.40, 1.70))] + [(x, tz(x, THIN[0])) for x in TX[::-1]]
         S.decal(M, "blue", thin, side)
+        # behind 8.6 m (8.95 m for the thin line) the lines are on the flat side wall: drawn as strips on it, so they
+        # stay straight where the nose blends into the body
+        for (xa, xb), (za, zb) in (((8.6, NOSE_LEN), BAND), ((8.95, NOSE_LEN), THIN)):
+            yw = 1.68 + 0.012
+            a, b, c, d = A(xa, side * yw, za), A(xa, side * yw, zb), A(xb, side * yw, zb), A(xb, side * yw, za)
+            if side < 0: M.quad("blue", a, b, c, d)
+            else: M.quad("blue", a, d, c, b)
         # crew door and the front passenger door, both in the tapering part of the nose
         if cab_doors:
             for xc, w, dz, wz in ((CREW_X, 0.58, (1.20, 2.94), (2.15, 2.76)), (PASS_X, 0.76, DOOR_Z, DOOR_WIN)):
                 x0, x1 = xc - w / 2, xc + w / 2
-                t0, t1 = tz(xc, dz[0]), tz(xc, dz[1])
-                tw0, tw1 = tz(xc, wz[0]), tz(xc, wz[1])
-                g, gt = 0.022, 0.03
-                for poly in ([(x0 - g, t0), (x0, t0), (x0, t1), (x0 - g, t1)], [(x1, t0), (x1 + g, t0), (x1 + g, t1), (x1, t1)],
-                             [(x0, t1 - gt), (x1, t1 - gt), (x1, t1), (x0, t1)]):
-                    S.decal(M, "dark", poly, side, off=0.016)
-                S.decal(M, "screen", [(xc - 0.10, tw0), (xc + 0.10, tw0), (xc + 0.10, tw1), (xc - 0.10, tw1)], side, off=0.016)
+                g = 0.022
+                # each corner takes its own section position, so the outline stays straight on the tapering side
+                for xa, xb in ((x0 - g, x0), (x1, x1 + g)):
+                    S.decal(M, "dark", [(xa, tz(xa, dz[0])), (xb, tz(xb, dz[0])), (xb, tz(xb, dz[1])), (xa, tz(xa, dz[1]))], side, off=0.016)
+                S.decal(M, "dark", [(x0, tz(x0, dz[1] - 0.03)), (x1, tz(x1, dz[1] - 0.03)), (x1, tz(x1, dz[1])), (x0, tz(x0, dz[1]))], side, off=0.016)
+                xa, xb = xc - 0.10, xc + 0.10
+                S.decal(M, "screen", [(xa, tz(xa, wz[0])), (xb, tz(xb, wz[0])), (xb, tz(xb, wz[1])), (xa, tz(xa, wz[1]))], side, off=0.016)
     # body behind the nose
     x0 = NOSE_LEN; x1 = CAB_LEN - BODY_GAP
     win = wins(10.60, rows, 1.023)
