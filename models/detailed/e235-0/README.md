@@ -2,7 +2,7 @@
 
 A 10-car JR East E235-0 in the Chuo-Sobu Line canary yellow, in the same simplified low poly style as the E231-500, E233-3000, Odakyu 4000, JNR 381 and N700S sets: flat colour panels, see-through windows, a basic lit interior (floor, lit ceiling, longitudinal seats with grab poles and draught screens) and blocky running gear, with the details that make the car recognisable kept in.
 
-Kept details: the E235 face with its coloured frame standing slightly proud of the roof, the recessed black panel with the windscreen, the destination display between square headlamps, the dot pattern on the lower panel growing into solid colour, the black under-front, coupler box and skirt; on the sides, the large windows with no mullion, the painted door leaves and the band of livery colour on the shoulder above each door that ends in squares, the roof air conditioner with its grilles and louvres, single arm pantographs, antennas on the cab cars, and round wheels on 1,067 mm gauge.
+Kept details: the E235 face with its coloured frame, whose top is a flat lip standing proud of the roof and running 0.44 m back from the face, the recessed black panel with the windscreen, the destination display between square headlamps, the dot pattern on the lower panel growing into solid colour, the black under-front, coupler box and skirt; on the sides, the large windows with no mullion, the painted door leaves and the band of livery colour on the shoulder above each door that ends in squares, the roof air conditioner with its grilles and louvres, single arm pantographs, antennas on the cab cars, and round wheels on 1,067 mm gauge.
 
 ## Base train colours
 
@@ -20,7 +20,7 @@ The mod's entry for this train (JRE E235-0, `tyo-e235-yamanote`) allows up to 11
 
 | Car | Type | File | Triangles |
 |---|---|---|---|
-| 1 | KuHa E235 (Tc), cab, headlamps on | car01_kuha_e235 | 4,670 |
+| 1 | KuHa E235 (Tc), cab, headlamps on | car01_kuha_e235 | 4,688 |
 | 2 | MoHa E235 (M), one pantograph | car02_moha_e235 | 3,604 |
 | 3 | MoHa E234 (M') | car03_moha_e234 | 3,508 |
 | 4 | SaHa E234 (T) | car04_saha_e234 | 3,448 |
@@ -29,9 +29,9 @@ The mod's entry for this train (JRE E235-0, `tyo-e235-yamanote`) allows up to 11
 | 7 | SaHa E235 (T) | car07_saha_e235 | 3,448 |
 | 8 | MoHa E235 (M), one pantograph | car08_moha_e235 | 3,604 |
 | 9 | MoHa E234 (M') | car09_moha_e234 | 3,508 |
-| 10 | KuHa E234 (Tc'), cab, turned round, tail lamps on | car10_kuha_e234 | 4,670 |
+| 10 | KuHa E234 (Tc'), cab, turned round, tail lamps on | car10_kuha_e234 | 4,688 |
 
-Total: 37,696 triangles, 3,448 to 4,670 a car.
+Total: 37,732 triangles, 3,448 to 4,688 a car.
 
 `formation.json` lists the cars front to rear as `file`, `flip` (car turned round), `gap` (extra space in front of the car) and `length`. Cab cars are 19.82 m (body 19.57 m from the face plus the rear coupler), intermediate cars 20.0 m (body 0.25 to 19.75).
 
@@ -45,12 +45,12 @@ The body is the same on both E235 sets, so these figures hold for both. The side
 
 | Overlay | Body outline | Everything | Windows and doors |
 |---|---|---|---|
-| Side, whole cab car | 95.7% | 84.0% | 72.0% |
-| Side, cab end | 96.5% | 85.1% | 57.5% |
+| Side, whole cab car | 95.8% | 84.1% | 72.0% |
+| Side, cab end | 96.7% | 85.3% | 57.5% |
 | Side, intermediate car | 94.0% | 84.0% | 76.6% |
 | Front (J-10) | 92.4% | 90.4% | not measured |
 
-"Everything" includes the running gear and roof equipment. The windows and doors figure is lower than the outline because picking out the door leaves from the photo's colours is not exact; the front figure is lowered by trees in the photo's background. The face frame stands about 0.1 m above the roof in the line scan but less in the J-10 photo, so the model splits the difference at 3.70 m.
+"Everything" includes the running gear and roof equipment. The windows and doors figure is lower than the outline because picking out the door leaves from the photo's colours is not exact; the front figure is lowered by trees in the photo's background. The face frame stands about 0.1 m above the roof in the line scan but less in the J-10 photo, so the model splits the difference at 3.70 m. The top of the frame is a flat lip with a vertical step down to the roof 0.44 m back from the face, as in the line scan.
 
 ## What is assumed or simplified
 
