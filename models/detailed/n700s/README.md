@@ -129,3 +129,19 @@ Positions along the nose: windscreen 3.6 m to 7.3 m, headlamp lens 0.36 m to 1.1
 ## Gauge correction (13 December)
 
 The wheels were set with their inside faces on the rail gauge line (1,435 mm apart), so the flanges would have sat on top of the rails. They now sit at the standard 1,360 mm back to back and are 125 mm wide (inside faces 0.680 m and outside faces 0.805 m from the centre line), so the treads run on 1,435 mm gauge track. Nothing else changed; triangle counts are the same.
+
+## Nose rework (14 December)
+
+The cab car's nose has been rebuilt against the Series N700 side and plan drawing, wireframe renders of the N700 and N700S, and photos of the N700S. This replaces the nose described in "The nose" above; the intermediate cars are unchanged.
+
+- **Cross sections:** every section along the nose has the same number of points, so the nose is all four-sided faces between stations, with dense stations through the nose.
+- **Front profile:** seen from the front the nose is a rounded box, with near-vertical sides, a broad top and modest rounded corners.
+- **Cab:** the windscreen sits in a raised pod whose edge wraps round the windscreen and ends in a lip ahead of it. A soft central ridge runs from the pod along the hood to the tip.
+- **Cheek and wing flank:** below the roof shoulder is a narrow, steep cheek band. It starts just ahead of the crew door and closes on the shoulder line near the tip. Below it, a full rounded flank holds the lamp.
+- **Crew door:** the body side stays flat and vertical through the crew door; the nose shaping starts ahead of it.
+- **Lower hull:** the white and grey boundary runs level at 0.73 m above the rail all the way to the tip.
+- **Blue stripe:** it ends 5.8 m behind the tip.
+- **Tip:** the last 0.55 m rounds smoothly into a narrow rounded end made of four-sided faces, with no single point.
+- **Fit to the drawing:** side outline 92.4%, front outline 93.9%. `generators/detailed/n700s/tools/n7_drawing_overlay.py` draws the overlay; the drawing itself is not included.
+
+Sources: the Series N700 side and plan drawing; the Hum3D N700 wireframe and an N700 set wireframe render; photos of the N700S.
