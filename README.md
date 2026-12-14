@@ -1,13 +1,13 @@
 # jp-trains-2
 Japanese Trains 2
 
-3D models for every train in the Japanese Trains mod for Subway Builder (version 5.7.3, 284 trains). Five trains have detailed low poly sets; the other trains have plain placeholder models at true size, with their wheels on the right track gauge.
+3D models for every train in the Japanese Trains mod for Subway Builder (version 5.7.3, 284 trains). Seven trains have detailed low poly sets; the other trains have plain placeholder models at true size, with their wheels on the right track gauge.
 
 ## Contents
 
 | Folder | What it holds |
 |---|---|
-| `models/detailed/` | The detailed low poly sets: E231-500, E233-3000, Odakyu 4000, JNR 381 and N700S. Each folder has the car .glb files, `formation.json` and the set's own README. |
+| `models/detailed/` | The detailed low poly sets: E231-500, E233-3000, E235-0, E235-1000, Odakyu 4000, JNR 381 and N700S. Each folder has the car .glb files, `formation.json` and the set's own README. |
 | `models/placeholders/<city>/<train id>/` | One placeholder per train: `<train id>.glb` and `formation.json`. The city folders match the mod's `src/data/trains/cities/` files. |
 | `models/trains.csv` | Every train in the mod: which model it uses, its track gauge and where the gauge came from, car length, width and height, car counts and the wheel layout used. |
 | `generators/detailed/` | The Python generators for the detailed sets (with the shared `lowpoly_kit.py`). |
@@ -19,13 +19,15 @@ Japanese Trains 2
 |---|---|---|
 | E231-500 (11 cars, stripe in grey) | JRE E231-500 6 Door (`tyo-e231-500-6-door`) | 1,067 mm |
 | E233-3000 (15 cars, stripes in grey) | JRE E233 Commuter (`tyo-e233-commuter`) | 1,067 mm |
+| E235-0 (Chuo-Sobu set B31, 10 cars, livery in grey) | JRE E235-0 (`tyo-e235-yamanote`) | 1,067 mm |
+| E235-1000 (Yokosuka Line, 11 + 4 cars, livery in grey) | JRE E235-1000 (`tyo-e235-1000`) | 1,067 mm |
 | Odakyu 4000 (10 cars) | ODQ 4000 EMU (`odq-4000-emu`) | 1,067 mm |
 | JNR 381 (Yakumo, 6 cars) | JNR 381 Limited Express (`jp-jnr-381-limited-express`) | 1,067 mm |
 | N700S (J set, 16 cars) | JP N700S Shinkansen (`jp-n700s-shinkansen`) | 1,435 mm |
 
 The E231-500 set has the standard four door cars; it is mapped to the E231-500 entry because that is the only E231-500 entry in the mod.
 
-The E235-0 and E235-1000 sets are still being built, so they are not in this repo yet, and those two trains have no model here for now.
+The E235-0 set is the 10-car Chuo-Sobu set B31; the mod's E235-0 entry allows up to 11 cars, as on the Yamanote Line.
 
 ## Conventions
 
@@ -92,6 +94,7 @@ The 20 trains with no rail gauge (AGT, monorails, Sapporo subway and the two mag
 The models here are base models: liveries are coloured on afterwards, so a train with more than one livery carries no line colours.
 
 - E231-500 and E233-3000: the stripes are flat greys, only to show where a livery's stripe goes. On the E231-500 the green stripe is dark grey (`livery_stripe`). On the E233-3000 the Shonan green is dark grey (`livery_stripe`) and the Shonan orange is mid grey (`livery_stripe_2`). Nothing else on these cars changed.
+- E235-0 and E235-1000: the livery colours are flat greys with the same material names. On the E235-0 the canary yellow (face frame, dots, door leaves and the band above each door) is dark grey (`livery_stripe`). On the E235-1000 the Yokosuka blue is dark grey (`livery_stripe`) and the cream is mid grey (`livery_stripe_2`). Their generator builds these base models directly (`python e235_lowpoly.py 0|1000 <out dir> mono`); without `mono` it builds the full colour sets.
 - JNR 381 (Yakumo) and N700S: no distinct liveries to strip, so they keep their colours.
 - Odakyu 4000: as far as I know it runs in one livery only (the blue band), so it keeps its colours.
 - Placeholders: plain white, so nothing to strip.
@@ -101,6 +104,7 @@ The preview renders and the full colour models stay outside this repo. `generato
 ## Changes to the detailed sets
 
 - N700S: the wheels had their inside faces on the gauge line (1,435 mm apart), so the flanges would have run on top of the rails. They now sit at 1,360 mm back to back, 125 mm wide, and the set was rebuilt. Nothing else changed.
+- E235-0 and E235-1000 (added later) are on 1,067 mm gauge the same way: 1,000 mm back to back, 120 mm wide treads.
 - E231-500, E233-3000, Odakyu 4000 and JNR 381 were already on 1,067 mm gauge (1,000 mm back to back, within 5 mm a side of the standard 990 mm), so they are unchanged.
 
 ## Building
