@@ -244,7 +244,9 @@ def roof(M, xc, cab=False, pantos=(), ends=(0.25, 19.75)):
 
 # ---------------- cab front ----------------
 NOSE = 0.39       # the frame colour wraps round the corner and back to here, where the plain stainless side starts
-def xf(z): return float(np.interp(z, [0.97, 1.38, 2.20, 3.20, 3.50, 3.70], [0.03, 0.0, 0.0, 0.03, 0.06, 0.13]))
+def xf(z): return float(np.interp(z, [0.97, 1.38, 2.20, 3.20, 3.70], [0.03, 0.0, 0.0, 0.03, 0.03]))   # upright above the windscreen
+LIPX = 0.44      # the top of the frame is a flat lip, proud of the roof, running back to here (line scan: 0.44 m)
+LIPZ = 3.45      # outline points of the face above this height form the lip
 # outline of the face (R0), of the corner (R1) and of the body where the wrap ends (R2), as half widths
 R0H = [(1.18, 0.97), (1.33, 1.01), (1.42, 1.12), (1.46, 1.32), (1.46, 2.20), (1.46, 3.29), (1.406, 3.49), (1.26, 3.636),
        (1.06, 3.69), (0.55, 3.70), (0.0, 3.70)]   # the frame stands a little proud of the roof, as in the line scan
@@ -269,15 +271,25 @@ def build_cab(M, lights):
     F = lambda e=0.0: (lambda u, v: A(xf(v) + e, u, v))
     R0, R2 = loop(R0H), loop(R2H)
     P0 = [A(xf(z), y, z) for y, z in R0]
-    P1 = [A(xf(z0) + 0.05, y0 + 0.65 * (y2 - y0), z0 + 0.65 * (z2 - z0)) for (y0, z0), (y2, z2) in zip(R0, R2)]
-    P2 = [A(xf(z0) + 0.15, y2, z2) for (y0, z0), (y2, z2) in zip(R0, R2)]
-    P3 = [A(NOSE, y2, z2) for y2, z2 in R2]
+    # round the corner the frame wraps back to the body section, except at the top, where the face outline runs
+    # straight back as a flat lip to LIPX and stops in a vertical step down to the roof
+    lip = [z0 >= LIPZ for y0, z0 in R0]
+    P1 = [A(xf(z0) + 0.05, y0, z0) if t else A(xf(z0) + 0.05, y0 + 0.65 * (y2 - y0), z0 + 0.65 * (z2 - z0))
+          for t, (y0, z0), (y2, z2) in zip(lip, R0, R2)]
+    P2 = [A(xf(z0) + 0.15, y0, z0) if t else A(xf(z0) + 0.15, y2, z2) for t, (y0, z0), (y2, z2) in zip(lip, R0, R2)]
+    P3 = [A(LIPX, y0, z0) if t else A(NOSE, y2, z2) for t, (y0, z0), (y2, z2) in zip(lip, R0, R2)]
     n = len(P0)
     for i in range(n - 1):
         j = i + 1
         for Pa, Pb in ((P0, P1), (P1, P2), (P2, P3)):
             M.quad("frame", Pa[i], Pa[j], Pb[j], Pb[i])
     M.fan("dark", [P0[0], P0[-1], P3[-1], P3[0]])      # underside of the face
+    # back of the lip: between the face outline and the roof, facing back along the car
+    top0 = [(y, z) for y, z in R0H if z >= 3.28]
+    top2 = [(y, z) for y, z in R2H if z >= 3.28]
+    back = (top0 + [(-y, z) for y, z in top0[-2::-1]]           # face outline, right side over the top to the left
+            + [(-y, z) for y, z in top2[:-1]] + top2[::-1])      # roof section, left back over the top to the right
+    M.holes("frame", back, [], lambda u, v: A(LIPX, u, v))
     # frame: face outline with the inner panel cut out
     IP = inner_poly()
     M.holes("frame", R0[:-1], [IP], F())
