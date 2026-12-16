@@ -1,6 +1,7 @@
 """JR East E531 (Joban Line / Ueno-Tokyo Line), simplified low poly, 15-car set (10-car base set + 5-car add-on set)
 -> one .glb per car plus formation.json. Passenger door leaves are separate, openable nodes with open and close clips (shared kit scheme).
-usage: python e531_lowpoly.py OUTDIR
+usage: python e531_lowpoly.py OUTDIR          full livery
+       python e531_lowpoly.py OUTDIR mono     grey base train (blue as dark grey "livery_stripe")
 
 Built in the same style and with the same shared kit as the E231-500, E233-3000 and E235 sets. Car axes: metres,
 Z up, car along +X. Cab cars have the face at x = 0 (body 19.57 m, car 19.82 m with the rear coupler); other cars run
@@ -171,32 +172,82 @@ def roof_ac(M, ac, vents=()):
 # ---------------------------------------------------------------- cab front
 # Face layout from the user's front drawing (true scale, about 239 px per metre across, 245 up); heights checked
 # against the K425 photo and the KuHa E531-5 side photo. u = metres to the viewer's right is y = -u.
-NOSE = 0.22
-XFZ = [(0.95, 0.02), (1.17, 0.0), (3.46, 0.0), (3.52, 0.04), (3.58, 0.09), (3.625, 0.13), (3.655, 0.16)]
+NOSE = 0.44                       # white corner wraps round to here on the side (side drawing and the 16 Dec photo)
+CURVE = 0.05                      # face curved in plan: corners set back this far behind the middle (16 Dec photo;
+                                  # more than this would show the black panel past the white frame in the side photo)
+XFZ = [(0.95, 0.02), (1.17, 0.0), (2.90, 0.0), (3.46, 0.05), (3.52, 0.08), (3.58, 0.12), (3.625, 0.15), (3.655, 0.17)]   # top leans back (side photo)
 def xf(z): return float(np.interp(z, [p[0] for p in XFZ], [p[1] for p in XFZ]))
-def X1(z): return xf(z) + 0.04
 RZ = [0.95, 1.17, 1.44, 1.55, 1.85, 3.10, 3.28, 3.41, 3.53, 3.625, 3.655]
-R0W = [1.30, 1.40, 1.44, 1.455, 1.455, 1.455, 1.41, 1.28, 0.98, 0.54, 0.0]
-R1W = [1.32, 1.42, 1.46, 1.47, 1.47, 1.47, 1.425, 1.295, 0.995, 0.55, 0.0]
-R2W = [1.30, 1.358, 1.452, 1.475, 1.475, 1.475, 1.43, 1.30, 1.00, 0.55, 0.0]
+R0W = [1.30, 1.37, 1.39, 1.40, 1.40, 1.40, 1.37, 1.265, 0.975, 0.54, 0.0]     # edge of the flat face
+R2W = [1.30, 1.358, 1.452, 1.475, 1.475, 1.475, 1.43, 1.30, 1.00, 0.55, 0.0]   # side of the body at x = NOSE
+WRAP = [0.0, 0.08, 0.22, 0.42, 0.68, 1.0]                                        # rings round the rounded corner
 def hw(z): return float(np.interp(z, RZ, R0W))
-BLK = [(1.85, 1.33), (3.30, 1.33), (3.40, 1.29), (3.46, 1.20), (3.50, 1.00), (3.53, 0.60), (3.545, 0.0)]
+BLK = [(1.85, 1.33), (3.30, 1.33), (3.40, 1.24), (3.46, 1.12), (3.50, 0.97), (3.53, 0.59), (3.545, 0.0)]
 def hb(z): return float(np.interp(z, [p[0] for p in BLK], [p[1] for p in BLK]))
 WS = (2.37, 3.18, 1.28)          # windscreen: bottom, top, half width
 D = 0.03                          # black area set back from the frame
 
+def _clip(poly, y0, keep_below):
+    out = []
+    for i in range(len(poly)):
+        a, b = poly[i], poly[(i + 1) % len(poly)]
+        ia = (a[1] <= y0) if keep_below else (a[1] >= y0)
+        ib = (b[1] <= y0) if keep_below else (b[1] >= y0)
+        if ia: out.append(a)
+        if ia != ib:
+            t = (y0 - a[1]) / (b[1] - a[1]); out.append(a + t * (b - a))
+    return out
+
+def bend_face(M, since, step=0.30):
+    """Curves the face in plan: every triangle added to the body since `since` is cut at fixed y steps (so shared
+    edges are cut at the same points) and moved back by CURVE * (y / 1.455)^2, fading out between x = 0.20 and NOSE."""
+    def wgt(x): return float(np.clip((NOSE - x) / (NOSE - 0.20), 0.0, 1.0))
+    def mv(p): return A(p[0] + CURVE * (p[1] / 1.455) ** 2 * wgt(p[0]), p[1], p[2])
+    for m, lst in M.t.items():
+        n0 = since.get(m, 0)
+        if len(lst) <= n0: continue
+        new = []
+        for tri in lst[n0:]:
+            ys = [p[1] for p in tri]
+            pieces = [list(tri)]
+            for k in range(int(np.ceil(min(ys) / step)), int(np.floor(max(ys) / step)) + 1):
+                y0 = k * step
+                if not (min(ys) + 1e-9 < y0 < max(ys) - 1e-9): continue
+                nxt = []
+                for P in pieces:
+                    for kb in (True, False):
+                        Q = _clip(P, y0, kb)
+                        if len(Q) >= 3: nxt.append(Q)
+                pieces = nxt
+            for P in pieces:
+                for i in range(1, len(P) - 1):
+                    a, b, c = P[0], P[i], P[i + 1]
+                    if np.linalg.norm(np.cross(b - a, c - a)) > 1e-10: new.append((mv(a), mv(b), mv(c)))
+        M.t[m] = lst[:n0] + new
+
 def build_cab(M, lights):
-    ring = lambda W, xfn: [A(xfn(z), -w, z) for w, z in zip(W, RZ)] + [A(xfn(z), w, z) for w, z in reversed(list(zip(W, RZ))[:-1])]
-    P0, P1, P2 = ring(R0W, xf), ring(R1W, X1), ring(R2W, lambda z: NOSE)
+    since = {m: len(l) for m, l in M.t.items()}
+    # ring heights: every height where the face or the side wall has an edge, so the pieces meet without gaps
+    ZR = sorted(set(RZ + [z for z, _ in XFZ] + [z for z, _ in BLK] + [WS[0], WS[1], 1.05, 1.30, 1.45, 1.83]))
+    ZR = [z for z in ZR if RZ[0] - 1e-9 <= z <= RZ[-1] + 1e-9]
+    W0 = [float(np.interp(z, RZ, R0W)) for z in ZR]; W2 = [float(np.interp(z, RZ, R2W)) for z in ZR]
+    def ring(t):
+        c, sn = 1 - np.cos(t * np.pi / 2), np.sin(t * np.pi / 2)
+        pts = [(xf(z) + (NOSE - xf(z)) * c, w0 + (w2 - w0) * sn, z) for w0, w2, z in zip(W0, W2, ZR)]
+        return [A(x, -w, z) for x, w, z in pts] + [A(x, w, z) for x, w, z in reversed(pts[:-1])]
+    R = [ring(t) for t in WRAP]
+    # last ring meets the painted side band, which stands 5 mm off the wall: step out there so no gap shows
+    R[-1] = [A(p[0], p[1] + np.sign(p[1]) * 0.005, p[2]) if 1.45 - 1e-6 <= p[2] <= 1.83 + 1e-6 else p for p in R[-1]]
+    P0, P2 = R[0], R[-1]
     n = len(P0)
     for i in range(n - 1):
         j = i + 1
         zmin, zmax = min(P0[i][2], P0[j][2]), max(P0[i][2], P0[j][2])
-        if zmin >= 1.85 - 1e-6: m = "cabwhite"
-        elif zmin >= 1.44 - 1e-6 and zmax <= 1.85 + 1e-6: m = "blue"
+        if zmin >= 1.83 - 1e-6: m = "cabwhite"
+        elif zmin >= 1.45 - 1e-6 and zmax <= 1.83 + 1e-6: m = "blue"
         elif zmin >= 1.17 - 1e-6: m = "lowface"
         else: m = "lowface2"
-        for Pa, Pb in ((P0, P1), (P1, P2)):
+        for Pa, Pb in zip(R, R[1:]):
             M.quad(m, Pa[i], Pa[j], Pb[j], Pb[i])
     # bottom of the cab end, closed off
     M.quad("lowface2", P0[0], P2[0], P2[-1], P0[-1])
@@ -226,7 +277,7 @@ def build_cab(M, lights):
     M.quad("black", f(-hb(1.85), 1.85), f(hb(1.85), 1.85), f(hb(1.85), 1.85, D), f(-hb(1.85), 1.85, D))
     # blue corners of the white band: the side band turns onto the face as a triangle
     for sg in (-1, 1):
-        tri = [(sg * 1.456, 1.44), (sg * 0.92, 1.44), (sg * 1.33, 1.85), (sg * 1.456, 1.85)]
+        tri = [(sg * (hw(1.44) + 0.001), 1.44), (sg * 0.92, 1.44), (sg * 1.33, 1.85), (sg * (hw(1.85) + 0.001), 1.85)]
         if sg < 0: tri = tri[::-1]
         M.holes("blue", tri, [], lambda u, v: f(u, v, -0.004))
     fr = lambda u, v: f(-u, v, D - 0.005)        # just in front of the black panel; u = viewer's right
@@ -247,6 +298,7 @@ def build_cab(M, lights):
     M.fan("cabwhite", [fr(u, v) for u, v in ((1.08, 1.935), (1.108, 1.935), (1.17, 1.87), (1.142, 1.87))][::-1])
     for (u0, v0), (u1, v1) in (((-0.98, 2.40), (-0.22, 2.56)), ((0.12, 2.40), (0.88, 2.56))):   # wipers, parked
         M.bar("dark", f(-u0, v0, D - 0.015), f(-u1, v1, D - 0.015), 0.03, 0.015)
+    bend_face(M, since)
     # under the face: dark underframe end, black boxes either side, coupler housing, white skirt
     for sg in (-1, 1):
         M.box("black", 0.10, 0.45, sg * 0.76, sg * 1.32, 0.64, 0.95)
@@ -428,12 +480,27 @@ FORMATION = [   # file, builder, flip, length, gap
     ("car15_kuha_e531_1000", lambda: build_cab_car("tail", True, False), True, CAB_LEN, 0.0),
 ]
 
+# grey base train (as for the E231-500, E233-3000 and E235 base models): the Joban blue becomes dark grey and its
+# material is renamed "livery_stripe"; everything else keeps its colour
+MONO_DARK = (48, 48, 48)
+def mono_rename(path):
+    import struct
+    b = open(path, "rb").read(); n = struct.unpack("<I", b[12:16])[0]
+    j = json.loads(b[20:20 + n]); rest = b[20 + n:]
+    for m in j["materials"]:
+        if m["name"] == "blue": m["name"] = "livery_stripe"
+    js = json.dumps(j, separators=(",", ":")).encode(); js += b" " * (-len(js) % 4)
+    open(path, "wb").write(struct.pack("<4sII", b"glTF", 2, 12 + 8 + len(js) + len(rest)) + struct.pack("<I4s", len(js), b"JSON") + js + rest)
+
 if __name__ == "__main__":
     OUT = sys.argv[1]
+    MONO = len(sys.argv) > 2 and sys.argv[2] == "mono"   # "mono": plain base train with a grey stripe guide
+    if MONO: MAT["blue"] = dict(c=MONO_DARK, metal=0.0, rough=0.42)
     man, total = [], 0
     for name, fn, flip, length, gap in FORMATION:
         M, _ = fn()
-        nt = write_glb(M, f"{OUT}/{name}.glb", name)
+        nt = write_glb(M, f"{OUT}/{name}.glb", name, generator="JP Trains low poly builder (E531" + (" base, grey stripe guide)" if MONO else ")"))
+        if MONO: mono_rename(f"{OUT}/{name}.glb")
         total += nt
         man.append(dict(file=name, flip=flip, gap=gap, length=length)); print(name, nt, "tris,", len(M.parts), "door leaves")
     json.dump(man, open(f"{OUT}/formation.json", "w"), indent=1)
