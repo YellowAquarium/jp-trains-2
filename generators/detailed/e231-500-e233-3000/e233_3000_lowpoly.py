@@ -24,10 +24,11 @@ STRIPES = [(1.44, 1.68, "sgreen"), (1.68, 1.78, "orange")]
 BANDS = STRIPES + [(3.07, 3.24, "sgreen")]
 TOP = [(3.07, 3.24, "sgreen")]
 
-def door233(M, s, d, half=0.65, single=False):
+def door233(M, s, d, half=0.65, single=False, opens=True, slide=-1):
     x0, x1 = d - half, d + half
     wins = [(x0 + 0.11, x1 - 0.11)] if single else [(d - 0.52, d - 0.14), (d + 0.14, d + 0.52)]
-    door(M, s, d, half=half, single=single, leaf_win=(2.02, 2.90), leaf_bands=STRIPES, top_bands=TOP, wins=wins)
+    door(M, s, d, half=half, single=single, leaf_win=(2.02, 2.90), leaf_bands=STRIPES, top_bands=TOP, wins=wins,
+         opens=opens, slide=slide)
 
 def side_extras(M, s, XN):
     y = s * (FLAT + 0.008)
@@ -190,7 +191,7 @@ def build_cab_car(lights, semi, toilet):
     wins = {(NOSE, 1.42): [(0.60, 1.31, None, 2.47, 2.98)], (2.15, 3.12): [], (4.52, 6.82): [(5.24, 6.00, None)],
             (8.17, 11.82): [(8.96, 11.04, None)], (13.22, 16.85): [(14.00, 16.08, None)], (18.25, END1): [(19.04, 19.75, None)]}
     for s in (-1, 1):
-        door233(M, s, 1.78, half=0.315, single=True)
+        door233(M, s, 1.78, half=0.315, single=True, opens=False)   # crew door
         for d in doors: door233(M, s, d)
         for (a, b), w in sorted(wins.items()): panel(M, s, a, b, w, WIN, bands=BANDS)
         side_extras(M, s, NOSE)
@@ -243,7 +244,7 @@ def build_green(mirror=False, toilet=False):
                 M.ring_wall("reveal", [f(u, v) for u, v in h], [A(u, s * LIN, v) for u, v in h]); M.fan("glass", [A(u, s * (FLAT - 0.03), v) for u, v in h])
             for z0, z1, m in BANDS: side_strip(M, m, s, a, b, z0, z1, off=0.005)
         for d in (dA, dB):
-            door233(M, s, d, half=0.48, single=True)
+            door233(M, s, d, half=0.48, single=True, slide=1 if d < 10 else -1)   # leaf slides towards the middle of the car, clear of the windows
             M.quad("stain", A(d - 0.53, y, 3.10), A(d + 0.53, y, 3.10), A(d + 0.53, y, 3.40), A(d - 0.53, y, 3.40))
         a, b = dA + 0.53, dB - 0.53
         hl = [rrect(w0, w1, 1.13, 1.95, WIN_R) for w0, w1 in lower] + [rrect(w0, w1, 2.76, 3.28, WIN_R) for w0, w1 in upper]

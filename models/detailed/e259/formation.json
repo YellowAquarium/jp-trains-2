@@ -1,0 +1,154 @@
+[
+ {
+  "file": "car12_kuro_e259",
+  "flip": false,
+  "gap": 0.0,
+  "length": 21.25,
+  "doors": [
+   "door_L1",
+   "door_R1"
+  ],
+  "desc": "KuRo E259 (Tsc), Green car, cab leading, headlamps on"
+ },
+ {
+  "file": "car11_moha_e259_500",
+  "flip": false,
+  "gap": 0.0,
+  "length": 20.5,
+  "doors": [
+   "door_L1",
+   "door_R1",
+   "door_L2",
+   "door_R2"
+  ],
+  "desc": "MoHa E259-500 (M), two pantographs, one a spare"
+ },
+ {
+  "file": "car10_moha_e258_500",
+  "flip": false,
+  "gap": 0.0,
+  "length": 20.5,
+  "doors": [
+   "door_L1",
+   "door_R1",
+   "door_L2",
+   "door_R2"
+  ],
+  "desc": "MoHa E258-500 (M')"
+ },
+ {
+  "file": "car09_moha_e259",
+  "flip": false,
+  "gap": 0.0,
+  "length": 20.5,
+  "doors": [
+   "door_L1",
+   "door_R1",
+   "door_L2",
+   "door_R2"
+  ],
+  "desc": "MoHa E259 (M), one pantograph"
+ },
+ {
+  "file": "car08_moha_e258",
+  "flip": false,
+  "gap": 0.0,
+  "length": 20.5,
+  "doors": [
+   "door_L1",
+   "door_R1",
+   "door_L2",
+   "door_R2"
+  ],
+  "desc": "MoHa E258 (M')"
+ },
+ {
+  "file": "car07_kuha_e258",
+  "flip": true,
+  "gap": 0.0,
+  "length": 21.25,
+  "doors": [
+   "door_L1",
+   "door_R1",
+   "door_L2",
+   "door_R2"
+  ],
+  "desc": "KuHa E258 (Tc'), cab coupled to car 6, turned round, lamps off"
+ },
+ {
+  "file": "car06_kuro_e259",
+  "flip": false,
+  "gap": 0.5,
+  "length": 21.25,
+  "doors": [
+   "door_L1",
+   "door_R1"
+  ],
+  "desc": "KuRo E259 (Tsc), Green car, cab coupled to car 7, lamps off"
+ },
+ {
+  "file": "car05_moha_e259_500",
+  "flip": false,
+  "gap": 0.0,
+  "length": 20.5,
+  "doors": [
+   "door_L1",
+   "door_R1",
+   "door_L2",
+   "door_R2"
+  ],
+  "desc": "MoHa E259-500 (M), two pantographs, one a spare"
+ },
+ {
+  "file": "car04_moha_e258_500",
+  "flip": false,
+  "gap": 0.0,
+  "length": 20.5,
+  "doors": [
+   "door_L1",
+   "door_R1",
+   "door_L2",
+   "door_R2"
+  ],
+  "desc": "MoHa E258-500 (M')"
+ },
+ {
+  "file": "car03_moha_e259",
+  "flip": false,
+  "gap": 0.0,
+  "length": 20.5,
+  "doors": [
+   "door_L1",
+   "door_R1",
+   "door_L2",
+   "door_R2"
+  ],
+  "desc": "MoHa E259 (M), one pantograph"
+ },
+ {
+  "file": "car02_moha_e258",
+  "flip": false,
+  "gap": 0.0,
+  "length": 20.5,
+  "doors": [
+   "door_L1",
+   "door_R1",
+   "door_L2",
+   "door_R2"
+  ],
+  "desc": "MoHa E258 (M')"
+ },
+ {
+  "file": "car01_kuha_e258",
+  "flip": true,
+  "gap": 0.0,
+  "length": 21.25,
+  "doors": [
+   "door_L1",
+   "door_R1",
+   "door_L2",
+   "door_R2"
+  ],
+  "desc": "KuHa E258 (Tc'), cab at the rear, turned round, tail lamps on"
+ }
+]

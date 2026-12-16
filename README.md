@@ -1,27 +1,33 @@
 # jp-trains-2
 Japanese Trains 2
 
-3D models for every train in the Japanese Trains mod for Subway Builder (version 5.7.3, 284 trains). Seven trains have detailed low poly sets; the other trains have plain placeholder models at true size, with their wheels on the right track gauge.
+3D models for every train in the Japanese Trains mod for Subway Builder (version 5.7.3, 284 trains). Eleven trains have detailed low poly sets; the other trains have plain placeholder models at true size, with their wheels on the right track gauge.
+
+![All eleven detailed sets in the depot, nearest first: N700S, then the JR suburban and limited express sets, then the JR urban sets, then the Odakyu 4000](showcase/showcase_main.png)
 
 ## Contents
 
 | Folder | What it holds |
 |---|---|
-| `models/detailed/` | The detailed low poly sets: E231-500, E233-3000, E235-0, E235-1000, Odakyu 4000, JNR 381 and N700S. Each folder has the car .glb files, `formation.json` and the set's own README. |
+| `models/detailed/` | The detailed low poly sets: E231-0, E231-500, E233-1000, E233-3000, E235-0, E235-1000, E259, E531, Odakyu 4000, JNR 381 and N700S. Each folder has the car .glb files, `formation.json` and the set's own README. |
 | `models/placeholders/<city>/<train id>/` | One placeholder per train: `<train id>.glb` and `formation.json`. The city folders match the mod's `src/data/trains/cities/` files. |
 | `models/trains.csv` | Every train in the mod: which model it uses, its track gauge and where the gauge came from, car length, width and height, car counts and the wheel layout used. |
 | `generators/detailed/` | The Python generators for the detailed sets (with the shared `lowpoly_kit.py`). |
 | `generators/placeholders/` | `placeholder_builder.py`, which builds every placeholder from the mod's train data, and `quickview.py`, a small side and front view renderer used for checking. |
-| `showcase/` | Renders of all seven detailed sets lined up in a depot, and the renderer that made them. |
+| `showcase/` | Renders of all eleven detailed sets lined up in a depot, and the renderer that made them. |
 
 ### Detailed sets and the mod entries they stand for
 
 | Set | Mod entry | Gauge |
 |---|---|---|
+| E231-0 (Joban Line, 10 + 5 cars, livery in grey) | JRE E231 Suburban (`tyo-e231-commuter`) | 1,067 mm |
 | E231-500 (11 cars, stripe in grey) | JRE E231-500 6 Door (`tyo-e231-500-6-door`) | 1,067 mm |
+| E233-1000 (Keihin-Tohoku and Negishi lines, 10 cars, livery in grey) | JRE E233 Urban (`tyo-e233-urban`) | 1,067 mm |
 | E233-3000 (15 cars, stripes in grey) | JRE E233 Commuter (`tyo-e233-commuter`) | 1,067 mm |
 | E235-0 (Chuo-Sobu set B31, 10 cars, livery in grey) | JRE E235-0 (`tyo-e235-yamanote`) | 1,067 mm |
 | E235-1000 (Yokosuka Line, 11 + 4 cars, livery in grey) | JRE E235-1000 (`tyo-e235-1000`) | 1,067 mm |
+| E531 (Joban Line, 10 + 5 cars) | JRE E531 Commuter (`tyo-e531-commuter`) | 1,067 mm |
+| E259 (Narita Express, 6 + 6 cars) | JRE E259 Narita Express (`tyo-e259-narita-express`) | 1,067 mm |
 | Odakyu 4000 (10 cars) | ODQ 4000 EMU (`odq-4000-emu`) | 1,067 mm |
 | JNR 381 (Yakumo, 6 cars) | JNR 381 Limited Express (`jp-jnr-381-limited-express`) | 1,067 mm |
 | N700S (J set, 16 cars) | JP N700S Shinkansen (`jp-n700s-shinkansen`) | 1,435 mm |
@@ -30,6 +36,8 @@ The E231-500 set has the standard four door cars; it is mapped to the E231-500 e
 
 The E235-0 set is the 10-car Chuo-Sobu set B31; the mod's E235-0 entry allows up to 11 cars, as on the Yamanote Line.
 
+The E233-1000 set has the 10 cars of the Keihin-Tohoku Line; the mod's E233 Urban entry allows up to 12 cars. It is mapped to that entry because the mod has no separate Keihin-Tohoku E233.
+
 ## Conventions
 
 Same as the detailed sets:
@@ -37,6 +45,7 @@ Same as the detailed sets:
 - Units are metres. Each car runs along +X from x = 0 (front coupler face) to x = car length, centred across Y, with Y up in the .glb.
 - The rail top (or running surface) is at height 0.
 - `formation.json` lists the cars front to rear as `file`, `flip` (car turned round), `gap` (extra space in front of the car) and `length`.
+- Every passenger door leaf is its own node (`door_L1a`, `door_R2` and so on), with `extras.door` giving its side and `openOffset`. Every car has six clips: `doors_open_left`, `doors_open_right`, `doors_open_both` and the matching `doors_close_*`. Crew doors stay shut. Each set's README explains the details.
 
 ## Placeholders
 
@@ -94,33 +103,38 @@ The 20 trains with no rail gauge (AGT, monorails, Sapporo subway and the two mag
 
 The models here are base models: liveries are coloured on afterwards, so a train with more than one livery carries no line colours.
 
-- E231-500 and E233-3000: the stripes are flat greys, only to show where a livery's stripe goes. On the E231-500 the green stripe is dark grey (`livery_stripe`). On the E233-3000 the Shonan green is dark grey (`livery_stripe`) and the Shonan orange is mid grey (`livery_stripe_2`). Nothing else on these cars changed.
+- E231-500, E231-0, E233-3000 and E233-1000: the stripes are flat greys, only to show where a livery's stripe goes. On the E231-500 the green stripe is dark grey (`livery_stripe`). On the E231-0 the Joban teal is dark grey (`livery_stripe`) and the yellow-green line is mid grey (`livery_stripe_2`). On the E233-3000 the Shonan green is dark grey (`livery_stripe`) and the Shonan orange is mid grey (`livery_stripe_2`). On the E233-1000 the sky blue is dark grey (`livery_stripe`). Nothing else on these cars changed.
 - E235-0 and E235-1000: the livery colours are flat greys with the same material names. On the E235-0 the canary yellow (face frame, dots, door leaves and the band above each door) is dark grey (`livery_stripe`). On the E235-1000 the Yokosuka blue is dark grey (`livery_stripe`) and the cream is mid grey (`livery_stripe_2`). Their generator builds these base models directly (`python e235_lowpoly.py 0|1000 <out dir> mono`); without `mono` it builds the full colour sets.
 - JNR 381 (Yakumo) and N700S: no distinct liveries to strip, so they keep their colours.
 - Odakyu 4000: as far as I know it runs in one livery only (the blue band), so it keeps its colours.
+- E531 and E259: as far as I know each runs in one livery in regular service (Joban blue on the E531, the current black nosed N'EX livery on the E259), so they keep their colours.
 - Placeholders: plain white, so nothing to strip.
 
-The preview renders and the full colour models stay outside this repo. `generators/detailed/base_livery.py` turns the full colour E231-500 and E233-3000 cars from the generators into these base models.
+The preview renders and the full colour models stay outside this repo. `generators/detailed/base_livery.py` turns the full colour E231-500, E231-0, E233-3000 and E233-1000 cars from the generators into these base models; the name of each set's folder picks its greys.
 
 ## Changes to the detailed sets
 
 - N700S: the wheels had their inside faces on the gauge line (1,435 mm apart), so the flanges would have run on top of the rails. They now sit at 1,360 mm back to back, 125 mm wide, and the set was rebuilt. Nothing else changed.
 - E235-0 and E235-1000 (added later) are on 1,067 mm gauge the same way: 1,000 mm back to back, 120 mm wide treads.
 - E231-500, E233-3000, Odakyu 4000 and JNR 381 were already on 1,067 mm gauge (1,000 mm back to back, within 5 mm a side of the standard 990 mm), so they are unchanged.
+- E231-0, E233-1000, E531 and E259 (added later) are on 1,067 mm gauge the same way: 1,000 mm back to back.
+- Doors (15 December): every set now has opening passenger doors. Shut, the cars look as they did before.
+- E231-500: each car now has its own file (`car01_kuha_e231_500.glb` to `car11_kuha_e230_500.glb`). The five shared car type files are gone and `formation.json` points at the new names.
 
 ## Building
 
 Needs Python 3 with numpy (and mapbox_earcut for the detailed sets).
 
 ```
-python generators/placeholders/placeholder_builder.py <japanese-trains repo> <out dir> tyo-e231-500-6-door,tyo-e233-commuter,odq-4000-emu,jp-jnr-381-limited-express,jp-n700s-shinkansen,tyo-e235-yamanote,tyo-e235-1000
-python generators/detailed/base_livery.py models/detailed/e231-500 models/detailed/e233-3000
+python generators/placeholders/placeholder_builder.py <japanese-trains repo> <out dir> tyo-e231-500-6-door,tyo-e233-commuter,odq-4000-emu,jp-jnr-381-limited-express,jp-n700s-shinkansen,tyo-e235-yamanote,tyo-e235-1000,tyo-e231-commuter,tyo-e233-urban,tyo-e531-commuter,tyo-e259-narita-express
+python generators/detailed/base_livery.py models/detailed/e231-500 models/detailed/e231-0 models/detailed/e233-3000 models/detailed/e233-1000
 ```
 
-The last argument lists the trains that have detailed sets, so they get no placeholder. The builder also writes `trains.csv`.
+The last argument lists the trains that have detailed sets, so they get no placeholder. The builder also writes `trains.csv`. `base_livery.py` changes the cars in place, so run it on freshly built full colour cars, not on the base models already here.
 
 ## Sources
 
 - Train data: Japanese Trains 5.7.3, https://github.com/kaicardenas0618/japanese-trains (`src/data/trains/cities/*.json`)
 - Monorail beam sizes: Hitachi Monorail, English Wikipedia, https://en.wikipedia.org/wiki/Hitachi_Monorail
 - Track gauges of the standalone lines, the heights and the rubber tyre spacings are from general knowledge and are not checked against a source.
+- Each detailed set's own sources are listed in its README in `models/detailed/`.

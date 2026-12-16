@@ -24,9 +24,17 @@ def load_glb(path):
         dt = {5123: np.uint16, 5125: np.uint32}[a["componentType"]]
         return np.frombuffer(binb, dt, a["count"], off)
     out = []
-    for m in js["meshes"]:
+    def _walk(i, off):
+        nd = js["nodes"][i]
+        off = off + np.array(nd.get("translation", [0.0, 0.0, 0.0]), np.float64)
+        if "mesh" in nd: yield nd["mesh"], off
+        for c in nd.get("children", []): yield from _walk(c, off)
+    roots = js["scenes"][js.get("scene", 0)]["nodes"] if js.get("scenes") else range(len(js["nodes"]))
+    # door leaves are child nodes placed by their translation (closed position)
+    for mi, off in [x for r in roots for x in _walk(r, np.zeros(3))]:
+        m = js["meshes"][mi]
         for p in m["primitives"]:
-            P = acc(p["attributes"]["POSITION"]); N = acc(p["attributes"]["NORMAL"])
+            P = acc(p["attributes"]["POSITION"]) + off.astype(np.float32); N = acc(p["attributes"]["NORMAL"])
             if "indices" in p:
                 idx = acc(p["indices"]); P = P[idx]; N = N[idx]
             mat = js["materials"][p["material"]]

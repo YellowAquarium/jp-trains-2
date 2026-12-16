@@ -5,7 +5,7 @@ from PIL import Image
 sys.path.insert(0, os.path.dirname(__file__))
 import raster as R
 
-MODELS = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "models", "detailed")
+MODELS = os.environ.get("JPT_MODELS", os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "models", "detailed"))
 
 # ---------------------------------------------------------------- loading
 def load_glb(path):
@@ -22,9 +22,17 @@ def load_glb(path):
         dt = {5123: np.uint16, 5125: np.uint32}[a["componentType"]]
         return np.frombuffer(binb, dt, a["count"], off)
     out = []
-    for m in js["meshes"]:
+    def _walk(i, off):
+        nd = js["nodes"][i]
+        off = off + np.array(nd.get("translation", [0.0, 0.0, 0.0]), np.float64)
+        if "mesh" in nd: yield nd["mesh"], off
+        for c in nd.get("children", []): yield from _walk(c, off)
+    roots = js["scenes"][js.get("scene", 0)]["nodes"] if js.get("scenes") else range(len(js["nodes"]))
+    # door leaves are child nodes placed by their translation (closed position)
+    for mi, off in [x for r in roots for x in _walk(r, np.zeros(3))]:
+        m = js["meshes"][mi]
         for p in m["primitives"]:
-            P = acc(p["attributes"]["POSITION"])
+            P = acc(p["attributes"]["POSITION"]) + off
             if "indices" in p:
                 P = P[acc(p["indices"])]
             mat = js["materials"][p["material"]]
@@ -199,8 +207,8 @@ def depot(track_gauges, portal_xs, numbers):
                 bx = px - 0.32
                 mast.append(strut((bx + 0.02, 7.85, zc), (bx + 0.02, 8.1, zc), 0.05))
                 num = str(numbers[1] + k)
-                P.append(part(box(bx - 0.04, bx, 8.1, 8.72, zc - 0.29, zc + 0.29), lin((38, 40, 42))))
-                dig = [digit_tris(ch, bx - 0.04, 8.41, zc + (-0.11 if j == 0 else 0.11)) for j, ch in enumerate(num)]
+                P.append(part(box(bx - 0.04, bx, 8.1, 8.72, zc - 0.34, zc + 0.34), lin((38, 40, 42))))
+                dig = [digit_tris(ch, bx - 0.04, 8.41, zc + (-0.13 if j == 0 else 0.13), w=0.16) for j, ch in enumerate(num)]
                 P.append(part(np.concatenate(dig), lin((235, 235, 232))))
     P.append(part(np.concatenate(mast), steel, metal=0.3))
     # wires along each track, messenger with droppers

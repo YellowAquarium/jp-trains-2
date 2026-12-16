@@ -8,6 +8,7 @@ Units are metres. Built Z-up with the car along +X from x=0 (coupler face) to x=
 """
 import json, struct
 from collections import defaultdict
+from contextlib import contextmanager
 import numpy as np
 import mapbox_earcut as earcut
 
@@ -50,9 +51,18 @@ MAT = {
 def A(*p): return np.array(p, float)
 
 class Mesh:
-    """Triangle soup grouped by material."""
-    def __init__(self): self.t = defaultdict(list)
-    def tri(self, m, a, b, c): self.t[m].append((np.asarray(a, float), np.asarray(b, float), np.asarray(c, float)))
+    """Triangle soup grouped by material. Moving parts (door leaves) are kept apart in self.parts, each with its own
+    triangles and an info dict (ref: pivot point, moves: [(u, displacement)] keyframes, u from 0 closed to 1 open)."""
+    def __init__(self):
+        self.t = defaultdict(list); self.parts = {}; self._cur = self.t
+    @contextmanager
+    def part(self, key, **info):
+        """Everything drawn inside the with block goes to the moving part key instead of the fixed body."""
+        if key not in self.parts: self.parts[key] = dict(t=defaultdict(list), info=info)
+        prev = self._cur; self._cur = self.parts[key]["t"]
+        try: yield
+        finally: self._cur = prev
+    def tri(self, m, a, b, c): self._cur[m].append((np.asarray(a, float), np.asarray(b, float), np.asarray(c, float)))
     def quad(self, m, a, b, c, d): self.tri(m, a, b, c); self.tri(m, a, c, d)
     def fan(self, m, P):
         for i in range(1, len(P) - 1): self.tri(m, P[0], P[i], P[i + 1])
@@ -99,9 +109,16 @@ class Mesh:
         self.holes(m, pts, [], f0); self.holes(m, pts, [], f1)
         self.ring_wall(m, [f0(*p) for p in pts], [f1(*p) for p in pts])
     def mapped(self, fn):
-        """Apply fn(point) to every vertex (used for the cab taper and for mirroring a car)."""
+        """Apply fn(point) to every vertex (used for the cab taper and for mirroring a car). Moving parts follow,
+        with their pivot and open movements turned the same way."""
         for m, L in self.t.items():
             self.t[m] = [tuple(fn(p) for p in tr) for tr in L]
+        for P in self.parts.values():
+            for m, L in P["t"].items():
+                P["t"][m] = [tuple(fn(p) for p in tr) for tr in L]
+            I = P["info"]; r0 = np.asarray(I["ref"], float); r1 = fn(r0)
+            I["moves"] = [(u, fn(r0 + np.asarray(v, float)) - r1) for u, v in I["moves"]]
+            I["ref"] = r1
 
 def rect(x0, x1, z0, z1): return [(x0, z0), (x1, z0), (x1, z1), (x0, z1)]
 
@@ -186,8 +203,11 @@ def panel(M, s, a, b, windows, win_z, mat="stain", bands=()):
     for z0, z1, m in bands:
         side_strip(M, m, s, a, b, z0, z1, off=0.005)
 
-def door(M, s, d, half=0.65, jamb=0.05, single=False, leaf_win=(1.88, 2.87), leaf_bands=(), top_bands=(), z1=2.95, wins=None):
-    """Recessed sliding door (single or double leaf) with square windows you can see through."""
+def door(M, s, d, half=0.65, jamb=0.05, single=False, leaf_win=(1.88, 2.87), leaf_bands=(), top_bands=(), z1=2.95, wins=None,
+         opens=True, slide=-1):
+    """Recessed sliding door (single or double leaf) with square windows you can see through.
+    opens: passenger door whose leaves are separate parts that slide open (False for crew doors, which stay shut).
+    slide: direction a single leaf slides along x when it opens (double leaves part from the middle)."""
     x0, x1 = d - half, d + half
     z0 = 1.08
     for ja, jb in ((x0 - jamb, x0), (x1, x1 + jamb)):
@@ -196,27 +216,37 @@ def door(M, s, d, half=0.65, jamb=0.05, single=False, leaf_win=(1.88, 2.87), lea
         for bz0, bz1, m in leaf_bands: side_strip(M, m, s, ja, jb, bz0, bz1, off=0.005)
     M.quad("stain", A(x0, s * FLAT, z1), A(x1, s * FLAT, z1), A(x1, s * FLAT, 3.10), A(x0, s * FLAT, 3.10))
     side_strip(M, "stain", s, x0, x1, 1.05, z0)
-    side_strip(M, "leaf", s, x0, x1, z0, 1.55, inset=DI)
     yl = s * (FLAT - DI)
     if wins is None:
         wins = [(x0 + 0.11, x1 - 0.11)] if single else [(x0 + 0.13, d - 0.11), (d + 0.11, x1 - 0.13)]
-    holes = [rrect(a, b, leaf_win[0], leaf_win[1], DOOR_R) for a, b in wins]
-    M.holes("leaf", [(x0, 1.55), (x1, 1.55), (x1, z1), (x0, z1)], holes, lambda u, v: A(u, yl, v))
-    for h in holes:
-        M.fan("glass", [A(u, yl - s * 0.01, v) for u, v in h])
+    # leaves: one, or two meeting at d
+    spans = [(x0, x1, slide)] if single else [(x0, d, -1), (d, x1, 1)]
+    for la, lb, dirn in spans:
+        ctx = leaf(M, s, la, lb, dirn, group=("door", s, round(d, 3)), y=FLAT - DI) if opens else _nullpart()
+        with ctx:
+            side_strip(M, "leaf", s, la, lb, z0, 1.55, inset=DI)
+            holes = [rrect(a, b, leaf_win[0], leaf_win[1], DOOR_R) for a, b in wins if a >= la - 1e-6 and b <= lb + 1e-6]
+            M.holes("leaf", [(la, 1.55), (lb, 1.55), (lb, z1), (la, z1)], holes, lambda u, v: A(u, yl, v))
+            for h in holes:
+                M.fan("glass", [A(u, yl - s * 0.01, v) for u, v in h])
+            if not single:
+                e0, e1 = (d - 0.01, d) if lb <= d + 1e-9 else (d, d + 0.01)
+                side_strip(M, "black", s, e0, e1, z0, z1, inset=DI - 0.004)
+            for bz0, bz1, m in leaf_bands:
+                side_strip(M, m, s, la, lb, bz0, bz1, inset=DI - 0.003)
     zs = [z0] + [z for z in HZ if z0 < z < z1] + [z1]
     for xe in (x0, x1):
         for a, b in zip(zs, zs[1:]):
             M.quad("reveal", A(xe, s * oy(a), a), A(xe, s * oy(b), b), A(xe, s * (oy(b) - DI), b), A(xe, s * (oy(a) - DI), a))
     for z in (z0, z1):
         M.quad("reveal", A(x0, s * oy(z), z), A(x1, s * oy(z), z), A(x1, s * (oy(z) - DI), z), A(x0, s * (oy(z) - DI), z))
-    if not single:
-        side_strip(M, "black", s, d - 0.01, d + 0.01, z0, z1, inset=DI - 0.004)
-    for bz0, bz1, m in leaf_bands:
-        side_strip(M, m, s, x0, x1, bz0, bz1, inset=DI - 0.003)
     for bz0, bz1, m in top_bands:
         y = s * (FLAT + 0.005)
         M.quad(m, A(x0 - jamb, y, bz0), A(x1 + jamb, y, bz0), A(x1 + jamb, y, bz1), A(x0 - jamb, y, bz1))
+
+@contextmanager
+def _nullpart():
+    yield
 
 def end_wall(M, xe, sgn, prof=PROF, mat="stain"):
     """Car end with a gangway door (glazed)."""
@@ -338,31 +368,63 @@ def panto(M, px, raised=True):
         M.bar("panto", (px + 0.95, 0.0, 3.99), (px - 0.75, 0.0, 4.03), 0.05, 0.05)
         M.box("dark", px - 0.95, px - 0.59, -0.70, 0.70, 4.03, 4.08)
 
+# ---- passenger doors that open ----
+# Each passenger door leaf is its own node in the .glb, with its pivot at the middle of the leaf, and every car carries
+# animation clips that slide the leaves open and shut (see write_glb). Crew and cab doors stay part of the body.
+DOOR_OPEN_S = 2.0      # length of the doors_open_* clips, seconds
+DOOR_CLOSE_S = 2.5     # length of the doors_close_* clips, seconds
+
+def leaf(M, s, xa, xb, dirn, group, y, travel=None, plug=0.0, zc=2.0):
+    """with leaf(...): draws one sliding door leaf from x = xa to xb on side s (+1 or -1 across the car). When the door
+    opens the leaf slides dirn (+1 or -1 along the car) by travel (its own width unless given), into the wall pocket.
+    plug: inward step taken before the slide (plug doors). group: any key shared by the leaves of one doorway.
+    y: distance of the leaf from the centre line (for the pivot)."""
+    travel = (xb - xa) if travel is None else travel
+    if plug:
+        moves = [(0.0, A(0, 0, 0)), (0.25, A(0, -s * plug, 0)), (1.0, A(dirn * travel, -s * plug, 0))]
+    else:
+        moves = [(0.0, A(0, 0, 0)), (1.0, A(dirn * travel, 0, 0))]
+    return M.part(f"leaf{len(M.parts)}", kind="door", group=group, ref=A((xa + xb) / 2, s * y, zc), moves=moves)
+
+def _ease(u): return u * u * (3 - 2 * u)
+
+def door_track(moves, seconds, reverse=False, steps=8):
+    """Key times and displacements for one leaf, eased within each stage of its movement."""
+    T, V = [], []
+    for (u0, v0), (u1, v1) in zip(moves, moves[1:]):
+        for k in range(0 if not T else 1, steps + 1):
+            f = k / steps; u = u0 + (u1 - u0) * f
+            T.append(u); V.append(v0 + (v1 - v0) * _ease(f))
+    T = np.array(T); V = np.array(V)
+    if reverse: T = 1 - T[::-1]; V = V[::-1]
+    return T * seconds, V
+
 # ---- glTF writer ----
 def lin(c):
     c = np.array(c, float) / 255
     return np.where(c <= 0.04045, c / 12.92, ((c + 0.055) / 1.055) ** 2.4).tolist()
 
+def _gl(p): return [float(p[0]), float(p[2]), float(-p[1])]          # build space (Z up) to glTF (Y up)
+
 def write_glb(M, path, name, generator="JP Trains low poly builder"):
-    """Writes one mesh with one primitive per material. Flat shading (face normals). Returns the triangle count."""
-    bin_ = bytearray(); views, accs, prims, mats = [], [], [], []
-    used_ext = set(); ntri = 0
-    for m, L in sorted(M.t.items()):
-        if not L: continue
-        P = np.array([[[p[0], p[2], -p[1]] for p in tr] for tr in L], np.float32)
-        n = np.cross(P[:, 1] - P[:, 0], P[:, 2] - P[:, 0]); ln = np.linalg.norm(n, axis=1)
-        keep = ln > 1e-10; P = P[keep]; n = (n[keep] / ln[keep, None]).astype(np.float32)
-        if not len(P): continue
-        ntri += len(P)
-        pos = P.reshape(-1, 3); nor = np.repeat(n[:, None, :], 3, axis=1).reshape(-1, 3)
-        for arr, typ in ((pos, "POSITION"), (nor, "NORMAL")):
-            off = len(bin_); b = arr.astype(np.float32).tobytes(); bin_ += b
-            while len(bin_) % 4: bin_ += b"\0"
-            views.append(dict(buffer=0, byteOffset=off, byteLength=len(b), target=34962))
-            acc = dict(bufferView=len(views) - 1, componentType=5126, count=len(arr), type="VEC3")
-            if typ == "POSITION": acc.update(min=arr.min(0).tolist(), max=arr.max(0).tolist())
-            accs.append(acc)
-        prims.append(dict(attributes=dict(POSITION=len(accs) - 2, NORMAL=len(accs) - 1), material=len(mats)))
+    """Writes the car: the fixed body as one mesh with one primitive per material (flat shading, face normals), and
+    each passenger door leaf as a child node with its own mesh, pivot at the middle of the leaf. Adds the door clips
+    doors_open_left/right/both and doors_close_left/right/both. Left and right are as seen looking towards the
+    x = 0 end of the car (the front of a car that is not turned round). Returns the triangle count."""
+    bin_ = bytearray(); views, accs, mats, matidx = [], [], [], {}
+    used_ext = set(); ntri = [0]
+    def add(arr, comp=5126, typ="VEC3", target=34962, minmax=False):
+        off = len(bin_); b = np.ascontiguousarray(arr, np.float32).tobytes(); bin_.extend(b)
+        while len(bin_) % 4: bin_.extend(b"\0")
+        v = dict(buffer=0, byteOffset=off, byteLength=len(b))
+        if target: v["target"] = target
+        views.append(v)
+        a = np.asarray(arr, np.float32).reshape(len(arr), -1)
+        acc = dict(bufferView=len(views) - 1, componentType=comp, count=len(a), type=typ)
+        if minmax: acc.update(min=a.min(0).tolist(), max=a.max(0).tolist())
+        accs.append(acc); return len(accs) - 1
+    def material(m):
+        if m in matidx: return matidx[m]
         d = MAT[m]; alpha = d.get("alpha", 1.0)
         mat = dict(name=m, doubleSided=True, pbrMetallicRoughness=dict(baseColorFactor=lin(d["c"]) + [alpha],
                    metallicFactor=d.get("metal", 0.0), roughnessFactor=d.get("rough", 0.6)))
@@ -372,10 +434,69 @@ def write_glb(M, path, name, generator="JP Trains low poly builder"):
                 mat["extensions"] = {"KHR_materials_emissive_strength": {"emissiveStrength": d["emissive"]}}
                 used_ext.add("KHR_materials_emissive_strength")
         if alpha < 1: mat["alphaMode"] = "BLEND"
-        mats.append(mat)
+        matidx[m] = len(mats); mats.append(mat); return matidx[m]
+    def mesh(T, origin=(0.0, 0.0, 0.0)):
+        o = np.array(_gl(origin), np.float32); prims = []
+        for m, L in sorted(T.items()):
+            if not L: continue
+            P = np.array([[[p[0], p[2], -p[1]] for p in tr] for tr in L], np.float32)
+            n = np.cross(P[:, 1] - P[:, 0], P[:, 2] - P[:, 0]); ln = np.linalg.norm(n, axis=1)
+            keep = ln > 1e-10; P = P[keep]; n = (n[keep] / ln[keep, None]).astype(np.float32)
+            if not len(P): continue
+            ntri[0] += len(P)
+            pos = (P - o).reshape(-1, 3); nor = np.repeat(n[:, None, :], 3, axis=1).reshape(-1, 3)
+            prims.append(dict(attributes=dict(POSITION=add(pos, minmax=True), NORMAL=add(nor)), material=material(m)))
+        return prims
+    meshes = [dict(name=name, primitives=mesh(M.t))]
+    nodes = [dict(name=name, mesh=0)]
+    # door leaves: side from the pivot, doors numbered from the x = 0 end, leaves a, b along x
+    doors = {}
+    for key, P in M.parts.items():
+        I = P["info"]
+        if I.get("kind") != "door": continue
+        side = "left" if I["ref"][1] < 0 else "right"
+        doors.setdefault((side, I["group"]), []).append(P)
+    tracks = {"left": [], "right": []}; summary = {"left": [], "right": []}
+    for side in ("left", "right"):
+        groups = sorted([v for (sd, _), v in doors.items() if sd == side], key=lambda L: np.mean([p["info"]["ref"][0] for p in L]))
+        for k, L in enumerate(groups, 1):
+            L = sorted(L, key=lambda p: p["info"]["ref"][0]); entry = dict(number=k, leaves=[])
+            for j, P in enumerate(L):
+                I = P["info"]
+                nm = f"door_{side[0].upper()}{k}" + ("abcd"[j] if len(L) > 1 else "")
+                prims = mesh(P["t"], I["ref"])
+                if not prims: continue
+                meshes.append(dict(name=nm, primitives=prims))
+                opened = I["moves"][-1][1]
+                nodes.append(dict(name=nm, mesh=len(meshes) - 1, translation=_gl(I["ref"]),
+                                  extras=dict(door=dict(side=side, number=k, leaf="abcd"[j] if len(L) > 1 else "",
+                                                        openOffset=[round(v, 4) for v in _gl(opened)]))))
+                tracks[side].append((len(nodes) - 1, I))
+                entry["leaves"].append(nm)
+            summary[side].append(entry)
+    if len(nodes) > 1: nodes[0]["children"] = list(range(1, len(nodes)))
+    anims = []
+    if tracks["left"] or tracks["right"]:
+        for verb, secs, rev in (("open", DOOR_OPEN_S, False), ("close", DOOR_CLOSE_S, True)):
+            for which in ("left", "right", "both"):
+                chans, samps, tcache = [], [], {}
+                for side in (("left", "right") if which == "both" else (which,)):
+                    for ni, I in tracks[side]:
+                        T, V = door_track(I["moves"], secs, rev)
+                        tk = tuple(np.round(T, 6))
+                        if tk not in tcache: tcache[tk] = add(T.reshape(-1, 1), typ="SCALAR", target=None, minmax=True)
+                        out = np.array([_gl(np.asarray(I["ref"]) + v) for v in V], np.float32)
+                        samps.append(dict(input=tcache[tk], output=add(out, target=None), interpolation="LINEAR"))
+                        chans.append(dict(sampler=len(samps) - 1, target=dict(node=ni, path="translation")))
+                if chans: anims.append(dict(name=f"doors_{verb}_{which}", channels=chans, samplers=samps))
+        nodes[0]["extras"] = dict(doors=dict(
+            left=summary["left"], right=summary["right"],
+            sides="left and right as seen looking towards the x = 0 end of the car (glTF +Z is left, -Z is right); swap them for a car with flip true in formation.json",
+            clips=[a["name"] for a in anims], openSeconds=DOOR_OPEN_S, closeSeconds=DOOR_CLOSE_S))
     gl = dict(asset=dict(version="2.0", generator=generator), scene=0, scenes=[dict(nodes=[0])],
-              nodes=[dict(name=name, mesh=0)], meshes=[dict(name=name, primitives=prims)], materials=mats,
+              nodes=nodes, meshes=meshes, materials=mats,
               accessors=accs, bufferViews=views, buffers=[dict(byteLength=len(bin_))])
+    if anims: gl["animations"] = anims
     if used_ext: gl["extensionsUsed"] = sorted(used_ext)
     js = json.dumps(gl, separators=(",", ":")).encode()
     while len(js) % 4: js += b" "
@@ -383,7 +504,7 @@ def write_glb(M, path, name, generator="JP Trains low poly builder"):
         f.write(struct.pack("<III", 0x46546C67, 2, 12 + 8 + len(js) + 8 + len(bin_)))
         f.write(struct.pack("<II", len(js), 0x4E4F534A)); f.write(js)
         f.write(struct.pack("<II", len(bin_), 0x004E4942)); f.write(bin_)
-    return ntri
+    return ntri[0]
 
 # ---- lofted solids (skirts, bumpers) ----
 def insert_z(poly, zs):

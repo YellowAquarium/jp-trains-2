@@ -12,6 +12,7 @@ of the nose like the E233 cab cars. Intermediate cars: x = 0 to 20.0 coupler to 
 usage: python odakyu_4000_lowpoly.py OUTDIR"""
 import sys, json
 import numpy as np
+import lowpoly_kit as K
 from lowpoly_kit import (MAT, Mesh, A, rect, rrect, WIN_R, DOOR_R, clipz, loft, pw, loop, insert_z, bogie, panto, write_glb)
 
 MAT.update({
@@ -73,8 +74,9 @@ def panel(M, s, a, b, windows=()):
             M.quad("reveal", A(xm - 0.025, y, WIN[0]), A(xm + 0.025, y, WIN[0]), A(xm + 0.025, y, WIN[1]), A(xm - 0.025, y, WIN[1]))
     band(M, s, a, b)
 
-def door(M, s, d, half=0.65, single=False, wins=None, leaf_win=DWIN, jamb=0.05):
-    """Recessed sliding door with see-through windows; the blue band runs across the leaves."""
+def door(M, s, d, half=0.65, single=False, wins=None, leaf_win=DWIN, jamb=0.05, opens=True, slide=-1):
+    """Recessed sliding door with see-through windows; the blue band runs across the leaves.
+    opens: passenger door whose leaves slide open (False for the crew door). slide: direction a single leaf opens."""
     x0, x1 = d - half, d + half
     for ja, jb in ((x0 - jamb, x0), (x1, x1 + jamb)):
         chamfer(M, s, ja, jb); wall(M, s, ja, jb, ZB, ZT); band(M, s, ja, jb)
@@ -84,18 +86,22 @@ def door(M, s, d, half=0.65, single=False, wins=None, leaf_win=DWIN, jamb=0.05):
     yl = s * (FLAT - DI)
     if wins is None:
         wins = [(x0 + 0.10, x1 - 0.10)] if single else [(d - 0.52, d - 0.13), (d + 0.13, d + 0.52)]
-    holes = [rrect(a, b, leaf_win[0], leaf_win[1], DOOR_R) for a, b in wins]
-    M.holes("leaf", rect(x0, x1, DZ0, DZ1), holes, lambda u, v: A(u, yl, v))
-    for h in holes:
-        M.fan("glass", [A(u, yl - s * 0.01, v) for u, v in h])
+    spans = [(x0, x1, slide)] if single else [(x0, d, -1), (d, x1, 1)]
+    for la, lb, dirn in spans:
+        with (K.leaf(M, s, la, lb, dirn, group=("door", s, round(d, 3)), y=FLAT - DI) if opens else K._nullpart()):
+            holes = [rrect(a, b, leaf_win[0], leaf_win[1], DOOR_R) for a, b in wins if a >= la - 1e-6 and b <= lb + 1e-6]
+            M.holes("leaf", rect(la, lb, DZ0, DZ1), holes, lambda u, v: A(u, yl, v))
+            for h in holes:
+                M.fan("glass", [A(u, yl - s * 0.01, v) for u, v in h])
+            if not single:
+                e0, e1 = (d - 0.01, d) if lb <= d + 1e-9 else (d, d + 0.01)
+                y = yl + s * 0.004
+                M.quad("black", A(e0, y, DZ0), A(e1, y, DZ0), A(e1, y, DZ1), A(e0, y, DZ1))
+            band(M, s, la, lb, y=yl + s * 0.003)
     for xe in (x0, x1):
         M.quad("reveal", A(xe, s * FLAT, DZ0), A(xe, s * FLAT, DZ1), A(xe, yl, DZ1), A(xe, yl, DZ0))
     for z in (DZ0, DZ1):
         M.quad("reveal", A(x0, s * FLAT, z), A(x1, s * FLAT, z), A(x1, yl, z), A(x0, yl, z))
-    if not single:
-        y = yl + s * 0.004
-        M.quad("black", A(d - 0.01, y, DZ0), A(d + 0.01, y, DZ0), A(d + 0.01, y, DZ1), A(d - 0.01, y, DZ1))
-    band(M, s, x0, x1, y=yl + s * 0.003)
 
 def roof_strip(M, x0, x1):
     top = [p for p in PROF if p[1] >= ZT - 1e-6]
@@ -323,7 +329,7 @@ def build_cab_car(lights):
     panels.append((D_CAB[-1] + 0.70, CAB_BODY, [(CAB_BODY - 1.12, CAB_BODY - 0.40, None)]))
     for s in (-1, 1):
         panel(M, s, NOSE, CREW[0] - CREW[1] - 0.04)
-        door(M, s, CREW[0], half=CREW[1], single=True, wins=[(0.85, 1.20)], leaf_win=(2.08, 2.88), jamb=0.04)
+        door(M, s, CREW[0], half=CREW[1], single=True, wins=[(0.85, 1.20)], leaf_win=(2.08, 2.88), jamb=0.04, opens=False)   # crew door
         for d in D_CAB: door(M, s, d)
         for a, b, ws in panels: panel(M, s, a, b, ws)
         for xr in (0.77, 1.33):   # grab rails beside the crew door
