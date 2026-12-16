@@ -1,6 +1,6 @@
 # Showcase
 
-Renders of all eleven detailed sets lined up in a depot, each at full length and true scale on its own track, 4.6 m apart, under overhead line portals numbered 21 to 31. The sets run from nearest to furthest in four groups:
+Renders of the detailed sets lined up in a depot, each at full length and true scale on its own track, 4.6 m apart, under overhead line portals numbered 21 to 31. The sets run from nearest to furthest in four groups:
 
 1. Shinkansen: N700S (track 21).
 2. JR suburban and limited express: E259 Narita Express, JNR 381 (Yakumo), E531, E233-3000, E235-1000 and E231-0 (tracks 22 to 27).
@@ -11,7 +11,7 @@ Renders of all eleven detailed sets lined up in a depot, each at full length and
 |---|---|
 | `showcase_main.png` | Low view from beside the N700S, looking along the line of fronts. |
 | `showcase_aerial.png` | Raised view over the whole depot. |
-| `showcase_head_on.png` | All eleven fronts from straight ahead. |
+| `showcase_head_on.png` | The fronts of the sets from straight ahead. |
 | `showcase_dual_gauge_closeup.png` | Close-up of the dual gauge track under the N700S. |
 
 Notes:

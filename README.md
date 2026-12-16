@@ -1,20 +1,24 @@
 # jp-trains-2
 Japanese Trains 2
 
-3D models for every train in the Japanese Trains mod for Subway Builder (version 5.7.3, 284 trains). Eleven trains have detailed low poly sets; the other trains have plain placeholder models at true size, with their wheels on the right track gauge.
+3D models for every train in the Japanese Trains mod for Subway Builder (version 5.7.3, 284 trains). Each train has either a detailed low poly set or a plain placeholder model at true size, with its wheels on the right track gauge.
 
-![All eleven detailed sets in the depot, nearest first: N700S, then the JR suburban and limited express sets, then the JR urban sets, then the Odakyu 4000](showcase/showcase_main.png)
+![The detailed sets in the depot, nearest first: N700S, then the JR suburban and limited express sets, then the JR urban sets, then the Odakyu 4000](showcase/showcase_main.png)
+
+## Model status
+
+The status of every model, and who is working on it, is tracked in the [model status sheet](https://docs.google.com/spreadsheets/d/1URaLPjy6TpjeZTuXcceuxzoQgTTagWy5_R_2yymwy4w/edit). Community contributors can use it to see which models are free and to claim one by adding their name.
 
 ## Contents
 
 | Folder | What it holds |
 |---|---|
-| `models/detailed/` | The detailed low poly sets: E231-0, E231-500, E233-1000, E233-3000, E235-0, E235-1000, E259, E531, Odakyu 4000, JNR 381 and N700S. Each folder has the car .glb files, `formation.json` and the set's own README. |
+| `models/detailed/` | The detailed low poly sets, one folder per set. Each folder has the car .glb files, `formation.json` and the set's own README. |
 | `models/placeholders/<city>/<train id>/` | One placeholder per train: `<train id>.glb` and `formation.json`. The city folders match the mod's `src/data/trains/cities/` files. |
 | `models/trains.csv` | Every train in the mod: which model it uses, its track gauge and where the gauge came from, car length, width and height, car counts and the wheel layout used. |
 | `generators/detailed/` | The Python generators for the detailed sets (with the shared `lowpoly_kit.py`). |
 | `generators/placeholders/` | `placeholder_builder.py`, which builds every placeholder from the mod's train data, and `quickview.py`, a small side and front view renderer used for checking. |
-| `showcase/` | Renders of all eleven detailed sets lined up in a depot, and the renderer that made them. |
+| `showcase/` | Renders of the detailed sets lined up in a depot, and the renderer that made them. |
 
 ### Detailed sets and the mod entries they stand for
 
