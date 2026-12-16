@@ -16,6 +16,7 @@ nose. Intermediate cars: x = 0 to 21.30 coupler to coupler, body 0.25 to 21.05.
 usage: python jnr_381_lowpoly.py OUTDIR"""
 import sys, json
 import numpy as np
+import lowpoly_kit as K
 from lowpoly_kit import (MAT, Mesh, A, rect, rrect, clipz, loft, pw, loop, insert_z, write_glb)
 
 MAT.update({
@@ -92,19 +93,21 @@ def panel(M, s, a, b, windows=(), band=None, stripe=True):
     flat(M, "red", s, band if band is not None else rect(a, b, BAND[0], BAND[1]), holes, off=0.004)
     if stripe: strips(M, "red", s, a, b, SKIRT[0], SKIRT[1], off=0.004)
 
-def door(M, s, xc, half=0.35, win=None, band=True):
-    """Recessed single-leaf sliding door with a see-through window; the red band runs across the leaf."""
+def door(M, s, xc, half=0.35, win=None, band=True, opens=True, slide=-1):
+    """Recessed single-leaf sliding door with a see-through window; the red band runs across the leaf.
+    opens: passenger door whose leaf slides open by slide (+1 or -1 along x); False for the crew door."""
     x0, x1 = xc - half, xc + half
     wx0, wx1, wz0, wz1 = win if win else (xc - 0.25, xc + 0.25, 1.85, 2.70)
     flat(M, "cream", s, rect(x0, x1, DZ[1], ZF1))
     strips(M, "cream", s, x0, x1, ZB, DZ[0]); strips(M, "red", s, x0, x1, SKIRT[0], SKIRT[1], off=0.004)
-    strips(M, "cream", s, x0, x1, DZ[0], ZF0, off=-DI)
-    hole = rrect(wx0, wx1, wz0, wz1, 0.08)
-    flat(M, "cream", s, rect(x0, x1, ZF0, DZ[1]), [hole], off=-DI)
-    M.fan("glass", [A(u, s * (FLAT - DI - 0.01), v) for u, v in hole])
-    if band:
-        for poly in (rect(x0, wx0, BAND[0], BAND[1]), rect(wx1, x1, BAND[0], BAND[1]), rect(wx0, wx1, BAND[0], wz0)):
-            flat(M, "red", s, poly, off=-DI + 0.003)
+    with (K.leaf(M, s, x0, x1, slide, group=("door", s, round(xc, 3)), y=FLAT - DI) if opens else K._nullpart()):
+        strips(M, "cream", s, x0, x1, DZ[0], ZF0, off=-DI)
+        hole = rrect(wx0, wx1, wz0, wz1, 0.08)
+        flat(M, "cream", s, rect(x0, x1, ZF0, DZ[1]), [hole], off=-DI)
+        M.fan("glass", [A(u, s * (FLAT - DI - 0.01), v) for u, v in hole])
+        if band:
+            for poly in (rect(x0, wx0, BAND[0], BAND[1]), rect(wx1, x1, BAND[0], BAND[1]), rect(wx0, wx1, BAND[0], wz0)):
+                flat(M, "red", s, poly, off=-DI + 0.003)
     zs = [DZ[0]] + [z for z in HZ if DZ[0] < z < DZ[1]] + [DZ[1]]
     yz = lambda z: oy(z) if z <= ZF1 else FLAT
     for xe in (x0, x1):
@@ -489,9 +492,9 @@ def build_cab_car(lights, motored, gangway=False):
     for s in (-1, 1):
         band0 = [(xe_band(BAND[0]), BAND[0]), (xc0, BAND[0]), (xc0, BAND[1]), (xe_band(BAND[1]), BAND[1])]
         panel(M, s, NOSE0, xc0, band=band0)
-        door(M, s, CREW[0], CREW[1], win=(2.27, 2.61, 1.88, 2.64))
+        door(M, s, CREW[0], CREW[1], win=(2.27, 2.61, 1.88, 2.64), opens=False)   # crew door
         panel(M, s, xc1, CDOOR - 0.36)
-        door(M, s, CDOOR, 0.36, win=(4.03, 4.53, 1.85, 2.70))
+        door(M, s, CDOOR, 0.36, win=(4.03, 4.53, 1.85, 2.70), slide=-1)   # slides forward into the plain wall behind the crew door
         panel(M, s, CDOOR + 0.36, BODY, CAB_WINS)
         # red front stripes running back from the corner, with their slanted rear ends
         edges = [PANEL[0]] + [z for ab in LINES for z in ab] + [PANEL[1]]
@@ -534,7 +537,7 @@ def build_mid(kind, n_win, pantos=()):
     wins = windows_from(MID_DOOR + 1.05, n_win)
     for s in (-1, 1):
         panel(M, s, M0, MID_DOOR - 0.36)
-        door(M, s, MID_DOOR, 0.36)
+        door(M, s, MID_DOOR, 0.36, slide=1)   # slides towards the middle of the car (no room at the end)
         panel(M, s, MID_DOOR + 0.36, M1, wins)
         side_poly(M, "display", s, rrect(wins[0][0] + 0.12, wins[0][0] + 0.80, 2.71, 2.93, 0.05, 2), off=0.006)   # side destination indicator
         if n_win < 10:   # toilet and washroom at the far end: one small frosted window

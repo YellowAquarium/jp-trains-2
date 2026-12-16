@@ -4,16 +4,51 @@ A 16-car JR Central N700S (Tokaido J set) in white with Tokaido blue lines, in t
 
 Kept details: the 10.7 m Dual Supreme Wing nose with its two side wings and the raised cockpit canopy between them, the sharp edges along both sides of the nose (new on the N700S), the rounded tip, the one-piece canopy windscreen, the larger lens-shaped headlamps that come to a point at the front, each with two lamps inside (lit on car 1, tail lamps on car 16), the thick blue line that carries on past both doors and narrows to a point under the windscreen (the "S" of Supreme), the thin line below it ending at the front passenger door, the grey lower hull that runs the whole length of every car, nose included, flush with the white body above it, the crew door and front passenger door in the tapering part of the nose, the flush plug doors, the 3+2 ordinary and 2+2 Green seating, the pantographs with their roof fairings on cars 5 and 12, and round wheels on 1,435 mm gauge.
 
+## Doors (15 December)
+
+Every passenger door now opens, and a script can open and close the doors on either side. Crew doors in the cabs are left shut and stay part of the body. Shut, every car looks exactly as it did before: the same surfaces in the same places and colours.
+
+### How the doors are built
+
+- Each door leaf is its own node, a child of the car's root node, with its own mesh. The node's translation is the leaf's pivot, at the centre of the leaf when shut. Move the node and the whole leaf moves.
+- Names: `door_L1a`, `door_L1b`, `door_R2` and so on. L or R is the side, the number counts the doorways along that side from the x = 0 end of the car, and a and b are the two leaves of a double door (a is the one nearer x = 0). A single leaf has no letter.
+- Sides: left and right are as seen looking towards the x = 0 end of the car. In the glTF file that makes +Z the left side and -Z the right side (Y is up and the car runs along +X). In formation.json a car with `"flip": true` is turned round in the train, so on that car the train's left is the car's right.
+- Each leaf node carries `extras.door`: `side` ("left" or "right"), `number`, `leaf` ("a", "b" or empty) and `openOffset`, the move from shut to fully open in metres along the glTF axes.
+- The car's root node carries `extras.doors`: the leaf names for each doorway on each side, the clip names and the timings.
+
+### Clips
+
+Every car has six animation clips that move only the door leaves:
+
+| Clip | What it does |
+|---|---|
+| `doors_open_left`, `doors_open_right`, `doors_open_both` | open the doors on that side, 2.0 seconds |
+| `doors_close_left`, `doors_close_right`, `doors_close_both` | shut them again, 2.5 seconds |
+
+Each clip is a translation track per leaf with eased keys (slow start, slow finish), so it plays as it is with linear interpolation. Play an open clip and hold its last frame to keep the doors open, then play the matching close clip. The close clips start from fully open.
+
+### Scripting
+
+- With the clips: in three.js, for example, `mixer.clipAction(THREE.AnimationClip.findByName(gltf.animations, "doors_open_left"))` with `clampWhenFinished = true` and `setLoop(THREE.LoopOnce)`; other glTF engines load the clips under the same names.
+- Without the clips: set each leaf node's position to its shut position plus `openOffset` times a value from 0 (shut) to 1 (open). The shut position is the node's translation in the file.
+- To open the doors on the platform side of a train, pick left or right for each car from the platform side and swap it on cars with `"flip": true`.
+
+### This set
+
+- The N700S has plug doors. Each leaf first steps 0.06 m into the car (the first quarter of the clip), then slides 0.76 m along the inside of the wall (1.0 m for the wide doors by the wheelchair spaces on car 7 and car 11). This is a simplified version of the real door's movement. `openOffset` holds only the end position, so a script that moves the node straight there skips the step in; the clips have the full path.
+- Doors a side: one on the cab cars (car 1 and car 16, at the end away from the nose), one on each Green car (cars 8 to 10), three on car 7 and car 11, two on the other cars. Each leaf slides the way that keeps it clear of the windows and the car end.
+- Behind each pair of doors there is now a plain vestibule (floor, flat ceiling and end panels) and the door opening has reveals, a header and a step, so you see an inside through an open door. These are hidden while the doors are shut.
+- The doors are cut out of the side wall, so the wall is now split into pieces between the doors. It looks the same shut.
+
+### Not checked
+
+- I don't know how Subway Builder 2 loads trains or whether it plays glTF animation clips. The doors use only standard glTF nodes and animations, so any engine that reads glTF can use them, but I haven't tried them in the game.
+- The door checks are renders from the same software renderer as the previews, not from the game.
+
 ## Files
 
-- `n700s_lowpoly_glb.zip`: one .glb per car plus `formation.json`, laid out like the earlier sets.
-- `generators.zip`: `n700s_lowpoly.py`, the shared `lowpoly_kit.py`, `n700_layout16.json` (window and door positions taken from the 16-car drawing), and the tools used for the overlays and renders.
-- `overlay_*.png`: the model's outline laid over each reference (red is the model, green the reference).
-- `cab_vs_references.png`: the FlatPyramid wireframe preview, the Z19 and J1 front photos, the N700S CG and the FlatPyramid three-quarter preview, each next to or above the model, for the cab.
-- `lower_hull_vs_kamome.png`: the Kamome side photo above the model rendered at the same scale, for the grey line and the skirt.
-- `layout_vs_16car_drawing.png`: each intermediate car's drawing row above a side render of the model car.
-- `photo_comparison_1.png` and `photo_comparison_2.png`: two reference photos next to the model rendered with the camera fitted to each photo.
-- `set_full.png`, `set_front.png`, `car*.png` and `cab_closeup.png`: renders of the full set, the cab cars, a pantograph car, a Green car and both interiors.
+- One .glb per car and `formation.json` (cars front to rear).
+- The generator is in `generators/detailed/n700s/` (`python n700s_lowpoly.py <out dir>`).
 
 ## Formation
 
@@ -123,25 +158,196 @@ Positions along the nose: windscreen 3.6 m to 7.3 m, headlamp lens 0.36 m to 1.1
 - The pantograph fairing is a simple four-sided shield; its length is taken from the drawing.
 - The side photo is of the Kamome N700S-8000, which shares the nose with the Tokaido cars but has a different livery; only its outline, windscreen, lamps, doors and windows were used.
 - The bogies are simple blocks. The skirt is one flat grey colour; the panel joints, vents and the equipment box seen on the real skirt are not modelled.
-- Logos (including the N700S logo), car numbers, destination displays and small stickers are not modelled, as with the earlier sets.
-- The reference images are not included in `generators.zip`, so the overlay tools need them supplied under the paths named in each script to run again.
+- Logos (including the N700S logo), car numbers and destination displays are not modelled, as with the earlier sets.
+- The reference images are not included in this repo, so the overlay tools need them supplied under the paths named in each script to run again.
 
 ## Gauge correction (13 December)
 
 The wheels were set with their inside faces on the rail gauge line (1,435 mm apart), so the flanges would have sat on top of the rails. They now sit at the standard 1,360 mm back to back and are 125 mm wide (inside faces 0.680 m and outside faces 0.805 m from the centre line), so the treads run on 1,435 mm gauge track. Nothing else changed; triangle counts are the same.
 
-## Nose rework (14 December)
+## Nose reshape (14 December)
 
-The cab car's nose has been rebuilt against the Series N700 side and plan drawing, wireframe renders of the N700 and N700S, and photos of the N700S. This replaces the nose described in "The nose" above; the intermediate cars are unchanged.
+The cab canopy now stands out from the nose as its own raised pod, as on the real N700S, instead of blending smoothly into the wings. Only the two cab cars (car 1 and car 16) changed; the other 14 cars are rebuilt but identical.
 
-- **Cross sections:** every section along the nose has the same number of points, so the nose is all four-sided faces between stations, with dense stations through the nose.
-- **Front profile:** seen from the front the nose is a rounded box, with near-vertical sides, a broad top and modest rounded corners.
-- **Cab:** the windscreen sits in a raised pod whose edge wraps round the windscreen and ends in a lip ahead of it. A soft central ridge runs from the pod along the hood to the tip.
-- **Cheek and wing flank:** below the roof shoulder is a narrow, steep cheek band. It starts just ahead of the crew door and closes on the shoulder line near the tip. Below it, a full rounded flank holds the lamp.
-- **Crew door:** the body side stays flat and vertical through the crew door; the nose shaping starts ahead of it.
-- **Lower hull:** the white and grey boundary runs level at 0.73 m above the rail all the way to the tip.
-- **Blue stripe:** it ends 5.8 m behind the tip.
-- **Tip:** the last 0.55 m rounds smoothly into a narrow rounded end made of four-sided faces, with no single point.
-- **Fit to the drawing:** side outline 92.4%, front outline 93.9%. `generators/detailed/n700s/tools/n7_drawing_overlay.py` draws the overlay; the drawing itself is not included.
+- The canopy points of the nose sections were redrawn from 0.8 m to 8.9 m, and new sections were added at 2.2 m, 3.4 m, 4.2 m, 5.4 m and 7.0 m so the pod's front has enough detail to read.
+- The top line was refitted to the Kamome side photo overlay: it is now 0.04 m to 0.07 m lower than before from the tip to about 3.7 m, then climbs more steeply from 3.8 m to 4.2 m and sits up to about 0.09 m higher between 4.0 m and 6.0 m. That steeper step is the front of the canopy.
+- The valleys between the canopy and the wing edges are deeper and run further back, so the pod is clearly separated from the wings in the front and three-quarter views.
+- The windscreen, headlamps, blue lines and door outlines are unchanged in position and follow the new surface.
+- Triangle count: 55,430 for the full set (was 55,158).
 
-Sources: the Series N700 side and plan drawing; the Hum3D N700 wireframe and an N700 set wireframe render; photos of the N700S.
+Building note: this build was made without `mapbox_earcut` installed, using a small local ear-clipping stand-in with hole bridging. The intermediate cars came out identical to the 13 December files; the cab's white body differs by 20 triangles from a build with the real library. A rebuild with `mapbox_earcut` installed, as the kit expects, will give the library's own triangulation.
+
+Sources for this change: your five N700S reference pictures (14 December), weighted towards the JR Central N700A and N700S comparison sheet and the real photos; and the overlays already in this folder from the Wikimedia Commons photos (N700S-8000 side at Kamome, N700S front at Kyoto, N700S-J1 front).
+
+## Sharper nose (14 December, second change)
+
+The low nose now narrows towards the tip in plan view, instead of staying close to body width almost to the end, and its side edges are crisper. The raised cab pod from the first 14 December change is kept.
+
+- Plan width: 1.34 m at 0.25 m behind the tip (was 1.92 m), 2.06 m at 0.8 m (was 2.58 m) and 2.62 m at 1.6 m (was 2.94 m). From 3.4 m back it is unchanged. The rounded tip cap is narrower too.
+- The wing side between its widest point and the wing edge is now a near-flat face, so there is a clear edge line along each side from behind the headlamps to the tip. The wing edge crease was also raised a little.
+- Heights and the side outline are unchanged, so the side photo fit still holds.
+- Triangle count: 55,438 for the full set.
+
+Sources for this change: your request for a horizontally sharper nose, checked against the three-quarter photo at Kyoto (Wikimedia Commons) in `overlay_three_quarter_kyoto.png`.
+
+## Feature lines from the head-on photo (14 December, third change)
+
+The nose now follows the lines drawn on your head-on photo of an N700S at the platform. Seen from the front, every line on the low nose runs down and inwards towards the lower centre:
+
+- Centre line: the top of the nose is a shallow ridge from the tip back to the windscreen.
+- Cab pod edges: the valleys either side of the pod are shallower ahead of the windscreen, so the pod's sides read as crease lines running down towards the centre. The raised pod around the windscreen is unchanged.
+- Upper wing edges: the crease from the roof shoulder is drawn in towards the centre ahead of 3.4 m, so it sweeps down to meet the other lines near the tip.
+- Lower wing edges: a second crease below it, from the body side down to the tip, with the face below it turned more to the side.
+- Headlamps: moved down onto the face below the lower wing edge, as on the photo, and kept as a long narrow lens.
+
+The narrower tip and the heights from the earlier changes are kept, so the side outline is the same.
+
+Sources for this change: your two head-on photos of an N700S at the platform (one marked with the feature lines), 14 December.
+
+## Refit to the N700 references (14 December, fourth change)
+
+The nose and cab were checked against the N700-7000 front and side drawing by overlaying the model's outline on it at the same scale (83.5 px per metre, rail top and nose tip lined up). Fit is the share of the outline area the model and drawing have in common.
+
+| | Side (first 9.3 m) | Front |
+|---|---|---|
+| Before (photo feature lines) | 85.5% | 93.7% |
+| After | 87.1% | 93.7% |
+
+What changed:
+
+- Top line follows the drawing from the tip back to 9.2 m, with no step at the front of the cab canopy.
+- Windscreen now runs 3.9 to 6.0 m from the tip, about 2.4 to 3.0 m high, as in the drawing. Before it ran 3.6 to 7.3 m and reached the roof.
+- The canopy dips on either side of the windscreen are deeper (strongest beside the glass), to match the top-down view and the 3dexport previews.
+- Lamps sit 0.7 to 1.5 m from the tip at about 1.3 m height, near the outer edge of the front, as in the drawing.
+- The narrower tip and the creases from the head-on photo were taken out. None of the N700 references show them: the nose is broad and smooth.
+
+Where the N700 references differ from the N700S:
+
+- Lamps: the N700 has a long thin slot; the N700S has a larger lens with two round lamps. The model keeps the N700S lens and lamps, placed and sized to the drawing's slot.
+- The drawing is the N700-7000 (Kyushu). Earlier fits used the N700S-8000 Kamome photo, so small differences in nose detail between the two are not settled here.
+
+Sources: the N700-7000 front and side drawing, the Hum3D wireframe, the full-set wireframe render, the white N700 render and the top-down nose view (all supplied by the user); the 3dexport "Shinkansen N700" previews (BehrBros, 2011); the FlatPyramid N700 previews.
+
+## V creases on the nose (14 December, fifth change)
+
+Reshaped from the user's red lines on the reference comparison, the Series N700 side and plan drawing and the wireframe render of a full N700 set.
+
+- The two nose creases now start wide on the cab shoulders (about 1.5 m out from the centre line at 8.7 m) and close in a V towards the tip, ending just inside the lamps (about 0.2 m out at the tip). Before, they ran almost parallel the full length of the nose.
+- From the side and at three-quarter view they fall in an S: level along the cab shoulder, steeply down beside the windscreen, then flattening towards the low nose.
+- Inside the V is a raised spine, which becomes the canopy pod with its dips behind 3.4 m. Outside it the wing face drops away to the lower side line, which runs back below the shoulder crease.
+- The crease is set as a ridge with a real edge in the flat shading, instead of blending into one rounded surface.
+- The lamp lenses are now placed by height on the nose, so they keep the drawing's position (0.7 to 1.5 m behind the tip, 1.23 to 1.43 m high) on the reshaped faces.
+- The top line, windscreen and outline are unchanged: fit on the N700-7000 drawing is still 87.1% side and 93.7% front.
+
+Sources: the user's red lines on refs_vs_model.png, the Series N700 side and plan drawing and the N700 wireframe render (supplied by the user), with the earlier N700 references.
+
+## Cab stands proud again, shorter stripe (14 December, sixth change)
+
+- The cab had started to look sunk into the nose: the faces outside the V creases stood as high as the canopy, with a deep trough between them. The creases beside the cab are now set well below the canopy (up to 0.5 m below the centre line at 6 m), the trough is a shallow valley just inside each crease, and the faces outside fall away below the cab, as on the references. The V and S crease paths, the windscreen, the lamps and the top line are unchanged.
+- The thick blue line now narrows to a point 5.8 m behind the tip, under the back of the windscreen, as on the Series N700 side drawing. Before, it ran on to 3.3 m. The thin line still stops at the front passenger door.
+- Fit on the N700-7000 drawing is unchanged: 87.1% side, 93.7% front.
+
+Sources: the user's close-up of the cab, the Series N700 side and plan drawing, with the earlier N700 references.
+
+## Upper side and wing (14 December, seventh change)
+
+Reshaped from the user's hatched regions on the three-quarter N700 render. The nose side is now two surfaces instead of one.
+
+- Upper side: the roof shoulder stays at full height along the body and the back of the cab car. Its top edge falls in an S beside the cab, from the roof shoulder at about 9 m to stripe height at about 6.5 m. Its lower edge is the stripe line.
+- Wing: a separate long convex surface below it. Its top crease leaves the side wall at stripe height (about 1.94 m) behind the cab, runs forward over the lamps (about 1.47 m high, 1.0 m behind the tip) and wraps round the tip. It sits below and in front of the upper surfaces, so the cab still stands proud.
+- The thick blue line runs just under the wing crease and still ends 5.8 m behind the tip. Behind 8.6 m the lines are drawn straight on the side wall, which removes small kinks where the nose blends into the body.
+- The windscreen, lamps, top line and raised cab are unchanged. Fit on the N700-7000 drawing: 91.5% side (87.1% before), 93.7% front.
+
+Sources: the user's hatched regions on the 3dexport three-quarter render, with the earlier N700 references.
+
+## Nose shell and wine glass (14 December, eighth change)
+
+The nose is now built as two parts, following the breakdown drawn on the top-down reference:
+
+- **Lower shell:** one arched U, full width at the tip and rising up both sides to about cab level. In plan it reads as a single teardrop, narrow beside the cab and widening to full width at the tip.
+- **Wine glass:** a cup round the cab and canopy (full roof width at the back) that narrows to a stem down the centre line to the tip. Its edge runs from 1.48 m off the centre line at the cab to 0.25 m at the tip, and it stands 0.04 m to 0.17 m proud of the shell.
+- **Cross sections:** the shell between the grey line and the glass edge is a curved arc, so the side is curved both ways instead of flat panels.
+- **Notch removed:** the separate upper side surface and its S top edge from the seventh change are gone, and with them the dent beside the cab.
+
+Kept from earlier: the measured windscreen, lamps, top line, the raised cab and the blue stripe ending 5.8 m behind the tip.
+
+Fit against the Series N700 drawing: side 91.4% (was 91.5%), front 93.7% (unchanged).
+
+Sources: the user's marked images and nose breakdown (14 December); the 3dexport Shinkansen N700 render; the N700 top-down reference; the Series N700 side and plan drawing.
+
+## Wireframe refit (14 December, ninth change)
+
+Reworked against the two wireframe references (the Hum3D low front view and the three-quarter set wireframe):
+
+- **Tip:** a wide, flat, rounded bill sitting lower (centre 0.86 m above the rail, 0.84 m wide at the very front), and the glass grows smoothly out of the tip, so the crumpled faces at the end are gone.
+- **Lower bulge:** a fat rounded shoulder at lamp height. Its crest runs back from the lamps, rising gently to just above the blue line, and merges into the side wall behind the cab.
+- **Skirt:** the grey on the nose is now a thin dark band about 0.10 m above the bottom edge, rising to the body's grey line by 7 m.
+- **Glass edge:** a soft rounded lip instead of a step, which had read as a dark groove.
+- **Taper:** the glass fades into the body over the whole stretch from 8.7 m to the end of the nose, so the upper body narrows from the front door instead of pinching in near the cab. The door outlines follow the taper.
+- **Surface:** sections are joined with smooth curves, stations are every 0.2 m along most of the nose, and each cell is split across the section, so the faces are finer and more even.
+
+Nose length and windscreen: the drawing's windscreen (3.9 to 6.0 m) already starts about halfway between the tip and the crew door, which matches both wireframes, so it is unchanged. The lamp position and the 5.8 m stripe end are also unchanged.
+
+Fit against the Series N700 drawing: side 92.5% (was 91.4%), front 93.7% (unchanged).
+
+Sources: the user's Hum3D wireframe and N700 set wireframe images (14 December); the Series N700 side and plan drawing; the N700 top-down reference; the 3dexport Shinkansen N700 render.
+
+## Smooth feature lines and level hull (14 December, tenth change)
+
+- **Roof shoulder edge:** one smooth curve. It runs level from the cab door and falls in a single S down the side of the nose, keeping the canopy standing above it.
+- **Wing crease:** starts at the door at the height of the body's own line, so there is no step there, arches over the lamp and runs down to the tip below and outside the shoulder edge. The two lines stay apart as a band.
+- **Tip:** a rounded end in both plan and side view. The front is filled with strips across it, with no fan of faces from one point, and the corners of the last metre of sections are smoothed.
+- **White/grey line:** level at 0.73 m all the way to the tip, with the hull below it straight until it lifts just under the tip.
+- **Method from the Gemini spec:** one cross section function along the nose, the same 13 points on every station so every face between stations is a quad, dense stations through the nose and a quad cap at the tip. Its measurements were not used, because they disagree with the drawing (its windscreen sits about 6.2 to 8.4 m from the tip, against 3.9 to 6.0 m measured) and give no source.
+- **Kept:** the measured windscreen, lamps, top line height and the 5.8 m stripe end.
+- **Fit to the Series N700 drawing:** side 92.4%, front 93.7%.
+
+Images: `hum3d_vs_model_wireframe.png`, `set_vs_model_wireframe.png`, `photo_angle_vs_model.png`, `overlay_n700_drawing.png`, `cab_closeup_v10.png`, and the views in `showcase/`.
+
+Sources: your marked Hum3D and set wireframe comparisons and N700S photo; the Hum3D N700 wireframe; the N700 set wireframe render; the Series N700 side and plan drawing; the top-down reference; the 3dexport N700 render; the Gemini geometry spec you pasted (method only).
+
+## Creases round the cab (14 December, eleventh change)
+
+- **Roof shoulder line:** level along the roof, then a steep drop just behind the cab, then a long gentle line forward along the nose to the tip.
+- **Cheek face:** below that drop, beside and behind the cab, the side is a vertical face, so the roof edge is a sharp crease and the cab stands on a raised pod.
+- **Wing band:** from where the drop ends, the shoulder line and the outer wing edge run forward to the tip with a band between them that is hollow across its width. The outer wing edge runs at stripe height along the side and passes under the lamp at the front, as in the close-up wireframe, so the lamp now sits inside the band.
+- **Kept:** the level grey hull at 0.73 m, the rounded tip, the measured windscreen, lamps, top line and the 5.8 m stripe end.
+- **Fit to the Series N700 drawing:** side 92.4%, front 93.7%.
+
+Images: `cab_creases_vs_reference.png`, `set_vs_model_wireframe.png`, `hum3d_vs_model_wireframe.png`, `photo_angle_vs_model.png`, `overlay_n700_drawing.png`, and the views in `showcase/`.
+
+Sources: your marked cab close-up, set wireframe and close-up wireframe; the Hum3D N700 wireframe; the N700 set wireframe render; the Series N700 side and plan drawing; the N700S photo.
+
+## Softer cab, flat crew door side and a boxier nose (14 December, twelfth change)
+
+- **Softer creases:** the roof edge and the corner of the nose are rounded off, so they read as changes of surface rather than sharp edges. The cab still stands on its pod.
+- **Crew door:** the side is a flat, vertical wall through the crew door (8.0 m from the tip) up to about 2.9 m, just above the top of the door. The drop beside the cab now starts ahead of the door, between about 7.6 m and 5.8 m.
+- **Boxier nose:** each section along the nose is a rounded box: a vertical side up to the corner, a rounded corner where the lamps sit, and a broad, gently crowned top across the hood and wings. The tip keeps that shape and ends as a wide rounded rectangle, still with no single point.
+- **Kept:** the level grey hull at 0.73 m, the measured windscreen, lamps, top line and the 5.8 m stripe end.
+- **Fit to the Series N700 drawing:** side 92.3%, front 93.9%.
+
+Images: `photo_angle_vs_model.png`, `cab_softened_and_front.png`, `set_vs_model_wireframe.png`, `hum3d_vs_model_wireframe.png`, `overlay_n700_drawing.png`, and the views in `showcase/`.
+
+Sources: your three-quarter N700S photo; your marked set wireframe and Hum3D comparison; the Series N700 side and plan drawing.
+
+## Final touches from the close-up wireframe (14 December, thirteenth change)
+
+- **Cheek:** the face below the roof shoulder is now a narrow, steep band. Its lower edge starts just ahead of the crew door at about mid-height, runs forward almost level and closes on the shoulder line near the tip.
+- **Wing flank:** below the cheek the flank is fuller and rounded, curving out and down to the lower line under the lamp, so the lamp sits within the flank.
+- **Windscreen pod and hood:** the groove round the pod is a little deeper, so the pod edge stands out more, and the hood ahead of it has a soft central ridge running to the tip.
+- **Tip:** the end is a slightly smaller rounded oval, still wide and with no single point.
+- **Kept:** grey hull level at 0.73 m, the rectangular front profile, soft edges, the flat crew-door side, the windscreen, lamps and the 5.8 m stripe end.
+- **Fit to the drawing:** side 92.4%, front 93.9% (was 92.3% and 93.9%).
+- **Comparison:** final_touches_vs_reference.png shows the marked and clean reference beside the model at a matched camera, shaded and as a wireframe.
+
+Sources: the user's marked and clean close-up set wireframe; the three-quarter N700S photo; the Series N700 side and plan drawing.
+
+## Rounder, slightly sharper tip (14 December, fourteenth change)
+
+- **Tip:** the small flat oval at the very end is gone. Over the last 0.55 m the nose now rounds smoothly into a narrower end, following the drawing outline in side and plan view. It still ends in a small rounded end made of four-sided faces, not a single point.
+- **Nothing else changed.**
+- **Fit to the drawing:** side 92.4%, front 93.9% (unchanged as a percentage; the tip outline now sits on the drawing line).
+- **Comparison:** tip_vs_reference.png.
+- **Showcase:** the E233-3000 and E235-1000 sets are now turned end for end, so their Green cars are 4th and 5th from the front (they were 11th and 12th).
+
+Sources: the Series N700 side and plan drawing; the user's close-up set wireframe.

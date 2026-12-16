@@ -9,6 +9,7 @@ import sys, json, os
 import numpy as np
 import mapbox_earcut as earcut
 from lowpoly_kit import Mesh, A, MAT, rrect, rect, write_glb, panto
+import lowpoly_kit as K
 
 # extra materials for this set
 MAT.update({
@@ -388,42 +389,133 @@ def side_band_t(z):
     """t on the body section for a height z on the side."""
     return t_of_z(HB, z, 1, 8)
 
-def body_shell(M, x0, x1, windows, half=HB, mat="white"):
+def _cut(x0, x1, doors):
+    """x0 to x1 split round the door openings: (a, b, inside a door)."""
+    cuts = [(x0, x1)]
+    for da, db in sorted(doors):
+        nxt = []
+        for a, b in cuts:
+            if db <= a or da >= b: nxt.append((a, b)); continue
+            if da > a: nxt.append((a, da))
+            if db < b: nxt.append((db, b))
+        cuts = nxt
+    out = [(a, b, False) for a, b in cuts] + [(max(da, x0), min(db, x1), True) for da, db in doors if db > x0 and da < x1]
+    return sorted(out)
+
+def _yz(half, j, z):
+    (ya, za), (yb, zb) = half[j], half[j + 1]
+    return float(np.interp(z, [za, zb], [ya, yb]))
+
+def body_shell(M, x0, x1, windows, half=HB, mat="white", doors=()):
     """Constant-section body from x0 to x1: strips round the section, the flat side wall with window holes,
-    blue lines, window reveals and glass."""
+    blue lines, window reveals and glass. doors: (xa, xb) openings left out of the side wall from DOOR_Z[0] to
+    DOOR_Z[1], filled by the door leaves (see door())."""
+    z0, z1 = DOOR_Z
+    def strip(side, xa, xb, P, Q):
+        a, b, c, d = A(xa, side * P[0], P[1]), A(xa, side * Q[0], Q[1]), A(xb, side * Q[0], Q[1]), A(xb, side * P[0], P[1])
+        if side < 0: M.quad(mat, a, b, c, d)
+        else: M.quad(mat, a, d, c, b)
     for side in (-1, 1):
         for j in range(12):
             (ya, za), (yb, zb) = half[j], half[j + 1]
             if abs(za - FLAT0) < 1e-6 and abs(zb - FLAT1) < 1e-6: continue
-            a, b, c, d = A(x0, side * ya, za), A(x0, side * yb, zb), A(x1, side * yb, zb), A(x1, side * ya, za)
-            if side < 0: M.quad(mat, a, b, c, d)
-            else: M.quad(mat, a, d, c, b)
+            for xa, xb, isdoor in _cut(x0, x1, doors):
+                if not isdoor or zb <= z0 or za >= z1:
+                    strip(side, xa, xb, (ya, za), (yb, zb)); continue
+                if za < z0: strip(side, xa, xb, (ya, za), (_yz(half, j, z0), z0))
+                if zb > z1: strip(side, xa, xb, (_yz(half, j, z1), z1), (yb, zb))
         holes = [rrect(a, b, WIN_Z[0], WIN_Z[1], 0.11, seg=1) for a, b in windows]
-        M.holes(mat, [(x0, FLAT0), (x1, FLAT0), (x1, FLAT1), (x0, FLAT1)], holes, lambda u, v, s=side: A(u, s * HALF_W, v))
+        for xa, xb, isdoor in _cut(x0, x1, doors):
+            if isdoor: continue
+            hs = [rrect(a, b, WIN_Z[0], WIN_Z[1], 0.11, seg=1) for a, b in windows if xa < (a + b) / 2 < xb]
+            M.holes(mat, [(xa, FLAT0), (xb, FLAT0), (xb, FLAT1), (xa, FLAT1)], hs, lambda u, v, s=side: A(u, s * HALF_W, v))
         y = side * (HALF_W + 0.006)
-        for z0, z1 in (BAND, THIN):
-            M.quad("blue", A(x0, y, z0), A(x1, y, z0), A(x1, y, z1), A(x0, y, z1))
+        for za, zb in (BAND, THIN):
+            for xa, xb, isdoor in _cut(x0, x1, doors):
+                if not isdoor: M.quad("blue", A(xa, y, za), A(xb, y, za), A(xb, y, zb), A(xa, y, zb))
         for h in holes:
             M.ring_wall("reveal", [A(u, side * HALF_W, v) for u, v in h], [A(u, side * LIN, v) for u, v in h])
             M.fan("glass", [A(u, side * (HALF_W - 0.04), v) for u, v in h])
 
-def flush_door(M, side, xc, w, half=HB, xoff=0.008):
-    """Plug door, flush with the side: a dark outline, a small window and a grab recess."""
-    y = side * (HALF_W + xoff)
+# door section: the side profile from the bottom of the door to its top
+_DJ = [3, 4, 5, 6]
+DOOR_PROF = [(_yz(HB, 3, DOOR_Z[0]), DOOR_Z[0])] + [HB[j] for j in (4, 5, 6)] + [(_yz(HB, 6, DOOR_Z[1]), DOOR_Z[1])]
+WALL_T = 0.10      # side wall thickness at the door reveals
+PLUG = 0.06        # the leaf steps in this far before it slides
+
+def door_slide(xa, xb, windows, x_lo, x_hi, others=()):
+    """Way the leaf slides (+1 or -1 along the car): the side where its pocket clears the windows, the other doors
+    and the car end; if both are clear, towards the middle of the car."""
+    w = xb - xa
+    def clash(a, b):
+        c = sum(max(0.0, min(b, wb) - max(a, wa)) for wa, wb in list(windows) + list(others))
+        return c + max(0.0, x_lo - a) * 10 + max(0.0, b - x_hi) * 10
+    lo, hi = clash(xa - w, xa), clash(xb, xb + w)
+    if abs(lo - hi) < 1e-9: return 1 if (xa + xb) / 2 < (x_lo + x_hi) / 2 else -1
+    return -1 if lo < hi else 1
+
+def door(M, side, xc, w, slide, xoff=0.008):
+    """Plug door: the leaf fills the opening flush with the side (white, blue lines, small window); the dark outline,
+    reveals, header and sill stay with the body. The leaf steps in PLUG and slides into the side wall."""
     x0, x1 = xc - w / 2, xc + w / 2
     z0, z1 = DOOR_Z
     g = 0.022
-    for a, b, c, d in ((x0 - g, x0, z0, z1), (x1, x1 + g, z0, z1), (x0, x1, z1 - g, z1)):
-        M.quad("dark", A(a, y, c), A(b, y, c), A(b, y, d), A(a, y, d))
-    wx0, wx1 = xc - 0.11, xc + 0.11
-    M.quad("screen", A(wx0, y, DOOR_WIN[0]), A(wx1, y, DOOR_WIN[0]), A(wx1, y, DOOR_WIN[1]), A(wx0, y, DOOR_WIN[1]))
-    # the curved lower part of the section under the door
-    for j in (1, 2, 3):
-        (ya, za), (yb, zb) = half[j], half[j + 1]
+    y = side * (HALF_W + xoff)
+    for a, b in ((x0 - g, x0), (x1, x1 + g)):
+        M.quad("dark", A(a, y, z0), A(b, y, z0), A(b, y, z1), A(a, y, z1))
+    for j in (1, 2, 3):      # the outline down the curved lower part of the section
+        (ya, za), (yb, zb) = HB[j], HB[j + 1]
         if zb <= z0 + 1e-6: continue
         za2 = max(za, z0); ya2 = float(np.interp(za2, [za, zb], [ya, yb]))
         for a, b in ((x0 - g, x0), (x1, x1 + g)):
             M.quad("dark", A(a, side * (ya2 + xoff), za2), A(b, side * (ya2 + xoff), za2), A(b, side * (yb + xoff), zb), A(a, side * (yb + xoff), zb))
+    # reveals at both sides, the header and the sill
+    for xe in (x0, x1):
+        for (ya, za), (yb, zb) in zip(DOOR_PROF, DOOR_PROF[1:]):
+            M.quad("reveal", A(xe, side * ya, za), A(xe, side * yb, zb), A(xe, side * (yb - WALL_T), zb), A(xe, side * (ya - WALL_T), za))
+    yt, yb_ = DOOR_PROF[-1][0], DOOR_PROF[0][0]
+    M.quad("reveal", A(x0, side * yt, z1), A(x1, side * yt, z1), A(x1, side * (yt - WALL_T), z1), A(x0, side * (yt - WALL_T), z1))
+    M.quad("floor", A(x0, side * yb_, z0), A(x1, side * yb_, z0), A(x1, side * (yb_ - WALL_T), z0), A(x0, side * (yb_ - WALL_T), z0))
+    M.quad("floor", A(x0, side * (yb_ - WALL_T), z0), A(x1, side * (yb_ - WALL_T), z0), A(x1, side * (yb_ - WALL_T), FLOOR), A(x0, side * (yb_ - WALL_T), FLOOR))
+    with K.leaf(M, side, x0, x1, slide, group=("door", side, round(xc, 3)), y=HALF_W, plug=PLUG, zc=(z0 + z1) / 2):
+        for (ya, za), (yb, zb) in zip(DOOR_PROF, DOOR_PROF[1:]):
+            a, b, c, d = A(x0, side * ya, za), A(x0, side * yb, zb), A(x1, side * yb, zb), A(x1, side * ya, za)
+            if side < 0: M.quad("white", a, b, c, d)
+            else: M.quad("white", a, d, c, b)
+        yy = side * (HALF_W + 0.006)
+        for za, zb in (BAND, THIN):
+            M.quad("blue", A(x0, yy, za), A(x1, yy, za), A(x1, yy, zb), A(x0, yy, zb))
+        M.quad("dark", A(x0, y, z1 - g), A(x1, y, z1 - g), A(x1, y, z1), A(x0, y, z1))
+        wx0, wx1 = xc - 0.11, xc + 0.11
+        M.quad("screen", A(wx0, y, DOOR_WIN[0]), A(wx1, y, DOOR_WIN[0]), A(wx1, y, DOOR_WIN[1]), A(wx0, y, DOOR_WIN[1]))
+
+def vestibule(M, doors, x_lo, x_hi, rooms):
+    """Plain vestibule behind each pair of doors (floor, flat ceiling, end panels) so the open doorway shows an
+    inside. rooms: x ranges already fitted out by interior(); the vestibule stops at them."""
+    yi = DOOR_PROF[-1][0] - WALL_T
+    yf = DOOR_PROF[0][0] - WALL_T
+    for xc, w in doors:
+        a, b = max(x_lo, xc - w / 2 - 0.25), min(x_hi, xc + w / 2 + 0.25)
+        ends = [a, b]
+        for ra, rb in rooms:
+            assert rb <= xc - w / 2 or ra >= xc + w / 2, ("door inside the saloon", xc)
+            if ra < b and rb > a:
+                if ra >= xc: b = min(b, ra); ends[1] = None
+                else: a = max(a, rb); ends[0] = None
+        M.quad("floor", A(a, -yf, FLOOR), A(b, -yf, FLOOR), A(b, yf, FLOOR), A(a, yf, FLOOR))
+        M.quad("ceiling", A(a, -yi, DOOR_Z[1]), A(a, yi, DOOR_Z[1]), A(b, yi, DOOR_Z[1]), A(b, -yi, DOOR_Z[1]))
+        for xe in ends:
+            if xe is None: continue
+            M.quad("lining", A(xe, -LIN, FLOOR), A(xe, LIN, FLOOR), A(xe, LIN, DOOR_Z[1]), A(xe, -LIN, DOOR_Z[1]))
+
+def passenger_doors(M, doors, windows, x_lo, x_hi, rooms):
+    """doors: (centre, width) of each pair of doors (one on each side, at the same place)."""
+    spans = [(xc - w / 2, xc + w / 2) for xc, w in doors]
+    for xc, w in doors:
+        xa, xb = xc - w / 2, xc + w / 2
+        slide = door_slide(xa, xb, windows, x_lo, x_hi, [sp for sp in spans if sp != (xa, xb)])
+        for side in (-1, 1): door(M, side, xc, w, slide)
+    vestibule(M, doors, x_lo, x_hi, rooms)
 
 def end_wall(M, xe, sgn, half=HB):
     """Car end: section closed off, with a rubber full-width gangway hood."""
@@ -581,8 +673,8 @@ def build_cab(lamps, rows, cab_doors=True):
     x0 = NOSE_LEN; x1 = CAB_LEN - BODY_GAP
     win = wins(10.60, rows, 1.023)
     rear_door = 10.60 + (rows - 1) * 1.023 + 1.15
-    body_shell(M, x0, x1, win)
-    for side in (-1, 1): flush_door(M, side, rear_door, 0.76)
+    body_shell(M, x0, x1, win, doors=[(rear_door - 0.38, rear_door + 0.38)])
+    passenger_doors(M, [(rear_door, 0.76)], win, x0, x1, [(10.0, rear_door - 0.55)])
     end_wall(M, x1, 1)
     interior(M, 10.0, rear_door - 0.55, win, rows, pitch=1.023)
     # cab interior seen through the doors is not modelled; a dark bulkhead closes the saloon at the front
@@ -603,10 +695,9 @@ def build_mid(rows, green=False, doors=2, toilet=0.0, pantos=()):
     win = wins(w0 + pitch / 2 - 0.1, rows, pitch, w)
     last = win[-1][1] if win else w0
     d1 = min(x1 - 0.95, last + 0.75) if toilet == 0 else last + 0.80
-    body_shell(M, x0, x1, win)
     door_list = [d0, d1] if doors == 2 else [d1]
-    for side in (-1, 1):
-        for d in door_list: flush_door(M, side, d, 0.76)
+    body_shell(M, x0, x1, win, doors=[(d - 0.38, d + 0.38) for d in door_list])
+    passenger_doors(M, [(d, 0.76) for d in door_list], win, x0, x1, [(w0 - 0.45, last + 0.30)])
     end_wall(M, x0, -1); end_wall(M, x1, 1)
     interior(M, w0 - 0.45, last + 0.30, win, rows, green=green, pitch=pitch)
     bcs = (3.75, MID_LEN - 3.75)
@@ -627,10 +718,9 @@ def build_mid_layout(car, green=False, pantos=(), wide=()):
     pitch = 1.16 if green else PITCH
     win = [(a, b) for a, b, h in L["wins"]]
     main = [(a, b) for a, b, h in L["wins"] if h >= 25 and (b - a) > (0.58 if green else 0.45)]
-    body_shell(M, x0, x1, win)
-    for side in (-1, 1):
-        for d in L["doors"]:
-            flush_door(M, side, d, 1.00 if any(abs(d - w) < 0.05 for w in wide) else 0.76)
+    dl = [(d, 1.00 if any(abs(d - w) < 0.05 for w in wide) else 0.76) for d in L["doors"]]
+    body_shell(M, x0, x1, win, doors=[(d - w / 2, d + w / 2) for d, w in dl])
+    passenger_doors(M, dl, win, x0, x1, [(main[0][0] - 0.30, main[-1][1] + 0.30)])
     end_wall(M, x0, -1); end_wall(M, x1, 1)
     interior(M, main[0][0] - 0.30, main[-1][1] + 0.30, win, len(main), green=green, pitch=pitch)
     bcs = (3.75, MID_LEN - 3.75)

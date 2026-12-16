@@ -3,8 +3,8 @@ sys.path.insert(0, os.path.dirname(__file__))
 import numpy as np
 import scene as S
 
-ORDER = ["n700s", "jnr-381", "e233-3000", "e235-1000", "e235-0", "e231-500", "odakyu-4000"]
 cfg = json.loads(sys.argv[1])
+ORDER = cfg.get("order", ["n700s", "e259", "jnr-381", "e531", "e233-3000", "e235-1000", "e231-0", "e233-1000", "e235-0", "e231-500", "odakyu-4000"])
 stagger = cfg.get("stagger", 4.0)
 noseadj = cfg.get("noseadj", {})
 parts = []; gauges = []

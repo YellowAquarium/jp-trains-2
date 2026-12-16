@@ -1,0 +1,92 @@
+[
+ {
+  "file": "car01_kuha_e530_0",
+  "flip": false,
+  "gap": 0.0,
+  "length": 19.82
+ },
+ {
+  "file": "car02_moha_e530_0",
+  "flip": false,
+  "gap": 0.0,
+  "length": 20.0
+ },
+ {
+  "file": "car03_moha_e531_1000",
+  "flip": false,
+  "gap": 0.0,
+  "length": 20.0
+ },
+ {
+  "file": "car04_saro_e530_0",
+  "flip": false,
+  "gap": 0.0,
+  "length": 20.0
+ },
+ {
+  "file": "car05_saro_e531_0",
+  "flip": false,
+  "gap": 0.0,
+  "length": 20.0
+ },
+ {
+  "file": "car06_saha_e530_2000",
+  "flip": false,
+  "gap": 0.0,
+  "length": 20.0
+ },
+ {
+  "file": "car07_moha_e530_2000",
+  "flip": false,
+  "gap": 0.0,
+  "length": 20.0
+ },
+ {
+  "file": "car08_moha_e531_2000",
+  "flip": false,
+  "gap": 0.0,
+  "length": 20.0
+ },
+ {
+  "file": "car09_saha_e531_0",
+  "flip": false,
+  "gap": 0.0,
+  "length": 20.0
+ },
+ {
+  "file": "car10_kuha_e531_0",
+  "flip": true,
+  "gap": 0.0,
+  "length": 19.82
+ },
+ {
+  "file": "car11_kuha_e530_2000",
+  "flip": false,
+  "gap": 0.4,
+  "length": 19.82
+ },
+ {
+  "file": "car12_moha_e530_1000",
+  "flip": false,
+  "gap": 0.0,
+  "length": 20.0
+ },
+ {
+  "file": "car13_moha_e531_0",
+  "flip": false,
+  "gap": 0.0,
+  "length": 20.0
+ },
+ {
+  "file": "car14_saha_e531_0",
+  "flip": false,
+  "gap": 0.0,
+  "length": 20.0
+ },
+ {
+  "file": "car15_kuha_e531_1000",
+  "flip": true,
+  "gap": 0.0,
+  "length": 19.82
+ }
+]

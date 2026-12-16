@@ -126,7 +126,7 @@ def build_car(kind, ctype, with_panto=False, lights="head"):
     for s in (-1, 1):
         if cab:
             panel(M, s, XN, 0.66, [], WIN, mat="white"); cantrail(M, s, XN, 0.66)
-            door(M, s, 1.04, half=0.32, jamb=0.06, single=True, top_bands=TOP)
+            door(M, s, 1.04, half=0.32, jamb=0.06, single=True, top_bands=TOP, opens=False)   # crew door
             M.box("dark", 0.74, 1.34, s * 1.22, s * 1.40, 0.78, 0.82)      # cab door step
         for d in doors: door(M, s, d, top_bands=TOP)
         for (a, b), w in sorted(wins.items()):

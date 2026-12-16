@@ -4,15 +4,49 @@ A 6-car JNR 381 series in JNR express colours (cream and red), in the same simpl
 
 Kept details: the rounded nose, whose face bows forward in plan and turns into the sides through wide rounded corners, with the grey lower panel and black skirt rounded to match; the high-deck cab, a V in plan with its point on the centre line and the windscreen glass along both legs, its rear edge leaning forward, with its dark grey roof cap and sloped roof fairing behind it, the winged emblem, the red lamp panels with three cream lines, the round upper lamps, the headlamps and tail lamps set straight into the body, the black destination display, the slanted front ends of the red window band and of the three front stripes, the grey and black skirt with its coupler opening and lamp boxes, the wipers, the crew door with its grab rails, the side destination indicators, the low flat roof with no roof air conditioner, the PS16 diamond pantographs with lightning arresters, the tilting bogies with their wide bolsters, and round wheels on 1,067 mm gauge.
 
+## Doors (15 December)
+
+Every passenger door now opens, and a script can open and close the doors on either side. Crew doors in the cabs are left shut and stay part of the body. Shut, every car looks exactly as it did before: the same surfaces in the same places and colours.
+
+### How the doors are built
+
+- Each door leaf is its own node, a child of the car's root node, with its own mesh. The node's translation is the leaf's pivot, at the centre of the leaf when shut. Move the node and the whole leaf moves.
+- Names: `door_L1a`, `door_L1b`, `door_R2` and so on. L or R is the side, the number counts the doorways along that side from the x = 0 end of the car, and a and b are the two leaves of a double door (a is the one nearer x = 0). A single leaf has no letter.
+- Sides: left and right are as seen looking towards the x = 0 end of the car. In the glTF file that makes +Z the left side and -Z the right side (Y is up and the car runs along +X). In formation.json a car with `"flip": true` is turned round in the train, so on that car the train's left is the car's right.
+- Each leaf node carries `extras.door`: `side` ("left" or "right"), `number`, `leaf` ("a", "b" or empty) and `openOffset`, the move from shut to fully open in metres along the glTF axes.
+- The car's root node carries `extras.doors`: the leaf names for each doorway on each side, the clip names and the timings.
+
+### Clips
+
+Every car has six animation clips that move only the door leaves:
+
+| Clip | What it does |
+|---|---|
+| `doors_open_left`, `doors_open_right`, `doors_open_both` | open the doors on that side, 2.0 seconds |
+| `doors_close_left`, `doors_close_right`, `doors_close_both` | shut them again, 2.5 seconds |
+
+Each clip is a translation track per leaf with eased keys (slow start, slow finish), so it plays as it is with linear interpolation. Play an open clip and hold its last frame to keep the doors open, then play the matching close clip. The close clips start from fully open.
+
+### Scripting
+
+- With the clips: in three.js, for example, `mixer.clipAction(THREE.AnimationClip.findByName(gltf.animations, "doors_open_left"))` with `clampWhenFinished = true` and `setLoop(THREE.LoopOnce)`; other glTF engines load the clips under the same names.
+- Without the clips: set each leaf node's position to its shut position plus `openOffset` times a value from 0 (shut) to 1 (open). The shut position is the node's translation in the file.
+- To open the doors on the platform side of a train, pick left or right for each car from the platform side and swap it on cars with `"flip": true`.
+
+### This set
+
+- Every car has one single-leaf door a side, near one end. The leaf slides into the wall on the side away from the windows: on the cab cars that is behind the crew door, on the other cars towards the middle of the car.
+
+### Not checked
+
+- I don't know how Subway Builder 2 loads trains or whether it plays glTF animation clips. The doors use only standard glTF nodes and animations, so any engine that reads glTF can use them, but I haven't tried them in the game.
+- The door checks are renders from the same software renderer as the previews, not from the game.
+
 ## Files
 
-- `jnr-381_lowpoly_glb.zip`: one .glb per car plus `formation.json`, laid out like the earlier sets, and a spare cab car.
-- `generators.zip`: `jnr_381_lowpoly.py`, the shared `lowpoly_kit.py`, and the tools used for the overlays and renders.
-- `overlay_*.png`: the model laid over your references at true scale.
-- `photo_comparison_1.png` and `photo_comparison_2.png`: your two photos next to the model from a similar viewpoint.
-- `car*.png`, `spare_gangway_cab.png` and `set_full.png`: renders of the cab cars, a pantograph car, the interior and the full set.
-- `nose_before_after.png`: the cab nose before and after the latest change to the raised cab.
-- `cab_closeup.png`: a close view of the raised cab from above and in front.
+- One .glb per car and `formation.json` (cars front to rear).
+- The generator is in `generators/detailed/jnr-381/` (`python jnr_381_lowpoly.py <out dir>`).
+- `spare_kuha_381_0_gangway.glb`: a spare cab car with a gangway door, not in the formation.
 
 ## Formation
 
@@ -75,5 +109,5 @@ The centre line of the nose, its height and its width are unchanged, so the fron
 - The Green car (SaRo 381 or KuRo 381) is not modelled. Car 4 is a SaHa 381 and car 1 is a plain KuHa 381 with the 100-type cab, so every car has standard 2+2 seating.
 - The intermediate cars are built from the published figures, not from a reference image of their own: ten windows per side, a door at one end, and on the MoHa 380 a toilet and washroom at the far end with a small frosted window. I could not confirm the window counts or the toilet positions for every car type.
 - The cream and red are set between the drawing and the photos, because the photos differ with the light.
-- Logos, the JNR lettering on the side, car numbers, the Yakumo destination graphic and small stickers are not modelled, as with the earlier sets. The front destination display is plain black.
+- Logos, the JNR lettering on the side, car numbers and the Yakumo destination graphic are not modelled, as with the earlier sets. The front destination display is plain black.
 - The lower front panel follows your drawing (grey with a black skirt below). In your two photos the area under the coupler looks darker, which may be the light or later JR changes.

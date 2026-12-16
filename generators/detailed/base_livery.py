@@ -1,31 +1,37 @@
-"""Turns the full colour E231-500 and E233-3000 cars into base models for Subway Builder 2.
+"""Turns full colour JP Trains cars into base models for Subway Builder 2.
 
-Subway Builder 2 colours liveries onto a base train, so the base models carry no line colours. On these two sets
-the livery stripes are repainted in flat greys, kept only as a guide to where the stripe goes:
+Subway Builder 2 colours liveries onto a base train, so the base models carry no line colours. On these sets
+the livery colours are repainted in flat greys, kept only as a guide to where each colour goes:
   E231-500: green stripe -> dark grey "livery_stripe"
+  E231-0 (Joban): teal ("green") -> dark grey "livery_stripe", yellow-green line ("ygreen") -> mid grey "livery_stripe_2"
   E233-3000: Shonan green -> dark grey "livery_stripe", Shonan orange -> mid grey "livery_stripe_2"
-Geometry is left untouched; only the stripe materials change. The full colour cars (for previews) come straight
-from the generators. usage: python base_livery.py SET_DIR [SET_DIR ...]   (each a folder of .glb files)
+  E233-1000 (Keihin-Tohoku): the sky blue is one colour on two materials ("sgreen" and "orange"), both -> dark grey "livery_stripe"
+Geometry is left untouched; only the livery materials change. The full colour cars (for previews) come straight
+from the generators. The E235 sets are built grey by their own generator (mono option), not by this script.
+usage: python base_livery.py SET_DIR [SET_DIR ...]   (each a folder of .glb files; the folder name picks the set)
 """
 import json, struct, sys, glob, os
 
 DARK = (48, 48, 48)
 MID = (128, 128, 128)
-RECOLOUR = {"green": ("livery_stripe", DARK), "sgreen": ("livery_stripe", DARK), "orange": ("livery_stripe_2", MID)}
+RECOLOUR = {"green": ("livery_stripe", DARK), "sgreen": ("livery_stripe", DARK), "orange": ("livery_stripe_2", MID),
+            "ygreen": ("livery_stripe_2", MID)}
+# sets whose livery is one colour spread over materials that the other sets use for two colours
+SET_RECOLOUR = {"e233-1000": {"orange": ("livery_stripe", DARK)}}
 
 def lin(v):
     v = v / 255
     return v / 12.92 if v <= 0.04045 else ((v + 0.055) / 1.055) ** 2.4
 
-def convert(path):
+def convert(path, recolour):
     b = open(path, "rb").read()
     n = struct.unpack("<I", b[12:16])[0]
     j = json.loads(b[20:20 + n])
     rest = b[20 + n:]
     changed = []
     for m in j["materials"]:
-        if m["name"] in RECOLOUR:
-            name, c = RECOLOUR[m["name"]]
+        if m["name"] in recolour:
+            name, c = recolour[m["name"]]
             changed.append(m["name"])
             m["name"] = name
             m["pbrMetallicRoughness"]["baseColorFactor"] = [lin(x) for x in c] + [1.0]
@@ -37,5 +43,6 @@ def convert(path):
 
 if __name__ == "__main__":
     for d in sys.argv[1:]:
+        rc = dict(RECOLOUR, **SET_RECOLOUR.get(os.path.basename(os.path.normpath(d)), {}))
         for f in sorted(glob.glob(os.path.join(d, "*.glb"))):
-            print(os.path.basename(f), convert(f))
+            print(os.path.basename(f), convert(f, rc))

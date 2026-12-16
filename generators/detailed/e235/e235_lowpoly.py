@@ -135,8 +135,9 @@ def panel(M, s, a, b, windows, bands=()):
     for z0, z1, m in bands:
         if z1 <= ZT: side_strip(M, m, s, a, b, z0, z1, off=0.005)
 
-def door(M, s, d, half=0.65, single=False, wins=None, jamb=0.05, painted=None, z1=DZ1):
-    """Recessed sliding door with see-through windows. painted: leaf colour (E235-0) or bare stainless (E235-1000)."""
+def door(M, s, d, half=0.65, single=False, wins=None, jamb=0.05, painted=None, z1=DZ1, opens=True, slide=-1):
+    """Recessed sliding door with see-through windows. painted: leaf colour (E235-0) or bare stainless (E235-1000).
+    opens: passenger door whose leaves slide open (False for the crew door). slide: direction a single leaf opens."""
     x0, x1 = d - half, d + half
     lm = "dleaf" if (LIV["doors_painted"] if painted is None else painted) else "leaf"
     for ja, jb in ((x0 - jamb, x0), (x1, x1 + jamb)):
@@ -144,20 +145,25 @@ def door(M, s, d, half=0.65, single=False, wins=None, jamb=0.05, painted=None, z
         M.quad("stain", A(ja, s * FLAT, ZS), A(jb, s * FLAT, ZS), A(jb, s * FLAT, ZT), A(ja, s * FLAT, ZT))
     M.quad("stain", A(x0, s * FLAT, z1), A(x1, s * FLAT, z1), A(x1, s * FLAT, ZT), A(x0, s * FLAT, ZT))
     side_strip(M, "stain", s, x0, x1, ZB, DZ0)
-    side_strip(M, lm, s, x0, x1, DZ0, ZS, inset=DI)
     yl = s * (FLAT - DI)
     if wins is None:
         wins = [(x0 + 0.11, x1 - 0.11)] if single else [(d - 0.52, d - 0.13), (d + 0.13, d + 0.52)]
-    holes = [rrect(a, b, DWIN[0], DWIN[1], DOOR_R) for a, b in wins]
-    M.holes(lm, [(x0, ZS), (x1, ZS), (x1, z1), (x0, z1)], holes, lambda u, v: A(u, yl, v))
-    for h in holes: M.fan("glass", [A(u, yl - s * 0.01, v) for u, v in h])
+    spans = [(x0, x1, slide)] if single else [(x0, d, -1), (d, x1, 1)]
+    for la, lb, dirn in spans:
+        with (K.leaf(M, s, la, lb, dirn, group=("door", s, round(d, 3)), y=FLAT - DI) if opens else K._nullpart()):
+            side_strip(M, lm, s, la, lb, DZ0, ZS, inset=DI)
+            holes = [rrect(a, b, DWIN[0], DWIN[1], DOOR_R) for a, b in wins if a >= la - 1e-6 and b <= lb + 1e-6]
+            M.holes(lm, [(la, ZS), (lb, ZS), (lb, z1), (la, z1)], holes, lambda u, v: A(u, yl, v))
+            for h in holes: M.fan("glass", [A(u, yl - s * 0.01, v) for u, v in h])
+            if not single:
+                e0, e1 = (d - 0.01, d) if lb <= d + 1e-9 else (d, d + 0.01)
+                side_strip(M, "black", s, e0, e1, DZ0, z1, inset=DI - 0.004)
     zs = [DZ0] + [z for z in HZ if DZ0 < z < z1] + [z1]
     for xe in (x0, x1):
         for a, b in zip(zs, zs[1:]):
             M.quad("reveal", A(xe, s * oy(a), a), A(xe, s * oy(b), b), A(xe, s * (oy(b) - DI), b), A(xe, s * (oy(a) - DI), a))
     for z in (DZ0, z1):
         M.quad("reveal", A(x0, s * oy(z), z), A(x1, s * oy(z), z), A(x1, s * (oy(z) - DI), z), A(x0, s * (oy(z) - DI), z))
-    if not single: side_strip(M, "black", s, d - 0.01, d + 0.01, DZ0, z1, inset=DI - 0.004)
     if LIV["doors_painted"] and (painted is None or painted):
         # E235-0: coloured band on the shoulder above the door, fading out at its ends in a few squares
         shoulder_strip(M, "frame", s, x0 + 0.05, x1 - 0.05, 3.15, 3.41)
@@ -372,7 +378,7 @@ def build_cab_car(lights, toilet=False):
             (d[2] + 0.70, d[3] - 0.70): [big(d[2], d[3])],
             (d[3] + 0.70, CAB_BODY): [(CAB_BODY - 0.93, CAB_BODY - 0.23, None)]}
     for s in (-1, 1):
-        door(M, s, CREW[0], half=CREW[1], single=True, painted=False, wins=[(CREW[0] - 0.18, CREW[0] + 0.18)])
+        door(M, s, CREW[0], half=CREW[1], single=True, painted=False, wins=[(CREW[0] - 0.18, CREW[0] + 0.18)], opens=False)   # crew door
         for dd in d: door(M, s, dd)
         for (a, b), w in sorted(wins.items()):
             panel(M, s, a, b, w)
@@ -437,7 +443,7 @@ def build_green(mirror=False, toilet=False):
             for z0, z1, m in LOW_1000 + [(3.12, 3.27, "cream"), (3.27, 3.39, "blue")]:
                 side_strip(M, m, s, a, b, z0, z1, off=0.005)
         for dd in (dA, dB):
-            door(M, s, dd, half=0.48, single=True, z1=3.03)
+            door(M, s, dd, half=0.48, single=True, z1=3.03, slide=1 if dd < 10 else -1)   # leaf slides towards the middle of the car
             M.quad("stain", A(dd - 0.53, y, ZT), A(dd + 0.53, y, ZT), A(dd + 0.53, y, 3.40), A(dd - 0.53, y, 3.40))
         a, b = dA + 0.53, dB - 0.53
         hl = [rrect(w0, w1, LO[0], LO[1], 0.12) for w0, w1 in lower] + [rrect(w0, w1, UP[0], UP[1], 0.12) for w0, w1 in upper]

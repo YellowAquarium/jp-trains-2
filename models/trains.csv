@@ -202,11 +202,11 @@ tokyo,tyo-e235-yamanote,JRE E235-0 1067JP,rail,1067,track codes 1067JP,20,2.95,8
 tokyo,tyo-e235-1000,JRE E235-1000 1067JP,rail,1067,track codes 1067JP,20,2.95,4,15,15,3.65,class estimate (not checked against a source),detailed/e235-1000,,,
 tokyo,tyo-e233-commuter,JRE E233 Commuter 1067JP,rail,1067,track codes 1067JP,20,2.95,2,15,15,3.65,class estimate (not checked against a source),detailed/e233-3000,,,
 tokyo,tyo-e331-keiyo,JRE E331 Keiyo 1067JP,rail,1067,track codes 1067JP,14.285,2.99,14,14,14,3.65,class estimate (not checked against a source),placeholders/tokyo/tyo-e331-keiyo,268,1.117,0.86
-tokyo,tyo-e233-urban,JRE E233 Urban 1067JP/ST,rail,1067,"track codes 1067JP, 1067ST",20,2.95,4,12,12,3.65,class estimate (not checked against a source),placeholders/tokyo/tyo-e233-urban,268,1.117,0.86
+tokyo,tyo-e233-urban,JRE E233 Urban 1067JP/ST,rail,1067,"track codes 1067JP, 1067ST",20,2.95,4,12,12,3.65,class estimate (not checked against a source),detailed/e233-1000,,,
 tokyo,tyo-rinkai-70000,TYO Rinkai 70-000 1067JP,rail,1067,track codes 1067JP,20.08,2.8,6,10,10,3.65,class estimate (not checked against a source),placeholders/tokyo/tyo-rinkai-70000,268,1.117,0.86
 tokyo,tyo-rinkai-71000,TYO Rinkai 71-000 1067JP,rail,1067,track codes 1067JP,20.0,2.95,10,10,10,3.65,class estimate (not checked against a source),placeholders/tokyo/tyo-rinkai-71000,268,1.117,0.86
 tokyo,tyo-e233-2000,JRE E233-2000 Joban 1067JP/MC/OD,rail,1067,"track codes 1067JP, 1067MC, 1067OD",20,2.77,10,10,10,3.65,class estimate (not checked against a source),placeholders/tokyo/tyo-e233-2000,268,1.117,0.86
-tokyo,tyo-e231-commuter,JRE E231 Suburban 1067JP,rail,1067,track codes 1067JP,20,2.95,2,15,15,3.65,class estimate (not checked against a source),placeholders/tokyo/tyo-e231-commuter,268,1.117,0.86
+tokyo,tyo-e231-commuter,JRE E231 Suburban 1067JP,rail,1067,track codes 1067JP,20,2.95,2,15,15,3.65,class estimate (not checked against a source),detailed/e231-0,,,
 tokyo,tyo-e231-urban,JRE E231 Urban 1067JP,rail,1067,track codes 1067JP,20,2.95,2,10,10,3.65,class estimate (not checked against a source),placeholders/tokyo/tyo-e231-urban,268,1.117,0.86
 tokyo,tyo-e231-500-6-door,JRE E231-500 6 Door 1067JP,rail,1067,track codes 1067JP,20,2.95,11,11,11,3.65,class estimate (not checked against a source),detailed/e231-500,,,
 tokyo,tyo-e231-800,JRE E231-800 Tozai 1067JP/MT,rail,1067,"track codes 1067JP, 1067MT",20.0,2.8,10,10,10,3.65,class estimate (not checked against a source),placeholders/tokyo/tyo-e231-800,268,1.117,0.86
@@ -216,10 +216,10 @@ tokyo,tyo-209-suburban,JRE 209 Suburban 1067JP,rail,1067,track codes 1067JP,20,2
 tokyo,tyo-205-tsurumi,JRE 205 Tsurumi 1067JP,rail,1067,track codes 1067JP,20,2.8,3,3,3,3.65,class estimate (not checked against a source),placeholders/tokyo/tyo-205-tsurumi,268,1.117,0.86
 tokyo,jre-e131-1000-tsurumi,JRE E131-1000 Tsurumi 1067JP,rail,1067,track codes 1067JP,19.55,2.778,3,3,3,3.65,class estimate (not checked against a source),placeholders/tokyo/jre-e131-1000-tsurumi,268,1.117,0.86
 tokyo,jre-e131-500-sagami,JRE E131-500 Sagami 1067JP,rail,1067,track codes 1067JP,19.54,2.95,4,4,4,3.65,class estimate (not checked against a source),placeholders/tokyo/jre-e131-500-sagami,268,1.117,0.86
-tokyo,tyo-e531-commuter,JRE E531 Commuter 1067JP,rail,1067,track codes 1067JP,20,2.95,2,15,15,3.65,class estimate (not checked against a source),placeholders/tokyo/tyo-e531-commuter,268,1.117,0.86
+tokyo,tyo-e531-commuter,JRE E531 Commuter 1067JP,rail,1067,track codes 1067JP,20,2.95,2,15,15,3.65,class estimate (not checked against a source),detailed/e531,,,
 tokyo,tyo-e257-limited-express,JRE E257 Limited Express 1067JP,rail,1067,track codes 1067JP,20.5,2.946,2,14,14,3.65,class estimate (not checked against a source),placeholders/tokyo/tyo-e257-limited-express,268,1.117,0.86
 tokyo,tyo-255-limited-express,JRE 255 Limited Express 1067JP,rail,1067,track codes 1067JP,20.6,2.946,9,9,9,3.65,class estimate (not checked against a source),placeholders/tokyo/tyo-255-limited-express,268,1.117,0.86
-tokyo,tyo-e259-narita-express,JRE E259 Narita Express 1067JP,rail,1067,track codes 1067JP,20,2.946,6,12,12,3.65,class estimate (not checked against a source),placeholders/tokyo/tyo-e259-narita-express,268,1.117,0.86
+tokyo,tyo-e259-narita-express,JRE E259 Narita Express 1067JP,rail,1067,track codes 1067JP,20,2.946,6,12,12,3.65,class estimate (not checked against a source),detailed/e259,,,
 tokyo,tyo-e657-limited-express,JRE E657 Limited Express 1067JP,rail,1067,track codes 1067JP,20.2,2.946,10,10,10,3.65,class estimate (not checked against a source),placeholders/tokyo/tyo-e657-limited-express,268,1.117,0.86
 tokyo,tyo-keisei-ae-skyliner,TYO Keisei AE Skyliner 1435TK,rail,1435,track codes 1435TK,19,2.8,8,8,8,3.65,class estimate (not checked against a source),placeholders/tokyo/tyo-keisei-ae-skyliner,268,1.485,0.86
 tokyo,tyo-keisei-3000,TYO Keisei 3000 1435TK,rail,1435,track codes 1435TK,18,2.77,6,8,8,3.65,class estimate (not checked against a source),placeholders/tokyo/tyo-keisei-3000,268,1.485,0.86
