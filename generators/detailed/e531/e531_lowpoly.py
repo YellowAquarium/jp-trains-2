@@ -291,11 +291,6 @@ def build_cab(M, lights):
         a, b = sorted((sg * 0.66, sg * 0.78))
         M.fan("tail" if lights == "tail" else "tailoff", [f(-u, v, D - 0.008) for u, v in rect(a, b, 3.27, 3.43)])
     M.fan("dark", [fr(u, v) for u, v in rect(-1.24, 1.24, 2.07, 2.095)])          # thin line under the windscreen
-    # JR mark, white, on the viewer's right below the windscreen
-    for u0, u1, v0, v1 in ((0.985, 1.012, 1.885, 2.00), (0.94, 1.012, 1.87, 1.895), (0.94, 0.966, 1.87, 1.925),
-                           (1.035, 1.061, 1.87, 2.00), (1.035, 1.15, 1.975, 2.00), (1.124, 1.15, 1.935, 2.00), (1.035, 1.15, 1.935, 1.96)):
-        M.fan("cabwhite", [fr(u, v) for u, v in rect(u0, u1, v0, v1)])
-    M.fan("cabwhite", [fr(u, v) for u, v in ((1.08, 1.935), (1.108, 1.935), (1.17, 1.87), (1.142, 1.87))][::-1])
     for (u0, v0), (u1, v1) in (((-0.98, 2.40), (-0.22, 2.56)), ((0.12, 2.40), (0.88, 2.56))):   # wipers, parked
         M.bar("dark", f(-u0, v0, D - 0.015), f(-u1, v1, D - 0.015), 0.03, 0.015)
     bend_face(M, since)
