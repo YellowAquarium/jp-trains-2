@@ -30,10 +30,16 @@ def door233(M, s, d, half=0.65, single=False, opens=True, slide=-1):
     door(M, s, d, half=half, single=single, leaf_win=(2.02, 2.90), leaf_bands=STRIPES, top_bands=TOP, wins=wins,
          opens=opens, slide=slide)
 
-def side_extras(M, s, XN):
+def side_extras(M, s, XN, big=True):
+    """Side destination display above the middle window. The commuter cars get the larger two line display
+    (about 0.80 m by 0.14 m lit, in a black frame that cuts into the top stripe); the Green cars keep the small one."""
     y = s * (FLAT + 0.008)
-    M.fan("black", [A(u, y, v) for u, v in rect(9.72, 10.28, 2.96, 3.06)])
-    M.fan("led_o", [A(u, y + s * 0.003, v) for u, v in rect(9.77, 10.23, 2.98, 3.04)])
+    if big:
+        M.fan("black", [A(u, y, v) for u, v in rect(9.56, 10.44, 2.94, 3.12)])
+        M.fan("led_o", [A(u, y + s * 0.003, v) for u, v in rect(9.60, 10.40, 2.96, 3.10)])
+    else:
+        M.fan("black", [A(u, y, v) for u, v in rect(9.72, 10.28, 2.96, 3.06)])
+        M.fan("led_o", [A(u, y + s * 0.003, v) for u, v in rect(9.77, 10.23, 2.98, 3.04)])
     M.box("stain", XN + 0.05, END1 - 0.05, s * 1.43, s * 1.47, 3.27, 3.30, faces="top")
 
 def seats(M, s, a2, b2, doors, semi, between_doors):
@@ -87,7 +93,7 @@ def hb(z):
     if z <= 3.30: return panel_w(z)
     return float(np.interp(z, [p[0] for p in BLK], [p[1] for p in BLK]))
 X1 = lambda z: xf(z) + 0.10 * (1 - xf(z) / NOSE)
-WS = (2.45, 3.05)      # see-through windscreen band; above it the lamp and destination panel, below it the dark lower panel
+WS = (2.45, 3.05)      # see-through windscreen band; above it the lamps and the destination display, below it the dark lower panel
 
 def build_cab(M, lights):
     R0, R1, R2 = loop(R0H), loop(R1H), loop(R2H)
@@ -134,6 +140,9 @@ def build_cab(M, lights):
         ang = np.linspace(0, 2 * np.pi, 10, endpoint=False)
         M.fan("head" if lights == "head" else "headoff", [front(sg * 0.92 + 0.07 * np.cos(t), 3.32 + 0.07 * np.sin(t)) for t in ang])
         M.fan("tail" if lights == "tail" else "tailoff", [front(sg * 0.75 + 0.04 * np.cos(t), 3.32 + 0.04 * np.sin(t)) for t in ang[::2]])
+    # destination display: top centre of the black band, between the headlights, at their height (your photo)
+    M.fan("black", [P(u, v, D - 0.004) for u, v in rect(-0.50, 0.50, 3.22, 3.42)])
+    M.fan("led_o", [P(u, v, D - 0.008) for u, v in rect(-0.45, 0.45, 3.245, 3.395)])
     # small display on the lower panel (left as you face the car); y = -(distance right of centre as you face it)
     M.fan("lcd", [behind(-u, v) for u, v in rect(-1.14, -0.68, 2.18, 2.34)])
     # windscreen wipers, read off the front view (u = metres right of centre as you face the car)
@@ -255,7 +264,7 @@ def build_green(mirror=False, toilet=False):
         yo = s * (FLAT + 0.005)
         M.quad("orange", A(a, yo, 2.47), A(b, yo, 2.47), A(b, yo, 2.59), A(a, yo, 2.59))
         M.quad("sgreen", A(a, yo, 2.07), A(b, yo, 2.07), A(b, yo, 2.45), A(a, yo, 2.45))
-        side_extras(M, s, END0)
+        side_extras(M, s, END0, big=False)
     M.quad("dark", A(END0, -1.30, 1.05), A(XL0, -1.30, 1.05), A(XL0, 1.30, 1.05), A(END0, 1.30, 1.05))
     M.quad("dark", A(XL1, -1.30, 1.05), A(END1, -1.30, 1.05), A(END1, 1.30, 1.05), A(XL1, 1.30, 1.05))
     M.quad("dark", A(XL0 + 0.35, -FLAT, 0.49), A(XL1 - 0.35, -FLAT, 0.49), A(XL1 - 0.35, FLAT, 0.49), A(XL0 + 0.35, FLAT, 0.49))

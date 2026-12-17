@@ -70,6 +70,7 @@ Each clip is a translation track per leaf with eased keys (slow start, slow fini
   - Stripes run across the face only. The cab corners are plain white, and the side stripes stop at the body seam, as drawn.
   - Round headlights and small tail lamps in the upper corners (the light grey housings were removed in the third version).
   - Dark lower panel with the small display, and the wipers as drawn.
+  - Destination display (17 December): a lit panel 0.90 m wide and 0.15 m tall at the top centre of the black band, between the headlights and level with them, in a black frame, as in your photo. The side destination display above the middle window of each commuter car is now 0.80 m by 0.14 m (it was 0.46 m by 0.06 m); its frame cuts into the bottom of the upper stripe. The Green cars keep the small side display.
   - Light grey bumper with rounded lower corners, black under-front with the rounded coupler cover, coupler with air hoses.
   - Skirt with the sloped front, the centre opening for the coupler, the step cut in its top edge (seen from the side), the chamfered lower corners, and the "=" marks.
   - The earlier 5% narrowing of the cab end is gone, since the drawing shows the face at full width.
