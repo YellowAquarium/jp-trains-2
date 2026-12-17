@@ -2,7 +2,7 @@
 
 A 15-car JR East E531 in Joban Line blue (10-car base set plus 5-car add-on set), in the same simplified low poly style as the E231, E233 and E235 sets: flat colour panels, see-through windows, a basic lit interior and blocky running gear, with the details that make the car recognisable kept in.
 
-Kept details: the E531 face, gently curved with rounded corners, with its white frame, the black panel with the large windscreen, round headlamps either side of the destination display with square tail lamps at its ends, the JR mark, the white band with blue corner triangles, the stainless bumper band, the black coupler housing and side boxes, and the white skirt; on the sides, the blue lower band and the blue band on the shoulder (with its small gaps and the side destination display), bare stainless doors, the crew door and cab side window, semi cross seats in the cars that have them, toilets where the real cars have them, the two bilevel Green cars with the wide blue band between the decks, the rounded roof air conditioner, single arm pantographs, cab roof antennas, light grey running gear and round wheels on 1,067 mm gauge.
+Kept details: the E531 face, gently curved with rounded corners, with its white frame, the black panel with the large windscreen, round headlamps either side of the destination display with square tail lamps at its ends, the white band with blue corner triangles, the stainless bumper band, the black coupler housing and side boxes, and the white skirt; on the sides, the blue lower band and the blue band on the shoulder (with its small gaps and the side destination display), bare stainless doors, the crew door and cab side window, semi cross seats in the cars that have them, toilets where the real cars have them, the two bilevel Green cars with the wide blue band between the decks, the rounded roof air conditioner, single arm pantographs, cab roof antennas, light grey running gear and round wheels on 1,067 mm gauge.
 
 ## Cab rework (16 December)
 
@@ -92,7 +92,7 @@ Estimated sizes: body width 2.95 m, roof 3.62 m above the rail (Wikipedia), floo
 - Underfloor equipment: from the line scan on the cab cars; blocks by car type on the others.
 - Running gear is light grey, from the Kato box art.
 - Roof antennas: a thin rod and one stout antenna, from the front drawing and the line scan.
-- No car numbers, logos other than the JR mark, or line names; the destination displays are plain glowing panels.
+- No car numbers, logos, or line names; the destination displays are plain glowing panels.
 - Only the basic set's face (left in your front drawing) is modelled; the add-on set cabs use the same face.
 
 ## Sources
