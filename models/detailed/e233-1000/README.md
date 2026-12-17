@@ -6,6 +6,13 @@
 
 The cars in this repo are base models: liveries are coloured on afterwards. The livery colour is a flat grey, only to show where it goes, with the same grey and material name as the E231-500 and E233-3000: the sky blue is dark grey (`livery_stripe`). Nothing else changed. The colours below describe the full colour cars that the generator builds; `generators/detailed/base_livery.py` turns those into these base models.
 
+## Destination displays (17 December)
+
+- Front: a lit panel 0.90 m wide and 0.15 m tall at the top centre of the black band above the windscreen, between the headlights and level with them, in a black frame.
+- Sides: the destination display above the middle window of each car is now 0.80 m by 0.14 m (it was 0.46 m by 0.06 m); its frame cuts into the bottom of the upper stripe.
+- Sizes are estimates from photos of the E233-3000, which has the same cab; I found no published dimensions.
+- Each car now carries its car number sticker once; the earlier files had the same sticker twice in the same place.
+
 ## Doors (15 December)
 
 Every passenger door now opens, and a script can open and close the doors on either side. Crew doors in the cabs are left shut and stay part of the body. Shut, every car looks exactly as it did before: the same surfaces in the same places and colours.
