@@ -75,9 +75,11 @@ R2H = [(1.33, 1.05), (1.37, 1.25), (1.381, 1.47), (1.385, 1.82), (1.385, 2.27), 
        (1.385, 3.29), (1.30, 3.47), (1.10, 3.58), (0.60, 3.65), (0.0, 3.68)]
 def hw(H, z): return float(np.interp(z, [p[1] for p in H], [p[0] for p in H]))
 SKT = 0.66   # top of the skirt
-# black panel: 1.24 m half width up to 3.30 m, then a rounded top under the roof cap (front drawing)
-BLK = [(3.30, 1.24), (3.40, 1.20), (3.46, 1.08), (3.50, 0.70), (3.51, 0.0)]
-def hb(z): return 1.24 if z <= 3.30 else float(np.interp(z, [p[0] for p in BLK], [p[1] for p in BLK]))
+# black panel: 1.24 m half width up to 3.30 m, where the white pillars stop; above that it runs out to the face edge
+# and up over the front edge to the grey roof, with no white or brow across the top (your photos, 18 Dec)
+PTOP = 3.30
+BLK = [(3.30, 1.24), (3.40, 1.20), (3.46, 1.08), (3.50, 0.70), (3.51, 0.0)]   # only its heights are still used
+def hb(z): return 1.24 if z <= PTOP + 1e-6 else hw(R0H, z)
 X1 = lambda z: xf(z) + 0.12 * (1 - xf(z) / NOSE)
 D = 0.03                 # black panel set back into the white pillars
 # see-through openings in the black panel, u = metres right of centre as you face the car
@@ -103,9 +105,12 @@ def build_cab(M, lights):
     n = len(P0)
     for i in range(n - 1):   # cab corners: white above the stripe height, stainless below, roof cap grey on top
         j = i + 1
-        for Pa, Pb in ((P0, P1), (P1, P2)):
+        for k, (Pa, Pb) in enumerate(((P0, P1), (P1, P2))):
             zmin = min(Pa[i][2], Pa[j][2])
-            m = "cap" if zmin >= 3.42 else ("white" if zmin >= 1.47 else "lowface")
+            if zmin >= 3.29 - 1e-6:   # black face runs up over the front edge to meet the grey roof
+                m = "black" if (k == 0 and zmin >= 3.42 - 1e-6) else "roof"
+            else:
+                m = "white" if zmin >= 1.47 else "lowface"
             M.quad(m, Pa[i], Pa[j], Pb[j], Pb[i])
     M.quad("dark", A(0.05, -1.30, 1.05), A(NOSE, -1.30, 1.05), A(NOSE, 1.30, 1.05), A(0.05, 1.30, 1.05))
     # face, band by band
@@ -123,7 +128,7 @@ def build_cab(M, lights):
         elif zb <= 3.51 + 1e-6:   # black panel set back between the pillars, with the windows cut out
             ia, ib = hb(za), hb(zb)
             for sg in (-1, 1):
-                strip("white", (sg * ia, sg * ib), (sg * oa, sg * ob), za, zb)
+                if za < PTOP - 1e-6: strip("white", (sg * ia, sg * ib), (sg * oa, sg * ob), za, zb)
                 M.quad("black", P(sg * ia, za), P(sg * ib, zb), P(sg * ib, zb, D), P(sg * ia, za, D))
             segs = [(-1.0, 1.0)]   # fractions of the panel width are not needed: work in u directly
             cuts = sorted((h[0], h[1]) for h in holes if h[2] <= za + 1e-6 and h[3] >= zb - 1e-6)
@@ -136,6 +141,11 @@ def build_cab(M, lights):
                     u = max(u, c1)
         else:   # dark top of the face, under the roof (head-on photo)
             strip("black", (-oa, -ob), (oa, ob), za, zb)
+    # small lip where the set-back black panel meets the flush black top
+    M.quad("black", P(-hw(R0H, 3.51), 3.51), P(hw(R0H, 3.51), 3.51), P(hw(R0H, 3.51), 3.51, D), P(-hw(R0H, 3.51), 3.51, D))
+    # flat tops of the white pillars, where they stop under the black panel
+    for sg in (-1, 1):
+        M.quad("white", P(sg * 1.24, PTOP), P(sg * hw(R0H, PTOP), PTOP), P(sg * hw(R0H, PTOP), PTOP, D), P(sg * 1.24, PTOP, D))
     # step along the foot of the black panel, at the top of the emerald band
     M.quad("black", P(-1.24, 1.82), P(1.24, 1.82), P(1.24, 1.82, D), P(-1.24, 1.82, D))
     # window reveals and glass (cab shows through)
