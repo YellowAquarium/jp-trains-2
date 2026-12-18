@@ -30,3 +30,16 @@ python3 showcase/generator/main.py '{"stagger":2,"noseadj":{"n700s":3},"dual":tr
 ```
 
 The order can be changed with an `"order"` list of set folder names in the settings.
+
+## Limited expresses
+
+Two renders of the conventional line limited expresses side by side on tracks 21 to 23, nearest first: E257-2000 (Odoriko), E259 Narita Express and JNR 381 (Yakumo). The N700S is left out, as it is a Shinkansen. The renders use the full-colour versions of the sets, with the doors shut.
+
+| File | What it shows |
+|---|---|
+| `limited_expresses_main.png` | Low view from beside the E257-2000, looking along the line of fronts. |
+| `limited_expresses_head_on.png` | The three fronts from straight ahead. |
+
+```
+python3 showcase/generator/limited_expresses.py showcase e257-2000 e259 jnr-381
+```
