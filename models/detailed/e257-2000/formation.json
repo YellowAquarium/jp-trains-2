@@ -1,0 +1,103 @@
+[
+ {
+  "file": "car01_kuha_e256_2000",
+  "flip": false,
+  "gap": 0.0,
+  "length": 20.68,
+  "doors": [
+   "door_L1",
+   "door_R1"
+  ],
+  "desc": "KuHa E256-2000 (Tc'), streamlined cab leading, headlamps on"
+ },
+ {
+  "file": "car02_moha_e256_2100",
+  "flip": false,
+  "gap": 0.0,
+  "length": 20.5,
+  "doors": [
+   "door_L1",
+   "door_R1"
+  ],
+  "desc": "MoHa E256-2100 (M')"
+ },
+ {
+  "file": "car03_moha_e257_2100",
+  "flip": false,
+  "gap": 0.0,
+  "length": 20.5,
+  "doors": [
+   "door_L1",
+   "door_R1"
+  ],
+  "desc": "MoHa E257-2100 (M), pantograph"
+ },
+ {
+  "file": "car04_saro_e257_2000",
+  "flip": false,
+  "gap": 0.0,
+  "length": 20.5,
+  "doors": [
+   "door_L1",
+   "door_R1"
+  ],
+  "desc": "SaRo E257-2000 (Ts), Green car"
+ },
+ {
+  "file": "car05_saha_e257_2000",
+  "flip": false,
+  "gap": 0.0,
+  "length": 20.5,
+  "doors": [
+   "door_L1",
+   "door_R1"
+  ],
+  "desc": "SaHa E257-2000 (T)"
+ },
+ {
+  "file": "car06_moha_e257_3000",
+  "flip": false,
+  "gap": 0.0,
+  "length": 20.5,
+  "doors": [
+   "door_L1",
+   "door_R1"
+  ],
+  "desc": "MoHa E257-3000 (M), pantograph"
+ },
+ {
+  "file": "car07_moha_e256_2000",
+  "flip": false,
+  "gap": 0.0,
+  "length": 20.5,
+  "doors": [
+   "door_L1",
+   "door_R1"
+  ],
+  "desc": "MoHa E256-2000 (M')"
+ },
+ {
+  "file": "car08_moha_e257_2000",
+  "flip": false,
+  "gap": 0.0,
+  "length": 20.5,
+  "doors": [
+   "door_L1",
+   "door_R1"
+  ],
+  "desc": "MoHa E257-2000 (M), pantograph"
+ },
+ {
+  "file": "car09_kuha_e257_2100",
+  "flip": true,
+  "gap": 0.0,
+  "length": 20.68,
+  "doors": [
+   "door_L1",
+   "door_R1",
+   "door_L2",
+   "door_R2"
+  ],
+  "desc": "KuHa E257-2100 (Tc), gangway cab at the rear, turned round, tail lamps on"
+ }
+]
