@@ -31,7 +31,7 @@ formation.json lists the cars front to rear, car 10 first, with no gaps. Car 10 
 
 ## Cab and livery
 
-- **Cab front:** a flat face, raked back only at the top, with a large black panel holding the windscreen and the emergency door. The emergency door is on the left as you face the car, with its own window, and the windscreen fills the rest of the panel to the right. The destination display runs across the top of the panel with a red tail lamp either side, and the train number display sits below the door window. The emerald band crosses the face below the windscreen, with the headlights set in black housings at its outer ends. The pillars either side of the black panel are silver; they stop just above the windscreen, and above them the black panel runs out to the edges of the face and up over the front edge to the grey roof, with no white across the top.
+- **Cab front:** a flat face, raked back only at the top, with a large black panel holding the windscreen and the emergency door. The emergency door is on the left as you face the car, with its own window, and the windscreen fills the rest of the panel to the right. The destination display runs across the top of the panel with a red tail lamp either side, and the train number display sits below the door window. The emerald band crosses the face below the windscreen, with the headlights set in black housings at its outer ends. The pillars either side of the black panel are silver; they run straight up to the roof, so the border between silver and black is one vertical line 1.24 m from the centre line. The black covers the top of the face between the pillars and runs up over the front edge to the grey roof, with no white across the top. The roof curve and the curve round the top of the cab face are smoothed with extra points.
 - **Lower front:** a silver bumper and the coupler in a black recess. Below them, the skirt is a 5 cm stainless plate from 0.18 to 0.66 m, leaning forward at the foot, with a V opening in the middle, chamfered lower corners and a recessed grey plate behind the opening. Only its outer edges wrap back along the sides, as the side drawing shows. Car 10 has its headlights lit and car 1 its tail lamps lit.
 - **Cab interior:** the desk, seats and back wall from the E233-3000 cab, visible through the windscreen.
 - **No JR mark and no E233 logo** on the cab fronts or the sides.
@@ -45,7 +45,7 @@ Every passenger door opens, with the same nodes, names, extras and six clips (`d
 
 ## Triangle counts
 
-5,088 (car 1) to 5,518 (car 6).
+5,188 (car 7) to 5,582 (car 6).
 
 ## Files
 

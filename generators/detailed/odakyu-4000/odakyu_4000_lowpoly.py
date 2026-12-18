@@ -34,6 +34,30 @@ MAT.update({
 # straight sided 2.77 m body (no tumblehome), small chamfer at the bottom edge, roof read off the drawing's front view
 HALF = [(1.355, 0.96), (1.385, 0.995), (1.385, 3.24), (1.37, 3.33), (1.33, 3.43), (1.26, 3.52), (1.14, 3.59),
         (0.85, 3.645), (0.45, 3.67), (0.0, 3.675)]
+def smooth_top(before, pts, sub=3):
+    """Rounds the roof curve: centripetal Catmull-Rom through pts (cantrail point to the centre line, u falling to 0),
+    adding sub - 1 points in each span; every original point is kept. before sets the tangent at the cantrail, and the
+    curve leaves the centre line level (mirrored neighbour)."""
+    ext = [before] + list(pts) + [(-pts[-2][0], pts[-2][1])]
+    P = [np.array(p, float) for p in ext]
+    out = [tuple(pts[0])]
+    for i in range(1, len(P) - 2):
+        p0, p1, p2, p3 = P[i - 1], P[i], P[i + 1], P[i + 2]
+        t0 = 0.0; t1 = t0 + np.linalg.norm(p1 - p0) ** 0.5; t2 = t1 + np.linalg.norm(p2 - p1) ** 0.5; t3 = t2 + np.linalg.norm(p3 - p2) ** 0.5
+        for k in range(1, sub + 1):
+            if k == sub: out.append(tuple(pts[i])); continue
+            t = t1 + (t2 - t1) * k / sub
+            a1 = (t1 - t) / (t1 - t0) * p0 + (t - t0) / (t1 - t0) * p1
+            a2 = (t2 - t) / (t2 - t1) * p1 + (t - t1) / (t2 - t1) * p2
+            a3 = (t3 - t) / (t3 - t2) * p2 + (t - t2) / (t3 - t2) * p3
+            b1 = (t2 - t) / (t2 - t0) * a1 + (t - t0) / (t2 - t0) * a2
+            b2 = (t3 - t) / (t3 - t1) * a2 + (t - t1) / (t3 - t1) * a3
+            c = (t2 - t) / (t2 - t1) * b1 + (t - t1) / (t2 - t1) * b2
+            out.append((round(float(c[0]), 4), round(float(c[1]), 4)))
+    return out
+
+# the roof curve, rounded with extra points so it doesn't show corners (18 Dec); the points above are kept
+HALF = HALF[:2] + smooth_top(HALF[1], HALF[2:])
 PROF = loop(HALF)
 FLAT, LIN, FLOOR = 1.385, 1.31, 1.13
 ZB, ZT = 0.995, 3.24              # flat side wall from ZB to ZT
@@ -216,10 +240,16 @@ R0H = [(1.27, 0.96), (1.30, 0.995), (1.30, 1.29), (1.30, 1.79), (1.30, 2.12), (1
 R1H = [(1.33, 0.96), (1.365, 0.995), (1.365, 1.29), (1.365, 1.79), (1.365, 2.12), (1.365, 3.00), (1.36, 3.24), (1.34, 3.34),
        (1.29, 3.44), (1.20, 3.53), (1.06, 3.59), (0.78, 3.635), (0.40, 3.66), (0.0, 3.665)]
 R2H = [(1.355, 0.96), (1.385, 0.995), (1.385, 1.29), (1.385, 1.79), (1.385, 2.12), (1.385, 3.00)] + HALF[2:]
+# the same rounding round the cab corner (R2 follows the body section above)
+R0H = R0H[:6] + smooth_top(R0H[5], R0H[6:])
+R1H = R1H[:6] + smooth_top(R1H[5], R1H[6:])
+assert len(R0H) == len(R1H) == len(R2H)
+U45 = float(np.interp(3.45, [z for _, z in R0H], [u for u, _ in R0H]))   # face outline at the top of the blue corners
 def X1(z): return xf(z) + 0.14 * (1 - xf(z) / NOSE)
 D = 0.03          # glazing sits this far behind the face
 FW = 1.24         # half width of the coloured face, between the silver corner pillars
-BLK = [(-FW, 1.79), (FW, 1.79), (FW, 3.20), (1.20, 3.36), (1.10, 3.45), (-1.10, 3.45), (-1.20, 3.36), (-FW, 3.20)]
+BTOP = 3.40      # top of the black glazed band: the blue cap's lower edge, level across the face (platform photo)
+BLK = [(-FW, 1.79), (FW, 1.79), (FW, BTOP), (-FW, BTOP)]   # square corners, so every colour meets at a right angle
 
 def F(e=0.0):
     """Face mapping: u = metres right of centre as you face the car (y = -u), v = height."""
@@ -235,23 +265,39 @@ def zpoly(M, mat, poly, e=0.0):
 
 def mirror_u(poly): return [(-u, v) for u, v in reversed(poly)]
 
+# the silver corner pillars run straight up to the roof: on the cab corners, stainless outside FW from the centre
+# line and blue inside, with each corner quad cut along that line so the border is one vertical line.
+
+def split_quad(M, Q, f):
+    up, dn = [], []
+    for k in range(4):
+        a, b, fa, fb = Q[k], Q[(k + 1) % 4], f[k], f[(k + 1) % 4]
+        if fa >= -1e-9: up.append(a)
+        if fa <= 1e-9: dn.append(a)
+        if (fa > 1e-9 and fb < -1e-9) or (fa < -1e-9 and fb > 1e-9):
+            t = fa / (fa - fb); c = a + (b - a) * t
+            up.append(c); dn.append(c)
+    if len(up) >= 3: M.fan("stain", up)
+    if len(dn) >= 3: M.fan("iblue", dn)
+
 def build_cab(M, lights):
     R0, R1, R2 = loop(R0H), loop(R1H), loop(R2H)
     P0 = [A(xf(z), y, z) for y, z in R0]; P1 = [A(X1(z), y, z) for y, z in R1]; P2 = [A(NOSE, y, z) for y, z in R2]
     n = len(P0)
     for i in range(n):        # silver cab corners; the blue roof cap wraps over the top and back to the body
         j = (i + 1) % n
-        for Pa, Pb, zc in ((P0, P1, 3.24), (P1, P2, 3.43)):
-            zmin = min(Pa[i][2], Pa[j][2], Pb[i][2], Pb[j][2])
-            M.quad("iblue" if zmin >= zc - 1e-6 else "stain", Pa[i], Pa[j], Pb[j], Pb[i])
+        for Pa, Pb in ((P0, P1), (P1, P2)):
+            Q = [Pa[i], Pa[j], Pb[j], Pb[i]]
+            split_quad(M, Q, [abs(q[1]) - FW for q in Q])
     # --- face panels ---
     zpoly(M, "stain", [(-1.27, 0.96), (1.27, 0.96), (1.30, 0.995), (1.30, 1.29), (-1.30, 1.29), (-1.30, 0.995)])   # stainless chin
     zpoly(M, "iblue", rect(-FW, FW, 1.29, 1.79))                                                                    # blue band
     for sg in (-1, 1):
-        zpoly(M, "stain", rect(FW, 1.30, 1.29, 3.20) if sg > 0 else rect(-1.30, -FW, 1.29, 3.20))                  # silver pillars
-    corner = [(FW, 3.20), (1.30, 3.20), (1.30, 3.24), (1.285, 3.34), (1.2175, 3.45), (1.10, 3.45), (1.20, 3.36)]
-    zpoly(M, "iblue", corner); zpoly(M, "iblue", mirror_u(corner))
-    top = [(-1.2175, 3.45), (1.2175, 3.45)] + [(u, z) for u, z in R0H if z > 3.45] + [(-u, z) for u, z in reversed(R0H) if z > 3.45 and u > 0]
+        pil = [(FW, 1.29), (1.30, 1.29)] + [p for p in R0H if 1.29 + 1e-6 < p[1] < 3.43 - 1e-6] + [(FW, 3.43)]
+        zpoly(M, "stain", pil if sg > 0 else mirror_u(pil))                                                        # silver pillars, straight up to the outline
+    # blue cap: level lower edge at BTOP between the pillars, vertical sides at FW up to the face outline (3.43)
+    top = [(-FW, BTOP), (FW, BTOP), (FW, 3.43)] + [(u, z) for u, z in R0H if z > 3.43 + 1e-6] + \
+          [(-u, z) for u, z in reversed(R0H) if z > 3.43 + 1e-6 and u > 0] + [(-FW, 3.43)]
     zpoly(M, "iblue", top)
     # --- black glazed band (one plane), windows you can see through ---
     M.ring_wall("fblack", [F(0)(u, v) for u, v in BLK], [F(D)(u, v) for u, v in BLK])
