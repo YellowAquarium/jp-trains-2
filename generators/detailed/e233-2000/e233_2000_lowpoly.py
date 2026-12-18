@@ -11,10 +11,35 @@ import sys, json
 import numpy as np
 import lowpoly_kit as K
 
+def smooth_top(before, pts, sub=3):
+    """Rounds the roof curve: centripetal Catmull-Rom through pts (cantrail point to the centre line, u falling to 0),
+    adding sub - 1 points in each span; every original point is kept. before sets the tangent at the cantrail, and the
+    curve leaves the centre line level (mirrored neighbour)."""
+    ext = [before] + list(pts) + [(-pts[-2][0], pts[-2][1])]
+    P = [np.array(p, float) for p in ext]
+    out = [tuple(pts[0])]
+    for i in range(1, len(P) - 2):
+        p0, p1, p2, p3 = P[i - 1], P[i], P[i + 1], P[i + 2]
+        t0 = 0.0; t1 = t0 + np.linalg.norm(p1 - p0) ** 0.5; t2 = t1 + np.linalg.norm(p2 - p1) ** 0.5; t3 = t2 + np.linalg.norm(p3 - p2) ** 0.5
+        for k in range(1, sub + 1):
+            if k == sub: out.append(tuple(pts[i])); continue
+            t = t1 + (t2 - t1) * k / sub
+            a1 = (t1 - t) / (t1 - t0) * p0 + (t - t0) / (t1 - t0) * p1
+            a2 = (t2 - t) / (t2 - t1) * p1 + (t - t1) / (t2 - t1) * p2
+            a3 = (t3 - t) / (t3 - t2) * p2 + (t - t2) / (t3 - t2) * p3
+            b1 = (t2 - t) / (t2 - t0) * a1 + (t - t0) / (t2 - t0) * a2
+            b2 = (t3 - t) / (t3 - t1) * a2 + (t - t1) / (t3 - t1) * a3
+            c = (t2 - t) / (t2 - t1) * b1 + (t - t1) / (t2 - t1) * b2
+            out.append((round(float(c[0]), 4), round(float(c[1]), 4)))
+    return out
+
 # ---------- narrow body: patch the kit before the E233-3000 generator imports it ----------
 # half section, read off the drawing: sides upright from 1.55 m to the cantrail at 3.29 m, roof top 3.68 m above the rail
 K.HALF = [(1.33, 1.05), (1.37, 1.25), (1.385, 1.55), (1.385, 3.10), (1.385, 3.29), (1.30, 3.47), (1.10, 3.58),
           (0.60, 3.65), (0.0, 3.68)]
+# the roof curve, rounded with extra points so it doesn't show corners (18 Dec); the points above are kept
+ROOF_TOP = smooth_top(K.HALF[3], K.HALF[4:])
+K.HALF = K.HALF[:4] + ROOF_TOP
 K.PROF = K.loop(K.HALF)
 K.HZ = np.array([z for _, z in K.HALF[:4]]); K.HY = np.array([y for y, _ in K.HALF[:4]])
 K.FLAT = 1.385
@@ -73,11 +98,17 @@ R1H = [(1.31, 1.05), (1.355, 1.25), (1.37, 1.47), (1.37, 1.82), (1.37, 2.27), (1
        (1.33, 3.44), (1.18, 3.54), (0.80, 3.62), (0.0, 3.665)]
 R2H = [(1.33, 1.05), (1.37, 1.25), (1.381, 1.47), (1.385, 1.82), (1.385, 2.27), (1.385, 2.64), (1.385, 3.00),
        (1.385, 3.29), (1.30, 3.47), (1.10, 3.58), (0.60, 3.65), (0.0, 3.68)]
+# the same rounding round the cab corner; each ring keeps the same number of points, and R2 is the body section
+R0H = R0H[:7] + smooth_top(R0H[6], R0H[7:])
+R1H = R1H[:7] + smooth_top(R1H[6], R1H[7:])
+R2H = R2H[:7] + ROOF_TOP
+assert len(R0H) == len(R1H) == len(R2H)
 def hw(H, z): return float(np.interp(z, [p[1] for p in H], [p[0] for p in H]))
 SKT = 0.66   # top of the skirt
-# black panel: 1.24 m half width up to 3.30 m, where the white pillars stop; above that it runs out to the face edge
-# and up over the front edge to the grey roof, with no white or brow across the top (your photos, 18 Dec)
-PTOP = 3.30
+# black panel: 1.24 m half width; the white pillars run straight up beside it until the face outline narrows to
+# 1.24 m (3.42 m), so white meets black on one vertical line.  Above that the black runs up over the front edge to
+# the grey roof, with no white or brow across the top (your photos, 18 Dec)
+PTOP = 3.42
 BLK = [(3.30, 1.24), (3.40, 1.20), (3.46, 1.08), (3.50, 0.70), (3.51, 0.0)]   # only its heights are still used
 def hb(z): return 1.24 if z <= PTOP + 1e-6 else hw(R0H, z)
 X1 = lambda z: xf(z) + 0.12 * (1 - xf(z) / NOSE)
@@ -97,21 +128,32 @@ def face_rect(m, u0, u1, z0, z1, e):
     for a, b in zip(zs, zs[1:]):
         M_.quad(m, P(u0, a, e), P(u1, a, e), P(u1, b, e), P(u0, b, e))
 
+def split_quad(M, Q, f, mpos, mneg):
+    """Cut a quad along the line where f (given at its corners) is 0: mpos where f >= 0, mneg where f <= 0."""
+    up, dn = [], []
+    for k in range(4):
+        a, b, fa, fb = Q[k], Q[(k + 1) % 4], f[k], f[(k + 1) % 4]
+        if fa >= -1e-9: up.append(a)
+        if fa <= 1e-9: dn.append(a)
+        if (fa > 1e-9 and fb < -1e-9) or (fa < -1e-9 and fb > 1e-9):
+            c = a + (b - a) * (fa / (fa - fb)); up.append(c); dn.append(c)
+    if len(up) >= 3: M.fan(mpos, up)
+    if len(dn) >= 3: M.fan(mneg, dn)
+
 def build_cab(M, lights):
     global M_
     M_ = M
     R0, R1, R2 = loop(R0H), loop(R1H), loop(R2H)
     P0 = [A(xf(z), y, z) for y, z in R0]; P1 = [A(X1(z), y, z) for y, z in R1]; P2 = [A(NOSE, y, z) for y, z in R2]
     n = len(P0)
-    for i in range(n - 1):   # cab corners: white above the stripe height, stainless below, roof cap grey on top
-        j = i + 1
+    for i in range(n - 1):   # cab corners: stainless below the stripe height; above it white outside 1.24 m from the
+        j = i + 1            # centre line (the pillars, straight up), black (front band) or grey roof (back band) inside
         for k, (Pa, Pb) in enumerate(((P0, P1), (P1, P2))):
-            zmin = min(Pa[i][2], Pa[j][2])
-            if zmin >= 3.29 - 1e-6:   # black face runs up over the front edge to meet the grey roof
-                m = "black" if (k == 0 and zmin >= 3.42 - 1e-6) else "roof"
+            Q = [Pa[i], Pa[j], Pb[j], Pb[i]]
+            if min(Pa[i][2], Pa[j][2]) < 1.47 - 1e-6:
+                M.quad("lowface", *Q)
             else:
-                m = "white" if zmin >= 1.47 else "lowface"
-            M.quad(m, Pa[i], Pa[j], Pb[j], Pb[i])
+                split_quad(M, Q, [abs(q[1]) - 1.24 for q in Q], "white", "black" if k == 0 else "roof")
     M.quad("dark", A(0.05, -1.30, 1.05), A(NOSE, -1.30, 1.05), A(NOSE, 1.30, 1.05), A(0.05, 1.30, 1.05))
     # face, band by band
     def strip(m, ua, ub, za, zb, e=0.0):
@@ -143,9 +185,6 @@ def build_cab(M, lights):
             strip("black", (-oa, -ob), (oa, ob), za, zb)
     # small lip where the set-back black panel meets the flush black top
     M.quad("black", P(-hw(R0H, 3.51), 3.51), P(hw(R0H, 3.51), 3.51), P(hw(R0H, 3.51), 3.51, D), P(-hw(R0H, 3.51), 3.51, D))
-    # flat tops of the white pillars, where they stop under the black panel
-    for sg in (-1, 1):
-        M.quad("white", P(sg * 1.24, PTOP), P(sg * hw(R0H, PTOP), PTOP), P(sg * hw(R0H, PTOP), PTOP, D), P(sg * 1.24, PTOP, D))
     # step along the foot of the black panel, at the top of the emerald band
     M.quad("black", P(-1.24, 1.82), P(1.24, 1.82), P(1.24, 1.82, D), P(-1.24, 1.82, D))
     # window reveals and glass (cab shows through)

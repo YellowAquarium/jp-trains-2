@@ -2,6 +2,12 @@
 
 A 10-car Odakyu 4000 set in the same simplified low poly style as the E233-3000 and E231-500 sets: flat colour panels, see-through windows, a basic lit interior (floor, lit ceiling, long bench seats) and blocky running gear, with the details that make the car recognisable kept in.
 
+## Cab top (18 December)
+
+- The roof curve and the curve round the top of the cab face are smoothed with extra points on a curve through the old ones.
+- The silver pillars at the cab corners run straight up to the roof, and the blue cap covers only the top between them.
+- The colours on the cab face meet at right angles: the black glazed band is a plain rectangle up to 3.40 m, so the lower edge of the blue cap is level across the face, and the blue meets the silver pillars on a vertical line.
+
 ## Doors (15 December)
 
 Every passenger door now opens, and a script can open and close the doors on either side. Crew doors in the cabs are left shut and stay part of the body. Shut, every car looks exactly as it did before: the same surfaces in the same places and colours.
@@ -51,18 +57,18 @@ Car 10 leads with its headlamps on. Car 1 is turned round (`flip: true`) with it
 
 | Car | Type | File | Triangles |
 |---|---|---|---|
-| 10 | KuHa 4050 (Tc1) | car10_kuha_4050 | 3,704 |
-| 9 | DeHa 4000 (M1), pantograph | car09_deha_4000 | 3,194 |
-| 8 | DeHa 4100 (M2) | car08_deha_4100 | 3,098 |
-| 7 | DeHa 4200 (M3), pantograph | car07_deha_4200 | 3,194 |
-| 6 | DeHa 4300 (M4) | car06_deha_4300 | 3,058 |
-| 5 | SaHa 4350 (T1) | car05_saha_4350 | 2,998 |
-| 4 | SaHa 4450 (T2) | car04_saha_4450 | 2,998 |
-| 3 | DeHa 4400 (M5), pantograph | car03_deha_4400 | 3,194 |
-| 2 | DeHa 4500 (M6) | car02_deha_4500 | 3,098 |
-| 1 | KuHa 4550 (Tc2) | car01_kuha_4550 | 3,704 |
+| 10 | KuHa 4050 (Tc1) | car10_kuha_4050 | 3,978 |
+| 9 | DeHa 4000 (M1), pantograph | car09_deha_4000 | 3,354 |
+| 8 | DeHa 4100 (M2) | car08_deha_4100 | 3,258 |
+| 7 | DeHa 4200 (M3), pantograph | car07_deha_4200 | 3,354 |
+| 6 | DeHa 4300 (M4) | car06_deha_4300 | 3,218 |
+| 5 | SaHa 4350 (T1) | car05_saha_4350 | 3,158 |
+| 4 | SaHa 4450 (T2) | car04_saha_4450 | 3,158 |
+| 3 | DeHa 4400 (M5), pantograph | car03_deha_4400 | 3,354 |
+| 2 | DeHa 4500 (M6) | car02_deha_4500 | 3,258 |
+| 1 | KuHa 4550 (Tc2) | car01_kuha_4550 | 3,978 |
 
-Total: 32,240 triangles.
+Total: 34,068 triangles (doors included, car number stickers not).
 
 `formation.json` has a `length` field on each car, because the cars are not all the same length: cab cars are 19.95 m (body 19.70 m plus the rear coupler) and intermediate cars are 20.0 m. If the mod only reads `file`, `flip` and `gap`, the extra field can be ignored, and the cab cars then need a `gap` of 0.05 m instead.
 
