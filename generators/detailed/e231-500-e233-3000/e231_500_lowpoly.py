@@ -39,8 +39,31 @@ R1H = [(1.36, 0.93), (1.41, 1.30), (1.455, 1.55), (1.455, 3.12), (1.40, 3.29), (
 R2H = [(1.37, 0.93)] + HALF[1:]
 XN = 0.40
 
+# The face bends where xf() changes slope (1.06 and 1.82 m). The corner behind the face has to bend at the same heights,
+# or its front edge cuts straight across the bend and leaves a slit (up to about 4 cm) between face and corner, with the
+# dark cab inside showing through. So the outline and both rings behind it get extra points at those heights.
+KINKS = (1.06, 1.82)
+
+def split_at(half, zs=KINKS):
+    out = [half[0]]
+    for (y0, z0), (y1, z1) in zip(half, half[1:]):
+        for z in (zs if z1 > z0 else reversed(zs)):
+            if min(z0, z1) + 1e-6 < z < max(z0, z1) - 1e-6:
+                f = (z - z0) / (z1 - z0); out.append((y0 + (y1 - y0) * f, z))
+        out.append((y1, z1))
+    return out
+
+def clip_poly(poly, zmin=None, zmax=None):
+    """clipz without repeated points (the outline already has points at the clip heights)"""
+    out = []
+    for p in clipz(poly, zmin, zmax):
+        if not out or abs(p[0] - out[-1][0]) + abs(p[1] - out[-1][1]) > 1e-9: out.append(p)
+    if len(out) > 1 and abs(out[0][0] - out[-1][0]) + abs(out[0][1] - out[-1][1]) <= 1e-9: out.pop()
+    return out
+
 def build_cab(M, lights):
-    R0, R1, R2 = loop(R0H), loop(R1H), loop(R2H)
+    R0, R1, R2 = loop(split_at(R0H)), loop(split_at(R1H)), loop(split_at(R2H))
+    assert len(R0) == len(R1) == len(R2)
     P0 = [A(xf(z), y, z) for y, z in R0]
     P1 = [A(0.12 + xf(z), y, z) for y, z in R1]
     P2 = [A(XN, y, z) for y, z in R2]
@@ -58,7 +81,7 @@ def build_cab(M, lights):
     # angular headlight housings: square outer corners, the inner top corner cut at an angle
     hl = [[(s * y, z) for y, z in [(0.56, 1.13), (1.24, 1.13), (1.27, 1.16), (1.27, 1.35), (1.24, 1.38), (0.72, 1.38)]] for s in (-1, 1)]
     for z0, z1 in ((0.93, 1.06), (1.06, 1.82), (1.82, 3.46)):
-        poly = clipz(face_outline, zmin=z0 if z0 > 0.93 else None, zmax=z1 if z1 < 3.46 else None)
+        poly = clip_poly(face_outline, zmin=z0 if z0 > 0.93 else None, zmax=z1 if z1 < 3.46 else None)
         hs = [h for h in [black] + hl if min(v for _, v in h) >= z0 and max(v for _, v in h) <= z1]
         M.holes("white", poly, hs, face)
     for (y0, z0), (y1, z1) in zip(notch, notch[1:]):

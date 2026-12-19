@@ -6,6 +6,11 @@
 
 The cars in this repo are base models: liveries are coloured on afterwards. The livery colours are flat greys, only to show where each colour goes, with the same greys and material names as the E231-500 and E233-3000: the Joban teal is dark grey (`livery_stripe`) and the yellow-green line is mid grey (`livery_stripe_2`). Nothing else changed. The colours below describe the full colour cars that the generator builds; `generators/detailed/base_livery.py` turns those into these base models.
 
+## QC check (19 December)
+
+- The cab face join was checked with the gap check from `generators/detailed/e231-0/tools/gapcheck.py`: no see-through points on any of the four cab cars, so they are unchanged.
+- The whole-car check (`tools/wholecheck.py`) found an older duplicate node outside the scene on the 11 middle cars. It is removed (`tools/drop_orphans.py`); nothing in the scene changed. All 15 cars pass.
+
 ## Doors (15 December)
 
 Every passenger door now opens, and a script can open and close the doors on either side. Crew doors in the cabs are left shut and stay part of the body. Shut, every car looks exactly as it did before: the same surfaces in the same places and colours.
