@@ -8,6 +8,13 @@ This is the third version. It keeps the low poly style and the character details
 
 The cars in this repo are base models for Subway Builder 2, which colours liveries on afterwards. The stripes are flat greys, only to show where a livery's stripe goes: on the E231-500 the green stripe is dark grey (`livery_stripe`); on the E233-3000 the Shonan green is dark grey (`livery_stripe`) and the Shonan orange is mid grey (`livery_stripe_2`). The colours below describe the full colour cars that the generators build; `generators/detailed/base_livery.py` turns those into these base models.
 
+## Cab corner fix (19 December)
+
+- **What was wrong:** both E231-500 cab cars (car 1 and car 11) had slits where the cab face meets the corner pieces and the sides, on both corners, with the dark cab inside showing through. The face bends at 1.06 m (just under the lamps) and 1.82 m (just under the windscreen), but the corner pieces behind it ran straight past those bends, so gaps of up to about 4 cm opened along the join.
+- **Fix:** in `e231_500_lowpoly.py` the face outline and both corner rings behind it have points at those two heights (`KINKS`, `split_at`), so the corner follows the face exactly. The livery is unchanged. Each cab car gains 16 triangles. The other nine cars have the same geometry as before.
+- **Also removed:** an older duplicate node that every car carried outside the scene (`tools/drop_orphans.py`). Nothing in the scene changed.
+- **QC:** `tools/gapcheck.py` finds every open edge on the band where the face meets the corner and the side, and casts rays from outside at a point just across each one; a ray that passes into the car without hitting the skin counts as a see-through point. Each cab car had 27 before the fix and has none now. `tools/wholecheck.py` checks every car for broken numbers, degenerate triangles, sizes, nodes outside the scene, the door leaves and the six door clips; all 11 cars pass. `tools/corners.py` renders close-ups of both cab corners from four angles, and `tools/views.py` renders forward, side and oblique views of a set (both need moderngl and Pillow; on a server run them under `xvfb-run`).
+
 ## Doors (15 December)
 
 Every passenger door now opens, and a script can open and close the doors on either side. Crew doors in the cabs are left shut and stay part of the body. Shut, every car looks exactly as it did before: the same surfaces in the same places and colours.
