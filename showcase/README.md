@@ -43,3 +43,15 @@ Two renders of the conventional line limited expresses side by side on tracks 21
 ```
 python3 showcase/generator/limited_expresses.py showcase e257-2000 e259 jnr-381
 ```
+
+## E233 line-up
+
+`e233_lineup.png`: six E233 cab cars nose out on berths 26 to 31, recreating a depot photo: E233-8000 (Nambu), E233-7000 (Saikyo), E233-6000 (Yokohama), E233-5000 (Keiyo), E233-3000 (Tokaido) and E233-0 (Chuo), nearest first. The camera was fitted to the photo; the photo itself is not in this repository. The render uses the full-colour sets, with the rounded cab corners and the standard front display of 20 December.
+
+The generator is in `generator/e233_lineup/` (`lineup.py` with its own copies of `scene.py` and `raster.py`; it needs Python 3 with `numpy`, `numba` and `Pillow`):
+
+```
+python3 lineup.py MODELS_DIR e233_lineup.png 1920 1280 3 "$(cat camera.json)"
+```
+
+`MODELS_DIR` holds one folder per set (`e233-8000`, `e233-7000`, `e233-6000`, `e233-5000`, `e233-3000`, `e233-0`), each with the set's `formation.json` and car files. The berth numbers use Archivo Narrow Medium (SIL Open Font License), which is not included: put `archivo-narrow-latin-500-normal.woff` next to `lineup.py` before running it.
