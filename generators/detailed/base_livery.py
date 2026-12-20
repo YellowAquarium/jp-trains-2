@@ -12,6 +12,7 @@ the livery colours are repainted in flat greys, kept only as a guide to where ea
   E233-7000 (Saikyo): the Saikyo green is one colour on two materials ("sgreen" and "orange"), both -> dark grey "livery_stripe"
   E233-0 (Chuo): the orange vermilion is one colour on two materials ("sgreen" and "orange"), both -> dark grey "livery_stripe"
   E257-2000 (Odoriko): blue on the body ("blue") and on the blue door leaves ("leafb") -> dark grey "livery_stripe"
+  E233-6000 (Yokohama): deep green ("sgreen") -> dark grey "livery_stripe", yellow-green ("ygreen") -> mid grey "livery_stripe_2"
   E233-8000 (Nambu): yellow ("nyellow") -> dark grey "livery_stripe", orange ("norange") -> mid grey "livery_stripe_2",
     brown ("nbrown") -> grey "livery_stripe_3"; the cab side emblem's rings and sun ("nlogo_*") -> light grey "livery_emblem"
 Geometry is left untouched; only the livery materials change. The full colour cars (for previews) come straight
