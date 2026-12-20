@@ -115,6 +115,14 @@ def hb(z):
     return max(0.0, min(h, hw(R0H, z) - pillar(z)))    # keeps a white pillar (cap at the top) round the glazing, as in your photo
 WS = (2.45, 3.05)      # see-through windscreen band; above it the lamps and the destination display, below it the dark lower panel
 
+# front destination display (half width, bottom, top of the lit panel; half width, bottom, top of its black frame)
+# and the tail lamp offset from the centre line. One display for every E233 set (20 December): your depot line-up
+# photo shows them all the same size; the size is the one measured on the E233-7000 photo (1.34 m lit, 1.42 m framed).
+# The tail lamps sit just outboard of the frame, as on the E233-7000.
+DEST = (0.67, 3.13, 3.39)
+DEST_FRAME = (0.71, 3.10, 3.42)
+TAIL_U = 0.785
+
 def split_same(halves, zs):
     """Adds a point at each height in zs to every half ring (a copy of the point where a ring already has one there),
     so the rings keep the same number of points and their edges follow the face's own breaks in height and setback."""
@@ -204,10 +212,10 @@ def build_cab(M, lights):
         # round headlight and small tail lamp set straight into the black glazed band, no housing
         ang = np.linspace(0, 2 * np.pi, 10, endpoint=False)
         M.fan("head" if lights == "head" else "headoff", [front(sg * 0.92 + 0.07 * np.cos(t), 3.32 + 0.07 * np.sin(t)) for t in ang])
-        M.fan("tail" if lights == "tail" else "tailoff", [front(sg * 0.75 + 0.04 * np.cos(t), 3.32 + 0.04 * np.sin(t)) for t in ang[::2]])
+        M.fan("tail" if lights == "tail" else "tailoff", [front(sg * TAIL_U + 0.04 * np.cos(t), 3.32 + 0.04 * np.sin(t)) for t in ang[::2]])
     # destination display: top centre of the black band, between the headlights, at their height (your photo)
-    M.fan("black", [P(u, v, D - 0.004) for u, v in rect(-0.50, 0.50, 3.22, 3.42)])
-    M.fan("led_o", [P(u, v, D - 0.008) for u, v in rect(-0.45, 0.45, 3.245, 3.395)])
+    M.fan("black", [P(u, v, D - 0.004) for u, v in rect(-DEST_FRAME[0], DEST_FRAME[0], DEST_FRAME[1], DEST_FRAME[2])])
+    M.fan("led_o", [P(u, v, D - 0.008) for u, v in rect(-DEST[0], DEST[0], DEST[1], DEST[2])])
     # small display on the lower panel (left as you face the car); y = -(distance right of centre as you face it)
     M.fan("lcd", [behind(-u, v) for u, v in rect(-1.14, -0.68, 2.18, 2.34)])
     # windscreen wipers, read off the front view (u = metres right of centre as you face the car)

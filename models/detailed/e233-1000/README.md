@@ -2,6 +2,13 @@
 
 10 cars, built from the E233-3000 generator: the same wide body, doors, windows, cab and detail level, with sky blue in place of the Shonan green and orange, long bench seats, no toilets and no Green cars.
 
+## Front destination display, the same on every E233 (20 December)
+
+- The E233-1000 now has the same front destination display as every other E233 set, as in your depot line-up photo: 1.34 m by 0.26 m lit, in a black frame 1.42 m by 0.32 m, its top 3.42 m above the rail. The size is the one measured on the E233-7000 photo.
+- The tail lamps sit just outboard of the frame, 0.785 m from the centre line.
+- No red squares beside the display: on the real trains they show a rapid service.
+- Only the cab cars changed.
+
 ## Rounded cab corners (20 December)
 
 - The cab corners of the E233-1000 are now one rounded edge all the way round, from the bottom of the white pillars, over the top corners and across the roof edge, as on the E233-3000. Before, the corner was two flat bevels patched with many thin triangles, which showed as streaks, and at the top corners the face was wider than the body and stuck out past it.

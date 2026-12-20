@@ -30,7 +30,6 @@ ZB0, ZB1 = 1.44, 1.78          # orange on the corner pillars, the height of the
 
 R0H, R2H = B.R0H, B.R2H
 xf, NOSE, hw, panel_w, hb, BLK, WS = B.xf, B.NOSE, B.hw, B.panel_w, B.hb, B.BLK, B.WS
-DEST = (-0.765, 0.765, 3.205, 3.435)   # front destination display, measured on the head-on photo
 HEAD_U, TAIL_U = 0.92, 1.08
 
 def build_cab(M, lights):
@@ -77,9 +76,9 @@ def build_cab(M, lights):
         M.fan("head" if lights == "head" else "headoff", [front(sg * HEAD_U + 0.07 * np.cos(t), 3.32 + 0.07 * np.sin(t)) for t in ang])
         M.fan("tail" if lights == "tail" else "tailoff", [front(sg * TAIL_U + 0.04 * np.cos(t), 3.32 + 0.04 * np.sin(t)) for t in ang[::2]])
     # wide destination display between the headlights (train type and destination in one display, as on the 201 series)
-    u0, u1, v0, v1 = DEST
-    M.fan("black", [P(u, v, D - 0.004) for u, v in rect(u0, u1, v0, v1)])
-    M.fan("led_o", [P(u, v, D - 0.008) for u, v in rect(u0 + 0.04, u1 - 0.04, v0 + 0.02, v1 - 0.02)])
+    # the E233 standard display (20 December), the same on every set as in your depot line-up photo
+    M.fan("black", [P(u, v, D - 0.004) for u, v in rect(-B.DEST_FRAME[0], B.DEST_FRAME[0], B.DEST_FRAME[1], B.DEST_FRAME[2])])
+    M.fan("led_o", [P(u, v, D - 0.008) for u, v in rect(-B.DEST[0], B.DEST[0], B.DEST[1], B.DEST[2])])
     # windscreen wipers, read off the front view (u = metres right of centre as you face the car)
     e = D - 0.015
     for (a0, b0), (a1, b1) in (((-0.78, 2.35), (-0.10, 2.35)), ((-0.05, 2.35), (0.58, 2.35)),

@@ -116,10 +116,12 @@ def hb(z):
 WS = (2.45, 3.05)      # see-through windscreen band; above it the lamps and the destination display, below it the dark lower panel
 
 # front destination display (half width, bottom, top of the lit panel; half width, bottom, top of its black frame)
-# and the tail lamp offset from the centre line; sets built on this generator may change them before building
-DEST = (0.45, 3.245, 3.395)
-DEST_FRAME = (0.50, 3.22, 3.42)
-TAIL_U = 0.75
+# and the tail lamp offset from the centre line. One display for every E233 set (20 December): your depot line-up
+# photo shows them all the same size; the size is the one measured on the E233-7000 photo (1.34 m lit, 1.42 m framed).
+# The tail lamps sit just outboard of the frame, as on the E233-7000.
+DEST = (0.67, 3.13, 3.39)
+DEST_FRAME = (0.71, 3.10, 3.42)
+TAIL_U = 0.785
 
 def split_same(halves, zs):
     """Adds a point at each height in zs to every half ring (a copy of the point where a ring already has one there),

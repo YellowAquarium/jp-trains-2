@@ -86,9 +86,9 @@ def build_cab(M, lights):
     for sg in (-1, 1):
         ang = np.linspace(0, 2 * np.pi, 10, endpoint=False)
         M.fan("head" if lights == "head" else "headoff", [front(sg * 0.92 + 0.07 * np.cos(t), 3.32 + 0.07 * np.sin(t)) for t in ang])
-        M.fan("tail" if lights == "tail" else "tailoff", [front(sg * 0.75 + 0.04 * np.cos(t), 3.32 + 0.04 * np.sin(t)) for t in ang[::2]])
-    M.fan("black", [P(u, v, D - 0.004) for u, v in rect(-0.50, 0.50, 3.22, 3.42)])
-    M.fan("led_o", [P(u, v, D - 0.008) for u, v in rect(-0.45, 0.45, 3.245, 3.395)])
+        M.fan("tail" if lights == "tail" else "tailoff", [front(sg * B.TAIL_U + 0.04 * np.cos(t), 3.32 + 0.04 * np.sin(t)) for t in ang[::2]])
+    M.fan("black", [P(u, v, D - 0.004) for u, v in rect(-B.DEST_FRAME[0], B.DEST_FRAME[0], B.DEST_FRAME[1], B.DEST_FRAME[2])])   # the E233 standard display
+    M.fan("led_o", [P(u, v, D - 0.008) for u, v in rect(-B.DEST[0], B.DEST[0], B.DEST[1], B.DEST[2])])
     M.fan("lcd", [behind(-u, v) for u, v in rect(-1.14, -0.68, 2.18, 2.34)])
     e = D - 0.015
     for (u0, v0), (u1, v1) in (((-0.78, 2.35), (-0.10, 2.35)), ((-0.05, 2.35), (0.58, 2.35)),

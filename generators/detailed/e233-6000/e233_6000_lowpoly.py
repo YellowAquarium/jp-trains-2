@@ -28,9 +28,7 @@ B.BANDS = B.STRIPES + B.TOP
 
 # cab front, measured on a head-on photo of H013 laid over the E233-1000 cab at 120 px per metre
 FB, FT = 1.58, 1.83            # front band: deep green 1.44 to FB, yellow-green FB to FT
-DISP_PANEL, DISP_LED, DISP_Z = 0.80, 0.56, (3.24, 3.47)
 HEAD_U, HEAD_Z, HEAD_R = 0.97, 3.37, 0.075
-TAIL_U = 0.69
 
 def build_cab(M, lights):
     # rounded white cab corners (20 December), one row per face height, so the face and corner share every point
@@ -67,14 +65,14 @@ def build_cab(M, lights):
     behind = lambda u, v: P(u, v, D + 0.03)     # behind the glass, in front of the backing
     front = lambda u, v: P(u, v, D - 0.006)     # just in front of the glass
     ang = np.linspace(0, 2 * np.pi, 12, endpoint=False)
-    # dark grey panel on the glass holding the destination display and the tail lamps (head-on photo, H013)
-    M.fan("dispgrey", [P(u, v, D - 0.004) for u, v in rect(-DISP_PANEL, DISP_PANEL, DISP_Z[0], DISP_Z[1])])
-    # full colour LED destination display in the middle of that panel
-    M.fan("led_o", [P(u, v, D - 0.008) for u, v in rect(-DISP_LED, DISP_LED, DISP_Z[0] + 0.03, DISP_Z[1] - 0.03)])
+    # the E233 standard display (20 December), the same on every set as in your depot line-up photo; the grey panel and
+    # the square red lamps beside it (a rapid service sign) are left off
+    M.fan("black", [P(u, v, D - 0.004) for u, v in rect(-B.DEST_FRAME[0], B.DEST_FRAME[0], B.DEST_FRAME[1], B.DEST_FRAME[2])])
+    M.fan("led_o", [P(u, v, D - 0.008) for u, v in rect(-B.DEST[0], B.DEST[0], B.DEST[1], B.DEST[2])])
     for sg in (-1, 1):
         # round headlight near each upper corner of the black band, square red tail lamp inboard of it (tail photo, H017)
         M.fan("head" if lights == "head" else "headoff", [front(sg * HEAD_U + HEAD_R * np.cos(t), HEAD_Z + HEAD_R * np.sin(t)) for t in ang])
-        M.fan("tail" if lights == "tail" else "tailoff", [P(u, v, D - 0.008) for u, v in rect(sg * TAIL_U - 0.055, sg * TAIL_U + 0.055, HEAD_Z - 0.065, HEAD_Z + 0.065)])
+        M.fan("tail" if lights == "tail" else "tailoff", [front(sg * B.TAIL_U + 0.04 * np.cos(t), 3.32 + 0.04 * np.sin(t)) for t in ang[::2]])
     # small display on the lower panel (left as you face the car); y = -(distance right of centre as you face it)
     M.fan("lcd", [behind(-u, v) for u, v in rect(-1.14, -0.68, 2.18, 2.34)])
     # windscreen wipers, read off the front view (u = metres right of centre as you face the car)

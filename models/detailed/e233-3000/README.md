@@ -4,6 +4,13 @@ Simplified low poly versions of the JR East E231-500 (Yamanote Line, 11 cars) an
 
 This is the third version. It keeps the low poly style and the character details of the real cars, and the E233 cab front matches your reference drawing. The E231-500 is unchanged from the second version.
 
+## Front destination display, the same on every E233 (20 December)
+
+- The E233-3000 now has the same front destination display as every other E233 set, as in your depot line-up photo: 1.34 m by 0.26 m lit, in a black frame 1.42 m by 0.32 m, its top 3.42 m above the rail. The size is the one measured on the E233-7000 photo.
+- The tail lamps sit just outboard of the frame, 0.785 m from the centre line.
+- No red squares beside the display: on the real trains they show a rapid service.
+- Only the cab cars changed.
+
 ## In this repo: base livery
 
 The cars in this repo are base models: liveries are coloured on afterwards. The stripes are flat greys, only to show where a livery's stripe goes: on the E231-500 the green stripe is dark grey (`livery_stripe`); on the E233-3000 the Shonan green is dark grey (`livery_stripe`) and the Shonan orange is mid grey (`livery_stripe_2`). The colours below describe the full colour cars that the generators build; `generators/detailed/base_livery.py` turns those into these base models.

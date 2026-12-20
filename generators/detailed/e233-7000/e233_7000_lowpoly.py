@@ -13,9 +13,7 @@ MAT["sgreen"] = dict(SAIKYO); MAT["orange"] = dict(SAIKYO)
 
 # front destination display measured off a head-on photo of set 138: about 1.4 m wide and 0.30 m tall, reaching
 # almost to the headlights; the tail lamps move just outside it, between it and the headlights
-B.DEST = (0.67, 3.13, 3.39)
-B.DEST_FRAME = (0.71, 3.10, 3.42)
-B.TAIL_U = 0.785
+# front display and tail lamps: the E233 standard in e233_3000_lowpoly.py (DEST, DEST_FRAME, TAIL_U)
 
 # ---------- underfloor equipment, measured off the K.Y. Chung (Nanyue Express) side drawing ----------
 # (start x, end x, bottom height) in metres, x = 0 at the car 10 end; every box hangs from the underframe at 0.98 m.
