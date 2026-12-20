@@ -28,29 +28,15 @@ B.TOP = [(3.07, 3.24, "sgreen")]
 # ---------- cab front ----------
 ZB0, ZB1 = 1.44, 1.78          # orange on the corner pillars, the height of the side band
 
-# the corner rings, split at every height where the face strips, the face's setback or the orange band change
-# (the E233-5000 fix of 20 December, so no slit opens at the top corners), with the orange band levels added
-ZS = set([z for _, z in B.R0H] + [z for z, _ in B.BLK] + [z for z, _ in B.XFZ] + [1.24, 1.43, ZB0, 1.68, ZB1, B.WS[0], B.WS[1], 3.27])
-ZS = [z for z in ZS if 1.05 < z < 3.585]
-R0H, R1H, R2H = B.split_same((B.R0H, B.R1H, B.R2H), ZS)
-assert len(R0H) == len(R1H) == len(R2H)
-xf, X1, NOSE, hw, panel_w, hb, BLK, WS = B.xf, B.X1, B.NOSE, B.hw, B.panel_w, B.hb, B.BLK, B.WS
+R0H, R2H = B.R0H, B.R2H
+xf, NOSE, hw, panel_w, hb, BLK, WS = B.xf, B.NOSE, B.hw, B.panel_w, B.hb, B.BLK, B.WS
 DEST = (-0.765, 0.765, 3.205, 3.435)   # front destination display, measured on the head-on photo
 HEAD_U, TAIL_U = 0.92, 1.08
 
 def build_cab(M, lights):
-    R0, R1, R2 = loop(R0H), loop(R1H), loop(R2H)
-    P0 = [A(xf(z), y, z) for y, z in R0]; P1 = [A(X1(z), y, z) for y, z in R1]; P2 = [A(NOSE, y, z) for y, z in R2]
-    n = len(P0)
-    for i in range(n):   # cab corners: orange between ZB0 and ZB1, joining the side band and the pillar
-        j = (i + 1) % n
-        for Pa, Pb in ((P0, P1), (P1, P2)):
-            zmin = min(Pa[i][2], Pa[j][2]); zmax = max(Pa[i][2], Pa[j][2])
-            if zmin >= 3.42: m = "cap"
-            elif zmin >= ZB0 - 1e-6 and zmax <= ZB1 + 1e-6: m = "orange"
-            elif zmin >= ZB1 - 1e-6: m = "white"
-            else: m = "lowface"
-            B.quad_nd(M, m, Pa[i], Pa[j], Pb[j], Pb[i])
+    # rounded cab corners (20 December): orange between ZB0 and ZB1, joining the side band and the pillar
+    Z = sorted(set([z for _, z in R0H] + [z for z, _ in BLK] + [z for z, _ in B.XFZ if 1.05 < z < 3.585] + [1.24, 1.43, ZB0, ZB1, WS[0], WS[1], 3.27]))
+    B.round_corner(M, Z, (lambda za, zb: "cap" if za >= 3.38 - 1e-9 else "orange" if za >= ZB0 - 1e-6 and zb <= ZB1 + 1e-6 else "white" if za >= ZB1 - 1e-6 else "lowface"))
     M.holes("lowface", [(-1.38, 1.05), (1.38, 1.05), (1.42, 1.30), (1.30, 1.05), (-1.30, 1.05), (-1.42, 1.30)], [], lambda u, v: A(NOSE, u, v))
     D = 0.05
     Z = sorted(set([z for _, z in R0H] + [z for z, _ in BLK] + [z for z, _ in B.XFZ if 1.05 < z < 3.585] + [1.24, 1.43, ZB0, ZB1, WS[0], WS[1], 3.27]))

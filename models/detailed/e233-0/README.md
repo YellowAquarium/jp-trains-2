@@ -2,6 +2,14 @@
 
 The 12-car E233-0 in Chuo Line orange vermilion, with the two Green cars added in 2024 and 2025. Built on the same generator as the E233-1000 and E233-3000: the same wide body, doors, windows, cab shell, interior and door system, with the Chuo Line formation, pantographs, underfloor equipment, Green cars and livery. The sides, pantographs, underfloor equipment and Green cars were checked against the K.Y. Chung (Nanyue Express) side drawing of cars 1 to 7 at true scale, and the cab front against a head-on photo of set T35.
 
+## Rounded cab corners (20 December)
+
+- The cab corners of the E233-0 are now one rounded edge all the way round, from the bottom of the white pillars, over the top corners and across the roof edge, as on the E233-3000. Before, the corner was two flat bevels patched with many thin triangles, which showed as streaks, and at the top corners the face was wider than the body and stuck out past it.
+- The face's outer edge is the body section moved 7 cm inwards down the sides and 4 to 5 cm over the top corners, so the glazing still holds the headlights high in its corners. The rounded edge then runs 8 cm back along the side in 6 facets; the rest of the nose side is straight.
+- The glazed area keeps at least a 10 cm white pillar down the sides and 6 cm at the top, so its top corners are a little rounder than before. Lamps, displays and stripes are where they were.
+- Only the cab cars changed (cars 1 and 12); the middle cars, stickers, doors and their clips are as before.
+- Check: `e233_wholecheck.py` and `e233_roundcheck.py` in the generator's `tools/` find no see-through points at the cab corners, and every car passes the whole car check in full colour and in grey.
+
 ## In this repo: base livery
 
 The cars in this repo are base models: liveries are coloured on afterwards. The orange is a flat dark grey (`livery_stripe`), only to show where it goes, with the same grey and material name as the E233-1000. Nothing else changed. The colours below describe the full colour cars that the generator builds; `generators/detailed/base_livery.py` turns those into these base models.

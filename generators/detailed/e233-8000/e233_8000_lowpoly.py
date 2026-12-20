@@ -43,24 +43,14 @@ def bench(M, s, a, b, seat="seat"):
 B.bench = bench
 
 # ---------- cab front: the E233-3000 face with the Nambu bands ----------
-xf, hw, hb, panel_w, X1 = B.xf, B.hw, B.hb, B.panel_w, B.X1
-R0H, R1H, R2H, BLK, NOSE, WS = B.R0H, B.R1H, B.R2H, B.BLK, B.NOSE, B.WS
+xf, hw, hb, panel_w = B.xf, B.hw, B.hb, B.panel_w
+R0H, R2H, BLK, NOSE, WS = B.R0H, B.R2H, B.BLK, B.NOSE, B.WS
 ZS0, ZS1 = STRIPES[0][0], STRIPES[-1][1]     # foot and top of the bands on the face
 
 def build_cab(M, lights):
-    # corner rings split at every height where the face strips or the face's setback change (the E233-5000 fix of
-    # 20 December), so no straight ring edge spans a bend in the face and leaves a slit at the corners
-    zs = set([z for _, z in R0H] + [z for z, _ in BLK] + [z for z, _ in B.XFZ] + [1.24] + [b[0] for b in STRIPES] + [ZS1, WS[0], WS[1], 3.27])
-    zs = [z for z in zs if 1.05 < z < 3.585]
-    R0, R1, R2 = (loop(h) for h in B.split_same((R0H, R1H, R2H), zs))
-    P0 = [A(xf(z), y, z) for y, z in R0]; P1 = [A(X1(z), y, z) for y, z in R1]; P2 = [A(NOSE, y, z) for y, z in R2]
-    n = len(P0); assert len(P1) == n and len(P2) == n
-    for i in range(n):   # plain white cab corners: the bands stop at the pillars and start again on the body side
-        j = (i + 1) % n
-        for Pa, Pb in ((P0, P1), (P1, P2)):
-            zmin = min(Pa[i][2], Pa[j][2])
-            m = "cap" if zmin >= 3.42 else ("white" if zmin >= ZS0 else "lowface")
-            B.quad_nd(M, m, Pa[i], Pa[j], Pb[j], Pb[i])
+    # rounded white cab corners (20 December): the bands stop at the pillars and start again on the body side
+    Z = sorted(set([z for _, z in R0H] + [z for z, _ in BLK] + [z for z, _ in B.XFZ if 1.05 < z < 3.585] + [1.24] + [b[0] for b in STRIPES] + [ZS1, WS[0], WS[1], 3.27]))
+    B.round_corner(M, Z, lambda za, zb: "cap" if za >= 3.38 - 1e-9 else ("white" if za >= ZS0 else "lowface"))
     M.holes("lowface", [(-1.38, 1.05), (1.38, 1.05), (1.42, 1.30), (1.30, 1.05), (-1.30, 1.05), (-1.42, 1.30)], [], lambda u, v: A(NOSE, u, v))
     D = 0.05
     Z = sorted(set([z for _, z in R0H] + [z for z, _ in BLK] + [z for z, _ in B.XFZ if 1.05 < z < 3.585] + [1.24] + [b[0] for b in STRIPES] + [ZS1, WS[0], WS[1], 3.27]))

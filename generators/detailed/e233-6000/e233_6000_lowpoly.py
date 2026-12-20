@@ -11,7 +11,7 @@ usage: python e233_6000_lowpoly.py OUTDIR"""
 import sys, json
 import numpy as np
 import e233_3000_lowpoly as B
-from e233_3000_lowpoly import (xf, X1, NOSE, R0H, R1H, R2H, hw, panel_w, BLK, hb, WS, XFZ, split_same, quad_nd)
+from e233_3000_lowpoly import (xf, NOSE, R0H, R2H, hw, panel_w, BLK, hb, WS, XFZ, quad_nd)
 from lowpoly_kit import MAT, Mesh, A, rect, clipz, loft, pw, loop, write_glb, panto as kit_panto
 
 MAT.update({
@@ -33,19 +33,9 @@ HEAD_U, HEAD_Z, HEAD_R = 0.97, 3.37, 0.075
 TAIL_U = 0.69
 
 def build_cab(M, lights):
-    # corner rings split at every height where the face strips or the face's setback change, as in the E233-3000 fix of
-    # 20 December: otherwise a straight ring edge spans a bend in the face and leaves a slit at the top corners
-    zs = set([z for _, z in R0H] + [z for z, _ in BLK] + [z for z, _ in XFZ] + [1.24, 1.43, 1.44, FB, FT, WS[0], WS[1], 3.27])
-    zs = [z for z in zs if 1.05 < z < 3.585]
-    R0, R1, R2 = (loop(h) for h in split_same((R0H, R1H, R2H), zs))
-    P0 = [A(xf(z), y, z) for y, z in R0]; P1 = [A(X1(z), y, z) for y, z in R1]; P2 = [A(NOSE, y, z) for y, z in R2]
-    n = len(P0); assert len(P1) == n and len(P2) == n
-    for i in range(n):   # plain white cab corners (the stripes stop at the body seam, as on the real car)
-        j = (i + 1) % n
-        for Pa, Pb in ((P0, P1), (P1, P2)):
-            zmin = min(Pa[i][2], Pa[j][2])
-            m = "cap" if zmin >= 3.42 else ("white" if zmin >= 1.44 else "lowface")
-            quad_nd(M, m, Pa[i], Pa[j], Pb[j], Pb[i])
+    # rounded white cab corners (20 December), one row per face height, so the face and corner share every point
+    Z = sorted(set([z for _, z in R0H] + [z for z, _ in BLK] + [z for z, _ in XFZ if 1.05 < z < 3.585] + [1.24, 1.43, 1.44, FB, FT, WS[0], WS[1], 3.27]))
+    B.round_corner(M, Z, lambda za, zb: "cap" if za >= 3.38 - 1e-9 else ("white" if za >= 1.44 else "lowface"))
     M.holes("lowface", [(-1.38, 1.05), (1.38, 1.05), (1.42, 1.30), (1.30, 1.05), (-1.30, 1.05), (-1.42, 1.30)], [], lambda u, v: A(NOSE, u, v))
     D = 0.05
     Z = sorted(set([z for _, z in R0H] + [z for z, _ in BLK] + [z for z, _ in XFZ if 1.05 < z < 3.585] + [1.24, 1.43, 1.44, FB, FT, WS[0], WS[1], 3.27]))
