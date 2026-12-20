@@ -7,7 +7,7 @@ from PIL import Image, ImageDraw, ImageFont
 OUT, TITLE = sys.argv[2:4]
 cars = [(a.split(":")[0], a.split(":")[1] if ":" in a else a.split("/")[-1]) for a in sys.argv[4:]]
 W, H = 520, 420
-try: f = ImageFont.truetype("/usr/share/fonts/truetype/inter/Inter-Regular.ttf", 18)
+try: f = ImageFont.truetype("/usr/share/fonts/opentype/inter/Inter-Regular.otf", 18)
 except Exception: f = ImageFont.load_default()
 views = [("three-quarter", lambda s: dict(tgt=(0.25, 1.9, s * 1.3), eye=(-2.6, 2.3, s * 3.0), fov=40)),
          ("low angle", lambda s: dict(tgt=(0.25, 1.6, s * 1.35), eye=(-2.2, 0.35, s * 2.4), fov=46)),

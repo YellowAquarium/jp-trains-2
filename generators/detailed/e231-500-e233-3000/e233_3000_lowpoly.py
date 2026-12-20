@@ -95,19 +95,40 @@ def hb(z):
 X1 = lambda z: xf(z) + 0.10 * (1 - xf(z) / NOSE)
 WS = (2.45, 3.05)      # see-through windscreen band; above it the lamps and the destination display, below it the dark lower panel
 
+def split_same(halves, zs):
+    """Adds a point at each height in zs to every half ring (a copy of the point where a ring already has one there),
+    so the rings keep the same number of points and their edges follow the face's own breaks in height and setback."""
+    halves = [list(h) for h in halves]
+    for z in sorted(zs):
+        for h in halves:
+            for i in range(len(h) - 1):
+                (y0, z0), (y1, z1) = h[i], h[i + 1]
+                if abs(z0 - z) < 1e-9: h.insert(i + 1, (y0, z0)); break
+                if z0 < z < z1: h.insert(i + 1, (y0 + (y1 - y0) * (z - z0) / (z1 - z0), z)); break
+    return halves
+
+def quad_nd(M, m, a, b, c, d):
+    """quad without the zero area triangle a repeated point would give"""
+    for t in ((a, b, c), (a, c, d)):
+        if np.linalg.norm(np.cross(t[1] - t[0], t[2] - t[0])) > 1e-10: M.tri(m, *t)
+
 def build_cab(M, lights):
-    R0, R1, R2 = loop(R0H), loop(R1H), loop(R2H)
+    # The corner rings are split at every height where the face strips or the face's setback (XFZ) change, as on the
+    # E231 cabs (19 December): otherwise a straight ring edge spans a bend in the face and leaves a slit at the top corners.
+    zs = set([z for _, z in R0H] + [z for z, _ in BLK] + [z for z, _ in XFZ] + [1.24, 1.43, 1.44, 1.68, 1.78, WS[0], WS[1], 3.27])
+    zs = [z for z in zs if 1.05 < z < 3.585]
+    R0, R1, R2 = (loop(h) for h in split_same((R0H, R1H, R2H), zs))
     P0 = [A(xf(z), y, z) for y, z in R0]; P1 = [A(X1(z), y, z) for y, z in R1]; P2 = [A(NOSE, y, z) for y, z in R2]
-    n = len(P0)
+    n = len(P0); assert len(P1) == n and len(P2) == n
     for i in range(n):   # plain white cab corners (the stripes stop at the body seam, as on the real car)
         j = (i + 1) % n
         for Pa, Pb in ((P0, P1), (P1, P2)):
             zmin = min(Pa[i][2], Pa[j][2])
             m = "cap" if zmin >= 3.42 else ("white" if zmin >= 1.44 else "lowface")
-            M.quad(m, Pa[i], Pa[j], Pb[j], Pb[i])
+            quad_nd(M, m, Pa[i], Pa[j], Pb[j], Pb[i])
     M.holes("lowface", [(-1.38, 1.05), (1.38, 1.05), (1.42, 1.30), (1.30, 1.05), (-1.30, 1.05), (-1.42, 1.30)], [], lambda u, v: A(NOSE, u, v))
     D = 0.05
-    Z = sorted(set([z for _, z in R0H] + [z for z, _ in BLK] + [1.24, 1.43, 1.44, 1.68, 1.78, WS[0], WS[1], 3.27]))
+    Z = sorted(set([z for _, z in R0H] + [z for z, _ in BLK] + [z for z, _ in XFZ if 1.05 < z < 3.585] + [1.24, 1.43, 1.44, 1.68, 1.78, WS[0], WS[1], 3.27]))
     P = lambda y, z, e=0.0: A(xf(z) + e, y, z)
     def strip(m, ya, yb, za, zb, e=0.0):
         M.quad(m, P(ya[0], za, e), P(yb[0], za, e), P(yb[1], zb, e), P(ya[1], zb, e))

@@ -8,6 +8,13 @@ This is the third version. It keeps the low poly style and the character details
 
 The cars in this repo are base models: liveries are coloured on afterwards. The stripes are flat greys, only to show where a livery's stripe goes: on the E231-500 the green stripe is dark grey (`livery_stripe`); on the E233-3000 the Shonan green is dark grey (`livery_stripe`) and the Shonan orange is mid grey (`livery_stripe_2`). The colours below describe the full colour cars that the generators build; `generators/detailed/base_livery.py` turns those into these base models.
 
+## Cab corner slits closed (20 December)
+
+- The top cab corners of the E233-3000 had thin see-through slits, 13 spots on each cab car, because the corner pieces ran straight past the bends in the cab face. The corner pieces are now split at every height where the face bends or steps back, so they follow it exactly. It is the same fix as on the E231-500 (19 December) and the E233-5000.
+- Only the cab cars changed (the four E233-3000 cab cars (1, 10, 11 and 15)); each gains 152 triangles. The middle cars, the car number stickers, the doors and their clips, the destination displays and formation.json are as before.
+- Check: `tools/e233_wholecheck.py` (it runs `tools/gapcheck.py` with the E233 cab shape) finds no see-through points on any cab car, and every car passes the whole car check, in full colour and in grey. Close-ups of every cab corner and of the gangway ends were looked over by eye as well.
+- The QC tools are in `generators/detailed/e231-500-e233-3000/tools/`: `e233_wholecheck.py GEN_DIR SET_DIR`, and the close-up sheets `corners.py`, `e233_joints.py` and `e233_topcorner_ba.py` (run them under `xvfb-run -a`).
+
 ## Doors (15 December)
 
 Every passenger door now opens, and a script can open and close the doors on either side. Crew doors in the cabs are left shut and stay part of the body. Shut, every car looks exactly as it did before: the same surfaces in the same places and colours.
