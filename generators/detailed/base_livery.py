@@ -10,6 +10,8 @@ the livery colours are repainted in flat greys, kept only as a guide to where ea
   E233-2000 (Joban / Chiyoda): emerald ("emerald") -> dark grey "livery_stripe"
   E233-5000 (Keiyo): the Keiyo red is one colour on two materials ("sgreen" and "orange"), both -> dark grey "livery_stripe"
   E257-2000 (Odoriko): blue on the body ("blue") and on the blue door leaves ("leafb") -> dark grey "livery_stripe"
+  E233-8000 (Nambu): yellow ("nyellow") -> dark grey "livery_stripe", orange ("norange") -> mid grey "livery_stripe_2",
+    brown ("nbrown") -> grey "livery_stripe_3"; the cab side emblem's rings and sun ("nlogo_*") -> light grey "livery_emblem"
 Geometry is left untouched; only the livery materials change. The full colour cars (for previews) come straight
 from the generators. The E235 sets are built grey by their own generator (mono option), not by this script.
 usage: python base_livery.py SET_DIR [SET_DIR ...]   (each a folder of .glb files; the folder name picks the set)
@@ -24,7 +26,10 @@ RECOLOUR = {"green": ("livery_stripe", DARK), "sgreen": ("livery_stripe", DARK),
 SET_RECOLOUR = {"e257-2000": {"blue": ("livery_stripe", DARK), "leafb": ("livery_stripe", DARK)},
                 "e233-1000": {"orange": ("livery_stripe", DARK)},
                 "e233-5000": {"orange": ("livery_stripe", DARK)},
-                "e217": {"blue": ("livery_stripe", DARK), "cream": ("livery_stripe_2", MID)}}
+                "e217": {"blue": ("livery_stripe", DARK), "cream": ("livery_stripe_2", MID)},
+                "e233-8000": {"nyellow": ("livery_stripe", DARK), "norange": ("livery_stripe_2", MID),
+                              "nbrown": ("livery_stripe_3", (88, 88, 88)), "nlogo_ray": ("livery_emblem", (170, 170, 170)),
+                              "nlogo_green": ("livery_emblem", (170, 170, 170)), "nlogo_sun": ("livery_emblem", (170, 170, 170))}}
 
 def lin(v):
     v = v / 255
