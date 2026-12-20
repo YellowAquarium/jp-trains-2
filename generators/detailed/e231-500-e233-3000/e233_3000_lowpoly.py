@@ -80,19 +80,34 @@ XFZ = [(1.05, 0.07), (1.24, 0.07), (1.30, 0.04), (1.43, 0.02), (1.55, 0.01), (1.
 def xf(z): return float(np.interp(z, [p[0] for p in XFZ], [p[1] for p in XFZ]))
 NOSE = 0.50
 # half widths of the face (R0), of the ring part way round the corner (R1) and of the body (R2), read off the front view
-R0H = [(1.36, 1.05), (1.40, 1.30), (1.445, 1.55), (1.45, 1.61), (1.45, 2.04), (1.45, 2.35), (1.45, 2.65), (1.45, 2.96),
-       (1.45, 3.20), (1.42, 3.36), (1.30, 3.46), (1.10, 3.53), (0.55, 3.58), (0.0, 3.59)]
-R1H = [(1.375, 1.05), (1.415, 1.30), (1.465, 1.55), (1.465, 1.61), (1.465, 2.04), (1.465, 2.35), (1.465, 2.65), (1.465, 2.96),
-       (1.455, 3.28), (1.40, 3.44), (1.20, 3.54), (0.95, 3.62), (0.40, 3.68), (0.0, 3.685)]
 R2H = [(1.38, 1.05), (1.42, 1.30), (1.475, 1.55), (1.475, 1.61), (1.475, 2.04), (1.475, 2.35), (1.475, 2.65), (1.475, 2.96)] + HALF[3:]
+# Rounded cab corners (20 December, from your photo of the top corner): the face's outer edge (R0) is the body section
+# (R2) moved inwards by ROUND everywhere, so the face never sticks out past the body, and the corner between them is one
+# rounded edge, swept the same way all the way round from the bottom of the pillar, over the top corner, to the roof.
+ROUND = 0.07      # how far the flat face stops short of the body side; also the size of the rounded edge
+SIDE = 0.08       # how far back along the side the rounding ends (the rest of the nose side is straight)
+NSEG = 6          # flat facets across the rounded edge
+PILLAR = 0.10     # least width of the flat white pillar (and of the cap) round the glazed area
+def _offset_in(pts, d):
+    P = np.array(pts, float); out = []
+    for i in range(len(P)):
+        n = np.zeros(2)
+        for a, b in ((i - 1, i), (i, i + 1)):
+            if 0 <= a and b < len(P):
+                t = P[b] - P[a]; t /= np.linalg.norm(t); n += np.array([t[1], -t[0]])
+        n /= np.linalg.norm(n); q = P[i] - n * d
+        out.append((max(0.0, round(float(q[0]), 5)), round(float(q[1]), 5)))
+    out[-1] = (0.0, out[-1][1])
+    return out
+# the bottom two points (the bumper end of the pillar) are as traced; from 1.55 m up the face is the body section moved in by ROUND
+R0H = [(1.36, 1.05), (1.40, 1.30)] + _offset_in(R2H[1:], ROUND)[1:]
 def hw(H, z): return float(np.interp(z, [p[1] for p in H], [p[0] for p in H]))
 # black glazed area: tapers from 1.32 m (top) to 1.17 m (stripes) half width, curved top under the roof cap
 def panel_w(z): return 1.17 + (min(z, 3.30) - 1.80) * 0.10
 BLK = [(3.30, 1.32), (3.38, 1.29), (3.45, 1.20), (3.50, 0.85), (3.52, 0.0)]
 def hb(z):
-    if z <= 3.30: return panel_w(z)
-    return float(np.interp(z, [p[0] for p in BLK], [p[1] for p in BLK]))
-X1 = lambda z: xf(z) + 0.10 * (1 - xf(z) / NOSE)
+    h = panel_w(z) if z <= 3.30 else float(np.interp(z, [p[0] for p in BLK], [p[1] for p in BLK]))
+    return max(0.0, min(h, hw(R0H, z) - PILLAR))    # keeps a white pillar (cap at the top) round the glazing, as in your photo
 WS = (2.45, 3.05)      # see-through windscreen band; above it the lamps and the destination display, below it the dark lower panel
 
 def split_same(halves, zs):
@@ -112,23 +127,41 @@ def quad_nd(M, m, a, b, c, d):
     for t in ((a, b, c), (a, c, d)):
         if np.linalg.norm(np.cross(t[1] - t[0], t[2] - t[0])) > 1e-10: M.tri(m, *t)
 
+def corner_rows(Zs):
+    """One row per height in Zs (the face strips' own heights, so the face edge and the corner share every point):
+    the face edge point F on R0, the matching body point on R2 (same place along the outline), and between them one
+    rounded edge: a curve from F out to the body line, turning back along the nose side, then straight to the body."""
+    zr = [p[1] for p in R0H]
+    rows = []
+    for z in Zs:
+        if z < zr[0] - 1e-9 or z > zr[-1] + 1e-9: continue
+        k = min(max(i for i in range(len(zr)) if zr[i] <= z + 1e-12), len(zr) - 2)
+        t = 0.0 if zr[k + 1] == zr[k] else (z - zr[k]) / (zr[k + 1] - zr[k])
+        y0 = R0H[k][0] + t * (R0H[k + 1][0] - R0H[k][0])
+        y2, z2 = (R2H[k][0] + t * (R2H[k + 1][0] - R2H[k][0]), R2H[k][1] + t * (R2H[k + 1][1] - R2H[k][1]))
+        F = np.array((xf(z), y0, z)); K = np.array((xf(z2), y2, z2)); E = np.array((xf(z2) + SIDE, y2, z2))
+        pts = [(1 - u) ** 2 * F + 2 * (1 - u) * u * K + u * u * E for u in np.linspace(0, 1, NSEG + 1)]
+        rows.append(pts + [np.array((NOSE, y2, z2))])
+    return rows
+
+def face_heights():
+    Z = sorted(set([z for _, z in R0H] + [z for z, _ in BLK] + [z for z, _ in XFZ if 1.05 < z < 3.585] + [1.24, 1.43, 1.44, 1.68, 1.78, WS[0], WS[1], 3.27]))
+    return [z for z in Z if z <= R0H[-1][1] + 1e-9]
+
 def build_cab(M, lights):
-    # The corner rings are split at every height where the face strips or the face's setback (XFZ) change, as on the
-    # E231 cabs (19 December): otherwise a straight ring edge spans a bend in the face and leaves a slit at the top corners.
-    zs = set([z for _, z in R0H] + [z for z, _ in BLK] + [z for z, _ in XFZ] + [1.24, 1.43, 1.44, 1.68, 1.78, WS[0], WS[1], 3.27])
-    zs = [z for z in zs if 1.05 < z < 3.585]
-    R0, R1, R2 = (loop(h) for h in split_same((R0H, R1H, R2H), zs))
-    P0 = [A(xf(z), y, z) for y, z in R0]; P1 = [A(X1(z), y, z) for y, z in R1]; P2 = [A(NOSE, y, z) for y, z in R2]
-    n = len(P0); assert len(P1) == n and len(P2) == n
-    for i in range(n):   # plain white cab corners (the stripes stop at the body seam, as on the real car)
+    Z = face_heights()
+    half = corner_rows(Z)
+    mirror = lambda row: [np.array((p[0], -p[1], p[2])) for p in row]
+    rows = [mirror(r) for r in half] + [r for r in reversed(half[:-1])]      # up the left side, over the top, down the right
+    n = len(rows)
+    for i in range(n):    # plain white rounded corners (the stripes stop at the body seam, as on the real car)
         j = (i + 1) % n
-        for Pa, Pb in ((P0, P1), (P1, P2)):
-            zmin = min(Pa[i][2], Pa[j][2])
-            m = "cap" if zmin >= 3.42 else ("white" if zmin >= 1.44 else "lowface")
-            quad_nd(M, m, Pa[i], Pa[j], Pb[j], Pb[i])
+        zmin = min(rows[i][0][2], rows[j][0][2])
+        m = "cap" if zmin >= 3.38 - 1e-9 else ("white" if zmin >= 1.44 else "lowface")
+        for c in range(len(rows[i]) - 1):
+            quad_nd(M, m, *(np.asarray(A(*q), float) for q in (rows[i][c], rows[j][c], rows[j][c + 1], rows[i][c + 1])))
     M.holes("lowface", [(-1.38, 1.05), (1.38, 1.05), (1.42, 1.30), (1.30, 1.05), (-1.30, 1.05), (-1.42, 1.30)], [], lambda u, v: A(NOSE, u, v))
     D = 0.05
-    Z = sorted(set([z for _, z in R0H] + [z for z, _ in BLK] + [z for z, _ in XFZ if 1.05 < z < 3.585] + [1.24, 1.43, 1.44, 1.68, 1.78, WS[0], WS[1], 3.27]))
     P = lambda y, z, e=0.0: A(xf(z) + e, y, z)
     def strip(m, ya, yb, za, zb, e=0.0):
         M.quad(m, P(ya[0], za, e), P(yb[0], za, e), P(yb[1], zb, e), P(ya[1], zb, e))
