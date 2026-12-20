@@ -8,6 +8,7 @@ the livery colours are repainted in flat greys, kept only as a guide to where ea
   E233-1000 (Keihin-Tohoku): the sky blue is one colour on two materials ("sgreen" and "orange"), both -> dark grey "livery_stripe"
   E217 (Yokosuka): Yokosuka blue ("blue") -> dark grey "livery_stripe", cream ("cream") -> mid grey "livery_stripe_2"
   E233-2000 (Joban / Chiyoda): emerald ("emerald") -> dark grey "livery_stripe"
+  E233-5000 (Keiyo): the Keiyo red is one colour on two materials ("sgreen" and "orange"), both -> dark grey "livery_stripe"
   E257-2000 (Odoriko): blue on the body ("blue") and on the blue door leaves ("leafb") -> dark grey "livery_stripe"
 Geometry is left untouched; only the livery materials change. The full colour cars (for previews) come straight
 from the generators. The E235 sets are built grey by their own generator (mono option), not by this script.
@@ -22,6 +23,7 @@ RECOLOUR = {"green": ("livery_stripe", DARK), "sgreen": ("livery_stripe", DARK),
 # sets whose livery is one colour spread over materials that the other sets use for two colours
 SET_RECOLOUR = {"e257-2000": {"blue": ("livery_stripe", DARK), "leafb": ("livery_stripe", DARK)},
                 "e233-1000": {"orange": ("livery_stripe", DARK)},
+                "e233-5000": {"orange": ("livery_stripe", DARK)},
                 "e217": {"blue": ("livery_stripe", DARK), "cream": ("livery_stripe_2", MID)}}
 
 def lin(v):
