@@ -15,6 +15,7 @@ the livery colours are repainted in flat greys, kept only as a guide to where ea
   E233-6000 (Yokohama): deep green ("sgreen") -> dark grey "livery_stripe", yellow-green ("ygreen") -> mid grey "livery_stripe_2"
   E233-8000 (Nambu): yellow ("nyellow") -> dark grey "livery_stripe", orange ("norange") -> mid grey "livery_stripe_2",
     brown ("nbrown") -> grey "livery_stripe_3"; the cab side emblem's rings and sun ("nlogo_*") -> light grey "livery_emblem"
+  E233-8500 (Nambu, set N36): as the E233-8000
 Geometry is left untouched; only the livery materials change. The full colour cars (for previews) come straight
 from the generators. The E235 sets are built grey by their own generator (mono option), not by this script.
 usage: python base_livery.py SET_DIR [SET_DIR ...]   (each a folder of .glb files; the folder name picks the set)
@@ -35,6 +36,8 @@ SET_RECOLOUR = {"e257-2000": {"blue": ("livery_stripe", DARK), "leafb": ("livery
                 "e233-8000": {"nyellow": ("livery_stripe", DARK), "norange": ("livery_stripe_2", MID),
                               "nbrown": ("livery_stripe_3", (88, 88, 88)), "nlogo_ray": ("livery_emblem", (170, 170, 170)),
                               "nlogo_green": ("livery_emblem", (170, 170, 170)), "nlogo_sun": ("livery_emblem", (170, 170, 170))}}
+
+SET_RECOLOUR["e233-8500"] = SET_RECOLOUR["e233-8000"]   # N36 wears the E233-8000 Nambu livery
 
 def lin(v):
     v = v / 255
