@@ -189,7 +189,7 @@ def curved_holes(M, m, outer, holes, f, step=0.12):
 R2H = [(1.36, 0.90)] + HALFK
 XN = 0.90
 CORNER_T = (0.0, 0.25, 0.5, 0.75, 1.0)     # rings round the corner
-WRAP_T = 0.0                                # nothing wraps: the corner and the cab side are red body (set 301 photo)
+WRAP_T = 1.0                                # the black glazing and the white band wrap round the whole corner, ending where the flat side starts (side drawing, photo of 024)
 
 def split_at(half, zs=KINKS):
     out = [half[0]]
@@ -350,7 +350,8 @@ def build_cab(M, lights):
     # into the sides the same way as the cab corners (photos of 024, 301, 501 and 801)
     SX, SB, SR = 0.37, 0.95, 0.10     # front at the middle, back edge, how far the rounded corner reaches out
     sf = lambda u, v: A(SX + bow(u), u, v)
-    SK = [(-1.20, 0.20), (1.20, 0.20), (1.20, 0.90), (0.64, 0.90), (0.64, 0.29), (-0.64, 0.29), (-0.64, 0.90), (-1.20, 0.90)]
+    SK = [(-1.08, 0.20), (1.08, 0.20), (1.20, 0.90), (0.64, 0.90), (0.64, 0.29), (-0.64, 0.29), (-0.64, 0.90), (-1.20, 0.90)]   # sides narrow downwards
+    u_out = lambda v: 1.08 + (v - 0.20) / 0.70 * 0.12
     SKd = []
     for (ua, va), (ub, vb) in zip(SK, SK[1:] + SK[:1]):
         n = max(1, int(np.ceil(np.hypot(ub - ua, vb - va) / 0.12)))
@@ -366,7 +367,7 @@ def build_cab(M, lights):
         out = []
         for u, v in SKd:
             xe = SX + bow(u)
-            if abs(u) > 1.199:       # outer edge: round off into the side
+            if abs(abs(u) - u_out(v)) < 1e-6:     # outer edge: round off into the side
                 k = dbow(u)
                 out.append(A(xe + k * SR * sa + (SB - xe - k * SR) * ca, u + np.sign(u) * SR * sa, v))
             else:                    # coupler pocket, top and bottom edges: straight back
