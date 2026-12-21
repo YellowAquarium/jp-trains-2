@@ -35,7 +35,7 @@ The 8-car formation of the stainless sets (6 motored cars, 2 trailers, five pant
 
 ## Cab front
 
-- Upright below the white band and leaning back above it. The corners are smooth curves that leave the front square to it and run into the sides and the roof without a crease; the black glazing and the white band wrap round the first half of each corner.
+- Upright below the white band and leaning back above it. The corners are smooth curves that leave the front square to it and run into the sides and the roof without a crease. The black glazing and the white band stop at the front; the corners and the cab sides are red, as on the photo.
 - Black glazed upper half: the gangway door on the viewer's left with its window, the wide windscreen in front of the driver, one long display across the top and a headlight at each end of it. The gangway door's edges show as thin lines down to just below the lamps.
 - White band across the front with the run number "301" on the left and "1000" on the right, both in black.
 - Red lower half with an oval express lamp at each side; the tail lamp sits in the same housing.

@@ -156,7 +156,7 @@ R0H = [(1.26, 0.90), (1.26, 1.05), (1.26, 1.20), (1.26, 1.55), (1.26, 3.10), (1.
 R2H = [(1.36, 0.90)] + HALFK
 XN = 0.90
 CORNER_T = (0.0, 0.25, 0.5, 0.75, 1.0)     # rings round the corner
-WRAP_T = 0.5                                # the black glazing and the white band wrap round the first half of the corner
+WRAP_T = 0.0                                # nothing wraps: the corner and the cab side are red body (set 301 photo)
 
 def split_at(half, zs=KINKS):
     out = [half[0]]
