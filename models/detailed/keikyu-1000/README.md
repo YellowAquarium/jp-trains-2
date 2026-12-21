@@ -35,7 +35,7 @@ The 8-car formation of the stainless sets (6 motored cars, 2 trailers, five pant
 
 ## Cab front
 
-- Upright below the white band and leaning back above it. The corners are smooth curves that leave the front square to it and run into the sides and the roof without a crease. The black glazing and the white band stop at the front; the corners and the cab sides are red, as on the photo.
+- Upright below the white band and leaning back above it, and bowed outward in plan: the face is 0.12 m further back at its edges than in the middle. The corners are smooth curves that carry on from the bowed face and run into the sides and the roof without a crease (checked against a three-quarter photo of the train running as 024). The black glazing and the white band stop at the front; the corners and the cab sides are red, as on the photo of 301.
 - Black glazed upper half: the gangway door on the viewer's left with its window, the wide windscreen in front of the driver, one long display across the top and a headlight at each end of it. The gangway door's edges show as thin lines down to just below the lamps.
 - White band across the front with the run number "301" on the left and "1000" on the right, both in black.
 - Red lower half with an oval express lamp at each side; the tail lamp sits in the same housing.
@@ -58,7 +58,7 @@ Every passenger door opens, and a script can open and close the doors on either 
 
 ## Sources
 
-- Photo of the train running as 301: livery, the "KEIKYU" panel, the front display and the run number.
+- Photo of the train running as 301: livery, the "KEIKYU" panel, the front display and the run number. Three-quarter photo of the train running as 024: the curve of the front and its corners.
 - Side and front drawing of the 5th batch painted cars by K.Y. Chung (Nanyue Express), front photos (run numbers 501 and 801) and a model set: proportions, door and window positions, roof gear and the front.
 - English Wikipedia, Keikyu N1000 series: batches, body material and the 8-car formations.
 - Japanese Wikipedia, 京急1000形電車 (2代): door size, window widths and the car end to door distance.

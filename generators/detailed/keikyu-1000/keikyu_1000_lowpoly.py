@@ -152,7 +152,40 @@ def xf(z):
 # face outline (R0) and the body section at XN (R2), same point count each. The corner between them is a smooth
 # quarter ellipse: across and up it follows sin, along the car 1 - cos, so it leaves the face square to it and meets
 # the side and the roof tangent to them (no crease at either edge).
-R0H = [(1.26, 0.90), (1.26, 1.05), (1.26, 1.20), (1.26, 1.55), (1.26, 3.10), (1.23, 3.28), (1.14, 3.39), (0.93, 3.445), (0.50, 3.46), (0.0, 3.465)]
+R0H = [(1.20, 0.90), (1.20, 1.05), (1.20, 1.20), (1.20, 1.55), (1.20, 3.10), (1.17, 3.28), (1.09, 3.39), (0.90, 3.445), (0.48, 3.46), (0.0, 3.465)]
+FACE_U = 1.20     # half width of the front face; beyond it the corner rounds into the side
+BOW, BOW_P = 0.12, 2.2     # the face bows outward in plan: 0.12 m further back at its edges than in the middle (photo of 024)
+
+def bow(u):
+    return BOW * min(abs(u) / FACE_U, 1.0) ** BOW_P
+
+def dbow(u):
+    """slope of the bow, metres back per metre outward, at |u|"""
+    return BOW * BOW_P / FACE_U * min(abs(u) / FACE_U, 1.0) ** (BOW_P - 1)
+
+def dens(poly, step=0.12):
+    """outline with extra points so no edge is longer than step (the face is curved, so long edges would cut its chord)"""
+    out = []
+    for (u0, v0), (u1, v1) in zip(poly, poly[1:] + poly[:1]):
+        n = max(1, int(np.ceil(np.hypot(u1 - u0, v1 - v0) / step)))
+        out += [(u0 + (u1 - u0) * k / n, v0 + (v1 - v0) * k / n) for k in range(n)]
+    return out
+
+def curved_holes(M, m, outer, holes, f, step=0.12):
+    """flat polygon with holes, cut into narrow upright strips so that, mapped onto the curved face, it follows the curve"""
+    from shapely.geometry import Polygon, box
+    from shapely.geometry.polygon import orient
+    P = Polygon(dens(outer, step), [dens(h, step) for h in holes])
+    if not P.is_valid: P = P.buffer(0)
+    u0, v0, u1, v1 = P.bounds
+    # cut lines at odd multiples of half a step: the same on both sides of the centre line, and off the outline's corners
+    cuts = np.arange(np.floor(u0 / step - 0.5) * step + step / 2, u1 + step, step)
+    for a, b in zip(cuts, cuts[1:]):
+        piece = P.intersection(box(a, v0 - 1, b, v1 + 1))
+        for g in getattr(piece, "geoms", [piece]):
+            if g.geom_type != "Polygon" or g.area < 1e-9: continue
+            g = orient(g)
+            M.holes(m, list(g.exterior.coords)[:-1], [list(r.coords)[:-1] for r in g.interiors], f)
 R2H = [(1.36, 0.90)] + HALFK
 XN = 0.90
 CORNER_T = (0.0, 0.25, 0.5, 0.75, 1.0)     # rings round the corner
@@ -185,18 +218,18 @@ def arc_top(y0, y1, z0, z1, rt, n=6):
     return pts
 
 # face layout, +y is the viewer's left (the gangway door side), measured off the front drawing and the photos
-BL_U, BL_Z0, BL_Z1, BL_R = 1.25, 1.93, 3.41, 0.24
+BL_U, BL_Z0, BL_Z1, BL_R = 1.18, 1.93, 3.39, 0.28
 BLACK_TOP = arc_top(-BL_U, BL_U, BL_Z0, BL_Z1, BL_R)        # black glazed upper half
 BLACK = BLACK_TOP[::-1]                                     # same outline as a closed polygon
-DOORWIN = rrect(0.54, 1.19, 1.99, 2.80, 0.04)               # window in the gangway door
-SCREEN = rrect(-1.19, 0.41, 1.99, 2.80, 0.05)               # windscreen in front of the driver
-DISPLAY = rect(-0.90, 0.90, 3.03, 3.24)                     # one long display between the headlights (photo of set 301)
-HEADL = {s: rrect(*sorted((s * 0.97, s * 1.15)), 3.04, 3.19, 0.05) for s in (-1, 1)}
-LAMP = {s: rrect(*sorted((s * 0.67, s * 1.11)), 1.19, 1.36, 0.08, 3) for s in (-1, 1)}   # oval express / tail lamps
-DOOR_U = (0.475, 1.22)                                      # gangway door edges
+DOORWIN = dens(rrect(0.54, 1.13, 1.99, 2.80, 0.04))               # window in the gangway door
+SCREEN = dens(rrect(-1.13, 0.41, 1.99, 2.80, 0.05))               # windscreen in front of the driver
+DISPLAY = dens(rect(-0.86, 0.86, 3.03, 3.24))                     # one long display between the headlights (photo of set 301)
+HEADL = {s: dens(rrect(*sorted((s * 0.93, s * 1.10)), 3.04, 3.19, 0.05)) for s in (-1, 1)}
+LAMP = {s: dens(rrect(*sorted((s * 0.64, s * 1.06)), 1.19, 1.36, 0.08, 3)) for s in (-1, 1)}   # oval express / tail lamps
+DOOR_U = (0.475, 1.16)                                      # gangway door edges
 DOOR_Z0 = 1.09
-RUN_BOX = (-1.16, -0.76, 1.68, 1.85)                        # run number "301" on the white band, viewer's left
-LOGO_BOX = (0.15, 1.12, 1.66, 1.89)                         # "1000" on the ivory band, viewer's right (u = viewer's right, y = -u)
+RUN_BOX = (-1.10, -0.72, 1.68, 1.85)                        # run number "301" on the white band, viewer's left
+LOGO_BOX = (0.15, 1.07, 1.66, 1.89)                         # "1000" on the ivory band, viewer's right (u = viewer's right, y = -u)
 
 def text_tris(text, box):
     """text traced from a bold oblique font, as triangles in (u, v) metres fitted into box (u0, u1, v0, v1)."""
@@ -227,10 +260,30 @@ def text_tris(text, box):
 def build_cab(M, lights):
     R0, R2 = loop(split_at(R0H)), loop(split_at(R2H))
     assert len(R0) == len(R2)
-    P0 = [A(xf(z), y, z) for y, z in R0]
+    # extra points along the outline (in step with the body section) so the face's curved edge and the corner share
+    # every vertex: no chord can open a slit between them
+    A0, A2 = [], []
+    for i in range(len(R0)):
+        j = (i + 1) % len(R0)
+        n = max(1, int(np.ceil(np.hypot(R0[j][0] - R0[i][0], R0[j][1] - R0[i][1]) / 0.12)))
+        fs = {k / n for k in range(n)}
+        ua, ub = R0[i][0], R0[j][0]
+        if abs(ub - ua) > 1e-9:     # also where the edge crosses a cut line of curved_holes, so the face has no extra vertex there
+            for c in (np.arange(25) - 12.5) * 0.12:      # the same lines as in curved_holes
+                f_ = (c - ua) / (ub - ua)
+                if 1e-6 < f_ < 1 - 1e-6: fs.add(f_)
+        for f_ in sorted(fs):
+            A0.append((R0[i][0] + (R0[j][0] - R0[i][0]) * f_, R0[i][1] + (R0[j][1] - R0[i][1]) * f_))
+            A2.append((R2[i][0] + (R2[j][0] - R2[i][0]) * f_, R2[i][1] + (R2[j][1] - R2[i][1]) * f_))
+    R0, R2 = A0, A2
     def ring(t):
+        # leaves the face along its own curve (slope dbow) and meets the side square to the car (tangent along x)
         sa, ca = np.sin(t * np.pi / 2), 1 - np.cos(t * np.pi / 2)
-        return [A(xf(z0) + (XN - xf(z0)) * ca, y0 + (y2 - y0) * sa, z0 + (z2 - z0) * sa) for (y0, z0), (y2, z2) in zip(R0, R2)]
+        out = []
+        for (y0, z0), (y2, z2) in zip(R0, R2):
+            xe, k, dy = xf(z0) + bow(y0), dbow(y0), abs(y2) - abs(y0)
+            out.append(A(xe + k * dy * sa + (XN - xe - k * dy) * ca, y0 + (y2 - y0) * sa, z0 + (z2 - z0) * sa))
+        return out
     RINGS = [ring(t) for t in CORNER_T]
 
     def band_mat(z, t):
@@ -243,13 +296,13 @@ def build_cab(M, lights):
         for i in range(n):
             j = (i + 1) % n
             zm = (R0[i][1] + R0[j][1]) / 2
-            top = min(R2[i][1], R2[j][1]) >= 3.39 and k == len(RINGS) - 2     # grey roof starts on one clean ring
+            top = min(R2[i][1], R2[j][1]) >= 3.379 and k == len(RINGS) - 2    # grey roof starts on one clean ring
             M.quad("roof" if top else band_mat(zm, CORNER_T[k]), Ra[i], Ra[j], Rb[j], Rb[i])
-    face = lambda u, v: A(xf(v), u, v)
+    face = lambda u, v: A(xf(v) + bow(u), u, v)
     outline = R0
     # red lower half with the lamp openings, ivory band, red top round the black glazed half
-    M.holes("kqred", clip_poly(outline, zmax=KINKS[0]), [LAMP[-1], LAMP[1]], face)
-    M.holes("kqwhite", clip_poly(outline, zmin=KINKS[0], zmax=KINKS[1]), [], face)
+    curved_holes(M, "kqred", clip_poly(outline, zmax=KINKS[0]), [LAMP[-1], LAMP[1]], face)
+    curved_holes(M, "kqwhite", clip_poly(outline, zmin=KINKS[0], zmax=KINKS[1]), [], face)
     up = clip_poly(outline, zmin=BL_Z0)
     # rotate so the clipped outline runs from its bottom point on -y over the top to its bottom point on +y
     ib = [k for k, (u, v) in enumerate(up) if abs(v - BL_Z0) < 1e-9]
@@ -257,40 +310,41 @@ def build_cab(M, lights):
     seq = up[k0:] + up[:k0]
     if seq[1][1] <= BL_Z0 + 1e-9: seq = [seq[0]] + seq[1:][::-1]
     seq = seq[:seq.index(up[k1]) + 1]
-    M.holes("kqred", seq + BLACK_TOP[::-1], [], face)
+    curved_holes(M, "kqred", seq + BLACK_TOP[::-1], [], face)
     # black glazed half: door window, windscreen, the display, two headlights
-    M.holes("black", BLACK, [DOORWIN, SCREEN, DISPLAY, HEADL[-1], HEADL[1]], face)
+    curved_holes(M, "black", BLACK, [DOORWIN, SCREEN, DISPLAY, HEADL[-1], HEADL[1]], face)
     D = 0.04
     for w in (DOORWIN, SCREEN):
-        M.ring_wall("black", [face(u, v) for u, v in w], [A(xf(v) + D, u, v) for u, v in w])
-        M.fan("cabgl", [A(xf(v) + D, u, v) for u, v in w])
+        M.ring_wall("black", [face(u, v) for u, v in w], [A(xf(v) + bow(u) + D, u, v) for u, v in w])
+        M.fan("cabgl", [A(xf(v) + bow(u) + D, u, v) for u, v in w])
     for d in (DISPLAY,):
-        M.ring_wall("black", [face(u, v) for u, v in d], [A(xf(v) + 0.03, u, v) for u, v in d])
-        M.fan("disp", [A(xf(v) + 0.03, u, v) for u, v in d])
+        M.ring_wall("black", [face(u, v) for u, v in d], [A(xf(v) + bow(u) + 0.03, u, v) for u, v in d])
+        M.fan("disp", [A(xf(v) + bow(u) + 0.03, u, v) for u, v in d])
     lit = lights == "head"
     for s in (-1, 1):
         h = HEADL[s]
-        M.ring_wall("black", [face(u, v) for u, v in h], [A(xf(v) + 0.03, u, v) for u, v in h])
-        M.fan("head" if lit else "headoff", [A(xf(v) + 0.03, u, v) for u, v in h])
-    g = lambda u, v, e=D - 0.012: A(xf(v) + e, u, v)
+        M.ring_wall("black", [face(u, v) for u, v in h], [A(xf(v) + bow(u) + 0.03, u, v) for u, v in h])
+        M.fan("head" if lit else "headoff", [A(xf(v) + bow(u) + 0.03, u, v) for u, v in h])
+    g = lambda u, v, e=D - 0.012: A(xf(v) + bow(u) + e, u, v)
     for wy in (-1.10, -0.35):     # wipers parked across the bottom of the windscreen
         M.bar("dark", g(wy, 2.05), g(wy + 0.60, 2.09), 0.03, 0.02)
     M.bar("dark", g(0.62, 2.05), g(1.12, 2.08), 0.03, 0.02)
     # gangway door edges: thin dark seams in the red and the ivory below the black half, a dark line up the black half
-    sx = lambda u, v: A(xf(v) - 0.004, u, v)
+    sx = lambda u, v: A(xf(v) + bow(u) - 0.004, u, v)
     for u in DOOR_U:
         M.fan("dark", [sx(uu, vv) for uu, vv in rect(u - 0.007, u + 0.007, DOOR_Z0, BL_Z0)])
-    M.fan("dark", [sx(uu, vv) for uu, vv in rect(DOOR_U[0] - 0.007, DOOR_U[1] + 0.007, DOOR_Z0 - 0.014, DOOR_Z0)])
+    for a_, b_ in zip(np.linspace(DOOR_U[0] - 0.007, DOOR_U[1] + 0.007, 7)[:-1], np.linspace(DOOR_U[0] - 0.007, DOOR_U[1] + 0.007, 7)[1:]):
+        M.fan("dark", [sx(uu, vv) for uu, vv in rect(a_, b_, DOOR_Z0 - 0.014, DOOR_Z0)])
     M.fan("equip", [sx(uu, vv) for uu, vv in rect(DOOR_U[0] - 0.006, DOOR_U[0] + 0.006, BL_Z0 + 0.02, BL_Z1 - 0.05)])
     # run number "301" (viewer's left) and "1000" (viewer's right) in black on the white band; u is the viewer's right, y = -u
     for txt, box in (("301", RUN_BOX), ("1000", LOGO_BOX)):
         for t in text_tris(txt, box):
-            M.tri("black", *[A(xf(v) - 0.004, -u, v) for u, v in t])
+            M.tri("black", *[A(xf(v) + bow(u) - 0.004, -u, v) for u, v in t])
     # oval express / tail lamps: set in, one lens each (the tail lamp sits inside the express lamp)
     for s in (-1, 1):
         lp = LAMP[s]
-        M.ring_wall("black", [face(u, v) for u, v in lp], [A(xf(v) + 0.035, u, v) for u, v in lp])
-        M.fan("headoff" if lit else "tail", [A(xf(v) + 0.035, u, v) for u, v in lp])
+        M.ring_wall("black", [face(u, v) for u, v in lp], [A(xf(v) + bow(u) + 0.035, u, v) for u, v in lp])
+        M.fan("headoff" if lit else "tail", [A(xf(v) + bow(u) + 0.035, u, v) for u, v in lp])
     # silver skirt round a dark coupler pocket, the coupler and its lower cover
     SK = [(-1.20, 0.20), (1.20, 0.20), (1.20, 0.90), (0.64, 0.90), (0.64, 0.29), (-0.64, 0.29), (-0.64, 0.90), (-1.20, 0.90)]
     M.holes("skirt", SK, [], lambda u, v: A(0.37, u, v))
@@ -302,15 +356,15 @@ def build_cab(M, lights):
     for sg in (-1, 1): M.box("dark", 0.10, 0.80, sg * 0.30, sg * 0.40, 0.55, 0.62)   # air hoses
 
 def cab_interior(M, XP=1.62):
-    M.quad("floor", A(0.40, -1.30, FLOOR), A(XP, -1.30, FLOOR), A(XP, 1.30, FLOOR), A(0.40, 1.30, FLOOR))
+    M.quad("floor", A(0.56, -1.30, FLOOR), A(XP, -1.30, FLOOR), A(XP, 1.30, FLOOR), A(0.56, 1.30, FLOOR))
     for (y0, z0), (y1, z1) in zip(K.CEIL_LOOP, K.CEIL_LOOP[1:]):
-        M.quad("ceiling", A(0.62, y0, z0), A(XP, y0, z0), A(XP, y1, z1), A(0.62, y1, z1))
+        M.quad("ceiling", A(0.78, y0, z0), A(XP, y0, z0), A(XP, y1, z1), A(0.78, y1, z1))
     win, dr = rrect(-1.05, -0.25, 2.05, 2.75, WIN_R), [(0.05, FLOOR), (0.75, FLOOR), (0.75, 2.95), (0.05, 2.95)]
     M.holes("lining", K.XSECT, [win, dr], lambda u, v: A(XP, u, v))
     M.fan("glass", [A(XP, u, v) for u, v in win])
     M.holes("lining", dr, [rrect(0.2, 0.6, 2.05, 2.75, 0.07)], lambda u, v: A(XP + 0.02, u, v))
     # driver's desk across the driver's side only; the gangway side is left clear behind its door
-    M.extrude_xz("desk", [(0.38, FLOOR), (0.97, FLOOR), (0.97, 1.92), (0.74, 2.04), (0.38, 1.99)], -1.22, 0.42)
+    M.extrude_xz("desk", [(0.52, FLOOR), (1.00, FLOOR), (1.00, 1.92), (0.80, 2.04), (0.52, 1.99)], -1.08, 0.40)
     M.box("dark", 1.05, 1.38, -0.85, -0.45, FLOOR, 1.62, faces="top")
     M.box("seat", 1.34, 1.42, -0.85, -0.45, 1.62, 2.35)
 

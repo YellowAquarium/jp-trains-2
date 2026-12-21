@@ -28,8 +28,8 @@ def raycast(O, D, T):
         out[k:k + 256] = np.where(hit, t, np.inf).min(1)
     return out
 # the Keikyu New 1000 cab shell: face outline, ring behind it and the body section at the end of the corner
-R0H = [(1.26, 0.9), (1.26, 1.05), (1.26, 1.2), (1.26, 1.55), (1.26, 3.1), (1.23, 3.28), (1.14, 3.39), (0.93, 3.445), (0.5, 3.46), (0.0, 3.465)]
-R1H = [(np.float64(1.331), np.float64(0.9)), (np.float64(1.331), np.float64(1.05)), (np.float64(1.352), np.float64(1.2)), (np.float64(1.359), np.float64(1.55)), (np.float64(1.359), np.float64(3.1)), (np.float64(1.329), np.float64(3.266)), (np.float64(1.225), np.float64(3.383)), (np.float64(0.944), np.float64(3.484)), (np.float64(0.514), np.float64(3.541)), (np.float64(0.0), np.float64(3.56))]
+R0H = [(1.2, 0.9), (1.2, 1.05), (1.2, 1.2), (1.2, 1.55), (1.2, 3.1), (1.17, 3.28), (1.09, 3.39), (0.9, 3.445), (0.48, 3.46), (0.0, 3.465)]
+R1H = [(np.float64(1.313), np.float64(0.9)), (np.float64(1.313), np.float64(1.05)), (np.float64(1.334), np.float64(1.2)), (np.float64(1.341), np.float64(1.55)), (np.float64(1.341), np.float64(3.1)), (np.float64(1.311), np.float64(3.266)), (np.float64(1.21), np.float64(3.383)), (np.float64(0.935), np.float64(3.484)), (np.float64(0.508), np.float64(3.541)), (np.float64(0.0), np.float64(3.56))]
 R2H = [(1.36, 0.9), (1.36, 1.05), (1.39, 1.2), (1.4, 1.55), (1.4, 3.1), (1.37, 3.26), (1.26, 3.38), (0.95, 3.5), (0.52, 3.575), (0.0, 3.6)]
 def _segdist(q, poly):
     best = 9.0
@@ -55,11 +55,14 @@ def inside_envelope(p):
     x, z, y = p[0], p[1], abs(p[2])
     xf = 0.30 if z < 1.93 else 0.30 + (z - 1.93) * 0.15
     XN = 0.90
-    if x < xf - 1e-4: return False
-    ca = min(1.0, max(0.0, (x - xf) / (XN - xf)))
-    sa = np.sin(np.arccos(1.0 - ca))
     w0, w2 = _env(R0H, z), _env(R2H, z)
     if w0 < 0: return False
+    bw = lambda u: 0.12 * min(u / 1.20, 1.0) ** 2.2          # the face bows back towards its edges
+    if y <= w0: return x >= xf + bw(y) - 1e-4                # in front of the face: outside
+    xe = xf + bw(w0)
+    if x < xe - 1e-4: return False
+    ca = min(1.0, max(0.0, (x - xe) / (XN - xe)))
+    sa = np.sin(np.arccos(1.0 - ca))
     return y < w0 + (w2 - w0) * sa + 0.0005
 def check(path, region=(0.0, 1.05), lat=1.05, zr=(0.85, 3.62)):
     T, M = tris_of(path)
