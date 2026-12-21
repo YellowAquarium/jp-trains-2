@@ -13,6 +13,7 @@ the livery colours are repainted in flat greys, kept only as a guide to where ea
   E233-0 (Chuo): the orange vermilion is one colour on two materials ("sgreen" and "orange"), both -> dark grey "livery_stripe"
   E257-2000 (Odoriko): blue on the body ("blue") and on the blue door leaves ("leafb") -> dark grey "livery_stripe"
   E233-6000 (Yokohama): deep green ("sgreen") -> dark grey "livery_stripe", yellow-green ("ygreen") -> mid grey "livery_stripe_2"
+  E231-800 (Tozai through service): sky blue ("sky") -> dark grey "livery_stripe", blue line ("navy") -> mid grey "livery_stripe_2"
   E233-8000 (Nambu): yellow ("nyellow") -> dark grey "livery_stripe", orange ("norange") -> mid grey "livery_stripe_2",
     brown ("nbrown") -> grey "livery_stripe_3"; the cab side emblem's rings and sun ("nlogo_*") -> light grey "livery_emblem"
   E233-8500 (Nambu, set N36): as the E233-8000
@@ -27,7 +28,8 @@ MID = (128, 128, 128)
 RECOLOUR = {"green": ("livery_stripe", DARK), "sgreen": ("livery_stripe", DARK), "orange": ("livery_stripe_2", MID),
             "ygreen": ("livery_stripe_2", MID), "emerald": ("livery_stripe", DARK)}
 # sets whose livery is one colour spread over materials that the other sets use for two colours
-SET_RECOLOUR = {"e257-2000": {"blue": ("livery_stripe", DARK), "leafb": ("livery_stripe", DARK)},
+SET_RECOLOUR = {"e231-800": {"sky": ("livery_stripe", DARK), "navy": ("livery_stripe_2", MID)},
+                "e257-2000": {"blue": ("livery_stripe", DARK), "leafb": ("livery_stripe", DARK)},
                 "e233-1000": {"orange": ("livery_stripe", DARK)},
                 "e233-5000": {"orange": ("livery_stripe", DARK)},
                 "e233-7000": {"orange": ("livery_stripe", DARK)},
