@@ -47,6 +47,7 @@ MAT.update({
     "cabgl":  dict(c=(14, 20, 26), metal=0.3, rough=0.05, alpha=0.72),
     "headoff": dict(c=(214, 218, 222), metal=0.3, rough=0.2),
     "disp":   dict(c=(34, 40, 52), metal=0.2, rough=0.3),       # front display, unlit
+    "seam":   dict(c=(92, 92, 96), metal=0.2, rough=0.6),       # fine panel line on the front
 })
 
 WIN = (1.88, 2.80)                 # side windows
@@ -144,7 +145,7 @@ def sill(M, xa, xb):
     M.quad("dark", A(xa, -1.36, 0.90), A(xb, -1.36, 0.90), A(xb, 1.36, 0.90), A(xa, 1.36, 0.90))
 
 # ---------- cab front ----------
-KINKS = (1.58, 1.93, 3.15)
+KINKS = (1.58, 1.93, 3.03)     # white band bottom, white band top (black starts), black stops wrapping (side still upright)
 def xf(z):
     """Face position: upright below the ivory band's top, leaning back above it (side drawing)."""
     return 0.30 if z < 1.93 else 0.30 + (z - 1.93) * 0.15
@@ -152,7 +153,7 @@ def xf(z):
 # face outline (R0) and the body section at XN (R2), same point count each. The corner between them is a smooth
 # quarter ellipse: across and up it follows sin, along the car 1 - cos, so it leaves the face square to it and meets
 # the side and the roof tangent to them (no crease at either edge).
-R0H = [(1.20, 0.90), (1.20, 1.05), (1.20, 1.20), (1.20, 1.55), (1.20, 3.10), (1.17, 3.28), (1.09, 3.39), (0.90, 3.445), (0.48, 3.46), (0.0, 3.465)]
+R0H = [(1.20, 0.90), (1.20, 1.05), (1.20, 1.20), (1.20, 1.55), (1.20, 2.95), (1.17, 3.13), (1.10, 3.26), (0.95, 3.35), (0.50, 3.41), (0.0, 3.42)]
 FACE_U = 1.20     # half width of the front face; beyond it the corner rounds into the side
 BOW, BOW_P = 0.12, 2.2     # the face bows outward in plan: 0.12 m further back at its edges than in the middle (photo of 024)
 
@@ -218,13 +219,12 @@ def arc_top(y0, y1, z0, z1, rt, n=6):
     return pts
 
 # face layout, +y is the viewer's left (the gangway door side), measured off the front drawing and the photos
-BL_U, BL_Z0, BL_Z1, BL_R = 1.18, 1.93, 3.39, 0.28
-BLACK_TOP = arc_top(-BL_U, BL_U, BL_Z0, BL_Z1, BL_R)        # black glazed upper half
-BLACK = BLACK_TOP[::-1]                                     # same outline as a closed polygon
+BL_Z0 = 1.93           # bottom of the black glazed half (top of the white band)
+BL_SQ = 0.80           # the black's top edge follows the face's top edge, squashed down towards the upright sides
 DOORWIN = dens(rrect(0.54, 1.13, 1.99, 2.80, 0.04))               # window in the gangway door
 SCREEN = dens(rrect(-1.13, 0.41, 1.99, 2.80, 0.05))               # windscreen in front of the driver
 DISPLAY = dens(rect(-0.86, 0.86, 3.03, 3.24))                     # one long display between the headlights (photo of set 301)
-HEADL = {s: dens(rrect(*sorted((s * 0.93, s * 1.10)), 3.04, 3.19, 0.05)) for s in (-1, 1)}
+HEADL = {s: dens(rrect(*sorted((s * 0.92, s * 1.08)), 3.04, 3.19, 0.05)) for s in (-1, 1)}
 LAMP = {s: dens(rrect(*sorted((s * 0.64, s * 1.06)), 1.19, 1.36, 0.08, 3)) for s in (-1, 1)}   # oval express / tail lamps
 DOOR_U = (0.475, 1.16)                                      # gangway door edges
 DOOR_Z0 = 1.09
@@ -303,14 +303,20 @@ def build_cab(M, lights):
     # red lower half with the lamp openings, ivory band, red top round the black glazed half
     curved_holes(M, "kqred", clip_poly(outline, zmax=KINKS[0]), [LAMP[-1], LAMP[1]], face)
     curved_holes(M, "kqwhite", clip_poly(outline, zmin=KINKS[0], zmax=KINKS[1]), [], face)
-    up = clip_poly(outline, zmin=BL_Z0)
-    # rotate so the clipped outline runs from its bottom point on -y over the top to its bottom point on +y
-    ib = [k for k, (u, v) in enumerate(up) if abs(v - BL_Z0) < 1e-9]
-    k0 = min(ib, key=lambda k: up[k][0]); k1 = max(ib, key=lambda k: up[k][0])
-    seq = up[k0:] + up[:k0]
-    if seq[1][1] <= BL_Z0 + 1e-9: seq = [seq[0]] + seq[1:][::-1]
-    seq = seq[:seq.index(up[k1]) + 1]
-    curved_holes(M, "kqred", seq + BLACK_TOP[::-1], [], face)
+    def over_top(poly, z0):
+        """the outline above z0, from its point on -y over the top to its point on +y"""
+        up = clip_poly(poly, zmin=z0)
+        ib = [k for k, (u, v) in enumerate(up) if abs(v - z0) < 1e-9]
+        k0 = min(ib, key=lambda k: up[k][0]); k1 = max(ib, key=lambda k: up[k][0])
+        seq = up[k0:] + up[:k0]
+        if seq[1][1] <= z0 + 1e-9: seq = [seq[0]] + seq[1:][::-1]
+        return seq[:seq.index(up[k1]) + 1]
+    # the black reaches the face's sides (no red strip between it and the black on the corners) and its top edge runs
+    # just inside the face's top edge, so the black stops where the face curves over into the roof
+    squash = lambda pts: [(u, v if v <= KINKS[2] else KINKS[2] + (v - KINKS[2]) * BL_SQ) for u, v in pts]
+    cap = over_top(outline, KINKS[2])
+    curved_holes(M, "kqred", cap + squash(cap)[::-1][1:-1], [], face)
+    BLACK = squash(over_top(outline, BL_Z0))
     # black glazed half: door window, windscreen, the display, two headlights
     curved_holes(M, "black", BLACK, [DOORWIN, SCREEN, DISPLAY, HEADL[-1], HEADL[1]], face)
     D = 0.04
@@ -331,11 +337,8 @@ def build_cab(M, lights):
     M.bar("dark", g(0.62, 2.05), g(1.12, 2.08), 0.03, 0.02)
     # gangway door edges: thin dark seams in the red and the ivory below the black half, a dark line up the black half
     sx = lambda u, v: A(xf(v) + bow(u) - 0.004, u, v)
-    for u in DOOR_U:
-        M.fan("dark", [sx(uu, vv) for uu, vv in rect(u - 0.007, u + 0.007, DOOR_Z0, BL_Z0)])
-    for a_, b_ in zip(np.linspace(DOOR_U[0] - 0.007, DOOR_U[1] + 0.007, 7)[:-1], np.linspace(DOOR_U[0] - 0.007, DOOR_U[1] + 0.007, 7)[1:]):
-        M.fan("dark", [sx(uu, vv) for uu, vv in rect(a_, b_, DOOR_Z0 - 0.014, DOOR_Z0)])
-    M.fan("equip", [sx(uu, vv) for uu, vv in rect(DOOR_U[0] - 0.006, DOOR_U[0] + 0.006, BL_Z0 + 0.02, BL_Z1 - 0.05)])
+    # only the gangway door's inner edge shows, as a fine line down the white band and the red (photos)
+    M.fan("seam", [sx(uu, vv) for uu, vv in rect(DOOR_U[0] - 0.0035, DOOR_U[0] + 0.0035, DOOR_Z0, BL_Z0)])
     # run number "301" (viewer's left) and "1000" (viewer's right) in black on the white band; u is the viewer's right, y = -u
     for txt, box in (("301", RUN_BOX), ("1000", LOGO_BOX)):
         for t in text_tris(txt, box):

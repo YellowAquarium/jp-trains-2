@@ -28,8 +28,8 @@ def raycast(O, D, T):
         out[k:k + 256] = np.where(hit, t, np.inf).min(1)
     return out
 # the Keikyu New 1000 cab shell: face outline, ring behind it and the body section at the end of the corner
-R0H = [(1.2, 0.9), (1.2, 1.05), (1.2, 1.2), (1.2, 1.55), (1.2, 3.1), (1.17, 3.28), (1.09, 3.39), (0.9, 3.445), (0.48, 3.46), (0.0, 3.465)]
-R1H = [(np.float64(1.313), np.float64(0.9)), (np.float64(1.313), np.float64(1.05)), (np.float64(1.334), np.float64(1.2)), (np.float64(1.341), np.float64(1.55)), (np.float64(1.341), np.float64(3.1)), (np.float64(1.311), np.float64(3.266)), (np.float64(1.21), np.float64(3.383)), (np.float64(0.935), np.float64(3.484)), (np.float64(0.508), np.float64(3.541)), (np.float64(0.0), np.float64(3.56))]
+R0H = [(1.2, 0.9), (1.2, 1.05), (1.2, 1.2), (1.2, 1.55), (1.2, 2.95), (1.17, 3.13), (1.1, 3.26), (0.95, 3.35), (0.5, 3.41), (0.0, 3.42)]
+R1H = [(np.float64(1.313), np.float64(0.9)), (np.float64(1.313), np.float64(1.05)), (np.float64(1.334), np.float64(1.2)), (np.float64(1.341), np.float64(1.55)), (np.float64(1.341), np.float64(3.056)), (np.float64(1.311), np.float64(3.222)), (np.float64(1.213), np.float64(3.345)), (np.float64(0.95), np.float64(3.456)), (np.float64(0.514), np.float64(3.527)), (np.float64(0.0), np.float64(3.547))]
 R2H = [(1.36, 0.9), (1.36, 1.05), (1.39, 1.2), (1.4, 1.55), (1.4, 3.1), (1.37, 3.26), (1.26, 3.38), (0.95, 3.5), (0.52, 3.575), (0.0, 3.6)]
 def _segdist(q, poly):
     best = 9.0
