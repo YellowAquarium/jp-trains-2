@@ -196,7 +196,7 @@ CORNER_T = tuple(np.linspace(0.0, 1.0, 13))     # rings round the corner, close 
 # top arcs forward with a large radius over the headlight into the black's top edge. Measured as s, the distance from
 # the centre line across the face and then round the corner.
 WRAP_T_MID = 0.36     # how far round the corner the black's edge reaches at mid height, as a ring parameter
-WHITE_LOW = -0.07     # at its bottom edge the white band ends this far in from the face's edge, so its end sweeps forward
+WHITE_LOW = 0.03     # at its bottom edge the white band ends this far in from the face's edge, so its end sweeps forward
 ARC_ZC = 2.91         # the edge runs straight up the side to here, then arcs forward to meet the face's edge at the
                       # top of the black (KINKS[2]); its radius follows from that (traced photo of 024)
 BOW_Z = 2.30          # below this the edge sweeps forward towards the bottom of the white band
@@ -206,11 +206,11 @@ _D = {}
 def Bs(z):
     """how far the black (or white) reaches at height z, measured as s; below 0 where there is none"""
     D0, DL = _D["mid"], _D["low"]
-    if z < KINKS[0] or z > min(KINKS[2], ARC_ZC + ARC_R): return -1.0
+    if z < KINKS[0] or z > ARC_Z_EDGE + 1e-9: return -1.0
     if z <= ARC_ZC:
         d = D0 if z >= BOW_Z else D0 - (D0 - DL) * ((BOW_Z - z) / (BOW_Z - KINKS[0])) ** 2
         return FACE_U + d
-    return FACE_U + D0 - ARC_R + np.sqrt(max(ARC_R ** 2 - (z - ARC_ZC) ** 2, 0.0))
+    return FACE_U + D0 - ARC_K * (z - ARC_ZC) ** 2
 
 def _corner_len(t1, z=2.5, y0=FACE_U, y2=1.40):
     """length round the corner, from the face edge to ring parameter t1, at a height where the side is upright"""
@@ -219,8 +219,11 @@ def _corner_len(t1, z=2.5, y0=FACE_U, y2=1.40):
     pts = [(xe + k * dy * np.sin(t * np.pi / 2) + (XN - xe - k * dy) * (1 - np.cos(t * np.pi / 2)), y0 + dy * np.sin(t * np.pi / 2)) for t in ts]
     return float(np.sum(np.hypot(*np.diff(np.array(pts), axis=0).T)))
 _D["mid"], _D["low"] = _corner_len(WRAP_T_MID), WHITE_LOW
-ARC_R = ((KINKS[2] - ARC_ZC) ** 2 + _D["mid"] ** 2) / (2 * _D["mid"])
-ARC_Z_EDGE = KINKS[2]     # the arc reaches the face's edge exactly at the black's top there
+ARC_Z_EDGE = 3.30     # the arc meets the face's rounded top edge here, where the black on the face reaches the edge too
+_U_EDGE = float(np.interp(ARC_Z_EDGE, [3.26, 3.35], [1.10, 0.95]))     # the face outline's half width at that height
+# a parabola rather than a circle: upright where it leaves the side, and at the face's edge it runs on in the same
+# direction as the face's rounded top edge, so the black's top edge has no kink where the two meet
+ARC_K = (FACE_U + _D["mid"] - _U_EDGE) / (ARC_Z_EDGE - ARC_ZC) ** 2
 print("arc: D0 %.3f DL %.3f, crosses the face edge at z %.3f" % (_D["mid"], _D["low"], ARC_Z_EDGE), file=sys.stderr)
 
 def split_at(half, zs=KINKS):
@@ -251,7 +254,7 @@ def arc_top(y0, y1, z0, z1, rt, n=6):
 
 # face layout, +y is the viewer's left (the gangway door side), measured off the front drawing and the photos
 BL_Z0 = 1.93           # bottom of the black glazed half (top of the white band)
-BL_SQ = 0.97           # the black's top edge follows the face's top edge, squashed down towards the upright sides
+BL_SQ = 0.94           # the black's top edge follows the face's top edge, squashed down towards the upright sides
 DOORWIN = dens(rrect(0.54, 1.13, 1.99, 2.80, 0.04))               # window in the gangway door
 SCREEN = dens(rrect(-1.13, 0.41, 1.99, 2.80, 0.05))               # windscreen in front of the driver
 DISPLAY = dens(rect(-0.86, 0.86, 3.03, 3.24))                     # one long display between the headlights (photo of set 301)
@@ -289,7 +292,7 @@ def text_tris(text, box):
     return np.stack([u, v], -1)
 
 def build_cab(M, lights):
-    ZS = tuple(sorted(KINKS + EDGE_ROWS))     # extra rows where the black's end rounds off
+    ZS = tuple(sorted(KINKS + EDGE_ROWS + (ARC_Z_EDGE,)))     # extra rows where the black's end rounds off
     R0, R2 = loop(split_at(R0H, ZS)), loop(split_at(R2H, ZS))
     assert len(R0) == len(R2)
     # extra points along the outline (in step with the body section) so the face's curved edge and the corner share
@@ -327,7 +330,7 @@ def build_cab(M, lights):
     RR = np.array([ring(t) for t in TT])
     ARCL = np.vstack([np.zeros((1, n)), np.cumsum(np.linalg.norm(np.diff(RR, axis=0), axis=2), axis=0)])
     def edge_mat(s_, z):
-        if KINKS[0] <= z < KINKS[2] and s_ <= Bs(z): return "kqwhite" if z < KINKS[1] else "black"
+        if KINKS[0] <= z < ARC_Z_EDGE and s_ <= Bs(z): return "kqwhite" if z < KINKS[1] else "black"
         return "kqred"
     for k in range(len(RINGS) - 1):
         Ra, Rb = RINGS[k], RINGS[k + 1]
@@ -335,7 +338,7 @@ def build_cab(M, lights):
             j = (i + 1) % n
             zm = (R0[i][1] + R0[j][1]) / 2
             top = min(R2[i][1], R2[j][1]) >= 3.379 and k == len(RINGS) - 2    # grey roof starts on one clean ring
-            if top or not (KINKS[0] <= zm < KINKS[2]):
+            if top or not (KINKS[0] <= zm < ARC_Z_EDGE):
                 M.quad("roof" if top else band_mat(zm, CORNER_T[k]), Ra[i], Ra[j], Rb[j], Rb[i]); continue
             P = [Ra[i], Ra[j], Rb[j], Rb[i]]
             zi, zj = R0[i][1], R0[j][1]
@@ -346,7 +349,12 @@ def build_cab(M, lights):
                 M.quad(edge_mat(u0 + np.interp((ta + tb) / 2, TT, arcl), zm), *P); continue
             zlo, zhi = min(zi, zj), max(zi, zj)
             zs = np.linspace(zlo, zhi, 9)
-            tbz = [np.interp(Bs(z) - u0, arcl, TT, left=-1.0) if Bs(z) - u0 >= 0 else -1.0 for z in zs]
+            def tb_at(z):
+                w = (z - zi) / (zj - zi)
+                u_ = abs(R0[i][0]) + (abs(R0[j][0]) - abs(R0[i][0])) * w
+                al = ARCL[:, i] + (ARCL[:, j] - ARCL[:, i]) * w
+                return float(np.interp(Bs(z) - u_, al, TT)) if Bs(z) - u_ >= 0 else -1.0
+            tbz = [tb_at(z) for z in zs]
             if all(t_ >= tb for t_ in tbz) or all(t_ <= ta for t_ in tbz):    # the edge does not cross this quad
                 M.quad(edge_mat(u0 + np.interp((ta + tb) / 2, TT, arcl), zm), *P); continue
             # cut the quad exactly along the curve, in its own (t, z) space
@@ -368,7 +376,9 @@ def build_cab(M, lights):
                     idx = earcut.triangulate_float64(np.array(ext, float), np.array([len(ext)], np.uint32))
                     for q in range(0, len(idx), 3):
                         a_, b_, c_ = (pt(*ext[idx[q + r]]) for r in range(3))
-                        if np.dot(np.cross(b_ - a_, c_ - a_), nq) < 0: b_, c_ = c_, b_
+                        cr = np.cross(b_ - a_, c_ - a_)
+                        if np.linalg.norm(cr) < 1e-8: continue         # sliver from collinear points on the cut
+                        if np.dot(cr, nq) < 0: b_, c_ = c_, b_
                         M.tri(mat, a_, b_, c_)
     face = lambda u, v: A(xf(v) + bow(u), u, v)
     outline = R0
@@ -392,16 +402,13 @@ def build_cab(M, lights):
         return seq[:seq.index(up[k1]) + 1]
     # the black reaches the face's sides (no red strip between it and the black on the corners) and its top edge runs
     # just inside the face's top edge, so the black stops where the face curves over into the roof
-    squash = lambda pts: [(u, v if v <= KINKS[2] else KINKS[2] + (v - KINKS[2]) * BL_SQ) for u, v in pts]
-    cap = over_top(outline, KINKS[2])
+    squash = lambda pts: [(u, v if v <= ARC_Z_EDGE else ARC_Z_EDGE + (v - ARC_Z_EDGE) * BL_SQ) for u, v in pts]
+    cap = over_top(outline, ARC_Z_EDGE)
     curved_holes(M, "kqred", cap + squash(cap)[::-1][1:-1], [], face)
     BLACK = squash(over_top(outline, BL_Z0))
     # black glazed half: door window, windscreen, the display, two headlights
     # the black runs up to just inside the face's rounded top edge; the arc of its end is on the corners
     from shapely.geometry import Polygon as SP
-    zz = np.linspace(KINKS[1] - 0.01, ARC_ZC + ARC_R, 90)
-    zz = np.unique(np.concatenate([zz, [ARC_Z_EDGE]]))
-    PB = SP([(-max(Bs(z), 0.0), z) for z in zz] + [(max(Bs(z), 0.0), z) for z in zz[::-1]]).buffer(0)
     BP = SP(dens(BLACK)).buffer(0)
     for geom, mat, hl in ((BP, "black", True),):
         for g in getattr(geom, "geoms", [geom]):
