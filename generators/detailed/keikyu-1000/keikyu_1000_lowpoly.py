@@ -1,16 +1,19 @@
-"""Keikyu New 1000 (second generation 1000 series), 5th batch painted aluminium cars, simplified low poly, 8-car set
--> one .glb per car plus formation.json.   usage: python keikyu_1000_lowpoly.py OUTDIR
+"""Keikyu New 1000 (second generation 1000 series), stainless cars with the red film livery (the set 301 photo),
+simplified low poly, 8-car set -> one .glb per car plus formation.json.   usage: python keikyu_1000_lowpoly.py OUTDIR
 
 Built with the shared low poly kit, like the JR sets, with these differences:
 - 18 m cars (body 17.5 m) on 1,435 mm gauge; body 2.80 m wide with straight sides, roof crown 3.60 m above the rail;
 - three double doors a side (1.30 m), 3.345 m from the body end to the first door centre, a 2.325 m window
   between doors (centre pillar 75 mm) and a 1.455 m window at each car end (Japanese Wikipedia), matching the side drawing;
-- painted livery: Keikyu red with an ivory window band (1.73 to 2.95 m) that crosses the door leaves;
-- cab front leaning back above the ivory band, a black glazed upper half (gangway door on the viewer's left, wide
-  windscreen in front of the driver, headlights in the top corners beside the displays), "1000" on the ivory band,
-  oval express and tail lamps in the red lower half and a silver skirt round the coupler;
-- pantograph cars (Tpu, Tps) with two pantographs each, knees pointing to the car ends.
-In the models x = 0 is the front coupler face of the car; car 1 (Muc, Uraga end) leads the set.
+- livery from the photo: red film below the windows with a thin white line, bare stainless round the windows,
+  a red band above them; the door leaves carry the same bands; on the cab cars a bare stainless panel with
+  "KEIKYU" behind the crew door, its front edge slanting back, in place of the small window of the painted cars;
+- cab front leaning back above the white band, a black glazed upper half (gangway door on the viewer's left, wide
+  windscreen in front of the driver, one long display across the top with a headlight at each end), the run number
+  and "1000" on the white band, oval express and tail lamps in the red lower half and a silver skirt round the coupler;
+- stainless 8-car formation (6 motored cars, 2 trailers) with five pantographs: two on each M1 car at the ends of
+  the set (M1u, M1s) and one on the middle M1 car (M1u'), knees pointing to the car ends.
+In the models x = 0 is the front coupler face of the car; car 1 (M2uc, Uraga end) leads the set.
 """
 import sys, json, os
 import numpy as np
@@ -34,34 +37,38 @@ END0, END1 = K.END0, K.END1
 FLAT, LIN, PROF = K.FLAT, K.LIN, K.PROF
 
 MAT.update({
-    "stain":  dict(c=(206, 28, 40), metal=0.1, rough=0.42),     # Keikyu red, the painted aluminium body
-    "leaf":   dict(c=(200, 27, 39), metal=0.1, rough=0.42),     # door leaves, red below the ivory
-    "cream":  dict(c=(246, 238, 216), metal=0.0, rough=0.45),   # ivory window band
+    "kqred":  dict(c=(200, 26, 38), metal=0.1, rough=0.42),     # Keikyu red film (and the red of the cab front)
+    "kqwhite": dict(c=(244, 241, 230), metal=0.0, rough=0.45),  # white line on the sides, white band on the front
+    "leaf":   dict(c=(196, 25, 37), metal=0.1, rough=0.42),     # crew door leaf, all red
+    "leafs":  dict(c=(182, 186, 192), metal=0.45, rough=0.38),  # bare stainless upper part of the passenger door leaves
     "roof":   dict(c=(176, 178, 182), metal=0.2, rough=0.7),    # light grey roof
     "skirt":  dict(c=(196, 199, 204), metal=0.45, rough=0.38),  # silver skirt
     "seat":   dict(c=(176, 52, 60), metal=0.0, rough=0.85),     # red seat moquette
     "cabgl":  dict(c=(14, 20, 26), metal=0.3, rough=0.05, alpha=0.72),
     "headoff": dict(c=(214, 218, 222), metal=0.3, rough=0.2),
+    "disp":   dict(c=(34, 40, 52), metal=0.2, rough=0.3),       # front display, unlit
 })
 
 WIN = (1.88, 2.80)                 # side windows
-CREAM = (1.73, 2.95)               # ivory band
+LOWER = [(1.55, 1.57, "kqred"), (1.57, 1.66, "kqwhite"), (1.66, 1.76, "kqred")]   # flat bands below the bare stainless
+BARE = (1.76, 3.00)                # bare stainless round the windows; red film above and below (photo)
 DOOR_TOP = 3.00                    # door opening top (1.85 m doors on a 1.15 m floor)
 DOOR_WIN = (1.95, 2.76)
 
 # ---------- sides ----------
-def kq_panel(M, s, a, b, wins, cream_from=None):
-    """Side wall between doors: red below and above, ivory band with the windows; cream_from starts the band later (cab)."""
-    side_strip(M, "stain", s, a, b, 1.05, 1.55)
+def kq_panel(M, s, a, b, wins, bare_from=None):
+    """Side wall between doors: red film below with the white line, bare stainless round the windows, red above.
+    bare_from moves the start of the bare stainless back (cab cars: all red ahead of it)."""
+    side_strip(M, "kqred", s, a, b, 1.05, 1.55)
     f = lambda u, v: A(u, s * FLAT, v)
-    c0 = a if cream_from is None else min(max(a, cream_from), b)
+    c0 = a if bare_from is None else min(max(a, bare_from), b)
     if c0 > a:
-        M.quad("stain", f(a, 1.55), f(c0, 1.55), f(c0, 3.10), f(a, 3.10))
+        M.quad("kqred", f(a, 1.55), f(c0, 1.55), f(c0, 3.10), f(a, 3.10))
     if c0 < b:
-        M.quad("stain", f(c0, 1.55), f(b, 1.55), f(b, CREAM[0]), f(c0, CREAM[0]))
-        M.quad("stain", f(c0, CREAM[1]), f(b, CREAM[1]), f(b, 3.10), f(c0, 3.10))
+        for z0, z1, m in LOWER: M.quad(m, f(c0, z0), f(b, z0), f(b, z1), f(c0, z1))
+        M.quad("kqred", f(c0, BARE[1]), f(b, BARE[1]), f(b, 3.10), f(c0, 3.10))
         holes = [rrect(w[0], w[1], WIN[0], WIN[1], WIN_R) for w in wins]
-        M.holes("cream", rect(c0, b, CREAM[0], CREAM[1]), holes, f)
+        M.holes("stain", rect(c0, b, BARE[0], BARE[1]), holes, f)
         for w, h in zip(wins, holes):
             M.ring_wall("reveal", [A(u, s * FLAT, v) for u, v in h], [A(u, s * LIN, v) for u, v in h])
             M.fan("glass", [A(u, s * (FLAT - 0.03), v) for u, v in h])
@@ -70,27 +77,48 @@ def kq_panel(M, s, a, b, wins, cream_from=None):
                 M.quad("reveal", A(xm - 0.0375, s * (FLAT - 0.025), WIN[0]), A(xm + 0.0375, s * (FLAT - 0.025), WIN[0]),
                        A(xm + 0.0375, s * (FLAT - 0.025), WIN[1]), A(xm - 0.0375, s * (FLAT - 0.025), WIN[1]))
 
+# "KEIKYU" panel behind the crew door on the cab cars: bare stainless with its front edge slanting back as it rises
+PANEL_EDGE = ((1.72, BARE[0]), (2.06, BARE[1]))     # (x, z) at the bottom and at the top of the bare stainless
+KEIKYU_BOX = (1.98, 2.84, 2.42, 2.69)                 # x0, x1, z0, z1 of the lettering
+
+def cab_panel(M, s, a, b):
+    """Side wall between the crew door and the first passenger door on a cab car (photo of set 301)."""
+    side_strip(M, "kqred", s, a, b, 1.05, 1.55)
+    f = lambda u, v: A(u, s * FLAT, v)
+    for z0, z1, m in LOWER: M.quad(m, f(a, z0), f(b, z0), f(b, z1), f(a, z1))
+    M.quad("kqred", f(a, BARE[1]), f(b, BARE[1]), f(b, 3.10), f(a, 3.10))
+    (xb, zb), (xt, zt) = PANEL_EDGE
+    M.holes("kqred", [(a, zb), (xb, zb), (xt, zt), (a, zt)], [], f)
+    M.holes("stain", [(xb, zb), (b, zb), (b, zt), (xt, zt)], [], f)
+    x0, x1, z0, z1 = KEIKYU_BOX
+    for t in text_tris("KEIKYU", (0.0, 1.0, z0, z1)):
+        # reads left to right from either side: on +y the viewer's right is -x
+        pts = [(x0 + u * (x1 - x0), v) if s < 0 else (x1 - u * (x1 - x0), v) for u, v in t]
+        M.tri("black", *[A(u, s * (FLAT + 0.003), v) for u, v in pts])
+
 def kq_door(M, s, d, half=0.65, jamb=0.05):
-    """Recessed double sliding door, leaves red below and ivory above with a narrow window each (opens, scriptable)."""
+    """Recessed double sliding door, leaves red with the white line below and bare stainless above, a narrow window
+    each (opens, scriptable)."""
     x0, x1 = d - half, d + half
     z0, z1 = 1.08, DOOR_TOP
     f = lambda u, v: A(u, s * FLAT, v)
     for ja, jb in ((x0 - jamb, x0), (x1, x1 + jamb)):
         side_strip(M, "stain", s, ja, jb, 1.05, 1.55)
-        M.quad("stain", f(ja, 1.55), f(jb, 1.55), f(jb, CREAM[0]), f(ja, CREAM[0]))
-        M.quad("cream", f(ja, CREAM[0]), f(jb, CREAM[0]), f(jb, CREAM[1]), f(ja, CREAM[1]))
-        M.quad("stain", f(ja, CREAM[1]), f(jb, CREAM[1]), f(jb, 3.10), f(ja, 3.10))
-    M.quad("stain", f(x0, z1), f(x1, z1), f(x1, 3.10), f(x0, 3.10))
-    side_strip(M, "stain", s, x0, x1, 1.05, z0)
+        side_strip(M, "kqred", s, ja, jb, 1.05, 1.55)
+        for bz0, bz1, m in LOWER: M.quad(m, f(ja, bz0), f(jb, bz0), f(jb, bz1), f(ja, bz1))
+        M.quad("stain", f(ja, BARE[0]), f(jb, BARE[0]), f(jb, BARE[1]), f(ja, BARE[1]))
+        M.quad("kqred", f(ja, BARE[1]), f(jb, BARE[1]), f(jb, 3.10), f(ja, 3.10))
+    M.quad("kqred", f(x0, z1), f(x1, z1), f(x1, 3.10), f(x0, 3.10))
+    side_strip(M, "kqred", s, x0, x1, 1.05, z0)
     yl = s * (FLAT - DI)
     g = lambda u, v: A(u, yl, v)
     wins = [(d - 0.49, d - 0.16), (d + 0.16, d + 0.49)]
     for la, lb, dirn in ((x0, d, -1), (d, x1, 1)):
         with leaf(M, s, la, lb, dirn, group=("door", s, round(d, 3)), y=FLAT - DI):
-            side_strip(M, "leaf", s, la, lb, z0, 1.55, inset=DI)
-            M.quad("leaf", g(la, 1.55), g(lb, 1.55), g(lb, CREAM[0]), g(la, CREAM[0]))
+            side_strip(M, "kqred", s, la, lb, z0, 1.55, inset=DI)
+            for bz0, bz1, m in LOWER: M.quad(m, g(la, bz0), g(lb, bz0), g(lb, bz1), g(la, bz1))
             holes = [rrect(a, b, DOOR_WIN[0], DOOR_WIN[1], DOOR_R) for a, b in wins if a >= la - 1e-6 and b <= lb + 1e-6]
-            M.holes("cream", rect(la, lb, CREAM[0], z1), holes, g)
+            M.holes("leafs", rect(la, lb, BARE[0], z1), holes, g)
             for h in holes:
                 M.fan("glass", [A(u, yl - s * 0.01, v) for u, v in h])
             e0, e1 = (d - 0.01, d) if lb <= d + 1e-9 else (d, d + 0.01)
@@ -110,9 +138,9 @@ def side_display(M, s, x0=11.30, x1=12.10):
 def sill(M, xa, xb):
     """Red body side below the floor line, 0.90 to 1.05 m, with the ends closed."""
     for s in (-1, 1):
-        M.quad("stain", A(xa, s * 1.36, 0.90), A(xb, s * 1.36, 0.90), A(xb, s * 1.36, 1.05), A(xa, s * 1.36, 1.05))
+        M.quad("kqred", A(xa, s * 1.36, 0.90), A(xb, s * 1.36, 0.90), A(xb, s * 1.36, 1.05), A(xa, s * 1.36, 1.05))
     for xe in (xa, xb):
-        M.quad("stain", A(xe, -1.36, 0.90), A(xe, 1.36, 0.90), A(xe, 1.36, 1.05), A(xe, -1.36, 1.05))
+        M.quad("kqred", A(xe, -1.36, 0.90), A(xe, 1.36, 0.90), A(xe, 1.36, 1.05), A(xe, -1.36, 1.05))
     M.quad("dark", A(xa, -1.36, 0.90), A(xb, -1.36, 0.90), A(xb, 1.36, 0.90), A(xa, 1.36, 0.90))
 
 # ---------- cab front ----------
@@ -121,11 +149,14 @@ def xf(z):
     """Face position: upright below the ivory band's top, leaning back above it (side drawing)."""
     return 0.30 if z < 1.93 else 0.30 + (z - 1.93) * 0.15
 
-# face outline (R0), a ring 0.12 m behind it (R1) and the body section at XN (R2), same point count each
-R0H = [(1.30, 0.90), (1.30, 1.05), (1.31, 1.20), (1.31, 1.55), (1.31, 3.10), (1.28, 3.28), (1.18, 3.39), (0.95, 3.445), (0.50, 3.46), (0.0, 3.465)]
-R1H = [(1.36, 0.90), (1.37, 1.05), (1.38, 1.20), (1.385, 1.55), (1.385, 3.10), (1.35, 3.29), (1.24, 3.42), (0.96, 3.50), (0.50, 3.53), (0.0, 3.535)]
+# face outline (R0) and the body section at XN (R2), same point count each. The corner between them is a smooth
+# quarter ellipse: across and up it follows sin, along the car 1 - cos, so it leaves the face square to it and meets
+# the side and the roof tangent to them (no crease at either edge).
+R0H = [(1.26, 0.90), (1.26, 1.05), (1.26, 1.20), (1.26, 1.55), (1.26, 3.10), (1.23, 3.28), (1.14, 3.39), (0.93, 3.445), (0.50, 3.46), (0.0, 3.465)]
 R2H = [(1.36, 0.90)] + HALFK
 XN = 0.90
+CORNER_T = (0.0, 0.25, 0.5, 0.75, 1.0)     # rings round the corner
+WRAP_T = 0.5                                # the black glazing and the white band wrap round the first half of the corner
 
 def split_at(half, zs=KINKS):
     out = [half[0]]
@@ -154,27 +185,26 @@ def arc_top(y0, y1, z0, z1, rt, n=6):
     return pts
 
 # face layout, +y is the viewer's left (the gangway door side), measured off the front drawing and the photos
-BL_U, BL_Z0, BL_Z1, BL_R = 1.30, 1.93, 3.41, 0.25
+BL_U, BL_Z0, BL_Z1, BL_R = 1.25, 1.93, 3.41, 0.24
 BLACK_TOP = arc_top(-BL_U, BL_U, BL_Z0, BL_Z1, BL_R)        # black glazed upper half
 BLACK = BLACK_TOP[::-1]                                     # same outline as a closed polygon
-DOORWIN = rrect(0.54, 1.22, 1.99, 2.80, 0.04)               # window in the gangway door
-SCREEN = rrect(-1.22, 0.41, 1.99, 2.80, 0.05)               # windscreen in front of the driver
-NUMBER = rect(0.58, 0.93, 3.03, 3.24)                       # display over the gangway door
-TYPE = rect(0.05, 0.34, 3.03, 3.24)                         # service type display
-DEST = rect(-0.98, -0.15, 3.03, 3.24)                       # destination display
-HEADL = {s: rrect(*sorted((s * 0.99, s * 1.19)), 3.04, 3.19, 0.05) for s in (-1, 1)}
+DOORWIN = rrect(0.54, 1.19, 1.99, 2.80, 0.04)               # window in the gangway door
+SCREEN = rrect(-1.19, 0.41, 1.99, 2.80, 0.05)               # windscreen in front of the driver
+DISPLAY = rect(-0.90, 0.90, 3.03, 3.24)                     # one long display between the headlights (photo of set 301)
+HEADL = {s: rrect(*sorted((s * 0.97, s * 1.15)), 3.04, 3.19, 0.05) for s in (-1, 1)}
 LAMP = {s: rrect(*sorted((s * 0.67, s * 1.11)), 1.19, 1.36, 0.08, 3) for s in (-1, 1)}   # oval express / tail lamps
-DOOR_U = (0.475, 1.27)                                      # gangway door edges
+DOOR_U = (0.475, 1.22)                                      # gangway door edges
 DOOR_Z0 = 1.09
-LOGO_BOX = (0.15, 1.14, 1.66, 1.89)                         # "1000" on the ivory band, viewer's right (u = viewer's right, y = -u)
+RUN_BOX = (-1.16, -0.76, 1.68, 1.85)                        # run number "301" on the white band, viewer's left
+LOGO_BOX = (0.15, 1.12, 1.66, 1.89)                         # "1000" on the ivory band, viewer's right (u = viewer's right, y = -u)
 
-def logo_tris():
-    """'1000' traced from a bold oblique font, as triangles in (u, v) metres fitted into LOGO_BOX (u = viewer's right)."""
+def text_tris(text, box):
+    """text traced from a bold oblique font, as triangles in (u, v) metres fitted into box (u0, u1, v0, v1)."""
     from PIL import Image, ImageDraw, ImageFont
     import cv2, mapbox_earcut as earcut
     fnt = ImageFont.truetype("/usr/share/fonts/truetype/freefont/FreeSansBoldOblique.ttf", 400)
-    im = Image.new("L", (1400, 520), 0); d = ImageDraw.Draw(im)
-    d.text((40, 40), "1000", fill=255, font=fnt)
+    im = Image.new("L", (400 * len(text) + 200, 520), 0); d = ImageDraw.Draw(im)
+    d.text((40, 40), text, fill=255, font=fnt)
     m = np.array(im) > 127
     ys, xs = np.nonzero(m); m = m[ys.min():ys.max() + 1, xs.min():xs.max() + 1]
     h, w = m.shape
@@ -190,32 +220,36 @@ def logo_tris():
         tri = np.asarray(earcut.triangulate_float64(verts, ends)).reshape(-1, 3)
         out.append(verts[tri])
     T = np.concatenate(out)
-    u0, u1, v0, v1 = LOGO_BOX
+    u0, u1, v0, v1 = box
     u = u0 + T[..., 0] / w * (u1 - u0); v = v1 - T[..., 1] / h * (v1 - v0)
     return np.stack([u, v], -1)
 
 def build_cab(M, lights):
-    R0, R1, R2 = loop(split_at(R0H)), loop(split_at(R1H)), loop(split_at(R2H))
-    assert len(R0) == len(R1) == len(R2)
+    R0, R2 = loop(split_at(R0H)), loop(split_at(R2H))
+    assert len(R0) == len(R2)
     P0 = [A(xf(z), y, z) for y, z in R0]
-    P1 = [A(0.12 + xf(z), y, z) for y, z in R1]
-    P2 = [A(XN, y, z) for y, z in R2]
+    def ring(t):
+        sa, ca = np.sin(t * np.pi / 2), 1 - np.cos(t * np.pi / 2)
+        return [A(xf(z0) + (XN - xf(z0)) * ca, y0 + (y2 - y0) * sa, z0 + (z2 - z0) * sa) for (y0, z0), (y2, z2) in zip(R0, R2)]
+    RINGS = [ring(t) for t in CORNER_T]
 
-    def band_mat(z):
-        if z < KINKS[0]: return "stain"
-        if z < KINKS[1]: return "cream"
-        if z < KINKS[2]: return "black"
-        return "stain"
-    for i in range(len(P1)):
-        j = (i + 1) % len(P1)
-        zm = (P0[i][2] + P0[j][2]) / 2
-        M.quad(band_mat(zm), P0[i], P0[j], P1[j], P1[i])
-        M.quad("roof" if min(P1[i][2], P1[j][2]) >= 3.39 else "stain", P1[i], P1[j], P2[j], P2[i])
+    def band_mat(z, t):
+        if KINKS[0] <= z < KINKS[2] and t < WRAP_T - 1e-9:
+            return "kqwhite" if z < KINKS[1] else "black"
+        return "kqred"
+    n = len(R0)
+    for k in range(len(RINGS) - 1):
+        Ra, Rb = RINGS[k], RINGS[k + 1]
+        for i in range(n):
+            j = (i + 1) % n
+            zm = (R0[i][1] + R0[j][1]) / 2
+            top = min(R2[i][1], R2[j][1]) >= 3.39 and k == len(RINGS) - 2     # grey roof starts on one clean ring
+            M.quad("roof" if top else band_mat(zm, CORNER_T[k]), Ra[i], Ra[j], Rb[j], Rb[i])
     face = lambda u, v: A(xf(v), u, v)
     outline = R0
     # red lower half with the lamp openings, ivory band, red top round the black glazed half
-    M.holes("stain", clip_poly(outline, zmax=KINKS[0]), [LAMP[-1], LAMP[1]], face)
-    M.holes("cream", clip_poly(outline, zmin=KINKS[0], zmax=KINKS[1]), [], face)
+    M.holes("kqred", clip_poly(outline, zmax=KINKS[0]), [LAMP[-1], LAMP[1]], face)
+    M.holes("kqwhite", clip_poly(outline, zmin=KINKS[0], zmax=KINKS[1]), [], face)
     up = clip_poly(outline, zmin=BL_Z0)
     # rotate so the clipped outline runs from its bottom point on -y over the top to its bottom point on +y
     ib = [k for k, (u, v) in enumerate(up) if abs(v - BL_Z0) < 1e-9]
@@ -223,16 +257,16 @@ def build_cab(M, lights):
     seq = up[k0:] + up[:k0]
     if seq[1][1] <= BL_Z0 + 1e-9: seq = [seq[0]] + seq[1:][::-1]
     seq = seq[:seq.index(up[k1]) + 1]
-    M.holes("stain", seq + BLACK_TOP[::-1], [], face)
-    # black glazed half: door window, windscreen, three displays, two headlights
-    M.holes("black", BLACK, [DOORWIN, SCREEN, NUMBER, TYPE, DEST, HEADL[-1], HEADL[1]], face)
+    M.holes("kqred", seq + BLACK_TOP[::-1], [], face)
+    # black glazed half: door window, windscreen, the display, two headlights
+    M.holes("black", BLACK, [DOORWIN, SCREEN, DISPLAY, HEADL[-1], HEADL[1]], face)
     D = 0.04
     for w in (DOORWIN, SCREEN):
         M.ring_wall("black", [face(u, v) for u, v in w], [A(xf(v) + D, u, v) for u, v in w])
         M.fan("cabgl", [A(xf(v) + D, u, v) for u, v in w])
-    for d in (NUMBER, TYPE, DEST):
+    for d in (DISPLAY,):
         M.ring_wall("black", [face(u, v) for u, v in d], [A(xf(v) + 0.03, u, v) for u, v in d])
-        M.fan("led_o", [A(xf(v) + 0.03, u, v) for u, v in d])
+        M.fan("disp", [A(xf(v) + 0.03, u, v) for u, v in d])
     lit = lights == "head"
     for s in (-1, 1):
         h = HEADL[s]
@@ -248,9 +282,10 @@ def build_cab(M, lights):
         M.fan("dark", [sx(uu, vv) for uu, vv in rect(u - 0.007, u + 0.007, DOOR_Z0, BL_Z0)])
     M.fan("dark", [sx(uu, vv) for uu, vv in rect(DOOR_U[0] - 0.007, DOOR_U[1] + 0.007, DOOR_Z0 - 0.014, DOOR_Z0)])
     M.fan("equip", [sx(uu, vv) for uu, vv in rect(DOOR_U[0] - 0.006, DOOR_U[0] + 0.006, BL_Z0 + 0.02, BL_Z1 - 0.05)])
-    # "1000" in black on the ivory band (viewer's right: u is the viewer's right, so y = -u)
-    for t in logo_tris():
-        M.tri("black", *[A(xf(v) - 0.004, -u, v) for u, v in t])
+    # run number "301" (viewer's left) and "1000" (viewer's right) in black on the white band; u is the viewer's right, y = -u
+    for txt, box in (("301", RUN_BOX), ("1000", LOGO_BOX)):
+        for t in text_tris(txt, box):
+            M.tri("black", *[A(xf(v) - 0.004, -u, v) for u, v in t])
     # oval express / tail lamps: set in, one lens each (the tail lamp sits inside the express lamp)
     for s in (-1, 1):
         lp = LAMP[s]
@@ -310,11 +345,11 @@ def under(M, ctype, x0):
         for s in (-1, 1): M.prism("equip2", "x", s * 0.76, zc, r, a, b, n=6, rot=np.pi / 6)
     if ctype == "Mc":      # Muc / Msc: traction inverter and its gear
         eq(4.6, 5.5, 0.48, "equip2"); eq(5.8, 8.6, 0.40); eq(8.9, 10.2, 0.50, "equip2"); eq(10.5, 12.4, 0.44); tank(12.6, 13.6)
-    elif ctype == "Tp":    # Tpu / Tps: auxiliary power supply, compressor, batteries
+    elif ctype == "T":     # Tu / Ts: auxiliary power supply, compressor, batteries
         eq(4.8, 6.2, 0.50, "equip2"); eq(6.5, 9.4, 0.44); tank(9.7, 10.8); eq(11.1, 13.2, 0.52, "equip2")
     else:                  # M1 / M2
         eq(4.7, 6.1, 0.50, "equip2"); eq(6.4, 9.3, 0.40); eq(9.6, 11.2, 0.48, "equip2"); eq(11.5, 13.4, 0.44)
-    for bc in BOGIES: bogie(M, bc, ctype != "Tp")
+    for bc in BOGIES: bogie(M, bc, ctype != "T")
 
 def panto(M, px, knee, raised=True):
     """Single arm pantograph built from bars; knee = +1 or -1, the way the knee points along the car."""
@@ -341,7 +376,7 @@ def antenna_frame(M, a, b, cells=1):
     M.bar("dark", (a - 0.02, 0.0, zt), (b + 0.02, 0.0, zt), 0.04, 0.04)
     M.box("dark", a, b, -0.12, 0.12, 3.56, 3.62, faces="top")
 
-def gear(M, ctype, cab):
+def gear(M, pantos, cab):
     roof_gear(M, False, ac=(7.95, 11.45), vents=(), z=3.52)
     if cab:
         vent(M, 4.67, 5.24)
@@ -349,34 +384,35 @@ def gear(M, ctype, cab):
         antenna_frame(M, 5.48, 6.09, cells=1)
     else:
         vent(M, 4.85, 5.40); vent(M, 12.57, 13.14)
-    if ctype == "Tp":
-        panto(M, 2.80, -1); panto(M, 15.20, 1)
-        for a, b in ((0.88, 1.50), (16.50, 17.12)):    # lightning arresters / fuse boxes beside the pantographs
-            M.box("roof", a, b, -0.22, 0.22, 3.56, 3.70, faces="top")
+    # pantographs: two at the car ends, or one at the Shinagawa end (car rear, x high); a box beside each
+    for px, knee, (a, b) in ((2.80, -1, (0.88, 1.50)), (15.20, 1, (16.50, 17.12)))[2 - pantos:] if pantos else ():
+        panto(M, px, knee)
+        M.box("roof", a, b, -0.22, 0.22, 3.56, 3.70, faces="top")
 
 # ---------- whole car ----------
 DOORS = [3.595, 9.000, 14.405]
 MID_WINS = {(END0, 2.895): [(0.605, 2.060, None)], (4.295, 8.295): [(5.135, 7.460, 0.5)],
             (9.705, 13.705): [(10.540, 12.865, 0.5)], (15.105, END1): [(15.940, 17.395, None)]}
 CREW = 1.29
-CAB_WINS = {(1.60, 2.895): [(1.890, 2.200, None)], (4.295, 8.295): [(5.135, 7.460, 0.5)],
+CAB_WINS = {(4.295, 8.295): [(5.135, 7.460, 0.5)],
             (9.705, 13.705): [(10.540, 12.865, 0.5)], (15.105, END1): [(15.940, 17.395, None)]}
 
-def build_car(kind, ctype, lights="head"):
+def build_car(kind, ctype, pantos=0, lights="head"):
     M = Mesh(); cab = kind == "cab"
     wins = CAB_WINS if cab else MID_WINS
     x_start = XN if cab else END0
     for s in (-1, 1):
         if cab:
-            kq_panel(M, s, XN, CREW - 0.31, [], cream_from=99)
+            kq_panel(M, s, XN, CREW - 0.31, [], bare_from=99)
             door(M, s, CREW, half=0.26, jamb=0.05, single=True, opens=False, leaf_win=(1.89, 2.69), z1=2.85,
                  wins=[(CREW - 0.18, CREW + 0.18)])                                  # crew door, stays shut
             M.box("dark", CREW - 0.26, CREW + 0.26, s * 1.22, s * 1.38, 0.95, 0.99)  # cab door step
+            cab_panel(M, s, CREW + 0.31, DOORS[0] - 0.70)
         for d in DOORS: kq_door(M, s, d)
         for (a, b), w in sorted(wins.items()):
-            kq_panel(M, s, a, b, w, cream_from=1.75 if cab else None)
+            kq_panel(M, s, a, b, w)
         side_display(M, s)
-    roof_strip(M, x_start, END1, prof=PROF)
+    roof_strip(M, x_start, END1, side_mat="kqred", prof=PROF)
     M.quad("dark", A(x_start, -1.36, 1.05), A(END1, -1.36, 1.05), A(END1, 1.36, 1.05), A(x_start, 1.36, 1.05))
     sill(M, x_start, END1)
     end_wall(M, END1, 1, prof=PROF)
@@ -395,29 +431,29 @@ def build_car(kind, ctype, lights="head"):
     if cab:
         build_cab(M, lights); cab_interior(M)
     under(M, ctype, XN + 0.05 if cab else END0 + 0.15)
-    gear(M, ctype, cab)
+    gear(M, pantos, cab)
     return M
 
-CARS = {   # type: (kind, ctype, lights)
-    "deha_muc": ("cab", "Mc", "head"),
-    "saha_tpu": ("mid", "Tp", None),
-    "deha_m2u": ("mid", "M", None),
-    "deha_m1u": ("mid", "M", None),
-    "deha_m1s": ("mid", "M", None),
-    "deha_m2s": ("mid", "M", None),
-    "saha_tps": ("mid", "Tp", None),
-    "deha_msc": ("cab", "Mc", "tail"),
+CARS = {   # type: (kind, ctype, pantographs, lights)
+    "deha_m2uc": ("cab", "Mc", 0, "head"),
+    "deha_m1u": ("mid", "M", 2, None),
+    "saha_tu": ("mid", "T", 0, None),
+    "deha_m1u2": ("mid", "M", 1, None),
+    "deha_m2s": ("mid", "M", 0, None),
+    "saha_ts": ("mid", "T", 0, None),
+    "deha_m1s": ("mid", "M", 2, None),
+    "deha_m2sc": ("cab", "Mc", 0, "tail"),
 }
-# car 1 (Muc, Uraga end) to car 8 (Msc, Shinagawa end), 3rd to 5th batch formation; car 8 is turned round
-FORMATION = ["deha_muc", "saha_tpu", "deha_m2u", "deha_m1u", "deha_m1s", "deha_m2s", "saha_tps", "deha_msc"]
+# car 1 (M2uc, Uraga end) to car 8 (M2sc, Shinagawa end), stainless 8-car formation; car 8 is turned round
+FORMATION = ["deha_m2uc", "deha_m1u", "saha_tu", "deha_m1u2", "deha_m2s", "saha_ts", "deha_m1s", "deha_m2sc"]
 
 if __name__ == "__main__":
     OUT = sys.argv[1]
     os.makedirs(OUT, exist_ok=True)
     man = []
     for i, t in enumerate(FORMATION, 1):
-        kind, ctype, lights = CARS[t]
+        kind, ctype, pantos, lights = CARS[t]
         fn = f"car{i:02d}_{t}"
-        print(fn, write_glb(build_car(kind, ctype, lights or "head"), f"{OUT}/{fn}.glb", fn), "tris")
+        print(fn, write_glb(build_car(kind, ctype, pantos, lights or "head"), f"{OUT}/{fn}.glb", fn), "tris")
         man.append(dict(file=fn, flip=(i == len(FORMATION)), gap=0.0, length=K.CARLEN))
     json.dump(man, open(f"{OUT}/formation.json", "w"), indent=1)

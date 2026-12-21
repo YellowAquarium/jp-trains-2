@@ -28,9 +28,9 @@ def raycast(O, D, T):
         out[k:k + 256] = np.where(hit, t, np.inf).min(1)
     return out
 # the Keikyu New 1000 cab shell: face outline, ring behind it and the body section at the end of the corner
-R0H = [(1.30, 0.90), (1.30, 1.05), (1.31, 1.20), (1.31, 1.55), (1.31, 3.10), (1.28, 3.28), (1.18, 3.39), (0.95, 3.445), (0.50, 3.46), (0.0, 3.465)]
-R1H = [(1.36, 0.90), (1.37, 1.05), (1.38, 1.20), (1.385, 1.55), (1.385, 3.10), (1.35, 3.29), (1.24, 3.42), (0.96, 3.50), (0.50, 3.53), (0.0, 3.535)]
-R2H = [(1.36, 0.90), (1.36, 1.05), (1.39, 1.20), (1.40, 1.55), (1.40, 3.10), (1.37, 3.26), (1.26, 3.38), (0.95, 3.50), (0.52, 3.575), (0.0, 3.60)]
+R0H = [(1.26, 0.9), (1.26, 1.05), (1.26, 1.2), (1.26, 1.55), (1.26, 3.1), (1.23, 3.28), (1.14, 3.39), (0.93, 3.445), (0.5, 3.46), (0.0, 3.465)]
+R1H = [(np.float64(1.331), np.float64(0.9)), (np.float64(1.331), np.float64(1.05)), (np.float64(1.352), np.float64(1.2)), (np.float64(1.359), np.float64(1.55)), (np.float64(1.359), np.float64(3.1)), (np.float64(1.329), np.float64(3.266)), (np.float64(1.225), np.float64(3.383)), (np.float64(0.944), np.float64(3.484)), (np.float64(0.514), np.float64(3.541)), (np.float64(0.0), np.float64(3.56))]
+R2H = [(1.36, 0.9), (1.36, 1.05), (1.39, 1.2), (1.4, 1.55), (1.4, 3.1), (1.37, 3.26), (1.26, 3.38), (0.95, 3.5), (0.52, 3.575), (0.0, 3.6)]
 def _segdist(q, poly):
     best = 9.0
     for (a, b) in zip(poly, poly[1:]):
@@ -49,9 +49,18 @@ def _env(poly, z):
     if z < zs[0] or z > zs[-1]: return -1.0
     return float(np.interp(z, zs, ys))
 def inside_envelope(p):
-    """True if p lies inside the body section (a slit leads into the car); False on an outer silhouette edge"""
-    f = 1.0
-    return abs(p[2]) / f < max(_env(R1H, p[1]), _env(HALFP, p[1])) + 0.002
+    """True if p lies inside the cab shell (a slit leads into the car); False beyond the outer surface. The Keikyu corner
+    is a quarter ellipse from the face outline R0 (at the face) to the body section R2 (at XN): across it follows sin,
+    along the car 1 - cos, so the shell's half width at p's distance behind the face is found from that curve."""
+    x, z, y = p[0], p[1], abs(p[2])
+    xf = 0.30 if z < 1.93 else 0.30 + (z - 1.93) * 0.15
+    XN = 0.90
+    if x < xf - 1e-4: return False
+    ca = min(1.0, max(0.0, (x - xf) / (XN - xf)))
+    sa = np.sin(np.arccos(1.0 - ca))
+    w0, w2 = _env(R0H, z), _env(R2H, z)
+    if w0 < 0: return False
+    return y < w0 + (w2 - w0) * sa + 0.0005
 def check(path, region=(0.0, 1.05), lat=1.05, zr=(0.85, 3.62)):
     T, M = tris_of(path)
     c = T.mean(1)

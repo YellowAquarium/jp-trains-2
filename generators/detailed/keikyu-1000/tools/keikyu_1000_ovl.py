@@ -8,8 +8,8 @@ f = ImageFont.truetype("/usr/share/fonts/opentype/inter/Inter-Regular.otf", 22)
 ref = Image.open(f"{REFS}/kq1000_ref1_kychung_drawing.png").convert("RGB")
 K = 45.7                      # px per m in the side drawing
 X0, X1, Z0, Z1 = -0.3, 18.3, -0.1, 4.7
-rows = [("car 1 (Muc, cab)", "car01_deha_muc", 284), ("car 2 (Tpu, pantographs)", "car02_saha_tpu", 559),
-        ("car 3 (M2u)", "car03_deha_m2u", 784)]
+rows = [("car 1 (M2uc, cab)", "car01_deha_m2uc", 284), ("car 2 (M1u, pantographs)", "car02_deha_m1u", 559),
+        ("car 3 (Tu)", "car03_saha_tu", 784)]
 W = 1800; H = int(W * (Z1 - Z0) / (X1 - X0)); out = []
 for lab, fn, rail in rows:
     box = (253 + (X0 - 0.25) * K, rail - Z1 * K, 253 + (X1 - 0.25) * K, rail - Z0 * K)
@@ -22,7 +22,7 @@ for lab, r, m, bl in out:
     for im in (r, m, bl): sh.paste(im, (0, y)); y += H
 sh.save(f"{OUT}_overlay_side.png")
 # front: drawing (45.5 px/m across, 45.7 px/m up, centre x 111.3, rail y 284) and the front photo of set 801
-c = R.load_glb(f"{D}/car01_deha_muc.glb")[0]
+c = R.load_glb(f"{D}/car01_deha_m2uc.glb")[0]
 U0, U1, V0, V1 = -1.75, 1.75, -0.1, 4.1
 FW = 600; FH = int(FW * (V1 - V0) / (U1 - U0))
 m = R.ortho_view(c, "front", FW, FH, U0, U1, V0, V1, camlight=0.4).convert("RGB")

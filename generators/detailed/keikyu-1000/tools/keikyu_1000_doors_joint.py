@@ -5,9 +5,9 @@ import render as R
 from PIL import Image, ImageDraw, ImageFont
 D, OUT = sys.argv[1:3]
 f = ImageFont.truetype("/usr/share/fonts/opentype/inter/Inter-Regular.otf", 22)
-a = R.ortho_view(R.load_glb(f"{D}/car02_saha_tpu.glb", doors=1.0)[0], "side", 1600, 420, -0.2, 18.2, -0.1, 4.6, camlight=0.3)
-b = R.ortho_view(R.load_glb(f"{D}/car01_deha_muc.glb", doors=1.0)[0], "side", 1600, 420, -0.2, 18.2, -0.1, 4.6, camlight=0.3)
-p = R.place(R.load_glb(f"{D}/car01_deha_muc.glb")[0], dx=0.0, carlen=18.0) + R.place(R.load_glb(f"{D}/car02_saha_tpu.glb")[0], dx=18.0, carlen=18.0)
+a = R.ortho_view(R.load_glb(f"{D}/car02_deha_m1u.glb", doors=1.0)[0], "side", 1600, 420, -0.2, 18.2, -0.1, 4.6, camlight=0.3)
+b = R.ortho_view(R.load_glb(f"{D}/car01_deha_m2uc.glb", doors=1.0)[0], "side", 1600, 420, -0.2, 18.2, -0.1, 4.6, camlight=0.3)
+p = R.place(R.load_glb(f"{D}/car01_deha_m2uc.glb")[0], dx=0.0, carlen=18.0) + R.place(R.load_glb(f"{D}/car02_deha_m1u.glb")[0], dx=18.0, carlen=18.0)
 j1 = R.three_quarter(p, 800, 600, tgt=(18.0, 2.0, 1.4), eye=(15.0, 2.6, 5.0), fov=40, camlight=0.3)
 j2 = R.three_quarter(p, 800, 600, tgt=(18.0, 2.0, -1.4), eye=(21.5, 1.4, -5.0), fov=40, camlight=0.3)
 sh = Image.new("RGB", (1600, 40 + 420 * 2 + 600), "white"); d = ImageDraw.Draw(sh)
