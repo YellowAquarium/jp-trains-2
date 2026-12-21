@@ -16,6 +16,8 @@ the livery colours are repainted in flat greys, kept only as a guide to where ea
   E231-800 (Tozai through service): sky blue ("sky") -> dark grey "livery_stripe", blue line ("navy") -> mid grey "livery_stripe_2"
   E233-8000 (Nambu): yellow ("nyellow") -> dark grey "livery_stripe", orange ("norange") -> mid grey "livery_stripe_2",
     brown ("nbrown") -> grey "livery_stripe_3"; the cab side emblem's rings and sun ("nlogo_*") -> light grey "livery_emblem"
+  E257-500 (Boso): blue below the windows ("blue") -> dark grey "livery_stripe"; yellow on the cab ends ("yellow"), the
+    yellow door leaves ("leafy") and the yellow squares on the sides ("logo") -> mid grey "livery_stripe_2"
   E233-8500 (Nambu, set N36): as the E233-8000
 Geometry is left untouched; only the livery materials change. The full colour cars (for previews) come straight
 from the generators. The E235 sets are built grey by their own generator (mono option), not by this script.
@@ -29,6 +31,8 @@ RECOLOUR = {"green": ("livery_stripe", DARK), "sgreen": ("livery_stripe", DARK),
             "ygreen": ("livery_stripe_2", MID), "emerald": ("livery_stripe", DARK)}
 # sets whose livery is one colour spread over materials that the other sets use for two colours
 SET_RECOLOUR = {"e231-800": {"sky": ("livery_stripe", DARK), "navy": ("livery_stripe_2", MID)},
+                "e257-500": {"blue": ("livery_stripe", DARK), "yellow": ("livery_stripe_2", MID), "leafy": ("livery_stripe_2", MID),
+                             "logo": ("livery_stripe_2", MID)},
                 "e257-2000": {"blue": ("livery_stripe", DARK), "leafb": ("livery_stripe", DARK)},
                 "e233-1000": {"orange": ("livery_stripe", DARK)},
                 "e233-5000": {"orange": ("livery_stripe", DARK)},
