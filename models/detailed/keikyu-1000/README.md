@@ -35,9 +35,9 @@ The 8-car formation of the stainless sets (6 motored cars, 2 trailers, five pant
 
 ## Cab front
 
-- Upright below the white band and leaning back above it, and bowed outward in plan: the face is 0.12 m further back at its edges than in the middle. The corners are smooth curves that carry on from the bowed face and run into the sides and the roof without a crease, and the top of the face curves over into the roof. The shape was matched by setting the camera of a three-quarter photo of the train running as 024 from known points on it (headlights, lamps, the white band and the crew door) and laying the model over the photo with the same camera. The black glazing and the white band wrap round the whole corner and end where the flat side starts, ahead of the crew door (side drawing).
+- Upright below the white band and leaning back above it, and bowed outward in plan: the face is 0.12 m further back at its edges than in the middle. The corners are smooth curves that carry on from the bowed face and run into the sides and the roof without a crease, and the top of the face curves over into the roof. The shape was matched by setting the camera of a three-quarter photo of the train running as 024 from known points on it (headlights, lamps, the white band and the crew door) and laying the model over the photo with the same camera. The corner is made of 12 narrow steps so it reads as one smooth radius. The black glazing and the white band wrap about a third of the way round it and end there, so red curves round behind them to the crew door; near the top, the back edge of the black rounds forward to where the side curves into the roof (three-quarter photo of 024 seen from the side).
 - Black glazed upper half: the gangway door on the viewer's left with its window, the wide windscreen in front of the driver, one long display across the top and a headlight at each end of it. The black reaches the edges of the face, so it runs on round the corners as one surface, and it stops where the face curves over into the roof, with red above. Only the gangway door's inner edge shows, as a fine line down the white band and the red below it.
-- White band across the front with the run number "301" on the left and "1000" on the right, both in black.
+- White band across the front with "1000" on the right in black; no run number.
 - Red lower half with an oval express lamp at each side; the tail lamp sits in the same housing.
 - Silver skirt round a dark coupler pocket, with the coupler and its lower cover. The skirt follows the cab: its front bows back towards the edges like the face above it, its sides narrow towards the bottom, and its outer edges round off into the sides.
 
@@ -58,7 +58,7 @@ Every passenger door opens, and a script can open and close the doors on either 
 
 ## Sources
 
-- Photo of the train running as 301: livery, the "KEIKYU" panel, the front display and the run number. Three-quarter photo of the train running as 024: the curve of the front and its corners.
+- Photo of the train running as 301: livery, the "KEIKYU" panel, and the front display. Three-quarter photo of the train running as 024: the curve of the front and its corners.
 - Side and front drawing of the 5th batch painted cars by K.Y. Chung (Nanyue Express), front photos (run numbers 501 and 801) and a model set: proportions, door and window positions, roof gear and the front.
 - English Wikipedia, Keikyu N1000 series: batches, body material and the 8-car formations.
 - Japanese Wikipedia, 京急1000形電車 (2代): door size, window widths and the car end to door distance.

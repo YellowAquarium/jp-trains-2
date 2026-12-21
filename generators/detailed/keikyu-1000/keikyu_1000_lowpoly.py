@@ -145,7 +145,7 @@ def sill(M, xa, xb):
     M.quad("dark", A(xa, -1.36, 0.90), A(xb, -1.36, 0.90), A(xb, 1.36, 0.90), A(xa, 1.36, 0.90))
 
 # ---------- cab front ----------
-KINKS = (1.58, 1.93, 3.03)     # white band bottom, white band top (black starts), black stops wrapping (side still upright)
+KINKS = (1.58, 1.93, 3.20)     # white band bottom, white band top (black starts), black stops wrapping (side still upright)
 def xf(z):
     """Face position: upright below the ivory band's top, leaning back above it (side drawing)."""
     return 0.30 if z < 1.93 else 0.30 + (z - 1.93) * 0.15
@@ -189,8 +189,15 @@ def curved_holes(M, m, outer, holes, f, step=0.12):
             M.holes(m, list(g.exterior.coords)[:-1], [list(r.coords)[:-1] for r in g.interiors], f)
 R2H = [(1.36, 0.90)] + HALFK
 XN = 0.90
-CORNER_T = (0.0, 0.25, 0.5, 0.75, 1.0)     # rings round the corner
-WRAP_T = 1.0                                # the black glazing and the white band wrap round the whole corner, ending where the flat side starts (side drawing, photo of 024)
+CORNER_T = tuple(np.linspace(0.0, 1.0, 13))     # rings round the corner, close together so it reads as one smooth radius
+WRAP_K = 4        # the black glazing and the white band wrap a third of the way round the corner (4 of its 12 ring
+                  # steps) and end there, so red curves round behind them to the crew door (photo of 024 seen from the side)
+WRAP_STEPS = (2.99, 3.05, 3.11, 3.16)   # near the top the black's end steps forward one ring at each of these heights,
+                  # one diagonal after another, so its back edge rounds forward to where the side curves into the roof
+
+def wrap_k(z):
+    """last ring (counted from the face) that the black or white reaches at height z"""
+    return WRAP_K - sum(z >= h - 1e-9 for h in WRAP_STEPS)
 
 def split_at(half, zs=KINKS):
     out = [half[0]]
@@ -258,7 +265,8 @@ def text_tris(text, box):
     return np.stack([u, v], -1)
 
 def build_cab(M, lights):
-    R0, R2 = loop(split_at(R0H)), loop(split_at(R2H))
+    ZS = tuple(sorted(KINKS + WRAP_STEPS))     # extra rows where the black's end rounds off
+    R0, R2 = loop(split_at(R0H, ZS)), loop(split_at(R2H, ZS))
     assert len(R0) == len(R2)
     # extra points along the outline (in step with the body section) so the face's curved edge and the corner share
     # every vertex: no chord can open a slit between them
@@ -287,7 +295,7 @@ def build_cab(M, lights):
     RINGS = [ring(t) for t in CORNER_T]
 
     def band_mat(z, t):
-        if KINKS[0] <= z < KINKS[2] and t < WRAP_T - 1e-9:
+        if KINKS[0] <= z < KINKS[2] and t < WRAP_K / (len(CORNER_T) - 1) - 1e-9:
             return "kqwhite" if z < KINKS[1] else "black"
         return "kqred"
     n = len(R0)
@@ -297,7 +305,20 @@ def build_cab(M, lights):
             j = (i + 1) % n
             zm = (R0[i][1] + R0[j][1]) / 2
             top = min(R2[i][1], R2[j][1]) >= 3.379 and k == len(RINGS) - 2    # grey roof starts on one clean ring
-            M.quad("roof" if top else band_mat(zm, CORNER_T[k]), Ra[i], Ra[j], Rb[j], Rb[i])
+            if top or not (KINKS[0] <= zm < KINKS[2]):
+                M.quad("roof" if top else band_mat(zm, CORNER_T[k]), Ra[i], Ra[j], Rb[j], Rb[i]); continue
+            # where the black's end crosses this quad, cut off the odd corner on a diagonal, so the rounded end of
+            # the black reads as a curve rather than steps
+            P = [Ra[i], Ra[j], Rb[j], Rb[i]]
+            kz = [(k, R0[i][1]), (k, R0[j][1]), (k + 1, R0[j][1]), (k + 1, R0[i][1])]
+            inn = [kk <= wrap_k(z_) for kk, z_ in kz]
+            wm, rm = band_mat(zm, 0.0), "kqred"
+            if sum(inn) == 3:          # the one corner outside goes red on the diagonal
+                o = inn.index(False)
+                pv, nx, op = P[(o - 1) % 4], P[(o + 1) % 4], P[(o + 2) % 4]
+                M.tri(rm, pv, P[o], nx); M.tri(wm, pv, nx, op)
+            else:
+                M.quad(wm if sum(inn) == 4 else rm, *P)
     face = lambda u, v: A(xf(v) + bow(u), u, v)
     outline = R0
     # red lower half with the lamp openings, ivory band, red top round the black glazed half
@@ -340,7 +361,7 @@ def build_cab(M, lights):
     # only the gangway door's inner edge shows, as a fine line down the white band and the red (photos)
     M.fan("seam", [sx(uu, vv) for uu, vv in rect(DOOR_U[0] - 0.0035, DOOR_U[0] + 0.0035, DOOR_Z0, BL_Z0)])
     # run number "301" (viewer's left) and "1000" (viewer's right) in black on the white band; u is the viewer's right, y = -u
-    for txt, box in (("301", RUN_BOX), ("1000", LOGO_BOX)):
+    for txt, box in (("1000", LOGO_BOX),):
         for t in text_tris(txt, box):
             M.tri("black", *[A(xf(v) + bow(u) - 0.004, -u, v) for u, v in t])
     # oval express / tail lamps: set in, one lens each (the tail lamp sits inside the express lamp)
