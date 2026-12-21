@@ -17,6 +17,7 @@ In the models x = 0 is the front coupler face of the car; car 1 (M2uc, Uraga end
 """
 import sys, json, os
 import numpy as np
+import mapbox_earcut as earcut
 import lowpoly_kit as K
 
 # ---------- 18 m car, 2.80 m straight-sided body: patch the kit before anything uses it ----------
@@ -190,14 +191,37 @@ def curved_holes(M, m, outer, holes, f, step=0.12):
 R2H = [(1.36, 0.90)] + HALFK
 XN = 0.90
 CORNER_T = tuple(np.linspace(0.0, 1.0, 13))     # rings round the corner, close together so it reads as one smooth radius
-WRAP_K = 4        # the black glazing and the white band wrap a third of the way round the corner (4 of its 12 ring
-                  # steps) and end there, so red curves round behind them to the crew door (photo of 024 seen from the side)
-WRAP_STEPS = (2.99, 3.05, 3.11, 3.16)   # near the top the black's end steps forward one ring at each of these heights,
-                  # one diagonal after another, so its back edge rounds forward to where the side curves into the roof
+# the back edge of the black glazing (and of the white band below it) as one flowing curve, traced from the photo of 024
+# seen from the side: it bows gently back along the side, sweeps forward at the bottom of the white band, and at the
+# top arcs forward with a large radius over the headlight into the black's top edge. Measured as s, the distance from
+# the centre line across the face and then round the corner.
+WRAP_T_MID = 0.36     # how far round the corner the black's edge reaches at mid height, as a ring parameter
+WHITE_LOW = -0.07     # at its bottom edge the white band ends this far in from the face's edge, so its end sweeps forward
+ARC_ZC = 2.91         # the edge runs straight up the side to here, then arcs forward to meet the face's edge at the
+                      # top of the black (KINKS[2]); its radius follows from that (traced photo of 024)
+BOW_Z = 2.30          # below this the edge sweeps forward towards the bottom of the white band
+EDGE_ROWS = (2.80, 2.90, 3.00, 3.06)    # extra outline rows so the curved edge maps closely onto the corner
 
-def wrap_k(z):
-    """last ring (counted from the face) that the black or white reaches at height z"""
-    return WRAP_K - sum(z >= h - 1e-9 for h in WRAP_STEPS)
+_D = {}
+def Bs(z):
+    """how far the black (or white) reaches at height z, measured as s; below 0 where there is none"""
+    D0, DL = _D["mid"], _D["low"]
+    if z < KINKS[0] or z > min(KINKS[2], ARC_ZC + ARC_R): return -1.0
+    if z <= ARC_ZC:
+        d = D0 if z >= BOW_Z else D0 - (D0 - DL) * ((BOW_Z - z) / (BOW_Z - KINKS[0])) ** 2
+        return FACE_U + d
+    return FACE_U + D0 - ARC_R + np.sqrt(max(ARC_R ** 2 - (z - ARC_ZC) ** 2, 0.0))
+
+def _corner_len(t1, z=2.5, y0=FACE_U, y2=1.40):
+    """length round the corner, from the face edge to ring parameter t1, at a height where the side is upright"""
+    xe, k, dy = xf(z) + bow(y0), dbow(y0), y2 - y0
+    ts = np.linspace(0.0, t1, 60)
+    pts = [(xe + k * dy * np.sin(t * np.pi / 2) + (XN - xe - k * dy) * (1 - np.cos(t * np.pi / 2)), y0 + dy * np.sin(t * np.pi / 2)) for t in ts]
+    return float(np.sum(np.hypot(*np.diff(np.array(pts), axis=0).T)))
+_D["mid"], _D["low"] = _corner_len(WRAP_T_MID), WHITE_LOW
+ARC_R = ((KINKS[2] - ARC_ZC) ** 2 + _D["mid"] ** 2) / (2 * _D["mid"])
+ARC_Z_EDGE = KINKS[2]     # the arc reaches the face's edge exactly at the black's top there
+print("arc: D0 %.3f DL %.3f, crosses the face edge at z %.3f" % (_D["mid"], _D["low"], ARC_Z_EDGE), file=sys.stderr)
 
 def split_at(half, zs=KINKS):
     out = [half[0]]
@@ -227,7 +251,7 @@ def arc_top(y0, y1, z0, z1, rt, n=6):
 
 # face layout, +y is the viewer's left (the gangway door side), measured off the front drawing and the photos
 BL_Z0 = 1.93           # bottom of the black glazed half (top of the white band)
-BL_SQ = 0.80           # the black's top edge follows the face's top edge, squashed down towards the upright sides
+BL_SQ = 0.97           # the black's top edge follows the face's top edge, squashed down towards the upright sides
 DOORWIN = dens(rrect(0.54, 1.13, 1.99, 2.80, 0.04))               # window in the gangway door
 SCREEN = dens(rrect(-1.13, 0.41, 1.99, 2.80, 0.05))               # windscreen in front of the driver
 DISPLAY = dens(rect(-0.86, 0.86, 3.03, 3.24))                     # one long display between the headlights (photo of set 301)
@@ -265,7 +289,7 @@ def text_tris(text, box):
     return np.stack([u, v], -1)
 
 def build_cab(M, lights):
-    ZS = tuple(sorted(KINKS + WRAP_STEPS))     # extra rows where the black's end rounds off
+    ZS = tuple(sorted(KINKS + EDGE_ROWS))     # extra rows where the black's end rounds off
     R0, R2 = loop(split_at(R0H, ZS)), loop(split_at(R2H, ZS))
     assert len(R0) == len(R2)
     # extra points along the outline (in step with the body section) so the face's curved edge and the corner share
@@ -295,10 +319,16 @@ def build_cab(M, lights):
     RINGS = [ring(t) for t in CORNER_T]
 
     def band_mat(z, t):
-        if KINKS[0] <= z < KINKS[2] and t < WRAP_K / (len(CORNER_T) - 1) - 1e-9:
+        if KINKS[0] <= z < KINKS[2] and t < WRAP_T_MID - 1e-9:
             return "kqwhite" if z < KINKS[1] else "black"
         return "kqred"
     n = len(R0)
+    TT = np.linspace(0.0, 1.0, 81)
+    RR = np.array([ring(t) for t in TT])
+    ARCL = np.vstack([np.zeros((1, n)), np.cumsum(np.linalg.norm(np.diff(RR, axis=0), axis=2), axis=0)])
+    def edge_mat(s_, z):
+        if KINKS[0] <= z < KINKS[2] and s_ <= Bs(z): return "kqwhite" if z < KINKS[1] else "black"
+        return "kqred"
     for k in range(len(RINGS) - 1):
         Ra, Rb = RINGS[k], RINGS[k + 1]
         for i in range(n):
@@ -307,23 +337,51 @@ def build_cab(M, lights):
             top = min(R2[i][1], R2[j][1]) >= 3.379 and k == len(RINGS) - 2    # grey roof starts on one clean ring
             if top or not (KINKS[0] <= zm < KINKS[2]):
                 M.quad("roof" if top else band_mat(zm, CORNER_T[k]), Ra[i], Ra[j], Rb[j], Rb[i]); continue
-            # where the black's end crosses this quad, cut off the odd corner on a diagonal, so the rounded end of
-            # the black reads as a curve rather than steps
             P = [Ra[i], Ra[j], Rb[j], Rb[i]]
-            kz = [(k, R0[i][1]), (k, R0[j][1]), (k + 1, R0[j][1]), (k + 1, R0[i][1])]
-            inn = [kk <= wrap_k(z_) for kk, z_ in kz]
-            wm, rm = band_mat(zm, 0.0), "kqred"
-            if sum(inn) == 3:          # the one corner outside goes red on the diagonal
-                o = inn.index(False)
-                pv, nx, op = P[(o - 1) % 4], P[(o + 1) % 4], P[(o + 2) % 4]
-                M.tri(rm, pv, P[o], nx); M.tri(wm, pv, nx, op)
-            else:
-                M.quad(wm if sum(inn) == 4 else rm, *P)
+            zi, zj = R0[i][1], R0[j][1]
+            u0 = (abs(R0[i][0]) + abs(R0[j][0])) / 2
+            arcl = (ARCL[:, i] + ARCL[:, j]) / 2
+            ta, tb = CORNER_T[k], CORNER_T[k + 1]
+            if abs(zj - zi) < 1e-6:
+                M.quad(edge_mat(u0 + np.interp((ta + tb) / 2, TT, arcl), zm), *P); continue
+            zlo, zhi = min(zi, zj), max(zi, zj)
+            zs = np.linspace(zlo, zhi, 9)
+            tbz = [np.interp(Bs(z) - u0, arcl, TT, left=-1.0) if Bs(z) - u0 >= 0 else -1.0 for z in zs]
+            if all(t_ >= tb for t_ in tbz) or all(t_ <= ta for t_ in tbz):    # the edge does not cross this quad
+                M.quad(edge_mat(u0 + np.interp((ta + tb) / 2, TT, arcl), zm), *P); continue
+            # cut the quad exactly along the curve, in its own (t, z) space
+            from shapely.geometry import Polygon as SP, box as sbox
+            from shapely.geometry.polygon import orient
+            qrect = sbox(ta, zlo, tb, zhi)
+            reg = SP([(ta - 1, zlo - 1)] + [(max(t_, ta - 0.5), z_) for t_, z_ in zip(tbz, zs)] + [(ta - 1, zhi + 1)]).buffer(0)
+            inside, outside = qrect.intersection(reg), qrect.difference(reg)
+            def pt(t_, z_):
+                f = (t_ - ta) / (tb - ta); w = (z_ - zi) / (zj - zi)
+                lo = Ra[i] + (Rb[i] - Ra[i]) * f; hi = Ra[j] + (Rb[j] - Ra[j]) * f
+                return lo + (hi - lo) * w
+            nq = np.cross(P[1] - P[0], P[2] - P[0])
+            for geom, mat in ((inside, "kqwhite" if zm < KINKS[1] else "black"), (outside, "kqred")):
+                for g in getattr(geom, "geoms", [geom]):
+                    if g.geom_type != "Polygon" or g.area < 1e-12: continue
+                    g = orient(g)
+                    ext = list(g.exterior.coords)[:-1]
+                    idx = earcut.triangulate_float64(np.array(ext, float), np.array([len(ext)], np.uint32))
+                    for q in range(0, len(idx), 3):
+                        a_, b_, c_ = (pt(*ext[idx[q + r]]) for r in range(3))
+                        if np.dot(np.cross(b_ - a_, c_ - a_), nq) < 0: b_, c_ = c_, b_
+                        M.tri(mat, a_, b_, c_)
     face = lambda u, v: A(xf(v) + bow(u), u, v)
     outline = R0
     # red lower half with the lamp openings, ivory band, red top round the black glazed half
     curved_holes(M, "kqred", clip_poly(outline, zmax=KINKS[0]), [LAMP[-1], LAMP[1]], face)
-    curved_holes(M, "kqwhite", clip_poly(outline, zmin=KINKS[0], zmax=KINKS[1]), [], face)
+    from shapely.geometry import Polygon as SP
+    zz = np.linspace(KINKS[0], KINKS[1], 40)
+    PW = SP([(-Bs(z), z) for z in zz] + [(Bs(z), z) for z in zz[::-1]]).buffer(0)
+    WB = SP(dens(clip_poly(outline, zmin=KINKS[0], zmax=KINKS[1]))).buffer(0)
+    for geom, mat in ((WB.intersection(PW), "kqwhite"), (WB.difference(PW), "kqred")):    # the white band's ends sweep forward
+        for g in getattr(geom, "geoms", [geom]):
+            if g.geom_type != "Polygon" or g.area < 1e-9: continue
+            curved_holes(M, mat, list(g.exterior.coords)[:-1], [], face)
     def over_top(poly, z0):
         """the outline above z0, from its point on -y over the top to its point on +y"""
         up = clip_poly(poly, zmin=z0)
@@ -339,7 +397,17 @@ def build_cab(M, lights):
     curved_holes(M, "kqred", cap + squash(cap)[::-1][1:-1], [], face)
     BLACK = squash(over_top(outline, BL_Z0))
     # black glazed half: door window, windscreen, the display, two headlights
-    curved_holes(M, "black", BLACK, [DOORWIN, SCREEN, DISPLAY, HEADL[-1], HEADL[1]], face)
+    # the black runs up to just inside the face's rounded top edge; the arc of its end is on the corners
+    from shapely.geometry import Polygon as SP
+    zz = np.linspace(KINKS[1] - 0.01, ARC_ZC + ARC_R, 90)
+    zz = np.unique(np.concatenate([zz, [ARC_Z_EDGE]]))
+    PB = SP([(-max(Bs(z), 0.0), z) for z in zz] + [(max(Bs(z), 0.0), z) for z in zz[::-1]]).buffer(0)
+    BP = SP(dens(BLACK)).buffer(0)
+    for geom, mat, hl in ((BP, "black", True),):
+        for g in getattr(geom, "geoms", [geom]):
+            if g.geom_type != "Polygon" or g.area < 1e-9: continue
+            curved_holes(M, mat, list(g.exterior.coords)[:-1],
+                         [DOORWIN, SCREEN, DISPLAY, HEADL[-1], HEADL[1]] if hl else [], face)
     D = 0.04
     for w in (DOORWIN, SCREEN):
         M.ring_wall("black", [face(u, v) for u, v in w], [A(xf(v) + bow(u) + D, u, v) for u, v in w])
