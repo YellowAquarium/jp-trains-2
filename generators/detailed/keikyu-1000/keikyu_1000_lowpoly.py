@@ -346,9 +346,35 @@ def build_cab(M, lights):
         M.ring_wall("black", [face(u, v) for u, v in lp], [A(xf(v) + bow(u) + 0.035, u, v) for u, v in lp])
         M.fan("headoff" if lit else "tail", [A(xf(v) + bow(u) + 0.035, u, v) for u, v in lp])
     # silver skirt round a dark coupler pocket, the coupler and its lower cover
+    # the skirt follows the cab: its front bows back towards the edges like the face, and its outer edges round off
+    # into the sides the same way as the cab corners (photos of 024, 301, 501 and 801)
+    SX, SB, SR = 0.37, 0.95, 0.10     # front at the middle, back edge, how far the rounded corner reaches out
+    sf = lambda u, v: A(SX + bow(u), u, v)
     SK = [(-1.20, 0.20), (1.20, 0.20), (1.20, 0.90), (0.64, 0.90), (0.64, 0.29), (-0.64, 0.29), (-0.64, 0.90), (-1.20, 0.90)]
-    M.holes("skirt", SK, [], lambda u, v: A(0.37, u, v))
-    M.ring_wall("skirt", [A(0.37, y, z) for y, z in SK], [A(0.95, y * 1.02, z) for y, z in SK])
+    SKd = []
+    for (ua, va), (ub, vb) in zip(SK, SK[1:] + SK[:1]):
+        n = max(1, int(np.ceil(np.hypot(ub - ua, vb - va) / 0.12)))
+        fs = {k / n for k in range(n)}
+        if abs(ub - ua) > 1e-9:
+            for c in (np.arange(25) - 12.5) * 0.12:
+                f_ = (c - ua) / (ub - ua)
+                if 1e-6 < f_ < 1 - 1e-6: fs.add(f_)
+        SKd += [(ua + (ub - ua) * f_, va + (vb - va) * f_) for f_ in sorted(fs)]
+    curved_holes(M, "skirt", SKd, [], sf)
+    def skirt_ring(t):
+        sa, ca = np.sin(t * np.pi / 2), 1 - np.cos(t * np.pi / 2)
+        out = []
+        for u, v in SKd:
+            xe = SX + bow(u)
+            if abs(u) > 1.199:       # outer edge: round off into the side
+                k = dbow(u)
+                out.append(A(xe + k * SR * sa + (SB - xe - k * SR) * ca, u + np.sign(u) * SR * sa, v))
+            else:                    # coupler pocket, top and bottom edges: straight back
+                out.append(A(xe + (SB - xe) * t, u, v))
+        return out
+    SRINGS = [skirt_ring(t) for t in CORNER_T]
+    for Ra, Rb in zip(SRINGS, SRINGS[1:]):
+        M.ring_wall("skirt", Ra, Rb)
     M.box("black", 0.80, 0.86, -0.64, 0.64, 0.29, 0.90)
     M.box("dark", 0.06, 0.82, -0.12, 0.12, 0.70, 0.84, faces="top")
     M.box("equip2", -0.05, 0.08, -0.22, 0.22, 0.62, 0.92)

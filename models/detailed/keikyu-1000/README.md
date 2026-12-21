@@ -39,7 +39,7 @@ The 8-car formation of the stainless sets (6 motored cars, 2 trailers, five pant
 - Black glazed upper half: the gangway door on the viewer's left with its window, the wide windscreen in front of the driver, one long display across the top and a headlight at each end of it. The gangway door's edges show as thin lines down to just below the lamps.
 - White band across the front with the run number "301" on the left and "1000" on the right, both in black.
 - Red lower half with an oval express lamp at each side; the tail lamp sits in the same housing.
-- Silver skirt round a dark coupler pocket, with the coupler and its lower cover.
+- Silver skirt round a dark coupler pocket, with the coupler and its lower cover. The skirt follows the cab: its front bows back towards the edges like the face above it, and its outer edges round off into the sides.
 
 ## Doors
 
