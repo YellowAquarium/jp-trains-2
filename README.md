@@ -34,6 +34,7 @@ The status of every model, and who is working on it, is tracked in the [model st
 | E531 (Joban Line, 10 + 5 cars) | JRE E531 Commuter (`tyo-e531-commuter`) | 1,067 mm |
 | E259 (Narita Express, 6 + 6 cars) | JRE E259 Narita Express (`tyo-e259-narita-express`) | 1,067 mm |
 | Odakyu 4000 (10 cars) | ODQ 4000 EMU (`odq-4000-emu`) | 1,067 mm |
+| Keikyu New 1000 (5th batch painted cars, 8 cars, livery in grey) | KQ New 1000 EMU (`kq-new-1000-emu`) | 1,435 mm |
 | JNR 381 (Yakumo, 6 cars) | JNR 381 Limited Express (`jp-jnr-381-limited-express`) | 1,067 mm |
 | N700S (J set, 16 cars) | JP N700S Shinkansen (`jp-n700s-shinkansen`) | 1,435 mm |
 
@@ -42,6 +43,8 @@ The E231-500 set has the standard four door cars; it is mapped to the E231-500 e
 The E235-0 set is the 10-car Chuo-Sobu set B31; the mod's E235-0 entry allows up to 11 cars, as on the Yamanote Line.
 
 The E233-1000 set has the 10 cars of the Keihin-Tohoku Line; the mod's E233 Urban entry allows up to 12 cars. It is mapped to that entry because the mod has no separate Keihin-Tohoku E233.
+
+The Keikyu New 1000 set is an 8-car painted set of the 5th batch; the mod's KQ New 1000 entry allows 4 to 12 cars. The stainless sets and the Le Ciel cars are separate models.
 
 ## Conventions
 
@@ -110,6 +113,7 @@ The models here are base models: liveries are coloured on afterwards, so a train
 
 - E231-500, E231-0, E233-3000 and E233-1000: the stripes are flat greys, only to show where a livery's stripe goes. On the E231-500 the green stripe is dark grey (`livery_stripe`). On the E231-0 the Joban teal is dark grey (`livery_stripe`) and the yellow-green line is mid grey (`livery_stripe_2`). On the E233-3000 the Shonan green is dark grey (`livery_stripe`) and the Shonan orange is mid grey (`livery_stripe_2`). On the E233-1000 the sky blue is dark grey (`livery_stripe`). Nothing else on these cars changed.
 - E231-800: the sky blue is dark grey (`livery_stripe`) and the thin blue line is mid grey (`livery_stripe_2`), made by `base_livery.py` from the full colour cars.
+- Keikyu New 1000 (painted cars): the Keikyu red body and door leaves are dark grey (`livery_stripe`) and the ivory window band is mid grey (`livery_stripe_2`), made by `base_livery.py` from the full colour cars.
 - E235-0 and E235-1000: the livery colours are flat greys with the same material names. On the E235-0 the canary yellow (face frame, dots, door leaves and the band above each door) is dark grey (`livery_stripe`). On the E235-1000 the Yokosuka blue is dark grey (`livery_stripe`) and the cream is mid grey (`livery_stripe_2`). Their generator builds these base models directly (`python e235_lowpoly.py 0|1000 <out dir> mono`); without `mono` it builds the full colour sets.
 - JNR 381 (Yakumo) and N700S: no distinct liveries to strip, so they keep their colours.
 - Odakyu 4000: as far as I know it runs in one livery only (the blue band), so it keeps its colours.
@@ -124,6 +128,7 @@ The preview renders and the full colour models stay outside this repo. `generato
 - E235-0 and E235-1000 (added later) are on 1,067 mm gauge the same way: 1,000 mm back to back, 120 mm wide treads.
 - E231-500, E233-3000, Odakyu 4000 and JNR 381 were already on 1,067 mm gauge (1,000 mm back to back, within 5 mm a side of the standard 990 mm), so they are unchanged.
 - E231-0, E233-1000, E531 and E259 (added later) are on 1,067 mm gauge the same way: 1,000 mm back to back.
+- Keikyu New 1000 (added later) is on 1,435 mm gauge the same way as the N700S: 1,360 mm back to back, 125 mm wide treads.
 - Doors (15 December): every set now has opening passenger doors. Shut, the cars look as they did before.
 - E231-500: each car now has its own file (`car01_kuha_e231_500.glb` to `car11_kuha_e230_500.glb`). The five shared car type files are gone and `formation.json` points at the new names.
 

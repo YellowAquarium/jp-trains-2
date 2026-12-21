@@ -1,0 +1,50 @@
+[
+ {
+  "file": "car01_deha_muc",
+  "flip": false,
+  "gap": 0.0,
+  "length": 18.0
+ },
+ {
+  "file": "car02_saha_tpu",
+  "flip": false,
+  "gap": 0.0,
+  "length": 18.0
+ },
+ {
+  "file": "car03_deha_m2u",
+  "flip": false,
+  "gap": 0.0,
+  "length": 18.0
+ },
+ {
+  "file": "car04_deha_m1u",
+  "flip": false,
+  "gap": 0.0,
+  "length": 18.0
+ },
+ {
+  "file": "car05_deha_m1s",
+  "flip": false,
+  "gap": 0.0,
+  "length": 18.0
+ },
+ {
+  "file": "car06_deha_m2s",
+  "flip": false,
+  "gap": 0.0,
+  "length": 18.0
+ },
+ {
+  "file": "car07_saha_tps",
+  "flip": false,
+  "gap": 0.0,
+  "length": 18.0
+ },
+ {
+  "file": "car08_deha_msc",
+  "flip": true,
+  "gap": 0.0,
+  "length": 18.0
+ }
+]
