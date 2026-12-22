@@ -1,0 +1,32 @@
+[
+ {
+  "file": "car01_kuha_208_2100",
+  "flip": false,
+  "gap": 0.0
+ },
+ {
+  "file": "car02_moha_208_2100",
+  "flip": false,
+  "gap": 0.0
+ },
+ {
+  "file": "car03_moha_209_2100",
+  "flip": false,
+  "gap": 0.0
+ },
+ {
+  "file": "car04_moha_208_2100",
+  "flip": false,
+  "gap": 0.0
+ },
+ {
+  "file": "car05_moha_209_2100",
+  "flip": false,
+  "gap": 0.0
+ },
+ {
+  "file": "car06_kuha_209_2100",
+  "flip": true,
+  "gap": 0.0
+ }
+]
