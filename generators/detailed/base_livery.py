@@ -30,6 +30,9 @@ the livery colours are repainted in flat greys, kept only as a guide to where ea
   E131-0, E131-500, E131-600 and E131-200: the deeper band ("e131_thick") -> dark grey "livery_stripe", the thin band
     ("e131_thin") -> mid grey "livery_stripe_2"; the two dot colours on the front ("e131_dot1", "e131_dot2") -> light
     grey "livery_dot" and grey "livery_dot_2"
+  E131-800 (Senseki): sky blue ("sky") -> dark grey "livery_stripe", the blue line ("navy") -> mid grey "livery_stripe_2";
+    the light blue and darker blue dots on the front ("dotsky", "dotblue") -> light grey "livery_dot" and grey "livery_dot_2",
+    as on the other E131 sets
 Geometry is left untouched; only the livery materials change. The full colour cars (for previews) come straight
 from the generators. The E235 sets are built grey by their own generator (mono option), not by this script.
 usage: python base_livery.py SET_DIR [SET_DIR ...]   (each a folder of .glb files; the folder name picks the set)
@@ -44,6 +47,8 @@ RECOLOUR = {"green": ("livery_stripe", DARK), "sgreen": ("livery_stripe", DARK),
 E131 = {"e131_thick": ("livery_stripe", DARK), "e131_thin": ("livery_stripe_2", MID),
         "e131_dot1": ("livery_dot", (200, 200, 200)), "e131_dot2": ("livery_dot_2", (110, 110, 110))}
 SET_RECOLOUR = {"e131-0": E131, "e131-500": E131, "e131-600": E131, "e131-200": E131,
+                "e131-800": {"sky": ("livery_stripe", DARK), "navy": ("livery_stripe_2", MID),
+                             "dotsky": ("livery_dot", (200, 200, 200)), "dotblue": ("livery_dot_2", (110, 110, 110))},
                 "e231-800": {"sky": ("livery_stripe", DARK), "navy": ("livery_stripe_2", MID)},
                 "e257-500": {"blue": ("livery_stripe", DARK), "yellow": ("livery_stripe_2", MID), "leafy": ("livery_stripe_2", MID),
                              "logo": ("livery_stripe_2", MID)},
