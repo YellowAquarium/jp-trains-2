@@ -22,6 +22,7 @@ the livery colours are repainted in flat greys, kept only as a guide to where ea
   Keikyu New 1000 (stainless cars, red film): the red film ("kqred") and the red crew door leaves ("leaf") -> dark grey
     "livery_stripe"; the white line on the sides and the white band on the front ("kqwhite") -> mid grey "livery_stripe_2"
   209-500 (Keiyo): the Keiyo red ("green", on the front band, the bands below and above the windows) -> dark grey "livery_stripe"
+  209-1000 (Chuo Line rapid): the orange vermilion ("chuo") -> dark grey "livery_stripe"
 Geometry is left untouched; only the livery materials change. The full colour cars (for previews) come straight
 from the generators. The E235 sets are built grey by their own generator (mono option), not by this script.
 usage: python base_livery.py SET_DIR [SET_DIR ...]   (each a folder of .glb files; the folder name picks the set)
@@ -48,6 +49,7 @@ SET_RECOLOUR = {"e231-800": {"sky": ("livery_stripe", DARK), "navy": ("livery_st
 
 SET_RECOLOUR["keikyu-1000"] = {"kqred": ("livery_stripe", DARK), "leaf": ("livery_stripe", DARK), "kqwhite": ("livery_stripe_2", MID)}
 SET_RECOLOUR["e233-8500"] = SET_RECOLOUR["e233-8000"]   # N36 wears the E233-8000 Nambu livery
+SET_RECOLOUR["209-1000"] = {"chuo": ("livery_stripe", DARK)}
 
 def lin(v):
     v = v / 255

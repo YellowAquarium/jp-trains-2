@@ -27,6 +27,7 @@ The status of every model, and who is working on it, is tracked in the [model st
 | E231-0 (Joban Line, 10 + 5 cars, livery in grey) | JRE E231 Suburban (`tyo-e231-commuter`) | 1,067 mm |
 | E231-800 (Chuo-Sobu and Tozai lines, 10 cars, livery in grey) | JRE E231-800 Tozai (`tyo-e231-800`) | 1,067 mm |
 | 209-500 (Keiyo Line, 10 cars, livery in grey) | JRE 209 Suburban (`tyo-209-suburban`) | 1,067 mm |
+| 209-1000 (Chuo Line rapid, 10 cars, livery in grey) | none yet (JPT2 name JRE 209-1000) | 1,067 mm |
 | E231-500 (11 cars, stripe in grey) | JRE E231-500 6 Door (`tyo-e231-500-6-door`) | 1,067 mm |
 | E233-1000 (Keihin-Tohoku and Negishi lines, 10 cars, livery in grey) | JRE E233 Urban (`tyo-e233-urban`) | 1,067 mm |
 | E233-3000 (15 cars, stripes in grey) | JRE E233 Commuter (`tyo-e233-commuter`) | 1,067 mm |
@@ -46,6 +47,8 @@ The E235-0 set is the 10-car Chuo-Sobu set B31; the mod's E235-0 entry allows up
 The E233-1000 set has the 10 cars of the Keihin-Tohoku Line; the mod's E233 Urban entry allows up to 12 cars. It is mapped to that entry because the mod has no separate Keihin-Tohoku E233.
 
 The Keikyu New 1000 set is an 8-car stainless set in the red film livery, after a photo of the train running as 301; the mod's KQ New 1000 entry allows 4 to 12 cars.
+
+The 209-1000 set has no entry in the mod yet; it is listed in the model status sheet as JRE 209-1000.
 
 ## Conventions
 
@@ -115,6 +118,7 @@ The models here are base models: liveries are coloured on afterwards, so a train
 - E231-500, E231-0, E233-3000 and E233-1000: the stripes are flat greys, only to show where a livery's stripe goes. On the E231-500 the green stripe is dark grey (`livery_stripe`). On the E231-0 the Joban teal is dark grey (`livery_stripe`) and the yellow-green line is mid grey (`livery_stripe_2`). On the E233-3000 the Shonan green is dark grey (`livery_stripe`) and the Shonan orange is mid grey (`livery_stripe_2`). On the E233-1000 the sky blue is dark grey (`livery_stripe`). Nothing else on these cars changed.
 - E231-800: the sky blue is dark grey (`livery_stripe`) and the thin blue line is mid grey (`livery_stripe_2`), made by `base_livery.py` from the full colour cars.
 - 209-500: the Keiyo red is dark grey (`livery_stripe`), made by `base_livery.py` from the full colour cars; the Musashino and Sobu-Chuo liveries go on the same places.
+- 209-1000: the Chuo Line orange is dark grey (`livery_stripe`), made by `base_livery.py` from the full colour cars; the Joban Line emerald goes on the same places.
 - Keikyu New 1000: the red film is dark grey (`livery_stripe`) and the white line and the white front band are mid grey (`livery_stripe_2`); the bare stainless stays as it is. Made by `base_livery.py` from the full colour cars.
 - E235-0 and E235-1000: the livery colours are flat greys with the same material names. On the E235-0 the canary yellow (face frame, dots, door leaves and the band above each door) is dark grey (`livery_stripe`). On the E235-1000 the Yokosuka blue is dark grey (`livery_stripe`) and the cream is mid grey (`livery_stripe_2`). Their generator builds these base models directly (`python e235_lowpoly.py 0|1000 <out dir> mono`); without `mono` it builds the full colour sets.
 - JNR 381 (Yakumo) and N700S: no distinct liveries to strip, so they keep their colours.
