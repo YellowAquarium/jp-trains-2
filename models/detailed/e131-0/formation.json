@@ -1,0 +1,12 @@
+[
+ {
+  "file": "car01_kumoha_e131",
+  "flip": false,
+  "gap": 0.0
+ },
+ {
+  "file": "car02_kuha_e130",
+  "flip": true,
+  "gap": 0.0
+ }
+]

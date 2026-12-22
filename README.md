@@ -30,6 +30,10 @@ The status of every model, and who is working on it, is tracked in the [model st
 | 209-1000 (Chuo Line rapid, 10 cars, livery in grey) | none yet (JPT2 name JRE 209-1000) | 1,067 mm |
 | 209-2100 (Boso area, 6 cars, livery in grey) | JRE 209 Chiba (`tyo-209-chiba`) | 1,067 mm |
 | 209-3000 (Hachiko and Kawagoe lines, 4 cars, livery in grey) | none yet (JPT2 name JRE 209-3000) | 1,067 mm |
+| E131-0 (Boso area, 2 cars, livery in grey) | none yet (JPT2 name E131-0) | 1,067 mm |
+| E131-500 (Sagami line, 4 cars, livery in grey) | JRE E131-500 Sagami (`jre-e131-500-sagami`) | 1,067 mm |
+| E131-600 (Utsunomiya and Nikko lines, 3 cars, livery in grey) | none yet (JPT2 name E131-600) | 1,067 mm |
+| E131-200 (Chuo, Shinonoi and Shinetsu lines round Nagano, 3 cars, livery in grey) | none yet (JPT2 name E131-200) | 1,067 mm |
 | E231-500 (11 cars, stripe in grey) | JRE E231-500 6 Door (`tyo-e231-500-6-door`) | 1,067 mm |
 | E233-1000 (Keihin-Tohoku and Negishi lines, 10 cars, livery in grey) | JRE E233 Urban (`tyo-e233-urban`) | 1,067 mm |
 | E233-3000 (15 cars, stripes in grey) | JRE E233 Commuter (`tyo-e233-commuter`) | 1,067 mm |
@@ -55,6 +59,8 @@ The 209-1000 set has no entry in the mod yet; it is listed in the model status s
 The 209-2100 set is the 6-car Boso set; the mod's JRE 209 Chiba entry allows 4 to 10 cars (4-car and 6-car sets run alone or coupled).
 
 The 209-3000 set has no entry in the mod yet; it is listed in the model status sheet as JRE 209-3000.
+
+The four E131 sets share one body and cab and one generator (`generators/detailed/e131/`); only the formation, pantographs, roof gear, livery and front dots differ. The E131-0, E131-600 and E131-200 have no entry in the mod yet; they are listed in the model status sheet as E131-0, E131-600 and E131-200. The mod's E131-500 Sagami entry has a placeholder too, which is left as it is.
 
 ## Conventions
 
@@ -127,6 +133,7 @@ The models here are base models: liveries are coloured on afterwards, so a train
 - 209-1000: the Chuo Line orange is dark grey (`livery_stripe`), made by `base_livery.py` from the full colour cars; the Joban Line emerald goes on the same places.
 - 209-2100: the Boso yellow is dark grey (`livery_stripe`) and the Boso blue is mid grey (`livery_stripe_2`), made by `base_livery.py` from the full colour cars.
 - 209-3000: the yellow-green is dark grey (`livery_stripe`) and the orange is mid grey (`livery_stripe_2`), made by `base_livery.py` from the full colour cars.
+- E131-0, E131-500, E131-600 and E131-200: the deeper band under the windows (with the line along the top of the side) is dark grey (`livery_stripe`), the thin band over it (with the band along the top of the side) is mid grey (`livery_stripe_2`), and the two dot colours on the cab front are light grey (`livery_dot`) and grey (`livery_dot_2`), made by `base_livery.py` from the full colour cars.
 - Keikyu New 1000: the red film is dark grey (`livery_stripe`) and the white line and the white front band are mid grey (`livery_stripe_2`); the bare stainless stays as it is. Made by `base_livery.py` from the full colour cars.
 - E235-0 and E235-1000: the livery colours are flat greys with the same material names. On the E235-0 the canary yellow (face frame, dots, door leaves and the band above each door) is dark grey (`livery_stripe`). On the E235-1000 the Yokosuka blue is dark grey (`livery_stripe`) and the cream is mid grey (`livery_stripe_2`). Their generator builds these base models directly (`python e235_lowpoly.py 0|1000 <out dir> mono`); without `mono` it builds the full colour sets.
 - JNR 381 (Yakumo) and N700S: no distinct liveries to strip, so they keep their colours.

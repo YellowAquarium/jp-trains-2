@@ -1,0 +1,22 @@
+[
+ {
+  "file": "car01_kuha_e130_500",
+  "flip": false,
+  "gap": 0.0
+ },
+ {
+  "file": "car02_moha_e130_500",
+  "flip": false,
+  "gap": 0.0
+ },
+ {
+  "file": "car03_saha_e131_500",
+  "flip": false,
+  "gap": 0.0
+ },
+ {
+  "file": "car04_kumoha_e131_500",
+  "flip": true,
+  "gap": 0.0
+ }
+]
