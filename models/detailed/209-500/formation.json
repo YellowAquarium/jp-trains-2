@@ -1,0 +1,52 @@
+[
+ {
+  "file": "car01_kuha_209_500",
+  "flip": false,
+  "gap": 0.0
+ },
+ {
+  "file": "car02_saha_209_500",
+  "flip": false,
+  "gap": 0.0
+ },
+ {
+  "file": "car03_moha_209_500",
+  "flip": false,
+  "gap": 0.0
+ },
+ {
+  "file": "car04_moha_208_500",
+  "flip": false,
+  "gap": 0.0
+ },
+ {
+  "file": "car05_saha_209_500",
+  "flip": false,
+  "gap": 0.0
+ },
+ {
+  "file": "car06_saha_209_500",
+  "flip": false,
+  "gap": 0.0
+ },
+ {
+  "file": "car07_saha_209_500",
+  "flip": false,
+  "gap": 0.0
+ },
+ {
+  "file": "car08_moha_209_500",
+  "flip": false,
+  "gap": 0.0
+ },
+ {
+  "file": "car09_moha_208_500",
+  "flip": false,
+  "gap": 0.0
+ },
+ {
+  "file": "car10_kuha_208_500",
+  "flip": true,
+  "gap": 0.0
+ }
+]
