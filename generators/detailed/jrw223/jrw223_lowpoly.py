@@ -94,8 +94,8 @@ LIVERY = {
     "hanwa": dict(side=[(1.34, 1.56, "w223_blue"), (1.56, 1.74, "w223_blue2")], leaf=[(1.34, 1.56, "w223_blue"), (1.56, 1.74, "w223_blue2")],
                   surround=None, front=[], cols={"w223_blue": (34, 52, 156), "w223_blue2": (112, 132, 208),
                   # dotted fade of the original 223-0 band, shown as three steps towards the silver body (user's photo)
-                  "w223_blue_f1": (62, 80, 170), "w223_blue_f2": (100, 114, 182), "w223_blue_f3": (140, 148, 190),
-                  "w223_blue2_f1": (130, 146, 206), "w223_blue2_f2": (150, 160, 200), "w223_blue2_f3": (168, 174, 196)}),
+                  "w223_blue_f0": (46, 64, 162), "w223_blue_f1": (62, 80, 170), "w223_blue_f2": (100, 114, 182), "w223_blue_f3": (140, 148, 190),
+                  "w223_blue2_f0": (120, 138, 207), "w223_blue2_f1": (130, 146, 206), "w223_blue2_f2": (150, 160, 200), "w223_blue2_f3": (168, 174, 196)}),
     # 223-2000 (Kyoto/Kobe): brown round the windows; white, brown, blue and beige bands under them (user's V8 photo)
     "kobe": dict(side=[(1.52, 1.64, "w223_beige"), (1.64, 1.674, "w223_blue"), (1.674, 1.71, "w223_brown"), (1.71, 1.80, "w223_white")],
                  leaf=[(1.52, 1.64, "w223_beige"), (1.64, 1.674, "w223_blue"), (1.674, 1.71, "w223_brown"), (1.71, 1.80, "w223_white")],
@@ -198,10 +198,10 @@ def face_row(z):
         d = [0.0]
         for j in range(1, len(pts)):
             d.append(d[-1] + float(np.hypot(pts[j][0] - pts[j - 1][0], pts[j][1] - pts[j - 1][1])))
-        js = next(j for j in range(len(pts)) if pts[j][1] >= 0.62 - 1e-9)
-        for j in range(js + 1, jend):
-            sp = (d[j] - d[js]) / (d[jend] - d[js])
-            drop = 0.10 * np.sin(np.pi * sp) ** 1.5
+        js = next(j for j in range(len(pts)) if pts[j][1] >= 0.74 - 1e-9)
+        for j in range(js + 1, j0 + NSEG + 1):
+            sp = min(1.0, (d[j] - d[js]) / (d[jend] - d[js]))
+            drop = 0.10 * sp * sp * (3 - 2 * sp)        # level on the face, steadily down into the corner, lowest on the side
             if drop > 1e-4: pts[j] = _face_row(z - drop)[0][j]
     return pts, tags
 
@@ -445,17 +445,19 @@ def wall(M, s, a, b, wins, livery, mat="stain"):
             M.quad("reveal", A(xm - 0.03, s * (FLAT - 0.025), WIN[0]), A(xm + 0.03, s * (FLAT - 0.025), WIN[0]),
                    A(xm + 0.03, s * (FLAT - 0.025), WIN[1]), A(xm - 0.03, s * (FLAT - 0.025), WIN[1]))
     for z0, z1, m in L["side"]:
-        if CAB_ORIG and CUR_CAB and a < 2.4:      # the blue fade starts as a diagonal behind the crew door (user's photo)
-            n = 4
-            for i in range(n):
-                za, zb = z0 + (z1 - z0) * i / n, z0 + (z1 - z0) * (i + 1) / n
-                xs = 1.85 + 0.45 * ((za + zb) / 2 - 1.34) / 0.40
-                if xs < b: side_strip(M, m + "_f3", s, max(a, xs), b, za, zb, off=0.005)
+        if CAB_ORIG and CUR_CAB and a < 2.4:      # the blue fade starts as a straight slanted edge behind the crew door
+            xs = lambda z: max(a, 1.85 + 0.45 * (z - 1.34) / 0.40)                     # (user's photo)
+            zs = [z0] + [float(z) for z in K.HZ if z0 + 1e-6 < z < z1 - 1e-6] + [z1]
+            for za, zb in zip(zs, zs[1:]):
+                if xs(za) < b and xs(zb) < b:
+                    ya, yb = s * (K.oy(za) + 0.005), s * (K.oy(zb) + 0.005)
+                    M.quad(m + "_f3", A(xs(za), ya, za), A(b, ya, za), A(b, yb, zb), A(xs(zb), yb, zb))
             continue
-        if CAB_ORIG and CUR_CAB and a < 4.0:      # the fade carries on past the first door, then the band is full
-            xm = min(b, a + 0.80)
-            side_strip(M, m + "_f1", s, a, xm, z0, z1, off=0.005)
-            if xm < b: side_strip(M, m, s, xm, b, z0, z1, off=0.005)
+        if CAB_ORIG and CUR_CAB and a < 4.0:      # the fade carries on past the first door in two more steps
+            x1 = min(b, a + 0.40); x2 = min(b, a + 0.80)
+            side_strip(M, m + "_f1", s, a, x1, z0, z1, off=0.005)
+            if x2 > x1: side_strip(M, m + "_f0", s, x1, x2, z0, z1, off=0.005)
+            if x2 < b: side_strip(M, m, s, x2, b, z0, z1, off=0.005)
             continue
         side_strip(M, m, s, a, b, z0, z1, off=0.005)
     if L["surround"]:      # brown film round the windows, with the windows cut out of it

@@ -4,7 +4,7 @@
 
 ## In this repo: base livery
 
-The cars in this repo are base models: liveries are coloured on afterwards. The livery colours are flat greys, only to show where each colour goes: the deep blue of the band under the windows is dark grey (`livery_stripe`) and the lighter blue above it is mid grey (`livery_stripe_2`). Near the cab the three steps of the fade are lighter greys, darkest to lightest (`livery_stripe_3`, `livery_stripe_4`, `livery_stripe_5`). The colours below describe the full colour cars that the generator builds.
+The cars in this repo are base models: liveries are coloured on afterwards. The livery colours are flat greys, only to show where each colour goes: the deep blue of the band under the windows is dark grey (`livery_stripe`) and the lighter blue above it is mid grey (`livery_stripe_2`). Near the cab the steps of the fade are lighter greys, darkest to lightest (`livery_stripe_3`, `livery_stripe_4`, `livery_stripe_5`); the step next to the full band keeps the band's own grey. The colours below describe the full colour cars that the generator builds.
 
 ## Formation
 
@@ -28,7 +28,7 @@ Read off the user's Tomix side drawings of the 223-0 cars at true scale (24.7 px
 ## Livery
 
 - Silver body with the strato blue band under the windows, shown as two blues for the gradation: deep blue from 1.34 to 1.56 m, lighter blue from 1.56 to 1.74 m, carried across the door leaves.
-- On the cab cars the blue band starts behind the crew door as a stepped diagonal rising towards the back, and the crew door itself has no band, as in the user's photo. The real band fades out in dots towards the cab; here that fade is three steps of lighter blue, from the diagonal across the first double door to just past it.
+- On the cab cars the blue band starts behind the crew door as a stepped diagonal rising towards the back, and the crew door itself has no band, as in the user's photo. The real band fades out in dots towards the cab; here that fade is four steps of lighter blue, from the straight slanted start across the first double door to just past it.
 - Cab front: silver below the windscreens, no stripes.
 
 ## Body
@@ -47,7 +47,7 @@ One cab shape for all three 223 sets, checked against the head-on photo of set W
 - A through door in the middle with its window and a silver frame, the destination display above it, and a wiper parked across each windscreen.
 - Behind the windscreens the cab interior is dark, with the back wall and its door shut, so the glass reads as one even dark surface.
 - The original front, as built and as in the user's photo of a Kansai Airport and Kishuji Rapid set: one large round headlamp low in each corner of the face, about 1.42 m up and 1.0 m out from the centre, with the tail lamps on the bumper ledge below (lined up on the photo from a camera fitted to its side doors; `223-0_overlay_user_photo.png` in the delivery).
-- The lower edge of the windscreens is one smooth curve: straight across the middle, then dipping gently round each corner of the face and rising again where the glass wraps onto the side, as in both 223-0 photos.
+- The lower edge of the windscreens is one smooth curve: level across the middle, then sweeping steadily down round each corner, lowest where the glass wraps onto the side, as in both 223-0 photos.
 - No anti-fall plates, as in the user's photo and the Tomix drawings (the 223-0 is shown as built; the 223-2500 and 223-2000 have the plates).
 - A silver bumper ledge under the face, with the coupler, the electric coupler and the gear left open below it, and a low silver skirt plate either side of the coupler, angled back, above the lip across the bottom (user's photo).
 - Also checked against the public preview renders of a third-party 223-2000 model (CGTrader listing 6696613, a 4-car set in the Kobe livery; previews only, nothing taken from the model). From a camera fitted to its oblique preview the cab lines up within a few pixels (`223-2000_overlay_cgtrader_oblique.png` in the delivery). In its head-on preview, scaled by body width, the lamps, windscreen bottom, ledge and skirt line up, but its windscreen top and roof sit about 0.15 to 0.19 m higher; scaled by height instead, its body comes out about 5% narrower than 2.95 m (`223-2000_overlay_cgtrader_front.png`). The W15 photo and the Tomix drawing both agree with the model there, so I left the heights as they are.
@@ -70,7 +70,7 @@ Every passenger door opens, and a script can open and close the doors on either 
 
 ## Size
 
-Each car is 6,092 to 8,966 triangles; the whole set is 29,839.
+Each car is 6,092 to 8,950 triangles; the whole set is 29,807.
 
 ## Not checked
 
