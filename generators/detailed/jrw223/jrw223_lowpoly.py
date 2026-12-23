@@ -167,16 +167,18 @@ def face_heights(livery):
             [b for a in LIVERY[livery]["front"] + LIVERY[livery]["side"] for b in a[:2]])
     return sorted(z for z in Z if SILL - 1e-9 <= z <= 3.62 + 1e-9)
 UCOLS = [0.0, DWIN_U, DOOR_U, GIN, LAMP[0], 0.80, 0.90, LAMP[1]]
+UCOLS_ORIG = sorted(set(UCOLS + [0.62, 0.68, 0.74, 0.85, 0.95, 1.00]))     # 223-0: finer columns for the glass sweep
+def ucols(): return UCOLS_ORIG if CAB_ORIG else UCOLS
 
 def _face_row(z):
     """points of one half row (u >= 0), from the centre line round the corner to x = NOSE on the body side, as
     (x, u, z) with a tag per segment: 'f' flat face, 'c' corner, 's' side"""
     H = hb(z); U1 = uflat(z)
     pts = []; tags = []
-    for u in UCOLS:
+    for u in ucols():
         uu = min(u, U1)
         pts.append(np.array((xf(z) + KPLAN * uu * uu, uu, z)))
-    tags += ["f"] * (len(UCOLS) - 1)
+    tags += ["f"] * (len(ucols()) - 1)
     x1 = xf(z) + KPLAN * U1 * U1
     P0 = np.array((x1, U1, z)); C = np.array((x1, H, z)); E = np.array((xf(z) + xcorner(z), H, z))
     if H - U1 < 1e-6: C = P0.copy(); E = np.array((max(xf(z) + xcorner(z), x1), U1, z))
@@ -188,12 +190,19 @@ def _face_row(z):
 
 def face_row(z):
     pts, tags = _face_row(z)
-    if CAB_ORIG and abs(z - WS0) < 1e-9:     # lower edge of the glass sweeps down round the corners (user's photo)
-        j0 = len(UCOLS) - 1
-        for i in range(1, NSEG + 1):
-            f = i / (NSEG - 2)
-            drop = 0.11 * np.sin(np.pi * f) ** 0.7 if f < 1 else 0.0
-            if drop > 0: pts[j0 + i] = _face_row(z - drop)[0][j0 + i]
+    if CAB_ORIG and abs(z - WS0) < 1e-9:
+        # the lower edge of the glass sweeps down round the corners (user's photos): one smooth curve, starting
+        # tangent to the straight middle at u = 0.62 and coming back up where the glass wraps onto the side
+        j0 = len(ucols()) - 1                       # first corner point
+        jend = j0 + NSEG - 2
+        d = [0.0]
+        for j in range(1, len(pts)):
+            d.append(d[-1] + float(np.hypot(pts[j][0] - pts[j - 1][0], pts[j][1] - pts[j - 1][1])))
+        js = next(j for j in range(len(pts)) if pts[j][1] >= 0.62 - 1e-9)
+        for j in range(js + 1, jend):
+            sp = (d[j] - d[js]) / (d[jend] - d[js])
+            drop = 0.10 * np.sin(np.pi * sp) ** 1.5
+            if drop > 1e-4: pts[j] = _face_row(z - drop)[0][j]
     return pts, tags
 
 def quad_nd(M, m, a, b, c, d):

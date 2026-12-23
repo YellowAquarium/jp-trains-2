@@ -47,7 +47,7 @@ One cab shape for all three 223 sets, checked against the head-on photo of set W
 - A through door in the middle with its window and a silver frame, the destination display above it, and a wiper parked across each windscreen.
 - Behind the windscreens the cab interior is dark, with the back wall and its door shut, so the glass reads as one even dark surface.
 - The original front, as built and as in the user's photo of a Kansai Airport and Kishuji Rapid set: one large round headlamp low in each corner of the face, about 1.42 m up and 1.0 m out from the centre, with the tail lamps on the bumper ledge below (lined up on the photo from a camera fitted to its side doors; `223-0_overlay_user_photo.png` in the delivery).
-- The lower edge of the windscreens curves down round the corners of the face, as in both 223-0 photos.
+- The lower edge of the windscreens is one smooth curve: straight across the middle, then dipping gently round each corner of the face and rising again where the glass wraps onto the side, as in both 223-0 photos.
 - No anti-fall plates, as in the user's photo and the Tomix drawings (the 223-0 is shown as built; the 223-2500 and 223-2000 have the plates).
 - A silver bumper ledge under the face, with the coupler, the electric coupler and the gear left open below it, and a low silver skirt plate either side of the coupler, angled back, above the lip across the bottom (user's photo).
 - Also checked against the public preview renders of a third-party 223-2000 model (CGTrader listing 6696613, a 4-car set in the Kobe livery; previews only, nothing taken from the model). From a camera fitted to its oblique preview the cab lines up within a few pixels (`223-2000_overlay_cgtrader_oblique.png` in the delivery). In its head-on preview, scaled by body width, the lamps, windscreen bottom, ledge and skirt line up, but its windscreen top and roof sit about 0.15 to 0.19 m higher; scaled by height instead, its body comes out about 5% narrower than 2.95 m (`223-2000_overlay_cgtrader_front.png`). The W15 photo and the Tomix drawing both agree with the model there, so I left the heights as they are.
@@ -70,7 +70,7 @@ Every passenger door opens, and a script can open and close the doors on either 
 
 ## Size
 
-Each car is 6,092 to 8,482 triangles; the whole set is 28,871.
+Each car is 6,092 to 8,966 triangles; the whole set is 29,839.
 
 ## Not checked
 
