@@ -1,0 +1,103 @@
+[
+ {
+  "file": "car01_kuha_254",
+  "flip": false,
+  "gap": 0.0,
+  "length": 21.0,
+  "doors": [
+   "door_L1",
+   "door_R1"
+  ],
+  "desc": "KuHa 254 (Tc'), cab leading, headlamps on"
+ },
+ {
+  "file": "car02_moha_254",
+  "flip": false,
+  "gap": 0.0,
+  "length": 20.5,
+  "doors": [
+   "door_L1",
+   "door_R1"
+  ],
+  "desc": "MoHa 254 (M2), pantograph, toilet"
+ },
+ {
+  "file": "car03_moha_255",
+  "flip": false,
+  "gap": 0.0,
+  "length": 20.5,
+  "doors": [
+   "door_L1",
+   "door_R1"
+  ],
+  "desc": "MoHa 255 (M1)"
+ },
+ {
+  "file": "car04_saro_255",
+  "flip": false,
+  "gap": 0.0,
+  "length": 20.5,
+  "doors": [
+   "door_L1",
+   "door_R1"
+  ],
+  "desc": "SaRo 255 (Ts), Green car"
+ },
+ {
+  "file": "car05_saha_254",
+  "flip": false,
+  "gap": 0.0,
+  "length": 20.5,
+  "doors": [
+   "door_L1",
+   "door_R1"
+  ],
+  "desc": "SaHa 254 (T2), toilet"
+ },
+ {
+  "file": "car06_saha_255",
+  "flip": false,
+  "gap": 0.0,
+  "length": 20.5,
+  "doors": [
+   "door_L1",
+   "door_R1"
+  ],
+  "desc": "SaHa 255 (T1)"
+ },
+ {
+  "file": "car07_moha_254",
+  "flip": false,
+  "gap": 0.0,
+  "length": 20.5,
+  "doors": [
+   "door_L1",
+   "door_R1"
+  ],
+  "desc": "MoHa 254 (M2), toilet"
+ },
+ {
+  "file": "car08_moha_255",
+  "flip": false,
+  "gap": 0.0,
+  "length": 20.5,
+  "doors": [
+   "door_L1",
+   "door_R1"
+  ],
+  "desc": "MoHa 255 (M1), pantograph"
+ },
+ {
+  "file": "car09_kuha_255",
+  "flip": true,
+  "gap": 0.0,
+  "length": 21.0,
+  "doors": [
+   "door_L1",
+   "door_R1",
+   "door_L2",
+   "door_R2"
+  ],
+  "desc": "KuHa 255 (Tc), cab at the rear, turned round, tail lamps on"
+ }
+]

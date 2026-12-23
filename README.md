@@ -43,6 +43,7 @@ The status of every model, and who is working on it, is tracked in the [model st
 | E235-1000 (Yokosuka Line, 11 + 4 cars, livery in grey) | JRE E235-1000 (`tyo-e235-1000`) | 1,067 mm |
 | E531 (Joban Line, 10 + 5 cars) | JRE E531 Commuter (`tyo-e531-commuter`) | 1,067 mm |
 | E259 (Narita Express, 6 + 6 cars) | JRE E259 Narita Express (`tyo-e259-narita-express`) | 1,067 mm |
+| 255 (Boso View Express, 9 cars) | JRE 255 Limited Express (`tyo-255-limited-express`) | 1,067 mm |
 | Odakyu 4000 (10 cars) | ODQ 4000 EMU (`odq-4000-emu`) | 1,067 mm |
 | Keikyu New 1000 (stainless cars with the red film, 8 cars, livery in grey) | KQ New 1000 EMU (`kq-new-1000-emu`) | 1,435 mm |
 | JNR 381 (Yakumo, 6 cars) | JNR 381 Limited Express (`jp-jnr-381-limited-express`) | 1,067 mm |
@@ -147,6 +148,7 @@ The models here are base models: liveries are coloured on afterwards, so a train
 - JNR 381 (Yakumo) and N700S: no distinct liveries to strip, so they keep their colours.
 - Odakyu 4000: as far as I know it runs in one livery only (the blue band), so it keeps its colours.
 - E531 and E259: as far as I know each runs in one livery in regular service (Joban blue on the E531, the current black nosed N'EX livery on the E259), so they keep their colours.
+- 255: it runs in one livery only (Boso View Express), so it keeps its colours.
 - Placeholders: plain white, so nothing to strip.
 
 The preview renders and the full colour models stay outside this repo. `generators/detailed/base_livery.py` turns the full colour E231-500, E231-0, E233-3000 and E233-1000 cars from the generators into these base models; the name of each set's folder picks its greys.
