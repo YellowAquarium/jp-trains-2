@@ -38,7 +38,8 @@ the livery colours are repainted in flat greys, kept only as a guide to where ea
     the frame round the cab front) -> mid grey "livery_stripe_2"; the yellow and brown dots on the front ("tdot",
     "tbrown") -> light grey "livery_dot" and grey "livery_dot_2"
   JR West 223-0 and 223-2500 (Hanwa): the deep blue of the band under the windows ("w223_blue") -> dark grey
-    "livery_stripe", the lighter blue above it ("w223_blue2") -> mid grey "livery_stripe_2"
+    "livery_stripe", the lighter blue above it ("w223_blue2") -> mid grey "livery_stripe_2"; on the 223-0 the three
+    steps of the band's fade near the cab ("_f1" to "_f3") -> "livery_stripe_3" to "livery_stripe_5", lighter each step
   JR West 223-2000 (Kyoto and Kobe lines): the brown round the windows ("w223_window") -> dark grey "livery_stripe",
     the beige ("w223_beige") -> mid grey "livery_stripe_2", the brown line ("w223_brown") -> grey "livery_stripe_3",
     the blue line ("w223_blue") -> grey "livery_stripe_4", the white line ("w223_white") -> light grey "livery_stripe_5"
@@ -80,7 +81,11 @@ SET_RECOLOUR["e131-1000"] = {"tyellow": ("livery_stripe", DARK), "tblue": ("live
                              "tdot": ("livery_dot", (200, 200, 200)), "tbrown": ("livery_dot_2", (110, 110, 110))}
 
 HANWA = {"w223_blue": ("livery_stripe", DARK), "w223_blue2": ("livery_stripe_2", MID)}
-SET_RECOLOUR["223-0"] = HANWA
+# 223-0 original band fade (three steps towards the silver body): lighter greys, so the guide still shows the fade
+HANWA_ORIG = dict(HANWA, **{"w223_blue_f1": ("livery_stripe_3", (80, 80, 80)), "w223_blue2_f1": ("livery_stripe_3", (80, 80, 80)),
+                            "w223_blue_f2": ("livery_stripe_4", (120, 120, 120)), "w223_blue2_f2": ("livery_stripe_4", (120, 120, 120)),
+                            "w223_blue_f3": ("livery_stripe_5", (160, 160, 160)), "w223_blue2_f3": ("livery_stripe_5", (160, 160, 160))})
+SET_RECOLOUR["223-0"] = HANWA_ORIG
 SET_RECOLOUR["223-2500"] = HANWA
 SET_RECOLOUR["223-2000"] = {"w223_window": ("livery_stripe", DARK), "w223_beige": ("livery_stripe_2", MID),
                             "w223_brown": ("livery_stripe_3", (88, 88, 88)), "w223_blue": ("livery_stripe_4", (68, 68, 68)),

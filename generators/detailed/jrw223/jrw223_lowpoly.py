@@ -92,7 +92,10 @@ CAB_ORIG = False     # 223-0: original front as built (user's photo): no anti-fa
 LIVERY = {
     # 223-0 / 223-2500 (Hanwa): strato blue band under the windows, a gradation shown as two blues; also on the door leaves
     "hanwa": dict(side=[(1.34, 1.56, "w223_blue"), (1.56, 1.74, "w223_blue2")], leaf=[(1.34, 1.56, "w223_blue"), (1.56, 1.74, "w223_blue2")],
-                  surround=None, front=[], cols={"w223_blue": (34, 52, 156), "w223_blue2": (112, 132, 208)}),
+                  surround=None, front=[], cols={"w223_blue": (34, 52, 156), "w223_blue2": (112, 132, 208),
+                  # dotted fade of the original 223-0 band, shown as three steps towards the silver body (user's photo)
+                  "w223_blue_f1": (62, 80, 170), "w223_blue_f2": (100, 114, 182), "w223_blue_f3": (140, 148, 190),
+                  "w223_blue2_f1": (130, 146, 206), "w223_blue2_f2": (150, 160, 200), "w223_blue2_f3": (168, 174, 196)}),
     # 223-2000 (Kyoto/Kobe): brown round the windows; white, brown, blue and beige bands under them (user's V8 photo)
     "kobe": dict(side=[(1.52, 1.64, "w223_beige"), (1.64, 1.674, "w223_blue"), (1.674, 1.71, "w223_brown"), (1.71, 1.80, "w223_white")],
                  leaf=[(1.52, 1.64, "w223_beige"), (1.64, 1.674, "w223_blue"), (1.674, 1.71, "w223_brown"), (1.71, 1.80, "w223_white")],
@@ -159,12 +162,13 @@ def uflat(z): return max(0.0, hb(z) - rcorner(z))
 def face_heights(livery):
     Z = set(round(z, 5) for z in [z for _, z in HALF223] + [p[0] for p in XFZ] +
             [WS0, WS1, DOOR_TOP, DWIN0, DWIN1, DISP[1], DISP[2], LAMP[2], LAMP[3], 1.33, 1.52, 1.53] +
+            ([WS0 - 0.13] if CAB_ORIG else []) +
             ([round(1.15 + 0.37 * (k + 1) / NSEG, 4) for k in range(NSEG)] if LIVERY[livery].get("wrap") else []) +
             [b for a in LIVERY[livery]["front"] + LIVERY[livery]["side"] for b in a[:2]])
     return sorted(z for z in Z if SILL - 1e-9 <= z <= 3.62 + 1e-9)
 UCOLS = [0.0, DWIN_U, DOOR_U, GIN, LAMP[0], 0.80, 0.90, LAMP[1]]
 
-def face_row(z):
+def _face_row(z):
     """points of one half row (u >= 0), from the centre line round the corner to x = NOSE on the body side, as
     (x, u, z) with a tag per segment: 'f' flat face, 'c' corner, 's' side"""
     H = hb(z); U1 = uflat(z)
@@ -180,6 +184,16 @@ def face_row(z):
         pts.append((1 - t) ** 2 * P0 + 2 * (1 - t) * t * C + t * t * E)
     tags += ["c"] * NSEG
     pts.append(np.array((NOSE, H, z))); tags.append("s")
+    return pts, tags
+
+def face_row(z):
+    pts, tags = _face_row(z)
+    if CAB_ORIG and abs(z - WS0) < 1e-9:     # lower edge of the glass sweeps down round the corners (user's photo)
+        j0 = len(UCOLS) - 1
+        for i in range(1, NSEG + 1):
+            f = i / (NSEG - 2)
+            drop = 0.11 * np.sin(np.pi * f) ** 0.7 if f < 1 else 0.0
+            if drop > 0: pts[j0 + i] = _face_row(z - drop)[0][j0 + i]
     return pts, tags
 
 def quad_nd(M, m, a, b, c, d):
@@ -301,7 +315,8 @@ def build_cab(M, lights, livery):
     for sg in ((-1, 1) if not CAB_ORIG else ()):
         side_flap(M, sg)
     # under the front: dark frame, coupler, electric coupler box, hoses
-    M.box("dark" if CAB_ORIG else "black", 0.55, 0.85, -1.25, 1.25, 0.66, SILL)
+    if CAB_ORIG: M.box("dark", 0.80, 1.05, -1.20, 1.20, 0.60, SILL)     # recessed, so the gear reads as open (user's photo)
+    else: M.box("black", 0.55, 0.85, -1.25, 1.25, 0.66, SILL)
     M.box("coupler", 0.00, 0.22, -0.15, 0.15, 0.74, 1.00)
     M.box("dark", 0.22, 0.55, -0.07, 0.07, 0.82, 0.92, faces="top")
     M.box("coupler", 0.20, 0.50, -0.17, 0.17, 0.42, 0.70)
@@ -309,6 +324,9 @@ def build_cab(M, lights, livery):
         M.box("dark", 0.12, 0.30, sg * 0.20, sg * 0.26, 0.72, 0.88)
     # skirt: one smooth silver plate either side of the coupler, from just under the ledge down to the lip, its
     # bottom angled back, with a low raised panel on each half (HE413 and W15 photos, Tomix side photo)
+    if CAB_ORIG:
+        orig_skirt(M)
+        return
     for sg in (-1, 1):
         sk = [(0.33, 0.95 if not CAB_ORIG else 0.62), (1.22, 0.95 if not CAB_ORIG else 0.62), (1.22, 0.30), (0.33, 0.30)]
         if sg < 0: sk = [(-u, v) for u, v in reversed(sk)]
@@ -323,6 +341,22 @@ def build_cab(M, lights, livery):
         sp = ([(0.50, 0.95), (0.95, 0.95), (0.95, 0.30), (0.72, 0.22), (0.60, 0.30)] if not CAB_ORIG else
               [(0.55, 0.62), (0.95, 0.62), (0.95, 0.30), (0.72, 0.22), (0.60, 0.30)])
         M.extrude_xz("frame", sp, sg * 1.22, sg * 1.31)
+
+def orig_skirt(M, z0=0.26, z1=0.56, t=0.06):
+    """original 223-0 skirt: one low silver plate right across the front, rounding back into the sides in plan,
+    leaning back a little at the top (user's photo)"""
+    def ring(r, lean, z):      # plan line of the plate: corner arcs of radius r centred 0.92 m back, 0.92 m out
+        L = [A(0.92 + lean - r * np.cos(a), -(0.92 + r * np.sin(a)), z) for a in np.linspace(0.5 * np.pi, 0.0, 6)]
+        R = [A(0.92 + lean - r * np.cos(a), (0.92 + r * np.sin(a)), z) for a in np.linspace(0.0, 0.5 * np.pi, 6)]
+        return L + R
+    R0, R1 = 0.34, 0.34 - t
+    lo_o, hi_o = ring(R0, 0.0, z0), ring(R0, 0.04, z1)
+    lo_i, hi_i = ring(R1, 0.0, z0), ring(R1, 0.04, z1)
+    for a_, b_ in ((lo_o, hi_o), (hi_i, lo_i), (hi_o, hi_i), (lo_i, lo_o)):
+        for i in range(len(a_) - 1):
+            M.quad("frame", a_[i], a_[i + 1], b_[i + 1], b_[i])
+    for i in (0, len(lo_o) - 1):
+        M.quad("frame", lo_o[i], hi_o[i], hi_i[i], lo_i[i])
 
 FLAP = (0.00, 0.68, 1.24, 2.37, 0.12)     # x front, x back (inside the corner), z bottom, z top, corner radius;
                                           # about 0.4 m showing ahead of the corner (Tomix side photo, 115 px to the metre)
@@ -407,7 +441,12 @@ def wall(M, s, a, b, wins, livery, mat="stain"):
             for i in range(n):
                 za, zb = z0 + (z1 - z0) * i / n, z0 + (z1 - z0) * (i + 1) / n
                 xs = 1.85 + 0.45 * ((za + zb) / 2 - 1.34) / 0.40
-                if xs < b: side_strip(M, m, s, max(a, xs), b, za, zb, off=0.005)
+                if xs < b: side_strip(M, m + "_f3", s, max(a, xs), b, za, zb, off=0.005)
+            continue
+        if CAB_ORIG and CUR_CAB and a < 4.0:      # the fade carries on past the first door, then the band is full
+            xm = min(b, a + 0.80)
+            side_strip(M, m + "_f1", s, a, xm, z0, z1, off=0.005)
+            if xm < b: side_strip(M, m, s, xm, b, z0, z1, off=0.005)
             continue
         side_strip(M, m, s, a, b, z0, z1, off=0.005)
     if L["surround"]:      # brown film round the windows, with the windows cut out of it
@@ -456,7 +495,8 @@ def build_car(kind, opts, lights, V):
             door(M, s, CREW, half=CREW_H, jamb=0.05, single=True, opens=False, leaf_win=CABWIN, wins=[(CREW - CREW_H + 0.07, CREW + CREW_H - 0.07)],
                  leaf_bands=[] if CAB_ORIG else [(z0, z1, m) for z0, z1, m in L["leaf"]])
         for d in doors:
-            door(M, s, d, leaf_win=WIN, leaf_bands=[(z0, z1, m) for z0, z1, m in L["leaf"]])
+            fade = "_f2" if (CAB_ORIG and cab and d < 3.5) else ""
+            door(M, s, d, leaf_win=WIN, leaf_bands=[(z0, z1, m + fade) for z0, z1, m in L["leaf"]])
         for a, b in spans:
             wall(M, s, a, b, [w for w in wins if w[0] > a and w[1] < b], livery)
         side_display(M, s, 12.80, 13.30) if not cab else side_display(M, s, 12.95, 13.45)
