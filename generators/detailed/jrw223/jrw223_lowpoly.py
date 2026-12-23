@@ -45,7 +45,8 @@ from lowpoly_kit import (MAT, Mesh, A, rect, rrect, WIN_R, loop, loft, pw, FLOOR
 FLAT, LIN, PROF = K.FLAT, K.LIN, K.PROF
 
 MAT.update({
-    "cabgl":   dict(c=(16, 22, 28), metal=0.3, rough=0.05, alpha=0.72),
+    "cabgl":   dict(c=(16, 22, 28), metal=0.3, rough=0.05, alpha=0.82),
+    "cabint":  dict(c=(58, 60, 64), metal=0.0, rough=0.8),      # dark cab interior, so the windscreen reads as even glass
     "glass":   dict(c=(40, 52, 54), metal=0.2, rough=0.05, alpha=0.55),
     "frame":   dict(c=(172, 175, 180), metal=0.55, rough=0.35),
     "coupler": dict(c=(112, 112, 114), metal=0.5, rough=0.45),
@@ -356,13 +357,13 @@ def sweep(M, m, path, w, t):
     M.fan(m, rings[0]); M.fan(m, rings[-1])
 
 def cab_interior(M, XP=2.02):
-    M.quad("floor", A(0.45, -1.30, FLOOR), A(XP, -1.30, FLOOR), A(XP, 1.30, FLOOR), A(0.45, 1.30, FLOOR))
+    M.quad("cabint", A(0.45, -1.30, FLOOR), A(XP, -1.30, FLOOR), A(XP, 1.30, FLOOR), A(0.45, 1.30, FLOOR))
     for (y0, z0), (y1, z1) in zip(K.CEIL_LOOP, K.CEIL_LOOP[1:]):
-        M.quad("ceiling", A(0.75, y0, z0), A(XP, y0, z0), A(XP, y1, z1), A(0.75, y1, z1))
+        M.quad("cabint", A(0.75, y0, z0), A(XP, y0, z0), A(XP, y1, z1), A(0.75, y1, z1))
     win, dr = rrect(-1.05, -0.45, 2.05, 2.75, WIN_R), [(-0.35, FLOOR), (0.35, FLOOR), (0.35, 2.95), (-0.35, 2.95)]
-    M.holes("lining", K.XSECT, [win, dr], lambda u, v: A(XP, u, v))
-    M.fan("glass", [A(XP, u, v) for u, v in win])
-    M.holes("lining", dr, [rrect(-0.2, 0.2, 2.05, 2.75, 0.07)], lambda u, v: A(XP + 0.02, u, v))
+    M.holes("cabint", K.XSECT, [win, dr], lambda u, v: A(XP, u, v))
+    M.fan("cabint", [A(XP, u, v) for u, v in win])     # back window shut off: the bright saloon showed through
+    M.holes("cabint", dr, [], lambda u, v: A(XP + 0.02, u, v))     # back door shut, no window to the bright saloon
     for a, b in ((-1.25, -0.45), (0.45, 1.25)):
         M.extrude_xz("desk", [(0.55, FLOOR), (1.05, FLOOR), (1.05, 2.02), (0.85, 2.16), (0.55, 2.12)], a, b)
     M.box("dark", 1.20, 1.55, -1.05, -0.65, FLOOR, 1.62, faces="top")
