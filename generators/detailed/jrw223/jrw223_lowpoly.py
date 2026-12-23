@@ -131,9 +131,12 @@ VARIANTS = {
 # face position along the car (x) by height: under-front recessed, silver ledge, upright face up to the windscreen
 # bottom, windscreen leaning back, rounded roof cap (user's V8 and W15 photos, Tomix 223-0 drawing)
 WS0, WS1 = 1.91, 3.40               # windscreen bottom and top (W15 head-on photo, coupler 0.88 m as scale check)
-XFZ = [(0.95, 0.55), (1.06, 0.55), (1.08, 0.30), (1.15, 0.30), (1.17, 0.32), (WS0, 0.38), (WS1, 0.52), (3.46, 0.555),
-       (3.51, 0.60), (3.555, 0.665), (3.59, 0.75), (3.612, 0.85), (3.62, 0.95)]   # a wedge seen side-on: the face leans back
-                                                     # all the way from the ledge to the roof (Tomix side photo, user's photos)
+XFZ = [(0.95, 0.50), (1.00, 0.43), (1.06, 0.37), (1.15, 0.315), (1.30, 0.285), (1.40, 0.28), (1.70, 0.315), (WS0, 0.33),
+       (2.10, 0.335), (2.70, 0.38), (WS1, 0.47), (3.46, 0.50), (3.51, 0.545), (3.555, 0.60), (3.59, 0.67), (3.612, 0.75),
+       (3.62, 0.84)]
+# seen side-on the face is a forward-pointing wedge: the nose is at lamp height (about 1.40 m); above it the face bulges
+# gently and rakes back to the roof, below it the body curves back under to the bottom of the body (profile of cars
+# 2020 and 3001 in the user's side-on photo, measured from the nose; user's sketch)
 def xf(z): return float(np.interp(z, [p[0] for p in XFZ], [p[1] for p in XFZ]))
 KPLAN = 0.045                        # gentle curve of the face across its width (x += KPLAN * u^2)
 RCORNER = 0.52                       # plan corner: starts this far in from the body side
@@ -181,7 +184,7 @@ def quad_nd(M, m, a, b, c, d):
 def face_colour(u, z, tag, k, livery):
     """material of the face quad whose centre is at (u, z); tag/k: segment kind and index within the corner"""
     L = LIVERY[livery]
-    if z < 1.06: return "black" if tag == "f" else "stain"      # the lower nose curls under in silver round the corner
+    if z < 1.06: return "stain"      # the lower nose curls under in silver
     if z < 1.15: return "frame"
     if z > WS1: return "roof" if z > 3.56 else "stain"
     if z > WS0:
@@ -280,7 +283,7 @@ def build_cab(M, lights, livery):
     for sg in (-1, 1):
         side_flap(M, sg)
     # under the front: dark frame, coupler, electric coupler box, hoses
-    M.box("black", 0.40, 0.70, -1.25, 1.25, 0.66, SILL)
+    M.box("black", 0.55, 0.85, -1.25, 1.25, 0.66, SILL)
     M.box("coupler", 0.00, 0.22, -0.15, 0.15, 0.74, 1.00)
     M.box("dark", 0.22, 0.55, -0.07, 0.07, 0.82, 0.92, faces="top")
     M.box("coupler", 0.20, 0.50, -0.17, 0.17, 0.42, 0.70)
@@ -291,17 +294,17 @@ def build_cab(M, lights, livery):
     for sg in (-1, 1):
         sk = [(0.33, 0.95), (1.22, 0.95), (1.22, 0.30), (0.33, 0.30)]
         if sg < 0: sk = [(-u, v) for u, v in reversed(sk)]
-        loft(M, "frame", sk, pw([(0.30, 0.52), (0.95, 0.36)]), lambda z: 0.74, s=-1, kinks=())
+        loft(M, "frame", sk, pw([(0.30, 0.57), (0.95, 0.50)]), lambda z: 0.84, s=-1, kinks=())
         pn = [(0.68, 0.52), (1.12, 0.52), (1.12, 0.90), (0.68, 0.90)]
         if sg < 0: pn = [(-u, v) for u, v in reversed(pn)]
-        loft(M, "frame", pn, pw([(0.52, 0.437), (0.90, 0.342)]), lambda z: 0.60, s=-1, kinks=())
+        loft(M, "frame", pn, pw([(0.52, 0.524), (0.90, 0.483)]), lambda z: 0.70, s=-1, kinks=())
     lip = [(-1.26, 0.20), (1.26, 0.20), (1.30, 0.30), (-1.30, 0.30)]
-    loft(M, "frame", lip, pw([(0.20, 0.56), (0.30, 0.52)]), lambda z: 0.74, s=-1, kinks=())
+    loft(M, "frame", lip, pw([(0.20, 0.61), (0.30, 0.57)]), lambda z: 0.84, s=-1, kinks=())
     for sg in (-1, 1):
-        sp = [(0.32, 1.06), (0.95, 1.06), (0.95, 0.30), (0.66, 0.22), (0.54, 0.30)]
+        sp = [(0.50, 0.95), (0.95, 0.95), (0.95, 0.30), (0.72, 0.22), (0.60, 0.30)]
         M.extrude_xz("frame", sp, sg * 1.22, sg * 1.31)
 
-FLAP = (0.08, 0.68, 1.23, 2.38, 0.12)     # x front, x back (inside the corner), z bottom, z top, corner radius;
+FLAP = (0.10, 0.68, 1.23, 2.38, 0.12)     # x front, x back (inside the corner), z bottom, z top, corner radius;
                                           # about 0.4 m showing ahead of the corner (Tomix side photo, 115 px to the metre)
 def flap_u(z): return min(1.40, hy(z) - 0.075)
 def corner_x(u, z):
