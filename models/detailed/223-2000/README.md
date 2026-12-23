@@ -25,7 +25,7 @@ Cars 1 to 8 are the W set (Wikipedia), cars 9 to 12 the V set (the user's photo 
 
 ## Side layout
 
-- Cab cars: crew door at 1.42 m right behind the windscreen corner, then double doors at 3.00, 10.00 and 16.95 m, one long band of windows between each pair of doors, and one window at the inner end of the KuMoHa (user's photo of set V8).
+- Cab cars: crew door at 1.32 m right behind the windscreen corner, then double doors at 3.00, 10.00 and 16.95 m, one long band of windows between each pair of doors, and one window at the inner end of the KuMoHa (user's photo of set V8).
 - Middle cars: double doors at 3.07, 10.00 and 16.93 m, the long window bands between them and one window at each car end (as on the Tomix drawing of the MoHa 223-2500, which uses the same body).
 
 ## Livery
@@ -48,10 +48,10 @@ From the user's photo of set V8 (sides) and set W15 (front):
 
 One cab shape for all three 223 sets, checked against the head-on photo of set W15 at true scale (`223-2000_overlay_front_W15.png` in the delivery; the outline, windscreens, door, lamps and skirt line up):
 
-- The face is upright below the windscreens and leans back above them into a rounded silver roof cap. In plan it curves gently across its width and turns back into the side through a large rounded corner, and the windscreens wrap round that corner.
+- The face is upright below the windscreens and leans back a little above them; at the top it rolls over into the roof through a large rounded edge. In plan it curves across its width and turns back into the side through a large rounded corner, which widens round the windscreens so the glass wraps well round onto the side and the top corners stay round (Tomix three-quarter drawing of the 223-0 cab; `223-0_overlay_cab_tomix.png` in the delivery). Seen side-on, the glass wrap ends in a rounded lower corner, the lower nose curves under in silver and the skirt angles back (user's photos of 223-2000 cars 2020 and 3001 and of the Tomix model cab).
 - A through door in the middle with its window and a silver frame, the destination display above it, and a wiper parked across each windscreen.
 - Rectangular lamp housings low down either side, each with two headlamps and the tail lamp strip along the bottom.
-- The anti-fall plates standing out at both corners, from the bottom of the windscreen corner down to the ledge (fitted from 2015, so they are on every current train).
+- The anti-fall plates at both corners: flat, rectangular plates with rounded corners, curving in with the lower body as it tapers, silver with a dark rubber front edge, from the bottom of the windscreen corner down to the ledge (fitted from 2015, so they are on every current train; user's photos of coupled cab ends).
 - A silver ledge under the face, the dark under-front with the coupler and the electric coupler, and the silver skirt blocks either side of the coupler with a lip across the bottom.
 
 ## Doors
@@ -72,7 +72,7 @@ Every passenger door opens, and a script can open and close the doors on either 
 
 ## Size
 
-Each car is 5,570 to 7,251 triangles; the whole set is 73,613.
+Each car is 5,570 to 8,651 triangles; the whole set is 79,213.
 
 ## Not checked
 

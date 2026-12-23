@@ -50,6 +50,8 @@ MAT.update({
     "frame":   dict(c=(172, 175, 180), metal=0.55, rough=0.35),
     "coupler": dict(c=(112, 112, 114), metal=0.5, rough=0.45),
     "lamphouse": dict(c=(20, 20, 22), metal=0.2, rough=0.3),
+    "flap":    dict(c=(52, 54, 58), metal=0.05, rough=0.8),     # anti-fall covers: rubber front edge
+    "flap2":   dict(c=(172, 175, 180), metal=0.55, rough=0.35),  # and the silver plate behind it
     "headoff": dict(c=(226, 228, 228), metal=0.3, rough=0.2),
     "lcd":     dict(c=(34, 40, 44), metal=0.1, rough=0.3),
     "seat":    dict(c=(58, 74, 140), metal=0.0, rough=0.85),
@@ -61,8 +63,8 @@ def hy(z): return float(np.interp(z, [p[1] for p in HALF223], [p[0] for p in HAL
 # side layouts, x from the front of the car (x = 0 coupler face, 20 m over the couplers)
 # "0": Tomix side drawings of the 223-0 cars (KuMoHa 223-0, SaHa 223-100, MoHa 223-0, KuHa 222-0), true scale
 # "big": Tomix drawing of the MoHa 223-2500 (middle cars), the cab cars from the user's 223-2000 photos
-CREW, CREW_H = 1.42, 0.27
-NOSE = 1.10
+CREW, CREW_H = 1.32, 0.27
+NOSE = 1.00
 LAYOUT = {
     "0": dict(
         cab_doors=[3.00, 10.00, 17.07],
@@ -129,13 +131,13 @@ VARIANTS = {
 # face position along the car (x) by height: under-front recessed, silver ledge, upright face up to the windscreen
 # bottom, windscreen leaning back, rounded roof cap (user's V8 and W15 photos, Tomix 223-0 drawing)
 WS0, WS1 = 1.91, 3.40               # windscreen bottom and top (W15 head-on photo, coupler 0.88 m as scale check)
-XFZ = [(0.95, 0.55), (1.06, 0.55), (1.08, 0.30), (1.15, 0.30), (1.17, 0.35), (WS0, 0.35), (WS1, 0.57), (3.47, 0.62),
-       (3.53, 0.68), (3.58, 0.77), (3.62, 0.92)]
+XFZ = [(0.95, 0.55), (1.06, 0.55), (1.08, 0.30), (1.15, 0.30), (1.17, 0.35), (WS0, 0.35), (WS1, 0.45), (3.46, 0.48),
+       (3.51, 0.53), (3.555, 0.61), (3.59, 0.72), (3.612, 0.84), (3.62, 0.93)]   # roof edge: big round-over (Tomix POINT 2 drawing)     # lean read off the user's Tomix side photo (115 px to the metre)
 def xf(z): return float(np.interp(z, [p[0] for p in XFZ], [p[1] for p in XFZ]))
-KPLAN = 0.035                        # gentle curve of the face across its width (x += KPLAN * u^2)
-RCORNER = 0.42                       # plan corner: starts this far in from the body side
-def xcorner(z): return float(np.interp(z, [3.20, 3.62], [0.45, 0.12]))   # how far back the corner reaches the side
-NSEG = 6
+KPLAN = 0.045                        # gentle curve of the face across its width (x += KPLAN * u^2)
+RCORNER = 0.52                       # plan corner: starts this far in from the body side
+def xcorner(z): return min(float(np.interp(z, [1.80, 2.10, 3.30, 3.62], [0.50, 0.60, 0.60, 0.32])), NOSE - 0.03 - xf(z))   # top corners stay round (Tomix POINT 2)   # how far back the corner reaches the side
+NSEG = 10
 DOOR_U, DOOR_TOP = 0.37, 3.06        # through door (W15 photo: 0.73 m wide, to 3.06 m)
 DWIN_U, DWIN0, DWIN1 = 0.28, 1.97, 2.93
 DISP = (0.32, 3.09, 3.36)            # destination display above the door
@@ -143,10 +145,12 @@ GIN = 0.43                           # inner edge of the windscreens
 LAMP = (0.58, 1.06, 1.27, 1.52)      # lamp housing: u from, u to, z from, z to (W15 photo)
 
 def hb(z): return hy(z)
-def uflat(z): return max(0.0, hb(z) - RCORNER)
+def rcorner(z): return float(np.interp(z, [1.80, 2.10], [RCORNER, 0.64]))   # wider wrap round the windscreen (Tomix POINT 2)
+def uflat(z): return max(0.0, hb(z) - rcorner(z))
 def face_heights(livery):
     Z = set(round(z, 5) for z in [z for _, z in HALF223] + [p[0] for p in XFZ] +
             [WS0, WS1, DOOR_TOP, DWIN0, DWIN1, DISP[1], DISP[2], LAMP[2], LAMP[3], 1.52] +
+            ([round(1.15 + 0.37 * (k + 1) / NSEG, 4) for k in range(NSEG)] if LIVERY[livery].get("wrap") else []) +
             [b for a in LIVERY[livery]["front"] + LIVERY[livery]["side"] for b in a[:2]])
     return sorted(z for z in Z if SILL - 1e-9 <= z <= 3.62 + 1e-9)
 UCOLS = [0.0, DWIN_U, DOOR_U, GIN, LAMP[0], 0.80, LAMP[1]]
@@ -176,18 +180,23 @@ def quad_nd(M, m, a, b, c, d):
 def face_colour(u, z, tag, k, livery):
     """material of the face quad whose centre is at (u, z); tag/k: segment kind and index within the corner"""
     L = LIVERY[livery]
-    if z < 1.06: return "black"
+    if z < 1.06: return "black" if tag == "f" else "stain"      # the lower nose curls under in silver round the corner
     if z < 1.15: return "frame"
     if z > WS1: return "roof" if z > 3.56 else "stain"
     if z > WS0:
         if tag == "s": return "stain"
-        if tag == "c": return "cabgl" if k < NSEG - 2 else "stain"
+        if tag == "c":
+            if k >= NSEG - 3 and z < WS0 + 0.07 * (k - NSEG + 4): return "stain"     # rounded lower rear corner of the wrap
+            return "cabgl"
         if u < DOOR_U:
             if u < DWIN_U and DWIN0 < z < DWIN1: return "cabgl"
             return "black"
         if u < GIN: return "black"
         return "cabgl"
     bands = L["front"] if tag == "f" else (L["side"] if L.get("wrap") else [])
+    if tag == "c" and L.get("wrap"):     # the deep front panel narrows round the corner into the side band (V8 photo)
+        f0 = L["front"][0]; s0 = L["side"][0]
+        bands = [(f0[0] + (s0[0] - f0[0]) * (k + 1) / NSEG, s0[1], s0[2])] + list(L["side"][1:])
     for z0, z1, m in bands:
         if z0 <= z <= z1: return m
     return "stain"
@@ -254,12 +263,11 @@ def build_cab(M, lights, livery):
     # wipers parked across the bottom of each windscreen, pivot low on the outer side (W15 photo)
     for sg in (-1, 1):
         M.bar("dark", P(sg * 1.10, 1.98, 0.03), P(sg * 0.62, 2.50, 0.03), 0.03, 0.015)
-    # anti-fall plates standing out at both corners (fitted from 2015, on every photo): a curved plate from under the
-    # windscreen corner to the ledge
+    # anti-fall covers at both corners (fitted from 2015): flat rubber flaps, rectangular with rounded corners in side
+    # view, standing forward of the face along the body side and curving in with the taper of the lower body
+    # (user's photo of the 223-2000 model; height and reach from the V8 and W15 photos)
     for sg in (-1, 1):
-        u = 1.40
-        pts = [(xf(2.40) + 0.22, 2.40), (xf(2.12) + 0.04, 2.12), (0.24, 1.80), (0.20, 1.45), (0.24, 1.20), (0.31, 1.10)]
-        sweep(M, "frame", [A(x, -sg * u, z) for x, z in pts], 0.15, 0.035)
+        side_flap(M, sg)
     # under the front: dark frame, coupler, electric coupler box, hoses
     M.box("black", 0.40, 0.70, -1.25, 1.25, 0.66, SILL)
     M.box("coupler", 0.00, 0.22, -0.15, 0.15, 0.74, 1.00)
@@ -270,11 +278,38 @@ def build_cab(M, lights, livery):
         M.box("equip2", 0.30, 0.42, sg * 0.45, sg * 0.62, 0.70, 0.92)
     # skirt: a silver block either side of the coupler and a lip across the bottom (V8 and HE413 photos)
     for sg in (-1, 1):
-        sk = [(0.33, 0.66), (1.30, 0.66), (1.32, 0.40), (1.20, 0.30), (0.33, 0.30)]
+        sk = [(0.33, 0.66), (1.22, 0.66), (1.22, 0.30), (0.33, 0.30)]
         if sg < 0: sk = [(-u, v) for u, v in reversed(sk)]
-        loft(M, "frame", sk, lambda z: 0.30, lambda z: 0.62, s=-1)
+        loft(M, "frame", sk, pw([(0.30, 0.44), (0.66, 0.32)]), lambda z: 0.66, s=-1, kinks=())
     lip = [(-1.28, 0.20), (1.28, 0.20), (1.32, 0.30), (-1.32, 0.30)]
-    loft(M, "frame", lip, pw([(0.20, 0.30), (0.30, 0.26)]), lambda z: 0.62, s=-1, kinks=())
+    loft(M, "frame", lip, pw([(0.20, 0.42), (0.30, 0.38)]), lambda z: 0.66, s=-1, kinks=())
+    for sg in (-1, 1):
+        sp = [(0.30, 1.06), (0.95, 1.06), (0.95, 0.30), (0.58, 0.22), (0.46, 0.30)]
+        M.extrude_xz("frame", sp, sg * 1.22, sg * 1.31)
+
+FLAP = (0.04, 0.72, 1.23, 2.38, 0.12)     # x front, x back (inside the corner), z bottom, z top, corner radius
+def flap_u(z): return min(1.40, hy(z) - 0.075)
+def side_flap(M, sg, t=0.07):
+    x0, x1, z0, z1, r = FLAP
+    out = rrect(x0, x1, z0, z1, r, seg=3)
+    zs = sorted(set([round(z, 4) for z in np.arange(z0, 1.62, 0.06)] + [p[1] for p in HALF223 if z0 < p[1] < z1]))
+    out = K.insert_z(out, zs)
+    def f(e):
+        return lambda x, z: A(x, -sg * (flap_u(z) + e), z)
+    cuts = [None] + zs + [None]
+    sw = lambda P: [(b, a) for a, b in P]
+    XS = x0 + 0.20                     # dark rubber edge in front of this, silver plate behind
+    for xa, xb, m in ((None, XS, "flap"), (XS, None, "flap2")):
+        part = sw(K.clipz(sw(out), xa, xb))
+        part = K.insert_z(part, zs)
+        for a, b in zip(cuts, cuts[1:]):
+            piece = K.clipz(part, a, b)
+            if len(piece) >= 3:
+                for e in (t / 2, -t / 2): M.holes(m, piece, [], f(e))
+    for i in range(len(out)):
+        (xa, za), (xb, zb) = out[i], out[(i + 1) % len(out)]
+        m = "flap" if (xa + xb) / 2 < XS else "flap2"
+        M.quad(m, f(t / 2)(xa, za), f(t / 2)(xb, zb), f(-t / 2)(xb, zb), f(-t / 2)(xa, za))
 
 def sweep(M, m, path, w, t):
     """continuous strip along a path in an x-z plane: width w across the path in that plane, thickness t across it

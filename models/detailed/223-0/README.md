@@ -21,7 +21,7 @@ Set HE401 to HE409 (Tomix drawings): car 1 leads; car 4 is turned round (`"flip"
 
 Read off the user's Tomix side drawings of the 223-0 cars at true scale (24.7 px to the metre on the cab car, 25.2 on the middle cars; `223-0_overlay_side_kumoha.png` and `223-0_overlay_side_saha.png` in the delivery):
 
-- Cab cars: crew door at 1.42 m, then double doors at 3.00, 10.00 and 17.07 m. Between the doors a band of four windows with a small window either side; two small windows at the inner end of the KuMoHa.
+- Cab cars: crew door at 1.32 m, then double doors at 3.00, 10.00 and 17.07 m. Between the doors a band of four windows with a small window either side; two small windows at the inner end of the KuMoHa.
 - Middle cars: double doors at 3.10, 10.00 and 16.90 m, the same window pattern between them, and two small windows at each end.
 - Pantographs at 16.9 m on the KuMoHa and MoHa, with the arrester and the box beside each.
 
@@ -42,10 +42,10 @@ Read off the user's Tomix side drawings of the 223-0 cars at true scale (24.7 px
 
 One cab shape for all three 223 sets, checked against the head-on photo of set W15 at true scale (`223-2000_overlay_front_W15.png` in the delivery; the outline, windscreens, door, lamps and skirt line up):
 
-- The face is upright below the windscreens and leans back above them into a rounded silver roof cap. In plan it curves gently across its width and turns back into the side through a large rounded corner, and the windscreens wrap round that corner.
+- The face is upright below the windscreens and leans back a little above them; at the top it rolls over into the roof through a large rounded edge. In plan it curves across its width and turns back into the side through a large rounded corner, which widens round the windscreens so the glass wraps well round onto the side and the top corners stay round (Tomix three-quarter drawing of the 223-0 cab; `223-0_overlay_cab_tomix.png` in the delivery). Seen side-on, the glass wrap ends in a rounded lower corner, the lower nose curves under in silver and the skirt angles back (user's photos of 223-2000 cars 2020 and 3001 and of the Tomix model cab).
 - A through door in the middle with its window and a silver frame, the destination display above it, and a wiper parked across each windscreen.
 - Rectangular lamp housings low down either side, each with two headlamps and the tail lamp strip along the bottom.
-- The anti-fall plates standing out at both corners, from the bottom of the windscreen corner down to the ledge (fitted from 2015, so they are on every current train).
+- The anti-fall plates at both corners: flat, rectangular plates with rounded corners, curving in with the lower body as it tapers, silver with a dark rubber front edge, from the bottom of the windscreen corner down to the ledge (fitted from 2015, so they are on every current train; user's photos of coupled cab ends).
 - A silver ledge under the face, the dark under-front with the coupler and the electric coupler, and the silver skirt blocks either side of the coupler with a lip across the bottom.
 
 ## Doors
@@ -66,7 +66,7 @@ Every passenger door opens, and a script can open and close the doors on either 
 
 ## Size
 
-Each car is 6,092 to 7,456 triangles; the whole set is 26,819.
+Each car is 6,092 to 8,196 triangles; the whole set is 28,299.
 
 ## Not checked
 
@@ -76,6 +76,6 @@ Each car is 6,092 to 7,456 triangles; the whole set is 26,819.
 - The toilet is shown on both sides as plain wall.
 - The seats are 2+1 rows along the whole car; the real cars have 2+2 bays at the ends.
 - Underfloor equipment is the kit's standard layout for each car type, not the real 223 layout.
-- The face shape behind the head-on view (how far the windscreen leans back, the corner radius) is read off oblique photos, not a drawing.
+- The face shape behind the head-on view (how far the windscreen leans back, the corner radius) is read off the Tomix three-quarter drawing and side photos, not a scale drawing.
 
 Sources: the user's references (Tomix side drawings of the 223-0 and 223-2500 cars, a Tomix picture of the KuMoHa 223-0, photos of 223-2000 sets W15, V8 and 2022); a photo of the renewed set HE413 on Wikimedia Commons; Wikipedia, "223 series" (dimensions, formations, pantographs); JR Rolling Stock, 223-0 page (formation, windows, doors, toilets).
