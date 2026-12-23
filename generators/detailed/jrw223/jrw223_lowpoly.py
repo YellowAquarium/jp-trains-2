@@ -457,6 +457,8 @@ def build_cab(M, lights, livery):
             decal("w223_orange", [(-DOOR_U + 0.01, z0), (DOOR_U - 0.01, z0), (DOOR_U - 0.01, z1), (-DOOR_U + 0.01, z1)], 0.010)
     # under the front: dark frame, coupler, electric coupler box, hoses
     if CAB_ORIG: M.box("dark", 0.80, 1.05, -1.20, 1.20, 0.60, SILL)     # recessed, so the gear reads as open (user's photo)
+    elif CAB in ("5000", "5500"):     # kept behind the curved skirt's ends, which lean back to 0.553 m at this height
+        M.box("black", 0.60, 0.85, -1.20, 1.20, 0.66, SILL)
     else: M.box("black", 0.55, 0.85, -1.25, 1.25, 0.66, SILL)
     M.box("coupler", 0.00, 0.22, -0.15, 0.15, 0.74, 1.00)
     M.box("dark", 0.22, 0.55, -0.07, 0.07, 0.82, 0.92, faces="top")
