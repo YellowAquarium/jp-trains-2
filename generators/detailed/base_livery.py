@@ -43,6 +43,8 @@ the livery colours are repainted in flat greys, kept only as a guide to where ea
   JR West 223-2000 (Kyoto and Kobe lines): the brown round the windows ("w223_window") -> dark grey "livery_stripe",
     the beige ("w223_beige") -> mid grey "livery_stripe_2", the brown line ("w223_brown") -> grey "livery_stripe_3",
     the blue line ("w223_blue") -> grey "livery_stripe_4", the white line ("w223_white") -> light grey "livery_stripe_5"
+  JR West 223-1000, 223-5000 and 223-5500: the same colours on the same materials as the 223-2000, so the same greys;
+    on the 223-5500 the orange lines on the through door and crew doors ("w223_orange") -> grey "livery_stripe_6"
 Geometry is left untouched; only the livery materials change. The full colour cars (for previews) come straight
 from the generators. The E235 sets are built grey by their own generator (mono option), not by this script.
 usage: python base_livery.py SET_DIR [SET_DIR ...]   (each a folder of .glb files; the folder name picks the set)
@@ -91,6 +93,9 @@ SET_RECOLOUR["223-2500"] = HANWA
 SET_RECOLOUR["223-2000"] = {"w223_window": ("livery_stripe", DARK), "w223_beige": ("livery_stripe_2", MID),
                             "w223_brown": ("livery_stripe_3", (88, 88, 88)), "w223_blue": ("livery_stripe_4", (68, 68, 68)),
                             "w223_white": ("livery_stripe_5", (196, 196, 196))}
+for _v in ("223-1000", "223-5000"):     # the same Kobe livery colours as the 223-2000
+    SET_RECOLOUR[_v] = SET_RECOLOUR["223-2000"]
+SET_RECOLOUR["223-5500"] = dict(SET_RECOLOUR["223-2000"], w223_orange=("livery_stripe_6", (160, 160, 160)))
 
 def lin(v):
     v = v / 255

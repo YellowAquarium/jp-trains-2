@@ -39,6 +39,9 @@ The status of every model, and who is working on it, is tracked in the [model st
 | JR West 223-0 (Hanwa line, 4 cars, livery in grey) | JRW 223 Kansai (`osa-jr-223-kansai`) | 1,067 mm |
 | JR West 223-2500 (Hanwa line, 4 cars, livery in grey) | none yet (JPT2 name JRW 223-2500) | 1,067 mm |
 | JR West 223-2000 (Kyoto, Kobe and Biwako lines, 8 + 4 cars, livery in grey) | none yet (JPT2 name JRW 223-2000) | 1,067 mm |
+| JR West 223-1000 (Kobe and Kyoto lines, 8 cars, livery in grey) | none yet (JPT2 name JRW 223-1000) | 1,067 mm |
+| JR West 223-5000 (Marine Liner, 2 cars, livery in grey) | none yet (JPT2 name JRW 223-5000) | 1,067 mm |
+| JR West 223-5500 (Fukuchiyama area, 2 cars, livery in grey) | none yet (JPT2 name JRW 223-5500) | 1,067 mm |
 | E231-500 (11 cars, stripe in grey) | JRE E231-500 6 Door (`tyo-e231-500-6-door`) | 1,067 mm |
 | E233-1000 (Keihin-Tohoku and Negishi lines, 10 cars, livery in grey) | JRE E233 Urban (`tyo-e233-urban`) | 1,067 mm |
 | E233-3000 (15 cars, stripes in grey) | JRE E233 Commuter (`tyo-e233-commuter`) | 1,067 mm |
@@ -72,7 +75,7 @@ The E131-800 has its own cab front with no gangway door (three part windscreen) 
 
 The E131-1000 set is the 3-car Tsurumi line set, on its own narrow, straight sided body and front, with its own generator (`generators/detailed/e131-1000/`). The mod's E131-1000 Tsurumi entry has a placeholder too, which is left as it is.
 
-The three JR West 223 sets share one cab and one generator (`generators/detailed/jrw223/`); the 223-0 has its own window pattern (a band of four windows with a small window either side), the 223-2500 and 223-2000 have the long window bands of the later body, and the liveries differ. The 223-0 set stands for the mod's JRW 223 Kansai entry, which also has a placeholder, left as it is. The 223-2000 set is an 8-car W set and a 4-car V set coupled cab to cab, as on the Special Rapid.
+The six JR West 223 sets share one generator (`generators/detailed/jrw223/`). The 223-0, 223-2500 and 223-2000 share the raked cab; the 223-0 has its own window pattern (a band of four windows with a small window either side), the 223-2500 and 223-2000 have the long window bands of the later body, and the liveries differ. The 223-1000, 223-5000 and 223-5500 have an upright front and the long window bands split into four windows: the 1000 with its lamps in a row under the blue line, the 5000 and 5500 with a gangway frame round the through door and the lamps over the tail lamps in one housing a side. The 223-0 set stands for the mod's JRW 223 Kansai entry, which also has a placeholder, left as it is. The 223-2000 set is an 8-car W set and a 4-car V set coupled cab to cab, as on the Special Rapid.
 
 ## Conventions
 
@@ -150,6 +153,7 @@ The models here are base models: liveries are coloured on afterwards, so a train
 - E131-1000: the yellow is dark grey (`livery_stripe`), the sky blue (the bands and the frame round the cab front) is mid grey (`livery_stripe_2`), and the yellow and brown dots on the cab front are light grey (`livery_dot`) and grey (`livery_dot_2`), made by `base_livery.py` from the full colour cars.
 - JR West 223-0 and 223-2500: the deep blue of the band under the windows is dark grey (`livery_stripe`) and the lighter blue above it is mid grey (`livery_stripe_2`), made by `base_livery.py` from the full colour cars.
 - JR West 223-2000: the brown round the windows is dark grey (`livery_stripe`), the beige is mid grey (`livery_stripe_2`), the brown line is grey (`livery_stripe_3`), the blue line is a darker grey (`livery_stripe_4`) and the white line is light grey (`livery_stripe_5`), made by `base_livery.py` from the full colour cars.
+- JR West 223-1000, 223-5000 and 223-5500: the same greys as the 223-2000; on the 223-5500 the two orange lines on the through door and crew doors are grey (`livery_stripe_6`).
 - Keikyu New 1000: the red film is dark grey (`livery_stripe`) and the white line and the white front band are mid grey (`livery_stripe_2`); the bare stainless stays as it is. Made by `base_livery.py` from the full colour cars.
 - E235-0 and E235-1000: the livery colours are flat greys with the same material names. On the E235-0 the canary yellow (face frame, dots, door leaves and the band above each door) is dark grey (`livery_stripe`). On the E235-1000 the Yokosuka blue is dark grey (`livery_stripe`) and the cream is mid grey (`livery_stripe_2`). Their generator builds these base models directly (`python e235_lowpoly.py 0|1000 <out dir> mono`); without `mono` it builds the full colour sets.
 - JNR 381 (Yakumo) and N700S: no distinct liveries to strip, so they keep their colours.

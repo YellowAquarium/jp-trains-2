@@ -64,7 +64,7 @@ Every passenger door opens, and a script can open and close the doors on either 
 ## Files
 
 - One .glb per car and `formation.json` (cars front to rear).
-- One generator builds all three 223 sets: `generators/detailed/jrw223/` (`python jrw223_lowpoly.py <out dir> 0|2500|2000`). It builds the full colour cars, and `python generators/detailed/base_livery.py <out dir>` then turns them into the base models in this folder. Name the out dir `223-0`, `223-2500` or `223-2000` so the script picks the right greys.
+- One generator builds all six 223 sets: `generators/detailed/jrw223/` (`python jrw223_lowpoly.py <out dir> 0|2500|2000|1000|5000|5500`). It builds the full colour cars, and `python generators/detailed/base_livery.py <out dir>` then turns them into the base models in this folder. Name the out dir after the set (`223-0`, `223-2500`, `223-2000` and so on) so the script picks the right greys.
 - `tools/overlay223.py` draws a model view over a reference picture at true scale.
 
 ## Size
