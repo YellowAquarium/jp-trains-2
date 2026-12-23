@@ -138,7 +138,7 @@ VARIANTS = {
 # face position along the car (x) by height: under-front recessed, silver ledge, upright face up to the windscreen
 # bottom, windscreen leaning back, rounded roof cap (user's V8 and W15 photos, Tomix 223-0 drawing)
 WS0, WS1 = 1.91, 3.40               # windscreen bottom and top (W15 head-on photo, coupler 0.88 m as scale check)
-XFZ = [(0.95, 0.50), (1.00, 0.43), (1.06, 0.37), (1.15, 0.315), (1.30, 0.285), (1.40, 0.275), (WS0, 0.275), (2.35, 0.28),
+XFZ = [(0.95, 0.50), (1.00, 0.43), (1.06, 0.385), (1.15, 0.335), (1.30, 0.308), (1.45, 0.288), (1.58, 0.275), (WS0, 0.275), (2.35, 0.28),
        (2.50, 0.29), (3.00, 0.34), (WS1, 0.385), (3.46, 0.40), (3.51, 0.43), (3.555, 0.47), (3.59, 0.55), (3.612, 0.66),
        (3.62, 0.78)]
 # seen side-on the face is a forward-pointing wedge: the windscreen rakes back as one straight line from the nose at
@@ -162,7 +162,7 @@ def uflat(z): return max(0.0, hb(z) - rcorner(z))
 def face_heights(livery):
     Z = set(round(z, 5) for z in [z for _, z in HALF223] + [p[0] for p in XFZ] +
             [WS0, WS1, DOOR_TOP, DWIN0, DWIN1, DISP[1], DISP[2], LAMP[2], LAMP[3], 1.33, 1.52, 1.53] +
-            ([WS0 - 0.13] if CAB_ORIG else []) +
+            [WS0 + GLASS_R * f for f in (0.05, 0.15, 0.3, 0.5, 0.75, 1.0)] +
             ([round(1.15 + 0.37 * (k + 1) / NSEG, 4) for k in range(NSEG)] if LIVERY[livery].get("wrap") else []) +
             [b for a in LIVERY[livery]["front"] + LIVERY[livery]["side"] for b in a[:2]])
     return sorted(z for z in Z if SILL - 1e-9 <= z <= 3.62 + 1e-9)
@@ -188,21 +188,24 @@ def _face_row(z):
     pts.append(np.array((NOSE, H, z))); tags.append("s")
     return pts, tags
 
+GLASS_R = 0.40     # all 223 fronts: the lower outer corner of each side windscreen is a large round corner (user's photo)
+
 def face_row(z):
     pts, tags = _face_row(z)
-    if CAB_ORIG and abs(z - WS0) < 1e-9:
-        # the lower edge of the glass sweeps down round the corners (user's photos): one smooth curve, starting
-        # tangent to the straight middle at u = 0.62 and coming back up where the glass wraps onto the side
-        j0 = len(ucols()) - 1                       # first corner point
-        jend = j0 + NSEG - 2
+    if WS0 - 1e-9 <= z <= WS0 + GLASS_R + 1e-9:
+        # the glass's lower edge runs level, then rounds up smoothly into the pane's outer edge at the end of the
+        # corner: rows in this band are lifted onto that arc, so the glass starts on it (no steps, no dip)
+        base, _ = _face_row(WS0)
+        j0 = len(ucols()) - 1; jE = j0 + NSEG
         d = [0.0]
-        for j in range(1, len(pts)):
-            d.append(d[-1] + float(np.hypot(pts[j][0] - pts[j - 1][0], pts[j][1] - pts[j - 1][1])))
-        js = next(j for j in range(len(pts)) if pts[j][1] >= 0.74 - 1e-9)
-        for j in range(js + 1, j0 + NSEG + 1):
-            sp = min(1.0, (d[j] - d[js]) / (d[jend] - d[js]))
-            drop = 0.10 * sp * sp * (3 - 2 * sp)        # level on the face, steadily down into the corner, lowest on the side
-            if drop > 1e-4: pts[j] = _face_row(z - drop)[0][j]
+        for j in range(1, len(base)):
+            d.append(d[-1] + float(np.hypot(base[j][0] - base[j - 1][0], base[j][1] - base[j - 1][1])))
+        js = next(j for j in range(len(base)) if base[j][1] >= 0.62 - 1e-9)
+        for j in range(js + 1, jE + 1):
+            sp = min(1.0, (d[j] - d[js]) / (d[jE] - d[js]))
+            rise = GLASS_R * (1.0 - np.sqrt(max(0.0, 1.0 - sp * sp)))
+            ze = max(z, WS0 + rise)
+            if ze > z + 1e-6: pts[j] = _face_row(ze)[0][j]
     return pts, tags
 
 def quad_nd(M, m, a, b, c, d):
@@ -218,7 +221,6 @@ def face_colour(u, z, tag, k, livery):
     if z > WS0:
         if tag == "s": return "stain"
         if tag == "c":
-            if k >= NSEG - 3 and z < WS0 + 0.07 * (k - NSEG + 4): return "stain"     # rounded lower rear corner of the wrap
             return "cabgl"
         if u < DOOR_U:
             if u < DWIN_U and DWIN0 < z < DWIN1: return "cabgl"

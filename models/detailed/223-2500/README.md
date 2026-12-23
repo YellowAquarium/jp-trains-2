@@ -39,7 +39,7 @@ A set of 223-2500 cars only (JR Rolling Stock): car 1 leads; car 4 is turned rou
 
 One cab shape for all three 223 sets, checked against the head-on photo of set W15 at true scale (`223-2000_overlay_front_W15.png` in the delivery; the outline, windscreens, door, lamps and skirt line up):
 
-- Seen side-on the cab is a forward-pointing wedge. The face stands upright 0.28 m behind the coupler face from lamp height (1.40 m) up to 2.35 m; from there the windscreen rakes back as one straight line to 0.385 m at its top (3.40 m), then the face rolls over into the roof through a large rounded edge. Below lamp height the body curves back under to 0.50 m at the bottom of the body (user's sketch and photo of cars 2020 and 3001; windscreen line read off the Tomix side photo). In plan it curves across its width and turns back into the side through a large rounded corner, which widens round the windscreens so the glass wraps well round onto the side and the top corners stay round (Tomix three-quarter drawing of the 223-0 cab, laid over a render from a camera fitted to the drawing; `223-0_overlay_cab_tomix.png` in the delivery). Seen side-on, the glass wrap ends in a rounded lower corner, the lower nose curves under in silver and the skirt angles back (user's photos of 223-2000 cars 2020 and 3001 and of the Tomix model cab).
+- Seen side-on the cab is a forward-pointing wedge. The face stands upright 0.28 m behind the coupler face from just above the lamps (1.58 m) up to 2.35 m; from there the windscreen rakes back as one straight line to 0.385 m at its top (3.40 m), then the face rolls over into the roof through a large rounded edge. At 1.58 m there is a crease right across the face, and below it the lower face leans back past the lamps to the bumper ledge, then curves back under to 0.50 m at the bottom of the body (crease and its height from the user's marked-up 223-0 photo) (user's sketch and photo of cars 2020 and 3001; windscreen line read off the Tomix side photo). In plan it curves across its width and turns back into the side through a large rounded corner, which widens round the windscreens so the glass wraps well round onto the side and the top corners stay round (Tomix three-quarter drawing of the 223-0 cab, laid over a render from a camera fitted to the drawing; `223-0_overlay_cab_tomix.png` in the delivery). The lower edge of each side windscreen runs level, then turns up in one large rounded corner (0.40 m radius) into the glass's outer edge, with no dip or point (user's 223-0 photo, laid over a render from a camera fitted to it). Seen side-on, the lower nose curves under in silver and the skirt angles back (user's photos of 223-2000 cars 2020 and 3001 and of the Tomix model cab).
 - A through door in the middle with its window and a silver frame, the destination display above it, and a wiper parked across each windscreen.
 - Behind the windscreens the cab interior is dark, with the back wall and its door shut, so the glass reads as one even dark surface.
 - A small pair of headlamps out by each corner, 1.45 m up, in a small dark surround with the tail lamp strip along its bottom, as on the renewed sets (photo of HE413; lined up on the lamps in the Tomix three-quarter drawing). The 223-2000 has the wider housings further in (W15 photo).
@@ -65,7 +65,7 @@ Every passenger door opens, and a script can open and close the doors on either 
 
 ## Size
 
-Each car is 5,356 to 8,022 triangles; the whole set is 26,603.
+Each car is 5,356 to 8,350 triangles; the whole set is 27,259.
 
 ## Not checked
 
