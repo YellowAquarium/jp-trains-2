@@ -160,7 +160,8 @@ VARIANTS = {
     # emergency through door, the lamps in a row and the tail lamps on the ledge, anti-fall plates (photo of set W3)
     "1000": dict(name="223-1000", layout="sash", livery="kobe_up", seats="2+2", cab="1000",
                  cars=[("kuha222_1000", "kuha", dict(toilet=True)),
-                       ("moha223_1000", "mid", dict(ctype="M", pantos=[PANTO_X])),
+                       # turned round so its pantograph sits at the end next to the KuHa (user's Tomix picture, camera-fitted)
+                       ("moha223_1000", "mid", dict(ctype="M", pantos=[PANTO_X], flip=True)),
                        ("saha223_1000", "mid", dict(ctype="T")),
                        ("saha223_1000", "mid", dict(ctype="T")),
                        ("moha223_1000", "mid", dict(ctype="M", pantos=[PANTO_X])),
@@ -201,6 +202,7 @@ RCORNER = 0.52                       # plan corner: starts this far in from the 
 def xcorner(z): return min(float(np.interp(z, [1.80, 2.10, 3.30, 3.62], [0.50, 0.60, 0.60, 0.32])), NOSE - 0.03 - xf(z))   # top corners stay round (Tomix POINT 2)   # how far back the corner reaches the side
 NSEG = 10
 DOOR_U, DOOR_TOP = 0.37, 3.06        # through door (W15 photo: 0.73 m wide, to 3.06 m)
+GANG_U = 0.48                         # 223-5000/5500: outer edge of the gangway frame (head-on A02 photo)
 DWIN_U, DWIN0, DWIN1 = 0.28, 1.97, 2.93
 DISP = (0.32, 3.09, 3.36)            # destination display above the door
 GIN = 0.43                           # inner edge of the windscreens
@@ -214,6 +216,7 @@ def face_heights(livery):
             [WS0, WS1, DOOR_TOP, DWIN0, DWIN1, DISP[1], DISP[2], LAMP[2], LAMP[3], 1.33, 1.52, 1.53] +
             [WS0 + GLASS_R * f for f in (0.05, 0.15, 0.3, 0.5, 0.75, 1.0)] +
             ([round(1.15 + 0.37 * (k + 1) / NSEG, 4) for k in range(NSEG)] if LIVERY[livery].get("wrap") else []) +
+            ([round(1.77 - 0.06 * (k + 1) / NSEG, 4) for k in range(NSEG)] if LIVERY[livery].get("wrap") and not LIVERY[livery].get("corner") else []) +
             [b for a in LIVERY[livery]["front"] + LIVERY[livery]["side"] for b in a[:2]])
     return sorted(z for z in Z if SILL - 1e-9 <= z <= 3.62 + 1e-9)
 UCOLS = [0.0, DWIN_U, DOOR_U, GIN, LAMP[0], 0.80, 0.90, LAMP[1]]
@@ -287,6 +290,18 @@ def face_colour(u, z, tag, k, livery):
         if z0 <= z <= z1: return m
     return "stain"
 
+def corner_colour(z, t, livery):
+    """223-2000 (wrap livery): colour on the cab corner at height z, a fraction t of the way round it. Every band edge
+    runs smoothly from its height on the front to its height on the side (the deep beige panel narrowing to the side
+    band, the front's brown band thinning to the side's brown line), so the edges are straight lines across the corner
+    rather than steps (W15 and V8 photos)"""
+    L = LIVERY[livery]
+    if z < 1.06: return "stain"
+    if z < 1.15: return "frame"
+    for (f0, f1, m), (s0, s1, _) in zip(L["front"], L["side"]):
+        if f0 + (s0 - f0) * t <= z <= f1 + (s1 - f1) * t: return m
+    return "stain"
+
 def build_face(M, livery):
     Z = face_heights(livery)
     rows = []
@@ -302,9 +317,20 @@ def build_face(M, livery):
             if tag == "c": kc += 1
             uc = (ra[j][1] + ra[j + 1][1] + rb[j][1] + rb[j + 1][1]) / 4
             m = face_colour(uc, zc, tag, k, livery)
+            smooth = (tag == "c" and LIVERY[livery].get("wrap") and not LIVERY[livery].get("corner") and zc < WS0)
             for f in (lambda p: A(p[0], -p[1], p[2]), lambda p: A(p[0], p[1], p[2])):   # y = -u (right half), then left
                 a, b, c, d = f(ra[j]), f(ra[j + 1]), f(rb[j + 1]), f(rb[j])
-                quad_nd(M, m, a, b, c, d)
+                if smooth:     # colour each triangle on its own, so band edges follow the diagonal (no staircase)
+                    # split along the edge's own diagonal: rising edges (the beige panel's lower edge) run from the
+                    # inner bottom corner to the outer top one, falling edges (the brown band's top) the other way
+                    falling = 1.70 < zc < 1.78
+                    tris = (((a, b, d), 1 / 3), ((b, c, d), 2 / 3)) if falling else (((a, b, c), 2 / 3), ((a, c, d), 1 / 3))
+                    for tri, fr in tris:
+                        zt = sum(p[2] for p in tri) / 3
+                        mt = corner_colour(zt, (k + fr) / NSEG, livery)
+                        if np.linalg.norm(np.cross(tri[1] - tri[0], tri[2] - tri[0])) > 1e-10: M.tri(mt, *tri)
+                else:
+                    quad_nd(M, m, a, b, c, d)
     # underside of the nose at the sill: closes the face to the body
     pts, _ = rows[0]
     outline = [(p[0], -p[1]) for p in pts] + [(p[0], p[1]) for p in reversed(pts[1:])]
@@ -317,11 +343,21 @@ def build_cab(M, lights, livery):
     P = lambda u, z, e=0.0: A(xf(z) + KPLAN * u * u - e, -u, z)     # point on the face, e metres in front of it
     kz = [p[0] for p in XFZ]
     def decal(m, poly, e):
+        # cut into narrow upright strips as well as at the profile heights, so each piece follows the face's curve
+        # across its width (a wide flat piece would sink into the face in the middle and leave a gap or a sliver)
         poly = K.insert_z(list(poly), kz)
         zs = [None] + kz + [None]
         for z0, z1 in zip(zs, zs[1:]):
             piece = K.clipz(poly, z0, z1)
-            if len(piece) >= 3: M.holes(m, piece, [], lambda u, v: P(u, v, e))
+            if len(piece) < 3: continue
+            us = [p[0] for p in piece]; du = max(us) - min(us)
+            n = max(1, int(np.ceil(du / 0.06))) if KPLAN * (du / 2) ** 2 > 0.3 * e else 1    # only where it would sink
+            cuts = list(np.linspace(min(us), max(us), n + 1))
+            for a0, a1 in zip(cuts, cuts[1:]):
+                sw = K.clipz([(v, u) for u, v in piece], a0 - 1e-9 if a0 == cuts[0] else a0, a1 + 1e-9 if a1 == cuts[-1] else a1)
+                strip = [(u, v) for v, u in sw]
+                strip = [q for i, q in enumerate(strip) if i == 0 or np.hypot(q[0] - strip[i - 1][0], q[1] - strip[i - 1][1]) > 1e-7]
+                if len(strip) >= 3: M.holes(m, strip, [], lambda u, v: P(u, v, e))
     # through door: silver frame outline and the gap lines; window frame
     for sg in (-1, 1):
         decal("frame", [(sg * DOOR_U, 1.15), (sg * (DOOR_U + 0.035), 1.15), (sg * (DOOR_U + 0.035), DOOR_TOP), (sg * DOOR_U, DOOR_TOP)][::sg], 0.006)
@@ -332,8 +368,9 @@ def build_cab(M, lights, livery):
     decal("dark", [(-DWIN_U - 0.03, DWIN0 - 0.03), (DWIN_U + 0.03, DWIN0 - 0.03), (DWIN_U + 0.03, DWIN0), (-DWIN_U - 0.03, DWIN0)], 0.004)
     M.box("frame", P(0.0, 1.62, 0.02)[0] - 0.01, P(0.0, 1.62, 0.02)[0] + 0.005, -0.18, 0.18, 1.80, 1.83)        # handle bar
     # destination display above the door
-    decal("lcd", rect(-DISP[0], DISP[0], DISP[1], DISP[2]), 0.004)
-    decal("led_o", rect(-DISP[0] + 0.04, DISP[0] - 0.04, DISP[1] + 0.06, DISP[2] - 0.06), 0.006)
+    dsp = (DISP[0], 3.15, 3.37) if CAB else DISP    # upright cabs: the sign sits higher (photos of 5007 and W3, camera-fitted)
+    decal("lcd", rect(-dsp[0], dsp[0], dsp[1], dsp[2]), 0.004)
+    decal("led_o", rect(-dsp[0] + 0.04, dsp[0] - 0.04, dsp[1] + 0.06, dsp[2] - 0.06), 0.006)
     # lamp housings with two lamps each, the tail lamps along the bottom of the housing (2022 photo)
     # renewed 223-0 and 223-2500 (photo of HE413, Tomix POINT 2 drawing): a small pair of lamps out by the corners,
     # 1.45 m up (lined up on the drawing overlay); the 223-2000 keeps the wide housings of the W15 photo
@@ -352,28 +389,28 @@ def build_cab(M, lights, livery):
             decal(tl, tp if sg > 0 else tp[::-1], 0.012)
     if CAB in ("5000", "5500"):    # one housing a side: two head lamps over a red tail lamp strip (photos of 5007 and 5508)
         for sg in (-1, 1):
-            u0, u1, z0, z1 = 0.58, 1.15, 1.26, 1.52
+            u0, u1, z0, z1 = 0.57, 1.09, 1.215, 1.50      # camera-fitted 5007 and 5508 photos and the head-on A02 photo
             hp = rrect(u0, u1, z0, z1, 0.06) if sg > 0 else [(-u, v) for u, v in reversed(rrect(u0, u1, z0, z1, 0.06))]
             decal("lamphouse", hp, 0.012)
             hp = K.insert_z(list(hp), kz)
             M.ring_wall("lamphouse", [P(u, v, 0.012) for u, v in hp], [P(u, v, -0.02) for u, v in hp])
-            for uc in (0.76, 0.97):
+            for uc in (0.72, 0.94):
                 lit = "head" if lights == "head" else "headoff"
-                pts = [(sg * (uc + 0.075 * np.cos(t)), 1.43 + 0.065 * np.sin(t)) for t in np.linspace(0, 2 * np.pi, 12, endpoint=False)]
+                pts = [(sg * (uc + 0.075 * np.cos(t)), 1.41 + 0.065 * np.sin(t)) for t in np.linspace(0, 2 * np.pi, 12, endpoint=False)]
                 decal(lit, pts if sg > 0 else pts[::-1], 0.016)
             tl = "tail" if lights == "tail" else "tailoff"
-            tp = [(sg * 0.64, 1.295), (sg * 1.08, 1.295), (sg * 1.08, 1.335), (sg * 0.64, 1.335)]
+            tp = [(sg * 0.63, 1.25), (sg * 1.03, 1.25), (sg * 1.03, 1.29), (sg * 0.63, 1.29)]
             decal(tl, tp if sg > 0 else tp[::-1], 0.016)
     if CAB == "1000":    # a dark band a side holding two separate lamps; the tail lamps are slots in the ledge (photo of W3)
         for sg in (-1, 1):
-            u0, u1, z0, z1 = 0.58, 1.16, 1.43, 1.61      # just under the blue line (W3 photo, fitted camera)
+            u0, u1, z0, z1 = 0.54, 1.12, 1.36, 1.54      # W3 photo and the Tomix model, cameras fitted on the face and the side
             hp = rrect(u0, u1, z0, z1, 0.05) if sg > 0 else [(-u, v) for u, v in reversed(rrect(u0, u1, z0, z1, 0.05))]
             decal("lamphouse", hp, 0.012)
             hp = K.insert_z(list(hp), kz)
             M.ring_wall("lamphouse", [P(u, v, 0.012) for u, v in hp], [P(u, v, -0.02) for u, v in hp])
-            for uc in (0.73, 0.95):
+            for uc in (0.69, 0.91):
                 lit = "head" if lights == "head" else "headoff"
-                lp = rrect(uc - 0.11, uc + 0.11, 1.455, 1.585, 0.05)
+                lp = rrect(uc - 0.11, uc + 0.11, 1.385, 1.515, 0.05)
                 decal(lit, lp if sg > 0 else [(-u, v) for u, v in reversed(lp)], 0.016)
             tl = "tail" if lights == "tail" else "tailoff"
             sl = rrect(0.60, 0.94, 1.10, 1.20, 0.04)      # the slot under the ledge bar, with the tail lamp in it
@@ -386,7 +423,7 @@ def build_cab(M, lights, livery):
                          (LAMP, (0.72, 0.90), 1.425, 0.062))
     for sg in ((-1, 1) if not CAB_ORIG and not CAB else ()):
         u0, u1, z0, z1 = lamp
-        eh = 0.014 if renewed else 0.004        # out by the corner the face curves away, so stand a little proud
+        eh = 0.014 if renewed else 0.012        # out by the corner the face curves away, so stand a little proud
         hp = rrect(u0, u1, z0, z1, 0.05) if sg > 0 else [(-u, v) for u, v in reversed(rrect(u0, u1, z0, z1, 0.05))]
         decal("lamphouse", hp, eh)
         hp = K.insert_z(list(hp), kz)
@@ -412,8 +449,8 @@ def build_cab(M, lights, livery):
     if CAB in ("5000", "5500"):    # gangway: a raised stainless frame round the through door, for the bellows
         for sg in (-1, 1):
             xa = xf(2.0) - 0.06
-            M.box("frame", xa, xa + 0.07, sg * (DOOR_U + 0.035), sg * (DOOR_U + 0.17), 1.15, DOOR_TOP + 0.05)
-        M.box("frame", xf(3.1) - 0.06, xf(3.1) + 0.01, -(DOOR_U + 0.17), DOOR_U + 0.17, DOOR_TOP - 0.02, DOOR_TOP + 0.05)
+            M.box("frame", xa, xa + 0.07, sg * (DOOR_U + 0.035), sg * GANG_U, 1.15, DOOR_TOP + 0.05)
+        M.box("frame", xf(3.1) - 0.06, xf(3.1) + 0.01, -GANG_U, GANG_U, DOOR_TOP - 0.02, DOOR_TOP + 0.05)
         # raised stainless plate on the lower part of the through door (photos of 5007 and 5508)
         M.box("frame", xf(1.4) - 0.035, xf(1.4) + 0.01, -0.30, 0.30, 1.24, 1.45)
         for z0, z1 in LIVERY[livery].get("orange", ()):      # 223-5500: two thin orange lines across the door
@@ -430,6 +467,9 @@ def build_cab(M, lights, livery):
     # bottom angled back, with a low raised panel on each half (HE413 and W15 photos, Tomix side photo)
     if CAB_ORIG:
         orig_skirt(M)
+        return
+    if CAB in ("5000", "5500"):
+        gang_skirt(M)
         return
     for sg in (-1, 1):
         sk = [(0.33, 0.95 if not CAB_ORIG else 0.62), (1.22, 0.95 if not CAB_ORIG else 0.62), (1.22, 0.30), (0.33, 0.30)]
@@ -473,6 +513,25 @@ def corner_x(u, z):
         if us[i] <= u <= us[i + 1] and us[i + 1] > us[i]:
             f = (u - us[i]) / (us[i + 1] - us[i]); return xs[i] + f * (xs[i + 1] - xs[i])
     return xs[-1]
+
+def gang_skirt(M):
+    """223-5000/5500 skirt: the same plates either side of the coupler, but the bottom edge is one smooth curve, lowest
+    in the middle and rising towards the ends (photos of 5508 and 5007, camera-fitted: about 0.17 m above the rail in
+    the middle and 0.32 m at the ends)"""
+    zb = lambda u: 0.17 + 0.15 * (u / 1.26) ** 2            # bottom of the lip
+    us = list(np.linspace(-1.26, 1.26, 15))
+    lip = [(u, zb(u)) for u in us] + [(u, zb(u) + 0.10) for u in reversed(us)]
+    loft(M, "frame", lip, pw([(0.15, 0.62), (0.45, 0.555)]), lambda z: 0.84, s=-1, kinks=())
+    for sg in (-1, 1):
+        ub = [0.33 + (1.22 - 0.33) * i / 6 for i in range(7)]
+        sk = [(0.33, 0.95), (1.22, 0.95)] + [(u, zb(u) + 0.10) for u in reversed(ub)]
+        if sg < 0: sk = [(-u, v) for u, v in reversed(sk)]
+        loft(M, "frame", sk, pw([(0.25, 0.565), (0.30, 0.57), (0.95, 0.50)]), lambda z: 0.84, s=-1, kinks=())
+        pn = [(0.68, 0.56), (1.12, 0.56), (1.12, 0.90), (0.68, 0.90)]
+        if sg < 0: pn = [(-u, v) for u, v in reversed(pn)]
+        loft(M, "frame", pn, pw([(0.56, 0.521), (0.90, 0.483)]), lambda z: 0.70, s=-1, kinks=())
+        sp = [(0.50, 0.95), (0.95, 0.95), (0.95, 0.42), (0.72, 0.34), (0.60, 0.40)]     # the skirt's ends, turning back
+        M.extrude_xz("frame", sp, sg * 1.22, sg * 1.31)
 
 def side_flap(M, sg, t=0.07):
     x0, x1, z0, z1, r = FLAP
@@ -651,7 +710,8 @@ def ac_unit(M, a0, a1):
 
 def roof(M, cab, pantos):
     # two air conditioning units on every car (Tomix drawings: about 5.0 to 8.2 m and 11.8 to 15.0 m)
-    for ac in ((5.0, 8.2), (11.8, 15.0)):
+    # the 223-1000 has shorter units (about 2.4 m), set a little closer to the car ends (user's Tomix picture, camera-fitted)
+    for ac in (((5.15, 7.55), (12.45, 14.85)) if CAB == "1000" else ((5.0, 8.2), (11.8, 15.0))):
         ac_unit(M, *ac)
     if cab:    # radio aerial and horn cover on the front of the roof (W15 photo, Tomix drawing)
         M.prism("dark", "z", 1.15, 0.0, 0.10, 3.58, 3.80, n=6)

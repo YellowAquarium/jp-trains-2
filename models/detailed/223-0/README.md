@@ -51,6 +51,10 @@ One cab shape for all three 223 sets, checked against the head-on photo of set W
 - A silver bumper ledge under the face, with the coupler, the electric coupler and the gear left open below it, and a low silver skirt plate either side of the coupler, angled back, above the lip across the bottom (user's photo).
 - Also checked against the public preview renders of a third-party 223-2000 model (CGTrader listing 6696613, a 4-car set in the Kobe livery; previews only, nothing taken from the model). From a camera fitted to its oblique preview the cab lines up within a few pixels (`223-2000_overlay_cgtrader_oblique.png` in the delivery). In its head-on preview, scaled by body width, the lamps, windscreen bottom, ledge and skirt line up, but its windscreen top and roof sit about 0.15 to 0.19 m higher; scaled by height instead, its body comes out about 5% narrower than 2.95 m (`223-2000_overlay_cgtrader_front.png`). The W15 photo and the Tomix drawing both agree with the model there, so I left the heights as they are.
 
+## Later fixes
+
+- Face details (lamp housings, door and window frames, the frame over the through door) follow the curve of the face across their width, so the face no longer shows through them as a sliver or a gap in the middle.
+
 ## Doors
 
 Every passenger door opens, and a script can open and close the doors on either side, the same way as on the other sets (see the E231-0 README for the node names, `extras` and the six clips `doors_open_left`, `doors_open_right`, `doors_open_both` and `doors_close_*`). Every car has three double doors a side (12 leaves). Crew doors and the through door on the cab front stay shut.
@@ -69,7 +73,7 @@ Every passenger door opens, and a script can open and close the doors on either 
 
 ## Size
 
-Each car is 6,092 to 9,278 triangles; the whole set is 30,463.
+Each car is 6,092 to 9,382 triangles; the whole set is 30,671.
 
 ## Not checked
 

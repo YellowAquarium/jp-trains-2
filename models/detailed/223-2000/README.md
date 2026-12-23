@@ -56,6 +56,12 @@ One cab shape for all three 223 sets, checked against the head-on photo of set W
 - A silver ledge under the face and the dark under-front with the coupler and the electric coupler. The skirt is one smooth silver plate either side of the coupler, tucked in under the nose: it starts 0.50 m back at the top, behind the curve of the lower body, and angles back to 0.57 m at the lip across the bottom, with a low raised panel on each half (HE413 and W15 photos; profile from the Tomix side photo).
 - Also checked against the public preview renders of a third-party 223-2000 model (CGTrader listing 6696613, a 4-car set in the Kobe livery; previews only, nothing taken from the model). From a camera fitted to its oblique preview the cab lines up within a few pixels (`223-2000_overlay_cgtrader_oblique.png` in the delivery). In its head-on preview, scaled by body width, the lamps, windscreen bottom, ledge and skirt line up, but its windscreen top and roof sit about 0.15 to 0.19 m higher; scaled by height instead, its body comes out about 5% narrower than 2.95 m (`223-2000_overlay_cgtrader_front.png`). The W15 photo and the Tomix drawing both agree with the model there, so I left the heights as they are.
 
+## Later fixes
+
+- Face details (lamp housings, door and window frames, the frame over the through door) follow the curve of the face across their width, so the face no longer shows through them as a sliver or a gap in the middle.
+- Round the cab corners every colour edge now runs as one smooth line from its height on the front to its height on the side: the lower edge of the beige panel no longer steps like a staircase, and the brown band keeps one depth across the front (as on the W15 photo) and thins smoothly round the corner into the side's brown line, instead of jumping in thickness with square ends.
+- The lamp housings stand a little further proud, so the beige no longer cuts through their outer edges.
+
 ## Doors
 
 Every passenger door opens, and a script can open and close the doors on either side, the same way as on the other sets (see the E231-0 README for the node names, `extras` and the six clips `doors_open_left`, `doors_open_right`, `doors_open_both` and `doors_close_*`). Every car has three double doors a side (12 leaves). Crew doors and the through door on the cab front stay shut.
@@ -74,7 +80,7 @@ Every passenger door opens, and a script can open and close the doors on either 
 
 ## Size
 
-Each car is 5,570 to 9,541 triangles; the whole set is 82,773.
+Each car is 5,570 to 10,293 triangles; the whole set is 85,781.
 
 ## Not checked
 

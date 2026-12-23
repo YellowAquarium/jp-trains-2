@@ -18,17 +18,19 @@ From Wikipedia. Car 2 is turned round (`"flip": true`).
 ## What differs from the 223-2000
 
 - Cab front: the face stands upright from the ledge to the windscreen top, then rolls over into the roof, because the through door is a real gangway for coupling to other sets (Japanese Wikipedia).
-- Gangway: a raised stainless frame round the through door, for the bellows, and a raised stainless plate on the lower part of the door.
-- Lamps: one dark housing a side, low on the face, with two round headlamps over a red tail lamp strip.
+- Gangway: a raised stainless frame round the through door, 0.96 m wide over the frame, for the bellows, and a raised stainless plate on the lower part of the door (top at 1.45 m).
+- Lamps: one dark housing a side, low on the face (0.57 to 1.09 m out from the centre line, 1.215 to 1.50 m up), with two round headlamps over a red tail lamp strip.
+- Destination display 3.15 to 3.37 m up.
+- Skirt: the bottom edge is one smooth curve, about 0.17 m above the rail in the middle and rising to about 0.32 m at the ends (photos of 5508 and 5007).
 - No anti-fall plates (photo of car 5002 in 2021).
 - The Kobe side livery carried straight across the front and round the corners, as on the 223-1000.
 - Side windows: each long band of windows split into four separate windows (photos of 5007, 5002 and P5).
 
 ## Checked against
 
-True overlays: a camera fitted to the picture and the picture laid semi-transparently over the render (`223-5000_overlay_5007.png` in the delivery).
+True overlays: a camera fitted to the picture on points from both the face and the side, and the picture laid at half strength over the render (`223-5000_overlay_5007.png` in the delivery).
 
-- Photo of KuMoHa 223-5007 at Takamatsu (Wikimedia Commons), three-quarter front: outline, windscreens, gangway frame, door plate, lamp housings, stripes, side doors and windows line up. The door plate's top was lowered to 1.45 m to match it.
+- Photo of KuMoHa 223-5007 at Takamatsu (Wikimedia Commons), three-quarter front: 4.1 px mean error at the fitted points. The first camera, fitted mostly on the face, left the right half of the face out of line; with the side in the fit it showed what was really geometry: the gangway frame was 0.06 m too wide each side, the lamp housings sat about 0.05 m too far out and 0.04 m too high, and the display sat 0.06 m too low. All four are fixed. The skirt bottom in the middle still hangs about 10 px below this photo, while the 5508 and F10 photos fit it; I left it to those two.
 - Head-on photo of set P5 and three-quarter photo of car 5002 (Wikimedia Commons): checked by eye, including the lamp height against the blue line and the windscreen bottom.
 - The user's picture of the Tomix Marine Liner set mostly shows the JR Shikoku 5000 series double-deck cab car, so it was used only to confirm the coupled formation.
 
@@ -45,7 +47,7 @@ True overlays: a camera fitted to the picture and the picture laid semi-transpar
 
 ## Size
 
-Each car is 9,332 to 9,736 triangles; the whole set is 19,068.
+Each car is 9,616 to 10,020 triangles; the whole set is 19,636.
 
 ## Not checked
 

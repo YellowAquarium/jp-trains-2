@@ -24,10 +24,10 @@ The 5500 uses the 5000's cab, with its gangway frame, door plate and lamp housin
 
 ## Checked against
 
-True overlays: a camera fitted to each picture and the picture laid semi-transparently over the render (`223-5500_overlay_*.png` in the delivery).
+True overlays: a camera fitted to each picture on points from both the face and the side, and the picture laid semi-transparently over the render (`223-5500_overlay_*.png` in the delivery).
 
-- Photo of KuMoHa 223-5508 (Wikimedia Commons, 2009), three-quarter front: outline, windscreens, gangway frame, door plate, lamp housings, stripes, side doors and windows line up. The orange lines were raised about 0.03 m to match it.
-- Photo of set F10 (Wikimedia Commons, 2025), three-quarter front: the same, plus the anti-fall plates and the orange lines.
+- Photo of KuMoHa 223-5508 (Wikimedia Commons, 2009), three-quarter front: 2.5 px mean error. This photo, with the 5007, gave the narrower gangway frame, the lamp housing position, the higher display and the curved skirt bottom (see the 223-5000), and the orange lines' height.
+- Photo of set F10 (Wikimedia Commons, 2025), three-quarter front: 5.1 px; face, side doors and windows line up, with the anti-fall plates and the orange lines.
 - The user's photo of a test run (set "A02"), laid over a head-on view at true scale: the gangway front lines up. That photo shows the 5000 and 5500 type front, so it was used here.
 
 ## QC check
@@ -43,7 +43,7 @@ True overlays: a camera fitted to each picture and the picture laid semi-transpa
 
 ## Size
 
-Each car is 9,660 to 10,064 triangles; the whole set is 19,724.
+Each car is 9,988 to 10,392 triangles; the whole set is 20,380.
 
 ## Not checked
 
