@@ -28,7 +28,8 @@ Read off the user's Tomix side drawings of the 223-0 cars at true scale (24.7 px
 ## Livery
 
 - Silver body with the strato blue band under the windows, shown as two blues for the gradation: deep blue from 1.34 to 1.56 m, lighter blue from 1.56 to 1.74 m, carried across the door leaves.
-- Cab front: silver below the windscreens, no stripes, as on the renewed sets (photo of set HE413).
+- On the cab cars the blue band starts behind the crew door as a stepped diagonal rising towards the back, and the crew door itself has no band, as in the user's photo. The dotted fade of the real band is shown as two flat blues.
+- Cab front: silver below the windscreens, no stripes.
 
 ## Body
 
@@ -45,9 +46,9 @@ One cab shape for all three 223 sets, checked against the head-on photo of set W
 - Seen side-on the cab is a forward-pointing wedge. The face stands upright 0.28 m behind the coupler face from lamp height (1.40 m) up to 2.35 m; from there the windscreen rakes back as one straight line to 0.385 m at its top (3.40 m), then the face rolls over into the roof through a large rounded edge. Below lamp height the body curves back under to 0.50 m at the bottom of the body (user's sketch and photo of cars 2020 and 3001; windscreen line read off the Tomix side photo). In plan it curves across its width and turns back into the side through a large rounded corner, which widens round the windscreens so the glass wraps well round onto the side and the top corners stay round (Tomix three-quarter drawing of the 223-0 cab, laid over a render from a camera fitted to the drawing; `223-0_overlay_cab_tomix.png` in the delivery). Seen side-on, the glass wrap ends in a rounded lower corner, the lower nose curves under in silver and the skirt angles back (user's photos of 223-2000 cars 2020 and 3001 and of the Tomix model cab).
 - A through door in the middle with its window and a silver frame, the destination display above it, and a wiper parked across each windscreen.
 - Behind the windscreens the cab interior is dark, with the back wall and its door shut, so the glass reads as one even dark surface.
-- A small pair of headlamps out by each corner, 1.45 m up, in a small dark surround with the tail lamp strip along its bottom, as on the renewed sets (photo of HE413; lined up on the lamps in the Tomix three-quarter drawing). The 223-2000 has the wider housings further in (W15 photo).
-- The anti-fall plates at both corners: slim, flat, rectangular plates with rounded corners, curving in with the lower body as it tapers, silver with a dark rubber front edge. Each starts level with the coupler face, as in the Tomix side photo and its back edge follows the cab corner, so about 0.4 m stands ahead of the corner, from the bottom of the windscreen corner down to the ledge (fitted from 2015, so they are on every current train; length from the Tomix side photo, shape from the user's photos of coupled cab ends).
-- A silver ledge under the face and the dark under-front with the coupler and the electric coupler. The skirt is one smooth silver plate either side of the coupler, tucked in under the nose: it starts 0.50 m back at the top, behind the curve of the lower body, and angles back to 0.57 m at the lip across the bottom, with a low raised panel on each half (HE413 and W15 photos; profile from the Tomix side photo).
+- The original front, as built and as in the user's photo of a Kansai Airport and Kishuji Rapid set: one large round headlamp low in each corner of the face, about 1.42 m up and 1.0 m out from the centre, with the tail lamps on the bumper ledge below (lined up on the photo from a camera fitted to its side doors; `223-0_overlay_user_photo.png` in the delivery).
+- No anti-fall plates, as in the user's photo and the Tomix drawings (the 223-0 is shown as built; the 223-2500 and 223-2000 have the plates).
+- A silver bumper ledge under the face, with the coupler, the electric coupler and the gear left open below it, and a low silver skirt plate either side of the coupler, angled back, above the lip across the bottom (user's photo).
 - Also checked against the public preview renders of a third-party 223-2000 model (CGTrader listing 6696613, a 4-car set in the Kobe livery; previews only, nothing taken from the model). From a camera fitted to its oblique preview the cab lines up within a few pixels (`223-2000_overlay_cgtrader_oblique.png` in the delivery). In its head-on preview, scaled by body width, the lamps, windscreen bottom, ledge and skirt line up, but its windscreen top and roof sit about 0.15 to 0.19 m higher; scaled by height instead, its body comes out about 5% narrower than 2.95 m (`223-2000_overlay_cgtrader_front.png`). The W15 photo and the Tomix drawing both agree with the model there, so I left the heights as they are.
 
 ## Doors
@@ -68,11 +69,11 @@ Every passenger door opens, and a script can open and close the doors on either 
 
 ## Size
 
-Each car is 6,092 to 8,694 triangles; the whole set is 29,295.
+Each car is 6,092 to 8,374 triangles; the whole set is 28,655.
 
 ## Not checked
 
-- The cab front is the current one, with the anti-fall plates, lamps and skirt of the renewed sets (photo of HE413). The Tomix drawings show the sets before the plates were fitted; I followed the current trains.
+- The cab front is the original one, as built: no anti-fall plates, round headlamps and the low skirt (user's photo, Tomix drawings). The renewed sets (photo of HE413) have the plates, small paired lamps and a deeper skirt.
 - With the camera fitted to the cab in the Tomix three-quarter drawing, the cab lines up but the rest of the car runs about 6% long against the drawing; fitted to the whole side instead, the cab front comes out about 13% wider than the drawing. The model keeps the real 20 m by 2.95 m body, which the W15 head-on photo also matches, so the drawing itself seems a little out of proportion between front and side.
 - The gradation of the blue band is shown as two flat blues. Its heights come from a photo, not a drawing.
 - The pattern of windows is the same on both sides of each car; the drawings show one side.

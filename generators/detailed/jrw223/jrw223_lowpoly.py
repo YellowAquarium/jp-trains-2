@@ -86,6 +86,9 @@ WIN = (1.88, 2.83)                 # side windows, 0.95 m high (JR West, jrrolli
 CABWIN = (1.95, 2.83)              # window in the crew door
 PANTO_X = 16.9                     # Tomix drawings: pantograph at the inner end of the KuMoHa and MoHa
 
+CUR_CAB = False
+CAB_ORIG = False     # 223-0: original front as built (user's photo): no anti-fall plates, single round headlamps, low skirt
+
 LIVERY = {
     # 223-0 / 223-2500 (Hanwa): strato blue band under the windows, a gradation shown as two blues; also on the door leaves
     "hanwa": dict(side=[(1.34, 1.56, "w223_blue"), (1.56, 1.74, "w223_blue2")], leaf=[(1.34, 1.56, "w223_blue"), (1.56, 1.74, "w223_blue2")],
@@ -257,10 +260,23 @@ def build_cab(M, lights, livery):
     # lamp housings with two lamps each, the tail lamps along the bottom of the housing (2022 photo)
     # renewed 223-0 and 223-2500 (photo of HE413, Tomix POINT 2 drawing): a small pair of lamps out by the corners,
     # 1.45 m up (lined up on the drawing overlay); the 223-2000 keeps the wide housings of the W15 photo
+    if CAB_ORIG:      # single large round headlamp low in each corner, tail lamp on the bumper (user's photo, fitted camera)
+        for sg in (-1, 1):
+            ring = [(sg * (1.00 + 0.165 * np.cos(t)), 1.42 + 0.165 * np.sin(t)) for t in np.linspace(0, 2 * np.pi, 16, endpoint=False)]
+            if sg < 0: ring = ring[::-1]
+            decal("lamphouse", ring, 0.014)
+            rr = K.insert_z(list(ring), kz)
+            M.ring_wall("lamphouse", [P(u, v, 0.014) for u, v in rr], [P(u, v, -0.02) for u, v in rr])
+            lit = "head" if lights == "head" else "headoff"
+            pts = [(sg * (1.00 + 0.13 * np.cos(t)), 1.42 + 0.13 * np.sin(t)) for t in np.linspace(0, 2 * np.pi, 14, endpoint=False)]
+            decal(lit, pts if sg > 0 else pts[::-1], 0.02)
+            tl = "tail" if lights == "tail" else "tailoff"
+            tp = [(sg * 0.52, 1.085), (sg * 0.78, 1.085), (sg * 0.78, 1.125), (sg * 0.52, 1.125)]
+            decal(tl, tp if sg > 0 else tp[::-1], 0.012)
     renewed = livery == "hanwa"
     lamp, ucs, zc, rl = (((0.80, 1.16, 1.33, 1.53), (0.905, 1.055), 1.445, 0.055) if renewed else
                          (LAMP, (0.72, 0.90), 1.425, 0.062))
-    for sg in (-1, 1):
+    for sg in ((-1, 1) if not CAB_ORIG else ()):
         u0, u1, z0, z1 = lamp
         eh = 0.014 if renewed else 0.004        # out by the corner the face curves away, so stand a little proud
         hp = rrect(u0, u1, z0, z1, 0.05) if sg > 0 else [(-u, v) for u, v in reversed(rrect(u0, u1, z0, z1, 0.05))]
@@ -282,10 +298,10 @@ def build_cab(M, lights, livery):
     # anti-fall covers at both corners (fitted from 2015): flat rubber flaps, rectangular with rounded corners in side
     # view, standing forward of the face along the body side and curving in with the taper of the lower body
     # (user's photo of the 223-2000 model; height and reach from the V8 and W15 photos)
-    for sg in (-1, 1):
+    for sg in ((-1, 1) if not CAB_ORIG else ()):
         side_flap(M, sg)
     # under the front: dark frame, coupler, electric coupler box, hoses
-    M.box("black", 0.55, 0.85, -1.25, 1.25, 0.66, SILL)
+    M.box("dark" if CAB_ORIG else "black", 0.55, 0.85, -1.25, 1.25, 0.66, SILL)
     M.box("coupler", 0.00, 0.22, -0.15, 0.15, 0.74, 1.00)
     M.box("dark", 0.22, 0.55, -0.07, 0.07, 0.82, 0.92, faces="top")
     M.box("coupler", 0.20, 0.50, -0.17, 0.17, 0.42, 0.70)
@@ -294,16 +310,18 @@ def build_cab(M, lights, livery):
     # skirt: one smooth silver plate either side of the coupler, from just under the ledge down to the lip, its
     # bottom angled back, with a low raised panel on each half (HE413 and W15 photos, Tomix side photo)
     for sg in (-1, 1):
-        sk = [(0.33, 0.95), (1.22, 0.95), (1.22, 0.30), (0.33, 0.30)]
+        sk = [(0.33, 0.95 if not CAB_ORIG else 0.62), (1.22, 0.95 if not CAB_ORIG else 0.62), (1.22, 0.30), (0.33, 0.30)]
         if sg < 0: sk = [(-u, v) for u, v in reversed(sk)]
         loft(M, "frame", sk, pw([(0.30, 0.57), (0.95, 0.50)]), lambda z: 0.84, s=-1, kinks=())
+        if CAB_ORIG: continue          # original skirt: a low plate only, the coupler and gear open above it
         pn = [(0.68, 0.52), (1.12, 0.52), (1.12, 0.90), (0.68, 0.90)]
         if sg < 0: pn = [(-u, v) for u, v in reversed(pn)]
         loft(M, "frame", pn, pw([(0.52, 0.524), (0.90, 0.483)]), lambda z: 0.70, s=-1, kinks=())
     lip = [(-1.26, 0.20), (1.26, 0.20), (1.30, 0.30), (-1.30, 0.30)]
     loft(M, "frame", lip, pw([(0.20, 0.61), (0.30, 0.57)]), lambda z: 0.84, s=-1, kinks=())
     for sg in (-1, 1):
-        sp = [(0.50, 0.95), (0.95, 0.95), (0.95, 0.30), (0.72, 0.22), (0.60, 0.30)]
+        sp = ([(0.50, 0.95), (0.95, 0.95), (0.95, 0.30), (0.72, 0.22), (0.60, 0.30)] if not CAB_ORIG else
+              [(0.55, 0.62), (0.95, 0.62), (0.95, 0.30), (0.72, 0.22), (0.60, 0.30)])
         M.extrude_xz("frame", sp, sg * 1.22, sg * 1.31)
 
 FLAP = (0.00, 0.68, 1.24, 2.37, 0.12)     # x front, x back (inside the corner), z bottom, z top, corner radius;
@@ -384,6 +402,13 @@ def wall(M, s, a, b, wins, livery, mat="stain"):
             M.quad("reveal", A(xm - 0.03, s * (FLAT - 0.025), WIN[0]), A(xm + 0.03, s * (FLAT - 0.025), WIN[0]),
                    A(xm + 0.03, s * (FLAT - 0.025), WIN[1]), A(xm - 0.03, s * (FLAT - 0.025), WIN[1]))
     for z0, z1, m in L["side"]:
+        if CAB_ORIG and CUR_CAB and a < 2.4:      # the blue fade starts as a diagonal behind the crew door (user's photo)
+            n = 4
+            for i in range(n):
+                za, zb = z0 + (z1 - z0) * i / n, z0 + (z1 - z0) * (i + 1) / n
+                xs = 1.85 + 0.45 * ((za + zb) / 2 - 1.34) / 0.40
+                if xs < b: side_strip(M, m, s, max(a, xs), b, za, zb, off=0.005)
+            continue
         side_strip(M, m, s, a, b, z0, z1, off=0.005)
     if L["surround"]:      # brown film round the windows, with the windows cut out of it
         z0, z1, m = L["surround"]
@@ -412,7 +437,8 @@ def cross_seats(M, a, b, single_side=None):
             M.box("seat", xb, xb + 0.08, s * yi, s * (LIN - 0.02), 1.62, 2.28, faces="top")
 
 def build_car(kind, opts, lights, V):
-    M = Mesh(); cab = kind in ("kumoha", "kuha")
+    global CUR_CAB
+    M = Mesh(); cab = kind in ("kumoha", "kuha"); CUR_CAB = cab
     lay = LAYOUT[V["layout"]]; livery = V["livery"]; L = LIVERY[livery]
     toilet = opts.get("toilet", False)
     if cab:
@@ -428,7 +454,7 @@ def build_car(kind, opts, lights, V):
     for s in (-1, 1):
         if cab:
             door(M, s, CREW, half=CREW_H, jamb=0.05, single=True, opens=False, leaf_win=CABWIN, wins=[(CREW - CREW_H + 0.07, CREW + CREW_H - 0.07)],
-                 leaf_bands=[(z0, z1, m) for z0, z1, m in L["leaf"]])
+                 leaf_bands=[] if CAB_ORIG else [(z0, z1, m) for z0, z1, m in L["leaf"]])
         for d in doors:
             door(M, s, d, leaf_win=WIN, leaf_bands=[(z0, z1, m) for z0, z1, m in L["leaf"]])
         for a, b in spans:
@@ -490,6 +516,7 @@ def roof(M, cab, pantos):
 
 if __name__ == "__main__":
     OUT, VAR = sys.argv[1], sys.argv[2]
+    CAB_ORIG = VAR == "0"
     V = VARIANTS[VAR]
     MAT.update({k: dict(c=v, metal=0.0, rough=0.45) for k, v in LIVERY[V["livery"]]["cols"].items()})
     if V["livery"] == "kobe":   # tinted, heat-absorbing glass (photos: the 223-2000 windows read dark)
