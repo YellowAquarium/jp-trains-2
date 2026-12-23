@@ -1,0 +1,85 @@
+# JR West 223-2000 (Kyoto, Kobe and Biwako lines), low poly
+
+12 cars, an 8-car W set and a 4-car V set coupled as a Special Rapid, built with the shared low poly kit like the other sets, at the same detail level: see-through windows, a basic lit interior, opening passenger doors, blocky bogies and roof gear. It has no entry in the mod yet; it is listed in the model status sheet as JRW 223-2000.
+
+## In this repo: base livery
+
+The cars in this repo are base models: liveries are coloured on afterwards. The livery colours are flat greys, only to show where each colour goes: the brown round the windows is dark grey (`livery_stripe`), the beige is mid grey (`livery_stripe_2`), the brown line is grey (`livery_stripe_3`), the blue line is a darker grey (`livery_stripe_4`) and the white line is light grey (`livery_stripe_5`). The colours below describe the full colour cars that the generator builds.
+
+## Formation
+
+Cars 1 to 8 are the W set (Wikipedia), cars 9 to 12 the V set (the user's photo of a 4-car model set). Cars 8 and 12 are turned round (`"flip": true`); cars 8 and 9 meet cab to cab.
+
+| Car | Type | Notes |
+|---|---|---|
+| 1 | KuHa 222-2000 | cab, toilet at its inner end |
+| 2 | MoHa 223-2000 | pantograph |
+| 3, 4 | SaHa 223-2000 | |
+| 5 | MoHa 222-2000 | pantograph |
+| 6, 7 | SaHa 223-2000 | |
+| 8 | KuMoHa 223-2000 | cab, pantograph at its inner end |
+| 9 | KuMoHa 223-2000 | cab, pantograph at its inner end |
+| 10 | SaHa 223-2000 | |
+| 11 | MoHa 223-2000 | pantograph |
+| 12 | KuHa 222-2000 | cab, toilet at its inner end |
+
+## Side layout
+
+- Cab cars: crew door at 1.42 m right behind the windscreen corner, then double doors at 3.00, 10.00 and 16.95 m, one long band of windows between each pair of doors, and one window at the inner end of the KuMoHa (user's photo of set V8).
+- Middle cars: double doors at 3.07, 10.00 and 16.93 m, the long window bands between them and one window at each car end (as on the Tomix drawing of the MoHa 223-2500, which uses the same body).
+
+## Livery
+
+From the user's photo of set V8 (sides) and set W15 (front):
+
+- Sides: brown round the windows from 1.81 to 2.91 m, with the windows cut out of it; under the windows a white line (1.71 to 1.80 m), a brown line (1.674 to 1.71 m), a blue line (1.64 to 1.674 m) and a beige band (1.52 to 1.64 m), carried across the door leaves.
+- Front: a beige panel from the ledge up to 1.64 m round the lamp housings, then a thin blue line, a deeper brown band and a thin white line (to 1.80 m), and silver up to the windscreens. Round the cab corner the side bands take over.
+- The windows are tinted dark.
+
+## Body
+
+- Width 2.95 m over the body (JR West, Wikipedia), roof crest 3.62 m, on 1,067 mm gauge. The cars are 20 m over the couplers, like the other sets.
+- The stainless body tucks in below the floor line to a sill at 0.95 m, with one smooth roof curve from the top of the side to the crest.
+- Three 1.30 m double doors a side on every car. Side windows are 0.95 m high, from 1.88 to 2.83 m.
+- Roof: two low, rounded air conditioning shrouds on every car (about 5.0 to 8.2 m and 11.8 to 15.0 m from the x = 0 end, as in the Tomix drawings), a side destination display above the windows, and on the cab cars the radio aerial and horn cover on the front of the roof.
+- Seats are transverse rows either side of the aisle.
+
+## Cab front
+
+One cab shape for all three 223 sets, checked against the head-on photo of set W15 at true scale (`223-2000_overlay_front_W15.png` in the delivery; the outline, windscreens, door, lamps and skirt line up):
+
+- The face is upright below the windscreens and leans back above them into a rounded silver roof cap. In plan it curves gently across its width and turns back into the side through a large rounded corner, and the windscreens wrap round that corner.
+- A through door in the middle with its window and a silver frame, the destination display above it, and a wiper parked across each windscreen.
+- Rectangular lamp housings low down either side, each with two headlamps and the tail lamp strip along the bottom.
+- The anti-fall plates standing out at both corners, from the bottom of the windscreen corner down to the ledge (fitted from 2015, so they are on every current train).
+- A silver ledge under the face, the dark under-front with the coupler and the electric coupler, and the silver skirt blocks either side of the coupler with a lip across the bottom.
+
+## Doors
+
+Every passenger door opens, and a script can open and close the doors on either side, the same way as on the other sets (see the E231-0 README for the node names, `extras` and the six clips `doors_open_left`, `doors_open_right`, `doors_open_both` and `doors_close_*`). Every car has three double doors a side (12 leaves). Crew doors and the through door on the cab front stay shut.
+
+## QC check
+
+- Cab face, corner and the start of the side on every cab car: no see-through points (`tools/w223_wholecheck.py`, which runs `tools/gapcheck.py` over the whole 223 face and corner).
+- Whole-car check on every car, full colour and base: all pass.
+- Close-ups of both corners of every cab car, the doors fully open and the joint between the first two cars from both sides were looked over (`tools/corners.py`, `tools/joint223.py`).
+
+## Files
+
+- One .glb per car and `formation.json` (cars front to rear).
+- One generator builds all three 223 sets: `generators/detailed/jrw223/` (`python jrw223_lowpoly.py <out dir> 0|2500|2000`). It builds the full colour cars, and `python generators/detailed/base_livery.py <out dir>` then turns them into the base models in this folder. Name the out dir `223-0`, `223-2500` or `223-2000` so the script picks the right greys.
+- `tools/overlay223.py` draws a model view over a reference picture at true scale.
+
+## Size
+
+Each car is 5,570 to 7,251 triangles; the whole set is 73,613.
+
+## Not checked
+
+- Which end of each MoHa carries its pantograph; I put them all at the end away from the KuHa, as on the MoHa 223-0 in the Tomix drawings.
+- Where the toilet is on the KuHa 222-2000; it is shown at the inner end, as on the 223-0.
+- The seats are 2+2 rows along the whole car.
+- The pattern of windows is the same on both sides of each car.
+- Underfloor equipment is the kit's standard layout for each car type.
+
+Sources: the user's references (photos of sets W15, V8 and 2022, a photo of a 4-car model set, the Tomix drawings of the 223-0 and 223-2500 cars); Wikipedia, "223 series" (dimensions, formations, pantographs); JR Rolling Stock, 223-2500 page (body and doors shared with the 223-2000).

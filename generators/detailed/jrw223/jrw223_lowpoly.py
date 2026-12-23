@@ -1,0 +1,438 @@
+"""JR West 223 series, simplified low poly: one generator for the 223-0 (Hanwa line, Kansai Airport and Kishuji
+rapids), the 223-2500 (Hanwa line) and the 223-2000 (Kyoto, Kobe and Biwako lines, Special Rapid) sets.
+One .glb per car plus formation.json.   usage: python jrw223_lowpoly.py OUTDIR VARIANT   (VARIANT: 0, 2500 or 2000)
+
+Built with the shared low poly kit at the same detail level as the JR East sets:
+- the 2.95 m stainless body (all three), three 1.30 m double doors a side, two air conditioning units on every car;
+- the 223 cab: a face that is upright below the windscreens and leans back above them into a rounded roof cap,
+  with large rounded corners in plan that the windscreens wrap round; a through door in the middle with the
+  destination display above it; rectangular lamp housings low down either side; the anti-fall plates standing out
+  at both corners; a silver ledge under the face, the dark under-front with the coupler, and the skirt blocks;
+- the side layouts: the 223-0 has a band of four windows between the doors with a small window either side, and two
+  small windows at each car end (Tomix drawings); the 223-2500 and 223-2000 have one long band of windows between
+  the doors and one window at each car end (Tomix drawing of the MoHa 223-2500, the user's photos);
+- the liveries: 223-0 and 223-2500 silver with the blue band under the windows (two blues for the gradation); 223-2000
+  silver with brown round the windows, and white, brown, blue and beige bands under them, carried across the cab
+  front, where the beige fills the panel round the lamps.
+In the models x = 0 is the front of the car; car 1 leads the set and the last car is turned round.
+"""
+import sys, json
+import numpy as np
+import lowpoly_kit as K
+
+# ---------- body section ----------
+def _smooth_arc(half, i0=3, sub=3):
+    pts = [np.array(p, float) for p in half[i0:]]
+    ext = [2 * pts[0] - pts[1]] + pts + [2 * pts[-1] - pts[-2]]
+    out = [tuple(half[k]) for k in range(i0)]
+    for k in range(1, len(ext) - 2):
+        p0, p1, p2, p3 = ext[k - 1], ext[k], ext[k + 1], ext[k + 2]
+        for j in range(sub):
+            t = j / sub
+            q = 0.5 * (2 * p1 + (-p0 + p2) * t + (2 * p0 - 5 * p1 + 4 * p2 - p3) * t * t + (-p0 + 3 * p1 - 3 * p2 + p3) * t ** 3)
+            out.append((round(float(q[0]), 5), round(float(q[1]), 5)))
+    out.append(tuple(half[-1]))
+    return out
+# 2.95 m over the body (JR West, Wikipedia); roof crest 3.62 m; the side tucks in below the floor line to a sill at 0.95 m
+HALF223 = _smooth_arc([(1.40, 0.95), (1.43, 1.05), (1.462, 1.30), (1.475, 1.55), (1.475, 3.10), (1.468, 3.22), (1.44, 3.32),
+                       (1.36, 3.42), (1.12, 3.51), (0.70, 3.585), (0.35, 3.612), (0.0, 3.62)], i0=5, sub=2)
+SILL = 0.95
+K.HALF[:] = HALF223
+K.PROF[:] = K.loop(HALF223)
+K.HZ = np.array([z for _, z in HALF223[:5]]); K.HY = np.array([y for y, _ in HALF223[:5]])
+from lowpoly_kit import (MAT, Mesh, A, rect, rrect, WIN_R, loop, loft, pw, FLOOR, END0, END1, door, end_wall, lining,
+                         shell_interior, screen, under, roof_gear, panto, write_glb, side_strip)
+FLAT, LIN, PROF = K.FLAT, K.LIN, K.PROF
+
+MAT.update({
+    "cabgl":   dict(c=(16, 22, 28), metal=0.3, rough=0.05, alpha=0.72),
+    "glass":   dict(c=(40, 52, 54), metal=0.2, rough=0.05, alpha=0.55),
+    "frame":   dict(c=(172, 175, 180), metal=0.55, rough=0.35),
+    "coupler": dict(c=(112, 112, 114), metal=0.5, rough=0.45),
+    "lamphouse": dict(c=(20, 20, 22), metal=0.2, rough=0.3),
+    "headoff": dict(c=(226, 228, 228), metal=0.3, rough=0.2),
+    "lcd":     dict(c=(34, 40, 44), metal=0.1, rough=0.3),
+    "seat":    dict(c=(58, 74, 140), metal=0.0, rough=0.85),
+})
+
+def hy(z): return float(np.interp(z, [p[1] for p in HALF223], [p[0] for p in HALF223]))
+
+# ---------- the three sets ----------
+# side layouts, x from the front of the car (x = 0 coupler face, 20 m over the couplers)
+# "0": Tomix side drawings of the 223-0 cars (KuMoHa 223-0, SaHa 223-100, MoHa 223-0, KuHa 222-0), true scale
+# "big": Tomix drawing of the MoHa 223-2500 (middle cars), the cab cars from the user's 223-2000 photos
+CREW, CREW_H = 1.42, 0.27
+NOSE = 1.10
+LAYOUT = {
+    "0": dict(
+        cab_doors=[3.00, 10.00, 17.07],
+        cab_wins=[(4.03, 4.58, []), (4.77, 8.24, [0.25, 0.5, 0.75]), (8.42, 8.95, []),
+                  (11.10, 11.60, []), (11.79, 15.26, [0.25, 0.5, 0.75]), (15.44, 15.99, [])],
+        cab_end=[(18.12, 18.65, []), (18.80, 19.49, [])],
+        mid_doors=[3.10, 10.00, 16.90],
+        mid_wins=[(0.72, 1.36, []), (1.42, 1.98, []), (4.12, 4.69, []), (4.85, 8.27, [0.25, 0.5, 0.75]), (8.44, 8.98, []),
+                  (11.02, 11.56, []), (11.73, 15.15, [0.25, 0.5, 0.75]), (15.31, 15.88, []), (18.02, 18.58, []), (18.64, 19.28, [])]),
+    "big": dict(
+        cab_doors=[3.00, 10.00, 16.95],
+        cab_wins=[(4.40, 8.56, [0.2, 0.4, 0.6, 0.8]), (11.45, 15.55, [0.2, 0.4, 0.6, 0.8])],
+        cab_end=[(18.42, 19.42, [])],
+        mid_doors=[3.07, 10.00, 16.93],
+        mid_wins=[(0.58, 1.58, []), (4.45, 8.56, [0.2, 0.4, 0.6, 0.8]), (11.45, 15.55, [0.2, 0.4, 0.6, 0.8]), (18.42, 19.42, [])]),
+}
+WIN = (1.88, 2.83)                 # side windows, 0.95 m high (JR West, jrrollingstock)
+CABWIN = (1.95, 2.83)              # window in the crew door
+PANTO_X = 16.9                     # Tomix drawings: pantograph at the inner end of the KuMoHa and MoHa
+
+LIVERY = {
+    # 223-0 / 223-2500 (Hanwa): strato blue band under the windows, a gradation shown as two blues; also on the door leaves
+    "hanwa": dict(side=[(1.34, 1.56, "w223_blue"), (1.56, 1.74, "w223_blue2")], leaf=[(1.34, 1.56, "w223_blue"), (1.56, 1.74, "w223_blue2")],
+                  surround=None, front=[], cols={"w223_blue": (34, 52, 156), "w223_blue2": (112, 132, 208)}),
+    # 223-2000 (Kyoto/Kobe): brown round the windows; white, brown, blue and beige bands under them (user's V8 photo)
+    "kobe": dict(side=[(1.52, 1.64, "w223_beige"), (1.64, 1.674, "w223_blue"), (1.674, 1.71, "w223_brown"), (1.71, 1.80, "w223_white")],
+                 leaf=[(1.52, 1.64, "w223_beige"), (1.64, 1.674, "w223_blue"), (1.674, 1.71, "w223_brown"), (1.71, 1.80, "w223_white")],
+                 surround=(1.81, 2.91, "w223_window"), wrap=True,
+                 front=[(1.15, 1.64, "w223_beige"), (1.64, 1.67, "w223_blue"), (1.67, 1.77, "w223_brown"), (1.77, 1.80, "w223_white")],
+                 cols={"w223_beige": (196, 178, 138), "w223_blue": (52, 102, 196), "w223_brown": (112, 80, 60),
+                       "w223_white": (236, 233, 224), "w223_window": (88, 70, 60)}),
+}
+
+VARIANTS = {
+    # 4-car HE set (HE401 to HE409, Tomix): KuMoHa 223-0 leads, SaHa 223-100, MoHa 223-0, KuHa 222-0 (toilet)
+    "0": dict(name="223-0", layout="0", livery="hanwa", seats="2+1",
+              cars=[("kumoha223_0", "kumoha", dict(pantos=[PANTO_X])),
+                    ("saha223_100", "mid", dict(ctype="T")),
+                    ("moha223_0", "mid", dict(ctype="M", pantos=[PANTO_X])),
+                    ("kuha222_0", "kuha", dict(toilet=True))]),
+    # 4-car set of 223-2500 cars (jrrollingstock): KuMoHa 223-2500, SaHa 223-2500, MoHa 223-2500, KuHa 222-2500 (toilet)
+    "2500": dict(name="223-2500", layout="big", livery="hanwa", seats="2+2",
+                 cars=[("kumoha223_2500", "kumoha", dict(pantos=[PANTO_X])),
+                       ("saha223_2500", "mid", dict(ctype="T")),
+                       ("moha223_2500", "mid", dict(ctype="M", pantos=[PANTO_X])),
+                       ("kuha222_2500", "kuha", dict(toilet=True))]),
+    # 8-car W set (Wikipedia) and 4-car V set (user's model set photo), run as a 12-car Special Rapid
+    "2000": dict(name="223-2000", layout="big", livery="kobe", seats="2+2",
+                 cars=[("kuha222_2000", "kuha", dict(toilet=True)),
+                       ("moha223_2000", "mid", dict(ctype="M", pantos=[PANTO_X])),
+                       ("saha223_2000", "mid", dict(ctype="T")),
+                       ("saha223_2000", "mid", dict(ctype="T")),
+                       ("moha222_2000", "mid", dict(ctype="M", pantos=[PANTO_X])),
+                       ("saha223_2000", "mid", dict(ctype="T")),
+                       ("saha223_2000", "mid", dict(ctype="T")),
+                       ("kumoha223_2000", "kumoha", dict(pantos=[PANTO_X], flip=True)),
+                       ("kumoha223_2000", "kumoha", dict(pantos=[PANTO_X], gap=0.0)),
+                       ("saha223_2000", "mid", dict(ctype="T")),
+                       ("moha223_2000", "mid", dict(ctype="M", pantos=[PANTO_X])),
+                       ("kuha222_2000", "kuha", dict(toilet=True, flip=True))]),
+}
+
+# ---------- cab front ----------
+# face position along the car (x) by height: under-front recessed, silver ledge, upright face up to the windscreen
+# bottom, windscreen leaning back, rounded roof cap (user's V8 and W15 photos, Tomix 223-0 drawing)
+WS0, WS1 = 1.91, 3.40               # windscreen bottom and top (W15 head-on photo, coupler 0.88 m as scale check)
+XFZ = [(0.95, 0.55), (1.06, 0.55), (1.08, 0.30), (1.15, 0.30), (1.17, 0.35), (WS0, 0.35), (WS1, 0.57), (3.47, 0.62),
+       (3.53, 0.68), (3.58, 0.77), (3.62, 0.92)]
+def xf(z): return float(np.interp(z, [p[0] for p in XFZ], [p[1] for p in XFZ]))
+KPLAN = 0.035                        # gentle curve of the face across its width (x += KPLAN * u^2)
+RCORNER = 0.42                       # plan corner: starts this far in from the body side
+def xcorner(z): return float(np.interp(z, [3.20, 3.62], [0.45, 0.12]))   # how far back the corner reaches the side
+NSEG = 6
+DOOR_U, DOOR_TOP = 0.37, 3.06        # through door (W15 photo: 0.73 m wide, to 3.06 m)
+DWIN_U, DWIN0, DWIN1 = 0.28, 1.97, 2.93
+DISP = (0.32, 3.09, 3.36)            # destination display above the door
+GIN = 0.43                           # inner edge of the windscreens
+LAMP = (0.58, 1.06, 1.27, 1.52)      # lamp housing: u from, u to, z from, z to (W15 photo)
+
+def hb(z): return hy(z)
+def uflat(z): return max(0.0, hb(z) - RCORNER)
+def face_heights(livery):
+    Z = set(round(z, 5) for z in [z for _, z in HALF223] + [p[0] for p in XFZ] +
+            [WS0, WS1, DOOR_TOP, DWIN0, DWIN1, DISP[1], DISP[2], LAMP[2], LAMP[3], 1.52] +
+            [b for a in LIVERY[livery]["front"] + LIVERY[livery]["side"] for b in a[:2]])
+    return sorted(z for z in Z if SILL - 1e-9 <= z <= 3.62 + 1e-9)
+UCOLS = [0.0, DWIN_U, DOOR_U, GIN, LAMP[0], 0.80, LAMP[1]]
+
+def face_row(z):
+    """points of one half row (u >= 0), from the centre line round the corner to x = NOSE on the body side, as
+    (x, u, z) with a tag per segment: 'f' flat face, 'c' corner, 's' side"""
+    H = hb(z); U1 = uflat(z)
+    pts = []; tags = []
+    for u in UCOLS:
+        uu = min(u, U1)
+        pts.append(np.array((xf(z) + KPLAN * uu * uu, uu, z)))
+    tags += ["f"] * (len(UCOLS) - 1)
+    x1 = xf(z) + KPLAN * U1 * U1
+    P0 = np.array((x1, U1, z)); C = np.array((x1, H, z)); E = np.array((xf(z) + xcorner(z), H, z))
+    if H - U1 < 1e-6: C = P0.copy(); E = np.array((max(xf(z) + xcorner(z), x1), U1, z))
+    for t in np.linspace(0, 1, NSEG + 1)[1:]:
+        pts.append((1 - t) ** 2 * P0 + 2 * (1 - t) * t * C + t * t * E)
+    tags += ["c"] * NSEG
+    pts.append(np.array((NOSE, H, z))); tags.append("s")
+    return pts, tags
+
+def quad_nd(M, m, a, b, c, d):
+    for t in ((a, b, c), (a, c, d)):
+        if np.linalg.norm(np.cross(t[1] - t[0], t[2] - t[0])) > 1e-10: M.tri(m, *t)
+
+def face_colour(u, z, tag, k, livery):
+    """material of the face quad whose centre is at (u, z); tag/k: segment kind and index within the corner"""
+    L = LIVERY[livery]
+    if z < 1.06: return "black"
+    if z < 1.15: return "frame"
+    if z > WS1: return "roof" if z > 3.56 else "stain"
+    if z > WS0:
+        if tag == "s": return "stain"
+        if tag == "c": return "cabgl" if k < NSEG - 2 else "stain"
+        if u < DOOR_U:
+            if u < DWIN_U and DWIN0 < z < DWIN1: return "cabgl"
+            return "black"
+        if u < GIN: return "black"
+        return "cabgl"
+    bands = L["front"] if tag == "f" else (L["side"] if L.get("wrap") else [])
+    for z0, z1, m in bands:
+        if z0 <= z <= z1: return m
+    return "stain"
+
+def build_face(M, livery):
+    Z = face_heights(livery)
+    rows = []
+    for z in Z:
+        pts, tags = face_row(z)
+        rows.append((pts, tags))
+    def mir(p): return np.array((p[0], -p[1], p[2]))
+    for (ra, tg), (rb, _) in zip(rows, rows[1:]):
+        zc = (ra[0][2] + rb[0][2]) / 2
+        kc = 0
+        for j in range(len(ra) - 1):
+            tag = tg[j]; k = kc if tag == "c" else 0
+            if tag == "c": kc += 1
+            uc = (ra[j][1] + ra[j + 1][1] + rb[j][1] + rb[j + 1][1]) / 4
+            m = face_colour(uc, zc, tag, k, livery)
+            for f in (lambda p: A(p[0], -p[1], p[2]), lambda p: A(p[0], p[1], p[2])):   # y = -u (right half), then left
+                a, b, c, d = f(ra[j]), f(ra[j + 1]), f(rb[j + 1]), f(rb[j])
+                quad_nd(M, m, a, b, c, d)
+    # underside of the nose at the sill: closes the face to the body
+    pts, _ = rows[0]
+    outline = [(p[0], -p[1]) for p in pts] + [(p[0], p[1]) for p in reversed(pts[1:])]
+    outline = [q for i, q in enumerate(outline) if i == 0 or np.hypot(q[0] - outline[i - 1][0], q[1] - outline[i - 1][1]) > 1e-6]
+    M.holes("dark", outline, [], lambda u, v: A(u, v, SILL))
+    return rows
+
+def build_cab(M, lights, livery):
+    build_face(M, livery)
+    P = lambda u, z, e=0.0: A(xf(z) + KPLAN * u * u - e, -u, z)     # point on the face, e metres in front of it
+    kz = [p[0] for p in XFZ]
+    def decal(m, poly, e):
+        poly = K.insert_z(list(poly), kz)
+        zs = [None] + kz + [None]
+        for z0, z1 in zip(zs, zs[1:]):
+            piece = K.clipz(poly, z0, z1)
+            if len(piece) >= 3: M.holes(m, piece, [], lambda u, v: P(u, v, e))
+    # through door: silver frame outline and the gap lines; window frame
+    for sg in (-1, 1):
+        decal("frame", [(sg * DOOR_U, 1.15), (sg * (DOOR_U + 0.035), 1.15), (sg * (DOOR_U + 0.035), DOOR_TOP), (sg * DOOR_U, DOOR_TOP)][::sg], 0.006)
+    decal("frame", [(-DOOR_U - 0.035, DOOR_TOP), (DOOR_U + 0.035, DOOR_TOP), (DOOR_U + 0.035, DOOR_TOP + 0.03), (-DOOR_U - 0.035, DOOR_TOP + 0.03)], 0.006)
+    for sg in (-1, 1):
+        decal("dark", [(sg * DWIN_U, DWIN0), (sg * (DWIN_U + 0.03), DWIN0), (sg * (DWIN_U + 0.03), DWIN1), (sg * DWIN_U, DWIN1)][::sg], 0.004)
+    decal("dark", [(-DWIN_U - 0.03, DWIN1), (DWIN_U + 0.03, DWIN1), (DWIN_U + 0.03, DWIN1 + 0.03), (-DWIN_U - 0.03, DWIN1 + 0.03)], 0.004)
+    decal("dark", [(-DWIN_U - 0.03, DWIN0 - 0.03), (DWIN_U + 0.03, DWIN0 - 0.03), (DWIN_U + 0.03, DWIN0), (-DWIN_U - 0.03, DWIN0)], 0.004)
+    M.box("frame", P(0.0, 1.62, 0.02)[0] - 0.01, P(0.0, 1.62, 0.02)[0] + 0.005, -0.18, 0.18, 1.80, 1.83)        # handle bar
+    # destination display above the door
+    decal("lcd", rect(-DISP[0], DISP[0], DISP[1], DISP[2]), 0.004)
+    decal("led_o", rect(-DISP[0] + 0.04, DISP[0] - 0.04, DISP[1] + 0.06, DISP[2] - 0.06), 0.006)
+    # lamp housings with two lamps each, the tail lamps along the bottom of the housing (2022 photo)
+    for sg in (-1, 1):
+        u0, u1, z0, z1 = LAMP
+        decal("lamphouse", rrect(u0, u1, z0, z1, 0.05) if sg > 0 else [(-u, v) for u, v in reversed(rrect(u0, u1, z0, z1, 0.05))], 0.004)
+        for uc in (0.72, 0.90):
+            lit = "head" if lights == "head" else "headoff"
+            pts = [(sg * (uc + 0.062 * np.cos(t)), 1.425 + 0.062 * np.sin(t)) for t in np.linspace(0, 2 * np.pi, 10, endpoint=False)]
+            if sg < 0: pts = pts[::-1]
+            decal(lit, pts, 0.008)
+        tl = "tail" if lights == "tail" else "tailoff"
+        tp = [(sg * u0 + sg * 0.06, 1.295), (sg * u1 - sg * 0.06, 1.295), (sg * u1 - sg * 0.06, 1.335), (sg * u0 + sg * 0.06, 1.335)]
+        decal(tl, tp if sg > 0 else tp[::-1], 0.008)
+    # wipers parked across the bottom of each windscreen, pivot low on the outer side (W15 photo)
+    for sg in (-1, 1):
+        M.bar("dark", P(sg * 1.10, 1.98, 0.03), P(sg * 0.62, 2.50, 0.03), 0.03, 0.015)
+    # anti-fall plates standing out at both corners (fitted from 2015, on every photo): a curved plate from under the
+    # windscreen corner to the ledge
+    for sg in (-1, 1):
+        u = 1.40
+        pts = [(xf(2.40) + 0.22, 2.40), (xf(2.12) + 0.04, 2.12), (0.24, 1.80), (0.20, 1.45), (0.24, 1.20), (0.31, 1.10)]
+        sweep(M, "frame", [A(x, -sg * u, z) for x, z in pts], 0.15, 0.035)
+    # under the front: dark frame, coupler, electric coupler box, hoses
+    M.box("black", 0.40, 0.70, -1.25, 1.25, 0.66, SILL)
+    M.box("coupler", 0.00, 0.22, -0.15, 0.15, 0.74, 1.00)
+    M.box("dark", 0.22, 0.55, -0.07, 0.07, 0.82, 0.92, faces="top")
+    M.box("coupler", 0.06, 0.40, -0.17, 0.17, 0.42, 0.70)
+    for sg in (-1, 1):
+        M.box("dark", 0.12, 0.30, sg * 0.20, sg * 0.26, 0.72, 0.88)
+        M.box("equip2", 0.30, 0.42, sg * 0.45, sg * 0.62, 0.70, 0.92)
+    # skirt: a silver block either side of the coupler and a lip across the bottom (V8 and HE413 photos)
+    for sg in (-1, 1):
+        sk = [(0.33, 0.66), (1.30, 0.66), (1.32, 0.40), (1.20, 0.30), (0.33, 0.30)]
+        if sg < 0: sk = [(-u, v) for u, v in reversed(sk)]
+        loft(M, "frame", sk, lambda z: 0.30, lambda z: 0.62, s=-1)
+    lip = [(-1.28, 0.20), (1.28, 0.20), (1.32, 0.30), (-1.32, 0.30)]
+    loft(M, "frame", lip, pw([(0.20, 0.30), (0.30, 0.26)]), lambda z: 0.62, s=-1, kinks=())
+
+def sweep(M, m, path, w, t):
+    """continuous strip along a path in an x-z plane: width w across the path in that plane, thickness t across it
+    (no gaps at the bends, unlike separate bars)"""
+    rings = []
+    for i, p in enumerate(path):
+        a = path[max(i - 1, 0)]; b = path[min(i + 1, len(path) - 1)]
+        d = b - a; d = d / np.linalg.norm(d)
+        n = np.array((-d[2], 0.0, d[0]))
+        yv = np.array((0.0, 1.0, 0.0))
+        rings.append([p + n * w / 2 + yv * t / 2, p - n * w / 2 + yv * t / 2, p - n * w / 2 - yv * t / 2, p + n * w / 2 - yv * t / 2])
+    for r0, r1 in zip(rings, rings[1:]): M.ring_wall(m, r0, r1)
+    M.fan(m, rings[0]); M.fan(m, rings[-1])
+
+def cab_interior(M, XP=2.02):
+    M.quad("floor", A(0.45, -1.30, FLOOR), A(XP, -1.30, FLOOR), A(XP, 1.30, FLOOR), A(0.45, 1.30, FLOOR))
+    for (y0, z0), (y1, z1) in zip(K.CEIL_LOOP, K.CEIL_LOOP[1:]):
+        M.quad("ceiling", A(0.75, y0, z0), A(XP, y0, z0), A(XP, y1, z1), A(0.75, y1, z1))
+    win, dr = rrect(-1.05, -0.45, 2.05, 2.75, WIN_R), [(-0.35, FLOOR), (0.35, FLOOR), (0.35, 2.95), (-0.35, 2.95)]
+    M.holes("lining", K.XSECT, [win, dr], lambda u, v: A(XP, u, v))
+    M.fan("glass", [A(XP, u, v) for u, v in win])
+    M.holes("lining", dr, [rrect(-0.2, 0.2, 2.05, 2.75, 0.07)], lambda u, v: A(XP + 0.02, u, v))
+    for a, b in ((-1.25, -0.45), (0.45, 1.25)):
+        M.extrude_xz("desk", [(0.55, FLOOR), (1.05, FLOOR), (1.05, 2.02), (0.85, 2.16), (0.55, 2.12)], a, b)
+    M.box("dark", 1.20, 1.55, -1.05, -0.65, FLOOR, 1.62, faces="top")
+    M.box("seat", 1.50, 1.58, -1.05, -0.65, 1.62, 2.35)
+
+# ---------- side ----------
+def wall(M, s, a, b, wins, livery, mat="stain"):
+    """side wall from x = a to b with window bands (x0, x1, mullion fractions); livery bands painted on"""
+    L = LIVERY[livery]
+    side_strip(M, mat, s, a, b, 1.05, 1.55)
+    holes = [rrect(w[0], w[1], WIN[0], WIN[1], WIN_R) for w in wins]
+    M.holes(mat, [(a, 1.55), (b, 1.55), (b, 3.10), (a, 3.10)], holes, lambda u, v: A(u, s * FLAT, v))
+    for w, h in zip(wins, holes):
+        M.ring_wall("reveal", [A(u, s * FLAT, v) for u, v in h], [A(u, s * LIN, v) for u, v in h])
+        M.fan("glass", [A(u, s * (FLAT - 0.03), v) for u, v in h])
+        for f in w[2]:
+            xm = w[0] + (w[1] - w[0]) * f
+            M.quad("reveal", A(xm - 0.03, s * (FLAT - 0.025), WIN[0]), A(xm + 0.03, s * (FLAT - 0.025), WIN[0]),
+                   A(xm + 0.03, s * (FLAT - 0.025), WIN[1]), A(xm - 0.03, s * (FLAT - 0.025), WIN[1]))
+    for z0, z1, m in L["side"]:
+        side_strip(M, m, s, a, b, z0, z1, off=0.005)
+    if L["surround"]:      # brown film round the windows, with the windows cut out of it
+        z0, z1, m = L["surround"]
+        M.holes(m, [(a, z0), (b, z0), (b, z1), (a, z1)], [rrect(w[0] - 0.02, w[1] + 0.02, WIN[0] - 0.02, WIN[1] + 0.02, WIN_R) for w in wins],
+                lambda u, v: A(u, s * (FLAT + 0.005), v))
+
+def side_display(M, s, x0, x1, z0=3.00, z1=3.16):
+    y = lambda z, e: s * (hy(z) + e)
+    M.quad("black", A(x0, y(z0, .007), z0), A(x1, y(z0, .007), z0), A(x1, y(z1, .007), z1), A(x0, y(z1, .007), z1))
+    a, b = z0 + 0.03, z1 - 0.03
+    M.quad("led_o", A(x0 + .04, y(a, .010), a), A(x1 - .04, y(a, .010), a), A(x1 - .04, y(b, .010), b), A(x0 + .04, y(b, .010), b))
+
+def cross_seats(M, a, b, single_side=None):
+    """transverse seat rows (cushion and back) either side of the aisle; single_side: side with one seat (2+1)"""
+    n = int((b - a) // 0.91)
+    if n < 1: return
+    x0 = a + ((b - a) - n * 0.91) / 2
+    for i in range(n):
+        xa = x0 + i * 0.91
+        back_at_low = (i % 2 == 0)
+        for s in (-1, 1):
+            yi = 0.30 if s != single_side else 0.72
+            M.box("seatbase", xa + 0.12, xa + 0.79, s * yi, s * (LIN - 0.02), FLOOR, 1.56, faces="top")
+            M.box("seat", xa + 0.12, xa + 0.79, s * yi, s * (LIN - 0.02), 1.56, 1.62, faces="top")
+            xb = xa + 0.10 if back_at_low else xa + 0.73
+            M.box("seat", xb, xb + 0.08, s * yi, s * (LIN - 0.02), 1.62, 2.28, faces="top")
+
+def build_car(kind, opts, lights, V):
+    M = Mesh(); cab = kind in ("kumoha", "kuha")
+    lay = LAYOUT[V["layout"]]; livery = V["livery"]; L = LIVERY[livery]
+    toilet = opts.get("toilet", False)
+    if cab:
+        doors = lay["cab_doors"]; wins = list(lay["cab_wins"]) + ([] if toilet else list(lay["cab_end"]))
+    else:
+        doors = lay["mid_doors"]; wins = list(lay["mid_wins"])
+    x_start = NOSE if cab else END0
+    # side walls: split between the doors (and the crew door)
+    edges = [x_start] + ([CREW - CREW_H - 0.05, CREW + CREW_H + 0.05] if cab else [])
+    for d in doors: edges += [d - 0.70, d + 0.70]
+    edges += [END1]
+    spans = [(edges[i], edges[i + 1]) for i in range(0, len(edges), 2) if edges[i + 1] - edges[i] > 1e-3]
+    for s in (-1, 1):
+        if cab:
+            door(M, s, CREW, half=CREW_H, jamb=0.05, single=True, opens=False, leaf_win=CABWIN, wins=[(CREW - CREW_H + 0.07, CREW + CREW_H - 0.07)],
+                 leaf_bands=[(z0, z1, m) for z0, z1, m in L["leaf"]])
+        for d in doors:
+            door(M, s, d, leaf_win=WIN, leaf_bands=[(z0, z1, m) for z0, z1, m in L["leaf"]])
+        for a, b in spans:
+            wall(M, s, a, b, [w for w in wins if w[0] > a and w[1] < b], livery)
+        side_display(M, s, 12.80, 13.30) if not cab else side_display(M, s, 12.95, 13.45)
+    K.roof_strip(M, x_start, END1, prof=PROF, zroof=3.36)
+    M.quad("dark", A(x_start, -hy(SILL), SILL), A(END1, -hy(SILL), SILL), A(END1, hy(SILL), SILL), A(x_start, hy(SILL), SILL))
+    for s in (-1, 1):     # the side below the floor line, down to the sill
+        M.quad("stain", A(x_start, s * hy(SILL), SILL), A(END1, s * hy(SILL), SILL), A(END1, s * hy(1.05), 1.05), A(x_start, s * hy(1.05), 1.05))
+    end_wall(M, END1, 1, prof=PROF)
+    if not cab: end_wall(M, END0, -1, prof=PROF)
+    xi0 = 2.04 if cab else END0 + 0.02
+    shell_interior(M, xi0, END1 - 0.02, doors, gang0=not cab)
+    winlist = [(w[0], w[1]) + WIN for w in wins]
+    single = -1 if V["seats"] == "2+1" else None
+    for s in (-1, 1):
+        lining(M, s, xi0, END1 - 0.02, doors, [w for w in winlist if w[0] > xi0])
+    for a, b in spans:
+        a2, b2 = max(a, xi0) + 0.10, b - 0.10
+        if b2 - a2 < 0.8: continue
+        if cab and toilet and a > doors[-1]:
+            M.box("lining", a2, END1 - 0.04, 0.05, LIN - 0.01, FLOOR, 2.40, faces="all")   # toilet room at the inner end
+            continue
+        cross_seats(M, a2, b2, single)
+    if cab:
+        build_cab(M, lights, livery); cab_interior(M)
+    ctype = {"kumoha": "M", "kuha": "Tc"}.get(kind, opts.get("ctype", "T"))
+    under(M, ctype, 0.7 if cab else 0.4)
+    roof(M, cab, opts.get("pantos", []))
+    return M
+
+AC_HALF = [(1.00, 3.54), (1.00, 3.70), (0.90, 3.82), (0.55, 3.88), (0.0, 3.89)]
+def ac_unit(M, a0, a1):
+    """low rounded air conditioning shroud with sloped ends, fan grilles on top and louvres along the sides (V8 photo)"""
+    prof = loop(AC_HALF)
+    def ring(x, k):
+        return [A(x, y * (0.80 + 0.20 * k), 3.54 + (z - 3.54) * (0.55 + 0.45 * k)) for y, z in prof]
+    R = [ring(a0, 0.0), ring(a0 + 0.22, 1.0), ring(a1 - 0.22, 1.0), ring(a1, 0.0)]
+    for r0, r1 in zip(R, R[1:]): M.ring_wall("ac", r0, r1, closed=False)
+    M.fan("ac", R[0]); M.fan("ac", R[-1])
+    for xc in (a0 + 0.85, a1 - 0.85):
+        M.fan("grille", [A(xc + 0.34 * np.cos(t), 0.34 * np.sin(t), 3.895) for t in np.linspace(0, 2 * np.pi, 8, endpoint=False)])
+    for sg in (-1, 1):
+        for xg in np.arange(a0 + 0.45, a1 - 0.45, 0.30):
+            M.quad("grille", A(xg, sg * 1.004, 3.58), A(xg + 0.18, sg * 1.004, 3.58), A(xg + 0.18, sg * 1.004, 3.68), A(xg, sg * 1.004, 3.68))
+
+def roof(M, cab, pantos):
+    # two air conditioning units on every car (Tomix drawings: about 5.0 to 8.2 m and 11.8 to 15.0 m)
+    for ac in ((5.0, 8.2), (11.8, 15.0)):
+        ac_unit(M, *ac)
+    if cab:    # radio aerial and horn cover on the front of the roof (W15 photo, Tomix drawing)
+        M.prism("dark", "z", 1.15, 0.0, 0.10, 3.58, 3.80, n=6)
+        M.prism("equip2", "z", 2.70, 0.30, 0.03, 3.60, 3.90, n=6)
+        M.prism("equip2", "z", 2.70, 0.30, 0.07, 3.60, 3.65, n=6)
+    for px in pantos:
+        panto(M, px, raised=True)
+        M.box("equip2", px - 1.45, px - 1.15, -0.25, 0.25, 3.58, 3.78, faces="top")     # arrester (Tomix drawing)
+        M.box("equip2", px + 1.30, px + 1.90, -0.30, 0.30, 3.58, 3.70, faces="top")
+
+if __name__ == "__main__":
+    OUT, VAR = sys.argv[1], sys.argv[2]
+    V = VARIANTS[VAR]
+    MAT.update({k: dict(c=v, metal=0.0, rough=0.45) for k, v in LIVERY[V["livery"]]["cols"].items()})
+    if V["livery"] == "kobe":   # tinted, heat-absorbing glass (photos: the 223-2000 windows read dark)
+        MAT["glass"] = dict(c=(34, 36, 34), metal=0.2, rough=0.05, alpha=0.70)
+    man = []
+    n = len(V["cars"])
+    for i, (t, kind, opts) in enumerate(V["cars"], 1):
+        lights = "head" if i == 1 else ("tail" if i == n else "off")
+        fn = f"car{i:02d}_{t}"
+        flip = opts.get("flip", i == n)
+        print(fn, write_glb(build_car(kind, opts, lights, V), f"{OUT}/{fn}.glb", fn), "tris")
+        man.append(dict(file=fn, flip=flip, gap=0.0))
+    json.dump(man, open(f"{OUT}/formation.json", "w"), indent=1)

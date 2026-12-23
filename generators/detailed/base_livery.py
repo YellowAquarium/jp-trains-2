@@ -37,6 +37,11 @@ the livery colours are repainted in flat greys, kept only as a guide to where ea
     -> dark grey "livery_stripe", the sky blue ("tblue", the thin band over it, the line under the top yellow line and
     the frame round the cab front) -> mid grey "livery_stripe_2"; the yellow and brown dots on the front ("tdot",
     "tbrown") -> light grey "livery_dot" and grey "livery_dot_2"
+  JR West 223-0 and 223-2500 (Hanwa): the deep blue of the band under the windows ("w223_blue") -> dark grey
+    "livery_stripe", the lighter blue above it ("w223_blue2") -> mid grey "livery_stripe_2"
+  JR West 223-2000 (Kyoto and Kobe lines): the brown round the windows ("w223_window") -> dark grey "livery_stripe",
+    the beige ("w223_beige") -> mid grey "livery_stripe_2", the brown line ("w223_brown") -> grey "livery_stripe_3",
+    the blue line ("w223_blue") -> grey "livery_stripe_4", the white line ("w223_white") -> light grey "livery_stripe_5"
 Geometry is left untouched; only the livery materials change. The full colour cars (for previews) come straight
 from the generators. The E235 sets are built grey by their own generator (mono option), not by this script.
 usage: python base_livery.py SET_DIR [SET_DIR ...]   (each a folder of .glb files; the folder name picks the set)
@@ -73,6 +78,13 @@ SET_RECOLOUR["209-1000"] = {"chuo": ("livery_stripe", DARK)}
 SET_RECOLOUR["209-2100"] = {"byellow": ("livery_stripe", DARK), "bblue": ("livery_stripe_2", MID)}
 SET_RECOLOUR["e131-1000"] = {"tyellow": ("livery_stripe", DARK), "tblue": ("livery_stripe_2", MID),
                              "tdot": ("livery_dot", (200, 200, 200)), "tbrown": ("livery_dot_2", (110, 110, 110))}
+
+HANWA = {"w223_blue": ("livery_stripe", DARK), "w223_blue2": ("livery_stripe_2", MID)}
+SET_RECOLOUR["223-0"] = HANWA
+SET_RECOLOUR["223-2500"] = HANWA
+SET_RECOLOUR["223-2000"] = {"w223_window": ("livery_stripe", DARK), "w223_beige": ("livery_stripe_2", MID),
+                            "w223_brown": ("livery_stripe_3", (88, 88, 88)), "w223_blue": ("livery_stripe_4", (68, 68, 68)),
+                            "w223_white": ("livery_stripe_5", (196, 196, 196))}
 
 def lin(v):
     v = v / 255
