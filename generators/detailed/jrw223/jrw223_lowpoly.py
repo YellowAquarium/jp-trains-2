@@ -149,11 +149,11 @@ def rcorner(z): return float(np.interp(z, [1.80, 2.10], [RCORNER, 0.64]))   # wi
 def uflat(z): return max(0.0, hb(z) - rcorner(z))
 def face_heights(livery):
     Z = set(round(z, 5) for z in [z for _, z in HALF223] + [p[0] for p in XFZ] +
-            [WS0, WS1, DOOR_TOP, DWIN0, DWIN1, DISP[1], DISP[2], LAMP[2], LAMP[3], 1.52] +
+            [WS0, WS1, DOOR_TOP, DWIN0, DWIN1, DISP[1], DISP[2], LAMP[2], LAMP[3], 1.33, 1.52, 1.53] +
             ([round(1.15 + 0.37 * (k + 1) / NSEG, 4) for k in range(NSEG)] if LIVERY[livery].get("wrap") else []) +
             [b for a in LIVERY[livery]["front"] + LIVERY[livery]["side"] for b in a[:2]])
     return sorted(z for z in Z if SILL - 1e-9 <= z <= 3.62 + 1e-9)
-UCOLS = [0.0, DWIN_U, DOOR_U, GIN, LAMP[0], 0.80, LAMP[1]]
+UCOLS = [0.0, DWIN_U, DOOR_U, GIN, LAMP[0], 0.80, 0.90, LAMP[1]]
 
 def face_row(z):
     """points of one half row (u >= 0), from the centre line round the corner to x = NOSE on the body side, as
@@ -249,17 +249,24 @@ def build_cab(M, lights, livery):
     decal("lcd", rect(-DISP[0], DISP[0], DISP[1], DISP[2]), 0.004)
     decal("led_o", rect(-DISP[0] + 0.04, DISP[0] - 0.04, DISP[1] + 0.06, DISP[2] - 0.06), 0.006)
     # lamp housings with two lamps each, the tail lamps along the bottom of the housing (2022 photo)
+    # renewed 223-0 and 223-2500 (photo of HE413, Tomix POINT 2 drawing): a small pair of lamps out by the corners,
+    # 1.45 m up (lined up on the drawing overlay); the 223-2000 keeps the wide housings of the W15 photo
+    renewed = livery == "hanwa"
+    lamp, ucs, zc, rl = (((0.80, 1.16, 1.33, 1.53), (0.905, 1.055), 1.445, 0.055) if renewed else
+                         (LAMP, (0.72, 0.90), 1.425, 0.062))
     for sg in (-1, 1):
-        u0, u1, z0, z1 = LAMP
-        decal("lamphouse", rrect(u0, u1, z0, z1, 0.05) if sg > 0 else [(-u, v) for u, v in reversed(rrect(u0, u1, z0, z1, 0.05))], 0.004)
-        for uc in (0.72, 0.90):
+        u0, u1, z0, z1 = lamp
+        eh = 0.014 if renewed else 0.004        # out by the corner the face curves away, so stand a little proud
+        decal("lamphouse", rrect(u0, u1, z0, z1, 0.05) if sg > 0 else [(-u, v) for u, v in reversed(rrect(u0, u1, z0, z1, 0.05))], eh)
+        for uc in ucs:
             lit = "head" if lights == "head" else "headoff"
-            pts = [(sg * (uc + 0.062 * np.cos(t)), 1.425 + 0.062 * np.sin(t)) for t in np.linspace(0, 2 * np.pi, 10, endpoint=False)]
+            pts = [(sg * (uc + rl * np.cos(t)), zc + rl * np.sin(t)) for t in np.linspace(0, 2 * np.pi, 10, endpoint=False)]
             if sg < 0: pts = pts[::-1]
-            decal(lit, pts, 0.008)
+            decal(lit, pts, eh + 0.004)
         tl = "tail" if lights == "tail" else "tailoff"
-        tp = [(sg * u0 + sg * 0.06, 1.295), (sg * u1 - sg * 0.06, 1.295), (sg * u1 - sg * 0.06, 1.335), (sg * u0 + sg * 0.06, 1.335)]
-        decal(tl, tp if sg > 0 else tp[::-1], 0.008)
+        tz = z0 + 0.025
+        tp = [(sg * u0 + sg * 0.06, tz), (sg * u1 - sg * 0.06, tz), (sg * u1 - sg * 0.06, tz + 0.03), (sg * u0 + sg * 0.06, tz + 0.03)]
+        decal(tl, tp if sg > 0 else tp[::-1], eh + 0.004)
     # wipers parked across the bottom of each windscreen, pivot low on the outer side (W15 photo)
     for sg in (-1, 1):
         M.bar("dark", P(sg * 1.10, 1.98, 0.03), P(sg * 0.62, 2.50, 0.03), 0.03, 0.015)
@@ -275,19 +282,23 @@ def build_cab(M, lights, livery):
     M.box("coupler", 0.06, 0.40, -0.17, 0.17, 0.42, 0.70)
     for sg in (-1, 1):
         M.box("dark", 0.12, 0.30, sg * 0.20, sg * 0.26, 0.72, 0.88)
-        M.box("equip2", 0.30, 0.42, sg * 0.45, sg * 0.62, 0.70, 0.92)
-    # skirt: a silver block either side of the coupler and a lip across the bottom (V8 and HE413 photos)
+    # skirt: one smooth silver plate either side of the coupler, from just under the ledge down to the lip, its
+    # bottom angled back, with a low raised panel on each half (HE413 and W15 photos, Tomix side photo)
     for sg in (-1, 1):
-        sk = [(0.33, 0.66), (1.22, 0.66), (1.22, 0.30), (0.33, 0.30)]
+        sk = [(0.33, 0.95), (1.22, 0.95), (1.22, 0.30), (0.33, 0.30)]
         if sg < 0: sk = [(-u, v) for u, v in reversed(sk)]
-        loft(M, "frame", sk, pw([(0.30, 0.44), (0.66, 0.32)]), lambda z: 0.66, s=-1, kinks=())
+        loft(M, "frame", sk, pw([(0.30, 0.44), (0.66, 0.32), (0.95, 0.30)]), lambda z: 0.66, s=-1, kinks=(0.66,))
+        pn = [(0.68, 0.52), (1.12, 0.52), (1.12, 0.90), (0.68, 0.90)]
+        if sg < 0: pn = [(-u, v) for u, v in reversed(pn)]
+        loft(M, "frame", pn, pw([(0.52, 0.345), (0.66, 0.300), (0.90, 0.283)]), lambda z: 0.45, s=-1, kinks=(0.66,))
     lip = [(-1.28, 0.20), (1.28, 0.20), (1.32, 0.30), (-1.32, 0.30)]
     loft(M, "frame", lip, pw([(0.20, 0.42), (0.30, 0.38)]), lambda z: 0.66, s=-1, kinks=())
     for sg in (-1, 1):
         sp = [(0.30, 1.06), (0.95, 1.06), (0.95, 0.30), (0.58, 0.22), (0.46, 0.30)]
         M.extrude_xz("frame", sp, sg * 1.22, sg * 1.31)
 
-FLAP = (0.04, 0.72, 1.23, 2.38, 0.12)     # x front, x back (inside the corner), z bottom, z top, corner radius
+FLAP = (0.15, 0.62, 1.23, 2.38, 0.12)     # x front, x back (inside the corner), z bottom, z top, corner radius;
+                                          # about 0.4 m showing ahead of the corner (Tomix side photo, 115 px to the metre)
 def flap_u(z): return min(1.40, hy(z) - 0.075)
 def side_flap(M, sg, t=0.07):
     x0, x1, z0, z1, r = FLAP
@@ -298,7 +309,7 @@ def side_flap(M, sg, t=0.07):
         return lambda x, z: A(x, -sg * (flap_u(z) + e), z)
     cuts = [None] + zs + [None]
     sw = lambda P: [(b, a) for a, b in P]
-    XS = x0 + 0.20                     # dark rubber edge in front of this, silver plate behind
+    XS = x0 + 0.17                     # dark rubber edge in front of this, silver plate behind
     for xa, xb, m in ((None, XS, "flap"), (XS, None, "flap2")):
         part = sw(K.clipz(sw(out), xa, xb))
         part = K.insert_z(part, zs)

@@ -48,11 +48,11 @@ From the user's photo of set V8 (sides) and set W15 (front):
 
 One cab shape for all three 223 sets, checked against the head-on photo of set W15 at true scale (`223-2000_overlay_front_W15.png` in the delivery; the outline, windscreens, door, lamps and skirt line up):
 
-- The face is upright below the windscreens and leans back a little above them; at the top it rolls over into the roof through a large rounded edge. In plan it curves across its width and turns back into the side through a large rounded corner, which widens round the windscreens so the glass wraps well round onto the side and the top corners stay round (Tomix three-quarter drawing of the 223-0 cab; `223-0_overlay_cab_tomix.png` in the delivery). Seen side-on, the glass wrap ends in a rounded lower corner, the lower nose curves under in silver and the skirt angles back (user's photos of 223-2000 cars 2020 and 3001 and of the Tomix model cab).
+- The face is upright below the windscreens and leans back a little above them; at the top it rolls over into the roof through a large rounded edge. In plan it curves across its width and turns back into the side through a large rounded corner, which widens round the windscreens so the glass wraps well round onto the side and the top corners stay round (Tomix three-quarter drawing of the 223-0 cab, laid over a render from a camera fitted to the drawing; `223-0_overlay_cab_tomix.png` in the delivery). Seen side-on, the glass wrap ends in a rounded lower corner, the lower nose curves under in silver and the skirt angles back (user's photos of 223-2000 cars 2020 and 3001 and of the Tomix model cab).
 - A through door in the middle with its window and a silver frame, the destination display above it, and a wiper parked across each windscreen.
-- Rectangular lamp housings low down either side, each with two headlamps and the tail lamp strip along the bottom.
-- The anti-fall plates at both corners: flat, rectangular plates with rounded corners, curving in with the lower body as it tapers, silver with a dark rubber front edge, from the bottom of the windscreen corner down to the ledge (fitted from 2015, so they are on every current train; user's photos of coupled cab ends).
-- A silver ledge under the face, the dark under-front with the coupler and the electric coupler, and the silver skirt blocks either side of the coupler with a lip across the bottom.
+- Rectangular lamp housings low down either side, each with two headlamps and the tail lamp strip along the bottom (W15 photo). The renewed 223-0 and 223-2500 have a smaller pair of lamps out by the corners instead.
+- The anti-fall plates at both corners: slim, flat, rectangular plates with rounded corners, curving in with the lower body as it tapers, silver with a dark rubber front edge. About 0.4 m of each stands ahead of the corner, from the bottom of the windscreen corner down to the ledge (fitted from 2015, so they are on every current train; length from the Tomix side photo, shape from the user's photos of coupled cab ends).
+- A silver ledge under the face and the dark under-front with the coupler and the electric coupler. The skirt is one smooth silver plate either side of the coupler, from just under the ledge down to a lip across the bottom, its lower part angled back, with a low raised panel on each half (HE413 and W15 photos).
 
 ## Doors
 
@@ -72,7 +72,7 @@ Every passenger door opens, and a script can open and close the doors on either 
 
 ## Size
 
-Each car is 5,570 to 8,651 triangles; the whole set is 79,213.
+Each car is 5,570 to 8,927 triangles; the whole set is 80,317.
 
 ## Not checked
 
