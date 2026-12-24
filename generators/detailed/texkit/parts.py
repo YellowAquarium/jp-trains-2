@@ -42,6 +42,14 @@ def vent(M, x, half, w=0.42, l=0.90, h=0.11, y=0.0, mat="roof", n=4):
     for (y0, a0), (y1, a1) in zip(P, P[1:]): M.quad(mat, A(x - l / 2, y0, a0), A(x + l / 2, y0, a0), A(x + l / 2, y1, a1), A(x - l / 2, y1, a1))
     for e in (-l / 2, l / 2): M.fan(mat, [A(x + e, b, c) for b, c in P])
 
+def mushroom(M, x, half, mat="aerial"):
+    """square roof ventilator with rounded corners on a short stem (209, E217)"""
+    from lowpoly_kit import rrect
+    z = roof_curve(half)(0); q = rrect(x - 0.22, x + 0.22, -0.24, 0.24, 0.07, 2); e = rrect(x - 0.27, x + 0.27, -0.29, 0.29, 0.09, 2); t = rrect(x - 0.17, x + 0.17, -0.19, 0.19, 0.06, 2)
+    R = [[A(u, v, h) for u, v in o] for o, h in ((q, foot(half, 0.24)), (q, z + 0.10), (e, z + 0.10), (e, z + 0.145), (t, z + 0.19))]
+    for a, b in zip(R, R[1:]): M.ring_wall(mat, a, b)
+    M.fan(mat, R[-1])
+
 def shoulder_strip(M, x0, x1, s, half, y0=1.14, y1=1.32, h=0.045, lead=0.16, mat="roof"):
     """Raised strip along the roof edge (drip rail) on side s, ribs on its inner side and a small step down on its outer side.
     lead: length of the slanted front end behind a cab (0: cut straight, for a plain car end)."""
