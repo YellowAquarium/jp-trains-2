@@ -797,6 +797,8 @@ def emit(car, lay, mats, tex, UV, png, spec, mode, dst, name):
         new["accessors"].append(dict(bufferView=len(new["bufferViews"]) - 1, componentType=5123 if d.dtype == np.uint16 else 5125, count=len(d), type="SCALAR"))
         return dict(attributes=at, indices=len(new["accessors"]) - 1, material=material(m, t))
     n, ln = normals(car.T); ok = ln > 1e-9; ntri = 0; sn = smooth(car, spec)
+    if getattr(spec, 'surface', None):                                # a set that knows its curved surface gives the directions itself; left alone where a face stands across it (edges, reveals)
+        g = spec.surface(car); g = g * np.where(np.einsum('ijk,ik->ij', g, n) < 0, -1, 1)[..., None]; k = np.isfinite(g).all(-1) & (np.einsum('ijk,ik->ij', g, n) > .6); sn[k] = g[k]
     for ni, nd in enumerate(new["nodes"]):
         if "mesh" not in nd: continue
         t = np.array(nd.get("translation", [0, 0, 0]), float); prims = []; q = (car.N == ni) & ok

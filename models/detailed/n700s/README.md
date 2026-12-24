@@ -16,27 +16,27 @@ Car 1 leads with its headlamps on; car 16 is turned round with its tail lamps on
 
 | Car | File | Type | Windows a side | Triangles |
 |---|---|---|---|---|
-| 1 | `car01_743` | 743 (Tc), cab | 13 | 17,503 |
-| 2 | `car02_747` | 747 | 20 | 11,814 |
-| 3 | `car03_746_500` | 746-500, toilets | 18 | 11,104 |
-| 4 | `car04_745` | 745 | 20 | 12,000 |
-| 5 | `car05_745_300` | 745-300, pantograph, toilets | 18 | 11,602 |
-| 6 | `car06_746` | 746 | 20 | 12,094 |
-| 7 | `car07_747_400` | 747-400, wide door, toilets | 15 | 10,454 |
-| 8 | `car08_735` | 735, Green | 18 | 11,132 |
-| 9 | `car09_736` | 736, Green, toilets | 16 | 10,458 |
-| 10 | `car10_737` | 737, Green | 18 | 10,940 |
-| 11 | `car11_746_700` | 746-700, wide door, toilets | 13 | 9,728 |
-| 12 | `car12_745_600` | 745-600, pantograph | 20 | 12,310 |
-| 13 | `car13_745_500` | 745-500, toilets | 18 | 11,352 |
-| 14 | `car14_746_200` | 746-200 | 20 | 11,852 |
-| 15 | `car15_747_500` | 747-500, toilets | 17 | 10,674 |
-| 16 | `car16_744` | 744 (T'c), cab | 15 | 18,377 |
-| | Total | | | 193,394 |
+| 1 | `car01_743` | 743 (Tc), cab | 13 | 23,641 |
+| 2 | `car02_747` | 747 | 20 | 12,838 |
+| 3 | `car03_746_500` | 746-500, toilets | 18 | 12,064 |
+| 4 | `car04_745` | 745 | 20 | 13,024 |
+| 5 | `car05_745_300` | 745-300, pantograph, toilets | 18 | 12,562 |
+| 6 | `car06_746` | 746 | 20 | 13,118 |
+| 7 | `car07_747_400` | 747-400, wide door, toilets | 15 | 11,366 |
+| 8 | `car08_735` | 735, Green | 18 | 12,044 |
+| 9 | `car09_736` | 736, Green, toilets | 16 | 11,306 |
+| 10 | `car10_737` | 737, Green | 18 | 11,852 |
+| 11 | `car11_746_700` | 746-700, wide door, toilets | 13 | 10,576 |
+| 12 | `car12_745_600` | 745-600, pantograph | 20 | 13,334 |
+| 13 | `car13_745_500` | 745-500, toilets | 18 | 12,312 |
+| 14 | `car14_746_200` | 746-200 | 20 | 12,876 |
+| 15 | `car15_747_500` | 747-500, toilets | 17 | 11,602 |
+| 16 | `car16_744` | 744 (T'c), cab | 15 | 24,579 |
+| | Total | | | 219,094 |
 
 ## Nose
 
-- One smooth surface, from the tip to 10.7 m behind it, where it becomes the body section without a step. Its shape was read off photos and drawings with a camera fitted to each one.
+- One smooth surface, from the tip to 10.7 m behind it, where it becomes the body section without a step. Its shape was read off photos and drawings with a camera fitted to each one. The shading directions come from that surface itself, so no edges show between its faces.
 - **Cab:** a narrow rounded pod with steep sides; its back sinks into the roof just ahead of the crew door.
 - **Shoulders:** flat, with no raised rim, running from the roof past the doors in one wide sweep and curving in towards the lamps, where the groove fades and leaves a soft spine down the middle.
 - **Sides:** a steep face under the shoulder, 1.32 to 1.47 m from the middle beside the cab, and the wing swelling out below it to full width.

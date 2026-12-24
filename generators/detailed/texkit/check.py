@@ -125,6 +125,39 @@ def one(a):
             b += [f"{p[0]} and {p[1]} share a plane at {c}" for p, c in V.items()] + seated(T[k], M[k]) + through(T[k], M[k], ["stain", "leaf", *(["white"] if not (M[k] == "stain").any() else []), "green", "ygreen", "red", "livery_stripe", "livery_stripe_2"])
         bad += [f"[{mode}] {q}" for q in b]
     return f"{name}: {info}" + ("OK" if not bad else f"{len(bad)} to look at\n   " + "\n   ".join(bad)), bool(bad)
+def splits(path, least=8.0, run=0.10):
+    """Shading edges that start or stop in the middle of a smooth surface: a line between two faces of one material and node where the light breaks at one end and not at the other.
+    Connected edges of `run` metres or more with such an end are listed; an edge that runs on to the border of the piece is a real one."""
+    b = open(path, "rb").read(); n = struct.unpack("<I", b[12:16])[0]; js = json.loads(b[20:20 + n]); bb = b[28 + n:]; out = []
+    def acc(i):
+        a = js["accessors"][i]; v = js["bufferViews"][a["bufferView"]]; t = {5126: "<f4", 5125: "<u4", 5123: "<u2"}[a["componentType"]]; w = {"VEC3": 3, "SCALAR": 1}[a["type"]]
+        return np.frombuffer(bb, t, a["count"] * w, v.get("byteOffset", 0) + a.get("byteOffset", 0)).reshape(-1, w)
+    for nd in js["nodes"]:
+        G = {}
+        for p in js["meshes"][nd["mesh"]]["primitives"] if "mesh" in nd else ():
+            m = js["materials"][p["material"]]["name"]
+            if "indices" not in p: continue
+            i = acc(p["indices"]).ravel(); G.setdefault(m, []).append((acc(p["attributes"]["POSITION"])[i].reshape(-1, 3, 3), acc(p["attributes"]["NORMAL"])[i].reshape(-1, 3, 3)))
+        for m, L in G.items():
+            T, N = (np.concatenate(q).astype(float) for q in zip(*L)); _, v = np.unique(np.round(T.reshape(-1, 3) * 2000).astype(np.int64), axis=0, return_inverse=True); v = v.reshape(-1, 3); E = {}
+            for f in range(len(T)):
+                for k in range(3):
+                    a, c = (f, k), (f, (k + 1) % 3); a, c = (a, c) if v[a] < v[c] else (c, a); E.setdefault((v[a], v[c]), []).append((a, c))
+            H, W = [], []; fn = np.cross(T[:, 1] - T[:, 0], T[:, 2] - T[:, 0]); fn /= np.linalg.norm(fn, axis=1)[:, None] + 1e-12
+            for e, q in E.items():
+                if len(q) != 2 or abs(fn[q[0][0][0]] @ fn[q[1][0][0]]) < np.cos(np.radians(50)): continue          # more than 50 degrees is an edge of the real thing
+                (a, c), (d, h) = q; g = [np.degrees(np.arccos(np.clip(abs(N[x] @ N[y]), 0, 1))) for x, y in ((a, d), (c, h))]
+                if max(g) > least: H.append((*(T[a] + T[c]) / 2, np.linalg.norm(T[a] - T[c]), max(g), min(g))); W.append(e)
+            H = np.array(H).reshape(-1, 6); W = np.array(W).reshape(-1, 2); left = np.ones(len(H), bool)
+            while left.any():
+                grp = np.zeros(len(H), bool); grp[np.argmax(left)] = True
+                while True:
+                    g = left & np.isin(W, W[grp]).any(1)
+                    if (g == grp).all(): break
+                    grp = g
+                left &= ~grp; q = H[grp]
+                if (q[:, 5] < 1).any() and q[:, 3].sum() > run: out.append(f"[splits] {m} {nd.get('name', '')}: a shading edge of {q[:, 3].sum():.2f} m that starts or stops in a smooth surface, up to {q[:, 4].max():.0f} degrees, x {q[:, 0].min():.2f} to {q[:, 0].max():.2f}, y {-q[:, 2].max():.2f} to {-q[:, 2].min():.2f}, z {q[:, 1].min():.2f} to {q[:, 1].max():.2f}")
+    return out
 FAR = [(k, d) for k in ("front", "side", "right") for d in (100, 300)]
 def far(path, save=None):
     """Layers that flicker from far away. Draws the car from 100 and 300 m twice, zoomed in: once with a camera whose depth starts at 0.5 m, as in a game
@@ -148,6 +181,9 @@ if __name__ == "__main__":
     src, out, only = sys.argv[1], sys.argv[2], sys.argv[3:]; L = sorted(f[:-4] for f in os.listdir(f"{out}/full") if f.endswith(".glb")); r = False
     with ProcessPoolExecutor(4) as ex:
         for t, b in ex.map(one, [(f, src, out) for f in L if not only or f in only]): print(t, flush=True); r |= b
+    for f in L:
+        if not only or f in only:
+            b = splits(f"{out}/full/{f}.glb"); r |= bool(b); print(f"{f}: shading " + ("OK" if not b else "\n   " + "\n   ".join(b)))
     try:                                                      # needs a display for drawing: run with xvfb-run -a where there is none
         q = {f: far(f"{out}/full/{f}.glb") for f in L if not only or f in only}; r |= any(q.values())
         for f, b in q.items(): print(f"{f}: far views " + ("OK" if not b else "\n   " + "\n   ".join(b)))

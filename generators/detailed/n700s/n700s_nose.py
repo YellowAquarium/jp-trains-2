@@ -39,40 +39,63 @@ PODS = {3.40: [(.22, 2.335), (.42, 2.320), (.60, 2.300), (.74, 2.280), (.85, 2.2
  8.70: [(.35, 3.510), (.70, 3.490), (1.00, 3.445), (1.24, 3.395), (1.44, 3.330)]}
 _xs = sorted(SIDE)
 
+from scipy.ndimage import gaussian_filter1d as _blur
+class Soft:
+    """A curve along the nose through the table's points, evened out over about 0.3 m, so the surface has no sudden change of bend from one table row to the next"""
+    def __init__(s, xs, ys, w=.32):
+        q = Q(xs, ys); s.x = np.arange(xs[0], xs[-1] + 1e-9, .02); v = q(s.x); n = 60; e = np.r_[2 * v[0] - v[n:0:-1], v, 2 * v[-1] - v[-2:-n - 2:-1]]; b = _blur(e, w / .02)[n:-n]
+        k = np.clip((s.x - 1.0) / 2.0, 0, 1); s.v = v * (1 - k) + b * k
+    def __call__(s, x): return np.interp(x, s.x, s.v)
 def setup(body):
     """body: half section of the car body, roof middle first: the same number of key points as a nose section (13, from the middle of the roof to just above the line)"""
     global _S, _P
     b = body
-    _S = [[Q(_xs + [LEN], [SIDE[x][j][k] for x in _xs] + [b[6 + j][k]]) for k in (0, 1)] for j in range(7)]
+    _S = [[Soft(_xs + [LEN], [SIDE[x][j][k] for x in _xs] + [b[6 + j][k]]) for k in (0, 1)] for j in range(7)]
     px = sorted(PODS); fr = (.30, .55, .74, .87, .94)
     lo = [.2, .6, 1.1, 1.75, 2.4, 3.0]
     def crown(x, f):
         e = [float(q(x)) for q in _S[0]]; return f * e[0], top(x) - (top(x) - e[1]) * f ** 1.7
-    _P = [[Q(lo + px + [LEN], [crown(x, fr[j])[k] for x in lo] + [PODS[x][j][k] for x in px] + [b[1 + j][k]]) for k in (0, 1)] for j in range(5)]
+    _P = [[Soft(lo + px + [LEN], [crown(x, fr[j])[k] for x in lo] + [PODS[x][j][k] for x in px] + [b[1 + j][k]]) for k in (0, 1)] for j in range(5)]
 N_SUB = (2, 2, 2, 2, 2, 2, 2, 3, 2, 2, 2, 2, 2)          # faces between one key point and the next, middle to grey line
 def keys(x):
     x = max(x, .20); return [(0., top(x))] + [tuple(float(q(x)) for q in p) for p in _P] + [tuple(float(q(x)) for q in p) for p in _S] + [(plan(x), GREY)]
-def half(x):
+GI = sum(N_SUB)               # place (t) of the point on the white and grey line
+TS = np.array(sorted({*range(GI + 6), *(.5 * k for k in range(15, 34))}), float)          # places round the section where the mesh has points: closer together over the valley, the shoulder and its edge
+GR = int(np.where(TS == GI)[0][0]); _KT = np.r_[0, np.cumsum(N_SUB)]
+def _even(v, sg, w):
+    """evens out a curve round the section: mirrored at the middle, its lower end fixed"""
+    n = 80; return _blur(np.r_[sg * v[n:0:-1], v, 2 * v[-1] - v[-2:-n - 2:-1]], w)[n:-n]
+def half(x, ts=TS):
     """points of half a section from the middle of the top to the middle of the bottom"""
-    K = np.array(keys(x)); s = np.r_[0, np.cumsum(np.hypot(*np.diff(K, axis=0).T))]; t = np.concatenate([np.linspace(a, b, n, endpoint=False) for a, b, n in zip(s, s[1:], N_SUB)] + [[s[-1]]])
-    y, z = (Ak(np.r_[-s[2], -s[1], s], np.r_[sg * K[2, k], sg * K[1, k], K[:, k]])(t) for k, sg in ((0, -1), (1, 1))); y[0] = 0
+    K = np.array(keys(x)); s = np.r_[0, np.cumsum(np.hypot(*np.diff(K, axis=0).T))]; t = np.interp(ts[ts <= GI], _KT, s)
+    q = np.linspace(0, s[-1], 401)
+    y, z = (np.interp(t, q, _even(Ak(np.r_[-s[2], -s[1], s], np.r_[sg * K[2, k], sg * K[1, k], K[:, k]], method="makima")(q), sg, min(.05, .02 * s[-1]) / q[1])) for k, sg in ((0, -1), (1, 1))); y[0] = 0
     if x < .20:                                                             # the blunt end: the section at 0.20 m drawn in towards the line
         fy, fz = plan(x) / plan(.20), (top(x) - GREY) / (top(.20) - GREY); y, z = y * fy, GREY + (z - GREY) * fz
     g, f = plan(x), foot(x); d = GREY - f; r = 1 - float(np.clip((x - 1.6) / 2.0, 0, 1)); m = lambda a, b: a * r + b * (1 - r)
     H = [(g * m(.965, .99), GREY - m(.36, .34) * d), (g * m(.87, .95), GREY - m(.68, .70) * d), (g * m(.70, .87), GREY - m(.90, 1.) * d), (g * m(.38, .45), GREY - m(.985, 1.) * d), (0., f)] if x < 4.2 else [(g * .985, .52), (g * .955, .36), (g * .93, f), (g * .5, f), (0., f)]
     return np.r_[np.c_[y, z], H]
-GI = sum(N_SUB)               # index of the point on the white and grey line
+def normals(P):
+    """Direction of the smooth surface itself at points close to it (x, y, z), above the line; not a number where a point is off the surface"""
+    out = np.full(P.shape, np.nan); F = np.linspace(0, GI, GI * 12 + 1); xr = np.round(P[:, 0], 4)
+    for x in np.unique(xr):
+        if not XS[0] <= x <= LEN: continue
+        k = np.where(xr == x)[0]; a, b = max(x - .012, XS[0]), min(x + .012, LEN); n = len(F); C = half(x, F)[:n]; dx = (half(b, F)[:n] - half(a, F)[:n]) / (b - a) * float(np.clip((LEN - x) / .5, 0, 1)); dt = np.gradient(C, axis=0)
+        D = np.stack([-(dt[:, 0] * dx[:, 1] - dt[:, 1] * dx[:, 0]), -dt[:, 1], dt[:, 0]], -1); D /= np.linalg.norm(D, axis=1)[:, None] + 1e-12
+        q = np.c_[np.abs(P[k, 1]), P[k, 2]]; d = np.linalg.norm(q[:, None] - C[None], axis=2); j = d.argmin(1); m = D[j].copy(); m[:, 1] *= np.where(P[k, 1] < 0, -1, 1); m[d.min(1) > .02] = np.nan; out[k] = m
+    return out
 
 # ---- the mesh: a grid of stations along the nose and points round the section; shapes (glass, lamps, stripes) are cut into it, so they lie in the surface
 import shapely
 from shapely.geometry import Polygon, box as sbox
 from lowpoly_kit import A
 XS = [.03, .06, .11, .20, .30, .42, .56, .72, .90, 1.10, 1.32, 1.56, 1.80, 2.06, 2.32, 2.58, 2.82, 3.05, 3.22, 3.40, 3.58, 3.78, 4.02, 4.28, 4.55, 4.82, 5.08, 5.32, 5.56, 5.80, 6.05, 6.30, 6.56, 6.84, 7.12, 7.40, 7.70, 8.05, 8.40, 8.75, 9.10, 9.50, 9.90, 10.30, LEN]
+XS = sorted(XS + [round((a + b) / 2, 3) for a, b in zip(XS, XS[1:]) if 4.5 < a < 8.7])
 class Nose:
-    def __init__(s): s.G = np.array([half(x) for x in XS]); s.xs = np.array(XS); s.nt = s.G.shape[1] - 1
+    def __init__(s): s.G = np.array([half(x) for x in XS]); s.xs = np.array(XS); s.nt = GI + 5; s.ts = TS
     def at(s, x, t):
         """point of the mesh itself (flat between its grid lines, cut along the same diagonal as the faces)"""
-        i = int(np.clip(np.searchsorted(s.xs, x, "right") - 1, 0, len(s.xs) - 2)); j = int(np.clip(np.floor(t), 0, s.nt - 1)); u = (x - s.xs[i]) / (s.xs[i + 1] - s.xs[i]); v = t - j; g = s.G
+        i = int(np.clip(np.searchsorted(s.xs, x, "right") - 1, 0, len(s.xs) - 2)); j = int(np.clip(np.searchsorted(s.ts, t, 'right') - 1, 0, len(s.ts) - 2)); u = (x - s.xs[i]) / (s.xs[i + 1] - s.xs[i]); v = (t - s.ts[j]) / (s.ts[j + 1] - s.ts[j]); g = s.G
         a, b, c, d = g[i, j], g[i + 1, j], g[i + 1, j + 1], g[i, j + 1]; p = a + u * (b - a) + v * (c - b) if u >= v else a + v * (d - a) + u * (c - d); return np.array((x, *p))
     def t_of(s, x, z, t0, t1):
         """the point round the section at height z between the points t0 (higher) and t1"""
@@ -83,8 +106,9 @@ class Nose:
         for i in range(len(s.xs) - 1):
             a, b = s.xs[i], s.xs[i + 1]
             if b <= x0 or a >= x1: continue
-            for j in range(max(0, int(np.floor(t0))), min(s.nt, int(np.ceil(t1)))):
-                for tri in (((a, j), (b, j), (b, j + 1)), ((a, j), (b, j + 1), (a, j + 1))):
+            for j, k in zip(s.ts, s.ts[1:]):
+                if k <= t0 or j >= t1: continue
+                for tri in (((a, j), (b, j), (b, k)), ((a, j), (b, k), (a, k))):
                     P = Polygon(tri); g = P if shape.contains(P) else P.intersection(shape)
                     for q in shapely.get_parts(g):
                         if q.geom_type != "Polygon" or q.area < 1e-6: continue
@@ -99,7 +123,7 @@ class Nose:
             p = q.intersection(left); left = left.difference(q)
             if m and not p.is_empty: s.lay(M, m, p, side)
     def tip(s, M):
-        x, h = s.xs[0], s.G[0]; R = [A(x, y, z) for y, z in h] + [A(x, -y, z) for y, z in h[-2:0:-1]]; g = [i for i, (y, z) in enumerate(h) if i <= GI]; c = A(x - .012, 0, GREY)
+        x, h = s.xs[0], s.G[0]; R = [A(x, y, z) for y, z in h] + [A(x, -y, z) for y, z in h[-2:0:-1]]; c = A(x - .012, 0, GREY)
         n = len(R)
         for i in range(n):
             a, b = R[i], R[(i + 1) % n]; M.tri("white" if .5 * (a[2] + b[2]) > GREY else "cover", c, b, a)

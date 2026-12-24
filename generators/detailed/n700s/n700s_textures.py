@@ -15,13 +15,13 @@ N, NS = D.N, D.S
 WHITE, GREY, LINE, SOFT, HI = (246, 247, 246), (128, 131, 136), (150, 153, 160), (206, 209, 213), (254, 254, 254)
 DARK, BLUE = (30, 33, 38), (18, 58, 148)
 # ---------------- the nose, unrolled: u runs along it (arc length), v round the section
-_d = np.linalg.norm(np.diff(np.concatenate([np.repeat(N.xs[:, None, None], N.nt + 1, 1), N.G], -1), axis=0), axis=-1).mean(1); UX = np.r_[0, np.cumsum(_d)]
+_d = np.linalg.norm(np.diff(np.concatenate([np.repeat(N.xs[:, None, None], len(N.ts), 1), N.G], -1), axis=0), axis=-1).mean(1); UX = np.r_[0, np.cumsum(_d)]
 _e = np.linalg.norm(np.diff(N.G, axis=1), axis=-1); VT = np.r_[0, np.cumsum(np.sort(_e, 0)[len(_e) // 2])]
-U = lambda x: np.interp(x, N.xs, UX); V = lambda t: -np.interp(t, np.arange(N.nt + 1), VT)
+U = lambda x: np.interp(x, N.xs, UX); V = lambda t: -np.interp(t, N.ts, VT)
 def t_at(x, y, z):
     """Place round the section (t) of a point of the nose"""
     i = int(np.clip(np.searchsorted(N.xs, x, "right") - 1, 0, len(N.xs) - 2)); f = np.clip((x - N.xs[i]) / (N.xs[i + 1] - N.xs[i]), 0, 1); P = N.G[i] * (1 - f) + N.G[i + 1] * f
-    a, b = P[:-1], P[1:]; d = b - a; q = np.array((abs(y), z)); w = np.clip(((q - a) * d).sum(1) / np.maximum((d * d).sum(1), 1e-12), 0, 1); e = np.hypot(*(a + d * w[:, None] - q).T); j = int(np.argmin(e)); return j + w[j]
+    a, b = P[:-1], P[1:]; d = b - a; q = np.array((abs(y), z)); w = np.clip(((q - a) * d).sum(1) / np.maximum((d * d).sum(1), 1e-12), 0, 1); e = np.hypot(*(a + d * w[:, None] - q).T); j = int(np.argmin(e)); return N.ts[j] + w[j] * (N.ts[j + 1] - N.ts[j])
 SEAM = [(.66, 27.6), (.70, 25.4), (.715, 24.0), (.71, 22.9), (.65, 21.4), (.56, 19.6), (.50, 16.8), (.48, 13), (.47, 6), (.47, 0)]
 SEAM2 = [(.44, 26.0), (.43, 24.8), (.37, 23.4), (.26, 21.3), (.19, 17.5), (.165, 12), (.16, 0)]
 def side_t(x, z): return N.t_of(x, z, 8, 29)
@@ -178,7 +178,15 @@ K.assign = assign; K.Layout = lay; K.seat_parts = K.hang_parts = K.front_display
 def tidy(car, log): car.drop(K.normals(car.T)[1] < 1e-9)
 K.tidy = tidy
 CARS = {f: dict(name=f) for f, *_ in D.FORMATION}
+def S_normals(car):
+    """Corner directions of the nose, taken from the smooth surface instead of the flat faces"""
+    out = np.full(car.T.shape, np.nan)
+    top = (car.T[:, :, 2].min(1) > 3.61) & (car.M == "white"); hull = (car.M == "cover") & (car.T[:, :, 0].max(1) < 4.36) & (car.T[:, :, 0].max() > 26)
+    for k, a in ((top, 8), (hull, 66)): out[k] = K.smooth(car, SPEC, a)[k]                 # roof covers: flat plates with edges; the hull under the nose: rounded all the way
+    if car.T[:, :, 0].max() < 26: return out                        # only the cab cars have a nose
+    k = np.isin(car.M, SKIN) & (car.T[:, :, 0].max(1) <= D.NOSE_LEN + 1e-4) & (car.T[:, :, 2].min(1) > D.GREY_Z - 1e-4); out[k] = NS.normals(car.T[k].reshape(-1, 3)).reshape(-1, 3, 3); return out
 SKIN = ("white", "blue", "cover", "frame", "screen", "cabgl", "lens", "head", "headoff", "tail")
 SPEC = K.Spec(livery={}, cars=CARS, body=(), leaves=(), nose=SKIN, displays=("dest",), face=None, fac={m: SAME for m in ("white", "cover", "lens", "hood")}, base={m: SAME for m in SKIN})
+SPEC.surface = lambda car: S_normals(car)
 FAKE = _F()
 if __name__ == "__main__": S.run(SPEC, sys.argv)

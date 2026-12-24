@@ -26,9 +26,9 @@ MAT.update({
 S.setup([(0, 3.60), (.4, 3.597), (.8, 3.585), (1.05, 3.565), (1.28, 3.53), (1.46, 3.455), (1.60, 3.30), (1.668, 3.02), (1.68, 2.1), (1.68, 1.88), (1.68, 1.68), (1.68, 1.5), (1.639, 1.2)])
 N = S.Nose(); NOSE_LEN = S.LEN; GREY_Z = S.GREY
 HALF_W = 1.68; WIN_Z = (2.08, 2.61); BAND = (1.755, 1.945); THIN = (1.625, 1.69); FLOOR = 1.30; LIN = 1.58; DOOR_Z = (1.20, 3.15); WALL_T = 0.10; PLUG = 0.06; ROOF_Z = 3.40
-_g = N.G[-1]; _a, _b = max(j for j in range(S.GI) if _g[j][1] >= WIN_Z[1] + .06), min(j for j in range(S.GI) if _g[j][1] <= BAND[1])      # the wall is straight from the stripe to above the windows
+_g = N.G[-1]; _a, _b = max(j for j in range(S.GR) if _g[j][1] >= WIN_Z[1] + .06), min(j for j in range(S.GR) if _g[j][1] <= BAND[1])      # the wall is straight from the stripe to above the windows
 for _j in range(_a + 1, _b): _g[_j][0] = np.interp(_g[_j][1], [_g[_b][1], _g[_a][1]], [_g[_b][0], _g[_a][0]])
-_G = [tuple(p) for p in N.G[-1]]; UP = _G[S.GI::-1]; LOW = _G[S.GI:]                  # above the line: from the line to the middle of the roof; below it: from the line to the middle of the floor
+_G = [tuple(p) for p in N.G[-1]]; UP = [p for j, p in reversed(list(enumerate(_G[:S.GR + 1]))) if not (_a < j < _b and N.ts[j] % 1)]; LOW = _G[S.GR:]                  # above the line: from the line to the middle of the roof; below it: from the line to the middle of the floor
 def width(z): return float(np.interp(z, [p[1] for p in UP], [p[0] for p in UP]))
 def rows(z0, z1, extra=()):
     """Heights of the section's points between z0 and z1, with the given ones added."""
@@ -310,7 +310,7 @@ def cab_inside(M):
     """Driver's cab behind the glass: dark lining, floor, desk with its screens, seat and rear wall."""
     X = [x for x in N.xs if 3.3 < x < 6.6]; hole = grow(SH["main"].union(SH["side"]), .02)
     class In(S.Nose):
-        def __init__(s): s.G = N.G.copy(); s.xs = N.xs; s.nt = N.nt; d = np.gradient(s.G, axis=1); n = np.stack([-d[..., 1], d[..., 0]], -1); n /= np.linalg.norm(n, axis=-1, keepdims=True) + 1e-9; s.G += n * -.03 * np.sign((n * (s.G - np.array([0, 2.0]))).sum(-1, keepdims=True)); s.G[:, 0, 0] = 0
+        def __init__(s): s.G = N.G.copy(); s.xs = N.xs; s.nt = N.nt; s.ts = N.ts; d = np.gradient(s.G, axis=1); n = np.stack([-d[..., 1], d[..., 0]], -1); n /= np.linalg.norm(n, axis=-1, keepdims=True) + 1e-9; s.G += n * -.03 * np.sign((n * (s.G - np.array([0, 2.0]))).sum(-1, keepdims=True)); s.G[:, 0, 0] = 0
     I = In(); reg = sbox(X[0], 0, X[-1], 10).difference(hole)
     for s in (-1, 1): I.lay(M, "cablin", reg, s)
     y0, y1 = 1.0, 1.05; M.quad("cablin", A(X[0], -y0, 2.0), A(X[-1], -y1, 2.0), A(X[-1], y1, 2.0), A(X[0], y0, 2.0))
