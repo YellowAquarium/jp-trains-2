@@ -412,6 +412,7 @@ class Painter:
         else: c.rr(w - 0.10, zb + 0.75, w - 0.065, zb + 0.95, 0.008, (120, 124, 130))
     def crewdoor(s, c, way, wins, z0, h, livs, U):
         """Crew door: window rubber, handle, lock, hand rails, and the step plate where the paint stops short of the sill."""
+        foot = z0
         w = h - s.sp.jamb; L = [v for v in livs if v[2] > 2.0 and v[1] < 2.4]; paint = bool(L); zt = max([v[2] for v in L], default=2.95); zp = min([v[1] for v in L], default=z0 + 0.03)
         for a, b in s.gaps(livs, z0, s.lay.top) if paint else []: c.rect(-h, a, -w, b, (176, 180, 186)); c.rect(w, a, h, b, (176, 180, 186))
         if paint:
@@ -426,9 +427,11 @@ class Painter:
         c.rr(w - 0.095, 1.62, w - 0.035, 1.80, 0.014, (52,) * 3); c.rect(w - 0.145, 1.745, w - 0.05, 1.768, (30,) * 3)
         for u in (-w - 0.025, w + 0.025): c.vline(u, (70, 73, 78), 0.040, 1.25, 2.55); c.vline(u, (240, 242, 244), 0.020, 1.27, 2.53)
         if zp > 1.3:
-            c.rect(-w, z0, w, zp, (176, 180, 186)); c.hline(zp - 0.005, SEAM, 0.010, -w, w); c.rr(-0.18, z0 + 0.10, 0.18, zp - 0.06, 0.012, (200, 203, 208), line=DARK, lw=0.008)
+            q = np.isin(s.car.M, (*s.sp.leaves, *s.sp.livery)) & (s.car.T[..., 0].min(1) > way[0] - 0.01) & (s.car.T[..., 0].max(1) < way[1] + 0.01); c.rect(-w, z0, w, zp, (176, 180, 186)); zs = s.car.T[q][..., 2].min() if q.any() else z0
+            if zs > z0 + 0.06 and zs < zp: c.hline(zs, SEAM, 0.010, -w, w); z0 = zs - 0.07      # the grille stays on the leaf, above the sill
+            c.hline(zp - 0.005, SEAM, 0.010, -w, w); c.rr(-0.18, z0 + 0.10, 0.18, zp - 0.06, 0.012, (200, 203, 208), line=DARK, lw=0.008)
             for z in np.arange(z0 + 0.15, zp - 0.08, 0.06): c.rect(-0.14, z - 0.012, 0.14, z + 0.012, (92, 95, 101))
-        c.rect(-h, z0, h, z0 + 0.028, DARK)
+        c.rect(-h, foot, h, foot + 0.028, DARK)
 
     # ---- lettering strip: the lowest strip of the middle panel at higher resolution, so the number is crisp
     def strips(s):

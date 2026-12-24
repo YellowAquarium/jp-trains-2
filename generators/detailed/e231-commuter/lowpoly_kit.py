@@ -83,7 +83,7 @@ class Mesh:
         x0, x1 = sorted((x0, x1)); y0, y1 = sorted((y0, y1)); z0, z1 = sorted((z0, z1))
         v = [A(x0, y0, z0), A(x1, y0, z0), A(x1, y1, z0), A(x0, y1, z0), A(x0, y0, z1), A(x1, y0, z1), A(x1, y1, z1), A(x0, y1, z1)]
         q = ((4, 5, 6, 7), (0, 1, 5, 4), (1, 2, 6, 5), (2, 3, 7, 6), (3, 0, 4, 7), (0, 1, 2, 3))
-        for k in (q if faces == "all" else q[:5]):   # "top": skip the underside nobody sees
+        for k in (q if faces == "all" else q[1:5] if faces == "sides" else q[:5]):   # "top": skip the underside nobody sees; "sides": the four walls
             self.quad(m, *[v[i] for i in k])
     def prism(self, m, axis, c1, c2, r, h0, h1, n=8, caps=True, rot=0.0):
         """n-sided prism (low poly cylinder)."""
@@ -154,9 +154,10 @@ def clipz(poly, zmin=None, zmax=None):
 def loop(half): return [(-y, z) for y, z in half] + [(y, z) for y, z in reversed(half[:-1])]
 
 # ---- body cross-section (same as the earlier models) ----
-HALF = [(1.30, 1.05), (1.42, 1.30), (1.475, 1.55), (1.475, 3.10), (1.43, 3.28),
-        (1.30, 3.41), (1.00, 3.53), (0.55, 3.625), (0.0, 3.655)]
+HALF = [(1.37, 0.93), (1.42, 1.30), (1.475, 1.55), (1.475, 3.10), (1.435, 3.25),
+        (1.30, 3.365), (1.00, 3.465), (0.55, 3.55), (0.0, 3.575)]     # roof height from four photos of the real train
 PROF = loop(HALF)
+YB, ZB = HALF[0]      # the side wall ends here, level with the foot of the cab (side photo, drawing, two model railway photos); the sheet that closes the car underneath is at this height
 HZ = np.array([z for _, z in HALF[:4]]); HY = np.array([y for y, _ in HALF[:4]])
 def oy(z): return float(np.interp(z, HZ, HY))
 
@@ -179,19 +180,25 @@ def side_strip(M, m, s, x0, x1, za, zb, inset=0.0, off=0.0):
         ya, yb = s * (oy(a) - inset + off), s * (oy(b) - inset + off)
         M.quad(m, A(x0, ya, a), A(x1, ya, a), A(x1, yb, b), A(x0, yb, b))
 
-def roof_strip(M, x0, x1, side_mat="stain", roof_mat="roof", prof=PROF, zroof=3.27):
+def roof_strip(M, x0, x1, side_mat="stain", roof_mat="roof", prof=PROF, zroof=3.24):
     top = [p for p in prof if p[1] >= 3.10 - 1e-6]
     for (y0, z0), (y1, z1) in zip(top, top[1:]):
         M.quad(roof_mat if min(z0, z1) >= zroof else side_mat, A(x0, y0, z0), A(x1, y0, z0), A(x1, y1, z1), A(x0, y1, z1))
 
-def panel(M, s, a, b, windows, win_z, mat="stain", bands=()):
-    """Side wall between doors. windows: (x0, x1, mullion fraction or None[, z0, z1]). bands: (z0, z1, material) painted on."""
-    side_strip(M, mat, s, a, b, 1.05, 1.55)
+def uncut(a, b, bands):
+    """The parts of the height a to b that no band covers. Bands lie in the wall's own surface, with no wall behind them, so they can't flicker from far away."""
+    out = [(a, b)]
+    for z0, z1, *_ in bands: out = [(p, q) for u, v in out for p, q in ((u, min(v, z0)), (max(u, z1), v)) if q - p > 1e-6]
+    return out
+
+def panel(M, s, a, b, windows, win_z, mat="stain", bands=(), top=()):
+    """Side wall between doors. windows: (x0, x1, mullion fraction or None[, z0, z1]). bands: (z0, z1, material) painted on. top: more of them, drawn by the caller."""
+    for u, v in uncut(ZB, 1.55, bands): side_strip(M, mat, s, a, b, u, v)
     holes = []
     for w in windows:
         z0, z1 = (w[3], w[4]) if len(w) > 3 else win_z
         holes.append(rrect(w[0], w[1], z0, z1, WIN_R))
-    M.holes(mat, [(a, 1.55), (b, 1.55), (b, 3.10), (a, 3.10)], holes, lambda u, v: A(u, s * FLAT, v))
+    for z0, z1 in uncut(1.55, 3.10, [*bands, *top]): M.holes(mat, [(a, z0), (b, z0), (b, z1), (a, z1)], [h for h in holes if z0 < h[0][1] < z1], lambda u, v: A(u, s * FLAT, v))
     for w, h in zip(windows, holes):
         hz0, hz1 = min(v for _, v in h), max(v for _, v in h)
         M.ring_wall("reveal", [A(u, s * FLAT, v) for u, v in h], [A(u, s * LIN, v) for u, v in h])
@@ -201,7 +208,7 @@ def panel(M, s, a, b, windows, win_z, mat="stain", bands=()):
             M.quad("reveal", A(xm - 0.03, s * (FLAT - 0.025), hz0), A(xm + 0.03, s * (FLAT - 0.025), hz0),
                    A(xm + 0.03, s * (FLAT - 0.025), hz1), A(xm - 0.03, s * (FLAT - 0.025), hz1))
     for z0, z1, m in bands:
-        side_strip(M, m, s, a, b, z0, z1, off=0.005)
+        side_strip(M, m, s, a, b, z0, z1)
 
 def door(M, s, d, half=0.65, jamb=0.05, single=False, leaf_win=(1.88, 2.87), leaf_bands=(), top_bands=(), z1=2.95, wins=None,
          opens=True, slide=-1):
@@ -211,11 +218,11 @@ def door(M, s, d, half=0.65, jamb=0.05, single=False, leaf_win=(1.88, 2.87), lea
     x0, x1 = d - half, d + half
     z0 = 1.08
     for ja, jb in ((x0 - jamb, x0), (x1, x1 + jamb)):
-        side_strip(M, "stain", s, ja, jb, 1.05, 1.55)
-        M.quad("stain", A(ja, s * FLAT, 1.55), A(jb, s * FLAT, 1.55), A(jb, s * FLAT, 3.10), A(ja, s * FLAT, 3.10))
+        side_strip(M, "stain", s, ja, jb, ZB, 1.55)
+        for u, v in uncut(1.55, 3.10, top_bands): M.quad("stain", A(ja, s * FLAT, u), A(jb, s * FLAT, u), A(jb, s * FLAT, v), A(ja, s * FLAT, v))
         for bz0, bz1, m in leaf_bands: side_strip(M, m, s, ja, jb, bz0, bz1, off=0.005)
-    M.quad("stain", A(x0, s * FLAT, z1), A(x1, s * FLAT, z1), A(x1, s * FLAT, 3.10), A(x0, s * FLAT, 3.10))
-    side_strip(M, "stain", s, x0, x1, 1.05, z0)
+    for u, v in uncut(z1, 3.10, top_bands): M.quad("stain", A(x0, s * FLAT, u), A(x1, s * FLAT, u), A(x1, s * FLAT, v), A(x0, s * FLAT, v))
+    side_strip(M, "stain", s, x0, x1, ZB, z0)
     yl = s * (FLAT - DI)
     if wins is None:
         wins = [(x0 + 0.11, x1 - 0.11)] if single else [(x0 + 0.13, d - 0.11), (d + 0.11, x1 - 0.13)]
@@ -228,7 +235,7 @@ def door(M, s, d, half=0.65, jamb=0.05, single=False, leaf_win=(1.88, 2.87), lea
             holes = [rrect(a, b, leaf_win[0], leaf_win[1], DOOR_R) for a, b in wins if a >= la - 1e-6 and b <= lb + 1e-6]
             M.holes("leaf", [(la, 1.55), (lb, 1.55), (lb, z1), (la, z1)], holes, lambda u, v: A(u, yl, v))
             for h in holes:
-                M.fan("glass", [A(u, yl - s * 0.01, v) for u, v in h])
+                M.fan("glass", [A(u, yl, v) for u, v in h])      # level with the leaf, or the lining shows as a thin line round the pane
             if not single:
                 e0, e1 = (d - 0.01, d) if lb <= d + 1e-9 else (d, d + 0.01)
                 side_strip(M, "black", s, e0, e1, z0, z1, inset=DI - 0.004)
@@ -241,7 +248,7 @@ def door(M, s, d, half=0.65, jamb=0.05, single=False, leaf_win=(1.88, 2.87), lea
     for z in (z0, z1):
         M.quad("reveal", A(x0, s * oy(z), z), A(x1, s * oy(z), z), A(x1, s * (oy(z) - DI), z), A(x0, s * (oy(z) - DI), z))
     for bz0, bz1, m in top_bands:
-        y = s * (FLAT + 0.005)
+        y = s * FLAT
         M.quad(m, A(x0 - jamb, y, bz0), A(x1 + jamb, y, bz0), A(x1 + jamb, y, bz1), A(x0 - jamb, y, bz1))
 
 @contextmanager
@@ -319,26 +326,44 @@ def bogie(M, bc, motored):
     if motored:
         for side in (-1, 1): M.box("dark", bc + side * 0.42, bc + side * 0.88, -0.45, 0.45, 0.32, 0.62)
 
+def air_tank(M, a, b, zc=0.70, r=0.16):
+    """Air tank on each side, hung from the floor on two flat straps."""
+    for s in (-1, 1):
+        M.prism("equip2", "x", s * 0.78, zc, r, a, b, n=6, rot=np.pi / 6)
+        for x in (a + 0.2 * (b - a), b - 0.2 * (b - a)):
+            M.quad("black", A(x - 0.04, s * 0.78, zc + r * 0.7), A(x + 0.04, s * 0.78, zc + r * 0.7), A(x + 0.04, s * 0.78, 1.0), A(x - 0.04, s * 0.78, 1.0))
+
 def under(M, ctype, x0=0.4):
     """Underfloor equipment as plain boxes and tanks."""
     for b0, b1 in ((x0, 1.0), (1.0, 19.6)): M.box("black", b0, b1, -1.18, 1.18, 0.98, 1.05)
     def eq(a, b, z0, m="equip", yw=1.16): M.box(m, a, b, -yw, yw, z0, 0.98)
-    def tank(a, b, zc=0.70, r=0.16):
-        for s in (-1, 1): M.prism("equip2", "x", s * 0.78, zc, r, a, b, n=6, rot=np.pi / 6)
+    def tank(a, b): air_tank(M, a, b)
     if ctype == "Tc":
         tank(6.6, 8.0); eq(9.0, 10.0, 0.45, "equip2"); eq(10.1, 12.9, 0.50); eq(13.2, 14.2, 0.60, "equip2")
     elif ctype == "M":
         eq(5.8, 7.0, 0.55, "equip2"); eq(7.2, 9.6, 0.42); eq(9.8, 11.6, 0.42, "equip2"); eq(12.0, 14.6, 0.48)
     elif ctype == "Mp":
-        eq(5.6, 9.4, 0.46); eq(9.9, 11.4, 0.44, "equip2"); eq(11.6, 14.2, 0.50); tank(14.5, 15.6)
+        eq(5.6, 9.4, 0.46); eq(9.9, 11.4, 0.44, "equip2"); eq(11.6, 14.2, 0.50); tank(14.32, 15.32)
     else:
         tank(6.0, 7.4); eq(9.2, 11.8, 0.58, "equip2"); eq(12.2, 13.4, 0.64)
     for bc in (3.1, 16.9): bogie(M, bc, ctype in ("M", "Mp"))
 
+SINK = 0.03           # how far the foot of a roof part goes below the roof surface
+def roof_z(y, half=HALF):
+    """Height of the roof surface at y across the car (half: the body section from the side up to the centre line)."""
+    top = [p for p in half if p[1] >= 3.10 - 1e-6]
+    return float(np.interp(-abs(y), [-a for a, _ in top], [b for _, b in top]))
+
+def foot(y, half=HALF):
+    """Height for the bottom edge of a roof part whose widest point is y from the centre line. The roof curves down
+    towards the sides, so a flat base at the centre line's height leaves a gap under the outer edges."""
+    return roof_z(y, half) - SINK
+
 def roof_gear(M, cab, ac=(8.7, 12.3), vents=(3.2, 16.8), z=3.57, antenna=(1.30, 1.70)):
     """Air conditioning unit with two painted fan grilles, roof vents, train radio antenna on cab cars."""
     a0, a1 = ac
-    b = [A(a0, -1.02, z), A(a1, -1.02, z), A(a1, 1.02, z), A(a0, 1.02, z)]
+    zb = foot(1.02)      # the casing reaches down to the roof at its outer edges
+    b = [A(a0, -1.02, zb), A(a1, -1.02, zb), A(a1, 1.02, zb), A(a0, 1.02, zb)]
     t = [A(a0 + 0.16, -0.96, z + 0.41), A(a1 - 0.16, -0.96, z + 0.41), A(a1 - 0.16, 0.96, z + 0.41), A(a0 + 0.16, 0.96, z + 0.41)]
     M.ring_wall("ac", b, t); M.fan("ac", t)
     for xc in (a0 + 0.85, a1 - 0.85):
@@ -351,15 +376,15 @@ def roof_gear(M, cab, ac=(8.7, 12.3), vents=(3.2, 16.8), z=3.57, antenna=(1.30, 
         M.box("dark", antenna[0], antenna[1], -0.18, 0.18, 3.62, 3.66, faces="top")
         M.bar("dark", ((antenna[0] + antenna[1]) / 2, 0.0, 3.66), ((antenna[0] + antenna[1]) / 2, 0.0, 3.98), 0.05, 0.04)
 
-def panto(M, px, raised=True):
+def panto(M, px, raised=True, head_dx=-0.05):
     """Single arm pantograph built from bars."""
     for dx in (-0.72, 0.72):
         for s in (-1, 1):
-            M.box("insul", px + dx - 0.07, px + dx + 0.07, s * 0.56 - 0.07, s * 0.56 + 0.07, 3.62, 3.82, faces="top")
+            M.box("insul", px + dx - 0.07, px + dx + 0.07, s * 0.56 - 0.07, s * 0.56 + 0.07, foot(0.63), 3.82, faces="top")
     for s in (-1, 1): M.box("panto", px - 0.82, px + 0.82, s * 0.50, s * 0.62, 3.82, 3.88)
     for dx in (-0.72, 0.72): M.box("panto", px + dx - 0.05, px + dx + 0.05, -0.62, 0.62, 3.82, 3.88)
     if raised:
-        knee = (px + 0.95, 0.0, 4.36); head = (px - 0.05, 0.0, 4.96)
+        knee = (px + 0.95, 0.0, 4.36); head = (px + head_dx, 0.0, 4.96)
         M.bar("panto", (px - 0.55, 0.0, 3.94), knee, 0.06, 0.36)
         M.bar("panto", knee, head, 0.05, 0.05)
         M.box("dark", head[0] - 0.18, head[0] + 0.18, -0.70, 0.70, 4.95, 5.00)
