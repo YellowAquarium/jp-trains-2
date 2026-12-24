@@ -1,4 +1,4 @@
-"""Minimal .glb read/write helpers (one buffer, float32 attributes), used by sticker_copy.py and drop_orphans.py."""
+"""Minimal .glb read/write helpers (one buffer, float32 attributes), used by the tools in this folder."""
 import json, struct
 import numpy as np
 

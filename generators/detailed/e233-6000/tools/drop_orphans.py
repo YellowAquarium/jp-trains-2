@@ -1,5 +1,5 @@
 """Removes nodes that no scene uses (and meshes that only they used) from .glb files, renumbering the rest.
-Older E231-500 builds kept a stale copy of the car number sticker outside the scene.
+Older E231-500 builds kept a stale copy of the car number plate outside the scene.
 usage: python drop_orphans.py FILE.glb [...]   (rewrites in place; prints what it removed)"""
 import sys, os
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))

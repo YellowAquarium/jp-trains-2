@@ -67,4 +67,4 @@ About 5,100 to 5,900 for the middle cars and about 25,800 to 26,200 for the cab 
 - The underfloor equipment, the seat colours and layout and the cab inside are simplified and not checked against photos.
 - The renders come from the same software renderer as the previews, not from the game.
 
-Sources: your six reference photos (two with PIXTA watermarks, used for shape only); English Wikipedia, "255 series" (via wikiwand.com); pixiv encyclopedia, "255系" (car 9 has two doors a side).
+Sources: your six reference photos; English Wikipedia, "255 series" (via wikiwand.com); pixiv encyclopedia, "255系" (car 9 has two doors a side).

@@ -223,11 +223,11 @@ def build_green(left_w, right_w, toilet_left=False, boxes=(), aerial_x=0.36):
     """Built as the drawing shows it (car 1 end at x = 0), then turned end for end so that it faces the way the models
     run (x = 0 towards car 15). left_w, right_w: end section windows (x0, x1[, z0, z1]) at each end."""
     M = Mesh(); dA, dB = DOORS_G; ends = [(w[0], w[1], *(w[2:4] if len(w) > 2 else ENDZ)) for w in list(left_w) + list(right_w)]
-    B = DD.Body(HALF, DOORS_G, DOOR_G, bands_end=[*BANDS, *TOP], bands_mid=MIDSTRIPES, windows_end=ends, windows_mid={s: [(*w, *UPZ) for w in UPPER] + [(*w, *LOWZ) for w in (LOWER if s < 0 else UPPER)] for s in (-1, 1)}, plates={-1: GREEN_PLATES, 1: [(CARLEN - p[0], p[1]) if isinstance(p, tuple) else CARLEN - p for p in GREEN_PLATES]})
+    B = DD.Body(HALF, DOORS_G, DOOR_G, bands_end=[*BANDS, *TOP], bands_mid=MIDSTRIPES, windows_end=ends, windows_mid={s: [(*w, *UPZ) for w in UPPER] + [(*w, *LOWZ) for w in (LOWER if s < 0 else UPPER)] for s in (-1, 1)}, plates={-1: GREEN_PLATES, 1: [(CARLEN - p[0], p[1]) if isinstance(p, tuple) else CARLEN - p for p in GREEN_PLATES]}, plate_band=(TOP[0][0], TOP[-1][1]))
     B.sides(M); B.under(M); B.roof(M); B.dampers(M); B.end_boxes(M)
     for s in (-1, 1):
         for d in DOORS_G:
-            door(M, s, d, half=DOOR_G, single=True, slide=1 if d < 10 else -1, leaf_win=(1.93, 2.84), wins=[(d - 0.205, d + 0.205)], win_r=0.165, top_bands=[(2.99, 3.10, "sgreen")])      # the leaf slides towards the middle of the car
+            door(M, s, d, half=DOOR_G, single=True, slide=1 if d < 10 else -1, leaf_win=(1.93, 2.84), wins=[(d - 0.205, d + 0.205)], win_r=0.165, top_bands=[(a, min(b, 3.10), m) for a, b, m in TOP if a < 3.09])      # the leaf slides towards the middle of the car
         # destination display in the top band of the end section, next to the far door (drawing)
         g = lambda u: u if s < 0 else CARLEN - u; yd = s * (FLAT + 0.006); D = list(rect(*sorted((g(17.765), g(18.195))), 3.012, 3.076))
         M.holes("black", rrect(*sorted((g(17.72), g(18.24))), 2.988, 3.10, 0.03), [D], lambda u, v, yd=yd: A(u, yd, v)); M.fan("led_o", [A(u, yd, v) for u, v in D])

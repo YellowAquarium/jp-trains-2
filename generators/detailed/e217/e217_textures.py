@@ -60,7 +60,9 @@ def car(f):
     n = f[3:5] if f[3] != "_" else f[4:6]; add = n[0] == "p"; no = ("増" + n[1]) if add else str(int(n))
     d = dict(number=no, type_no=TYPES[n], set="Y-126" if add else "Y-46", buttons=0, ac=dict(mesh_end="front"), type_x=10.0)
     if "kuha" in f: d.update(ribs_from=2.35, ac=dict(mesh_end="rear"), hatches=(5.69, 15.83), marks=[("number", 18.42, 2.78, .08), ("wheelchair", 18.415, 2.60, .075), ("pushchair", 18.585, 2.60, .075), ("joint", .872, 1.66, .73), ("joint", .872, 3.055, .045)])
-    elif "saro" in f: d.update(hatches=(1.80, 18.15), ac=dict(mesh=0.42, fans=1, mesh_end="outer"), density=235, edge_strip=True, marks=[q for x in (4.86, 15.14) for q in (("number", x, 2.78, .08), ("green_car", x + (.26 if x < 10 else -.26), 2.74, .13))])
+    elif "saro" in f:
+        d.update(plates={-1: (2.99, 16.97), 1: (3.03, 17.01)}, hatches=(2.02, 17.98), ac=dict(mesh=0.42, fans=1, mesh_end="outer"), tall=3.525, type_at=(2.98, 1.27), buttons=0, density=235, edge_strip=False,
+                 marks=[q for k in (1, -1) for q in (("number", 10 - k * 5.20, 2.90, 0.065), ("green_car", 10 - k * 4.94, 2.84, 0.135), ("panel", 10 - k * 4.94, 1.20, 0))])
     else: d.update(hatches=(5.89, 15.85), marks=[("number", 18.33, 2.78, .08)])
     return d
 bars = lambda w, h: {2: (.32,), 4: (.69,)}.get(round(w * 1000) % 10, ()) if w > 1.9 else ()

@@ -16,7 +16,7 @@ S, K = G.S, G.K
 MAT.update({"blue": dict(c=(16, 72, 196), metal=0.0, rough=0.42), "cream": dict(c=(240, 228, 196), metal=0.0, rough=0.45)})      # Yokosuka blue and cream, as on the E235-1000
 G.BANDS = G.STRIPES = C.STR
 G.TOP = TOP = [(3.01, 3.09, "cream"), (3.09, 3.18, "blue")]
-G.MIDSTRIPES = [(1.98, 2.12, "blue"), (2.12, 2.40, "cream"), (2.40, 2.47, "blue")]      # Green cars, between the decks
+G.MIDSTRIPES = [(1.945, 2.16, "blue"), (2.16, 2.51, "cream"), (2.51, 2.585, "blue")]      # Green cars, between the decks (photo of a SaRo E216, camera fitted)
 CREW, CH, CJ, XP, D = G.CREW, G.CREW_HALF, G.CREW_JAMB, G.XP, G.CAB_DOORS
 UNIT = {"cab": (8.70, 12.04), "mid": (7.96, 11.30)}      # model side photo; side drawing of the related MoHa 209-2100
 P = 16.60
@@ -100,7 +100,8 @@ FORMATION = [
     ("car11_kuha_e217_0", lambda: cab_car("off", True, True), False), ("car10_saha_e217_0", lambda: mid("T", False, True), False),
     ("car09_moha_e217_0", lambda: mid("M", True, True), False), ("car08_moha_e216_1000", lambda: mid("Mp"), False),
     ("car07_saha_e217_2000", lambda: mid("T"), False), ("car06_saha_e217_2000", lambda: mid("T"), False),
-    ("car05_saro_e217_0", lambda: green(G.END_2, G.FAR_3, True), False), ("car04_saro_e216_0", lambda: green(G.END_3, G.FAR_2S), False),
+    ("car05_saro_e217_0", lambda: green(G.END_2, G.FAR_3, True, [(0.45, 1.35, 0.17, "equip"), (18.55, 19.25, 0.23, "equip2")], 19.64), False),
+    ("car04_saro_e216_0", lambda: green(G.END_3, G.FAR_2S, False, [(18.55, 19.25, 0.23, "equip2")], 0.36), False),
     ("car03_moha_e217_2000", lambda: mid("M", True), False), ("car02_moha_e216_2000", lambda: mid("Mp"), False),
     ("car01_kuha_e216_2000", lambda: cab_car("tail", False, True), True)]
 CAB_GAP = 0.4    # between car 増1's and car 11's cab faces

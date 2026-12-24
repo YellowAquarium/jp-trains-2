@@ -10,7 +10,7 @@ from commuter_textures import K, S, INTER
 # numbers of sets 101 (cars 1 to 10) and 121 (cars 11 to 15), 4gousya.net
 TYPES = ("E231-43 E231-130 E231-86 E230-86 E231-129 E231-128 E231-85 E230-85 E231-127 E230-43 E231-44 E231-87 E230-87 E231-131 E230-44").split()
 NAMES = [f[0] for f in D.FORMATION]
-def plate(c, car):                               # white sticker with the set number, inside the windscreen
+def plate(c, car):                               # white plate with the set number, inside the windscreen
     c.rect(-0.98, 1.066, 0.98, 1.084, (40, 42, 46)); c.rect(-0.09, 0.992, 0.09, 1.012, (40, 42, 46))      # dark slot along the step, small plate over the coupler
     c.rr(-1.010, 2.79, -0.820, 2.94, 0.004, (206, 220, 236)); c.text(-0.915, 2.865, car["set"], 0.088, INTER % "Bold", (40, 74, 128), "mm")
 def car(n):

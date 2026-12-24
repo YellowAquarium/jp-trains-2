@@ -8,10 +8,10 @@ The cars in this repo are base models: liveries are coloured on afterwards. The 
 
 ## Picture and displays
 
-- Every car except the Green cars carries one 4096 x 2048 picture inside its .glb, drawn in code in the style of a model railway car: window frames and rubbers, pane bars, door outlines, hatches, car type and number, roof ribs, air conditioner mesh and fans, underfloor box doors, bogie and wheel faces, and the glazing, door and lamp unit of the cab front. No photo or drawing is copied into it.
+- Every car carries one 4096 x 2048 picture inside its .glb, drawn in code in the style of a model railway car: window frames and rubbers, pane bars, door outlines, hatches, car type and number, roof ribs, air conditioner mesh and fans, underfloor box doors, bogie and wheel faces, and the glazing, door and lamp unit of the cab front. No photo or drawing is copied into it.
 - The destination and train number displays are plain dark panels for the game to fill, each kind with its own material: `display_front_destination`, `display_front_number` and `display_side_destination`.
 - Car types and numbers follow sets Y-46 (cars 1 to 11) and Y-126 (cars 増1 to 増4); the set number stands in the corner of the windscreen.
-- The two double-deck Green cars (cars 4 and 5) are still the earlier version without a picture. Their body shape is being redone.
+- The two double-deck Green cars (cars 4 and 5) use the shared body in `generators/detailed/texkit/double_deck.py`: one smooth side from end to end, curved upper windows that reach into the roof, narrow single doors, the Green car sign beside each door, and the blue, cream and blue band between the decks. One side has four lower windows and the other has five.
 
 ## Formation
 
@@ -60,11 +60,11 @@ Every passenger door opens, with the same nodes, names, extras and six clips (`d
 
 ## QC check
 
-- `generators/detailed/texkit/check.py` on all 13 cars with a picture: door parts and clips the same; nothing stretched; no surfaces sharing a plane; every roof part meets the roof along its whole edge; displays present; no flicker from 100 m or 300 m.
+- `generators/detailed/texkit/check.py` on all 15 cars: door parts and clips the same; nothing stretched; no surfaces sharing a plane; every roof part meets the roof along its whole edge; displays present; no flicker from 100 m or 300 m.
 - Cab cars looked at from 33 directions with the glass closed: no visible slit or hole.
 - Khronos glTF validator: no errors and no warnings.
-- Laid over a head-on photo of set R-37, a platform photo of set Y-33 and a three-quarter photo of a model, with the camera fitted to each: the face, black panel, windscreens, door, lamps, stripes, side window, crew door and foot boards line up. The profile was measured on a side photo of set Y-47.
-- Triangles: 5,428 (car 7) to 7,965 (car 11).
+- Laid over a head-on photo of set R-37, a platform photo of set Y-33 and a three-quarter photo of a model, with the camera fitted to each: the face, black panel, windscreens, door, lamps, stripes, side window, crew door and foot boards line up. The profile was measured on a side photo of set Y-47. Car 4 was laid over a platform photo of a SaRo E216 the same way (28 window corners, 2 pixels off on average in a 960 pixel wide picture): the windows, doors, signs, band and the bottom of the lower deck line up. That photo shows the side with four lower windows; the other side follows the E231-1000's.
+- Triangles: 5,428 (car 7) to 8,868 (car 4).
 
 ## Files
 
@@ -75,7 +75,7 @@ Every passenger door opens, with the same nodes, names, extras and six clips (`d
 
 - The car type order, pantograph cars, semi cross seat cars and toilet cars are from the Wikipedia formation tables; which way round each toilet sits in the real cars, and which end of car 増1 has its toilet, was not checked.
 - The photos differ on the lower edge of the skirt: it sits a few centimetres lower on set Y-47 than on set R-37, and the model is in between.
-- Car 4's toilet and washroom are not modelled; no layout was found for them.
+- Car 5's toilet is a plain box behind the end section without a window; no layout was found for it.
 - Interiors are simplified and not checked against photos of the inside.
 
-Sources: the user's references (photos of set R-37 head-on, set Y-33 on a platform, set Y-47 from the side and a depot line-up; photos of Tomix models: a side view of a cab car, two cab fronts, the 4-car and 7-car sets); Wikipedia (Japanese), "JR東日本E217系電車"; Wikipedia, "E217 series"; Niconico Pedia, "E217系".
+Sources: the user's references (photos of set R-37 head-on, set Y-33 on a platform, set Y-47 from the side and a depot line-up; photos of Tomix models: a side view of a cab car, two cab fronts, the 4-car and 7-car sets); a platform photo of a SaRo E216 at Ichikawa on asahi-net.or.jp/~eg6f-tkhs (used for measuring only); Wikipedia (Japanese), "JR東日本E217系電車"; Wikipedia, "E217 series"; Niconico Pedia, "E217系".

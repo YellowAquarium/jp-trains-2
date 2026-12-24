@@ -29,15 +29,15 @@ for f in files:
     lo, hi = P.reshape(-1, 3).min(0), P.reshape(-1, 3).max(0)
     if lo[0] < -1.0 or hi[0] > 21.0 or hi[1] > 5.2 or lo[1] < -0.1 or max(abs(lo[2]), abs(hi[2])) > 1.55:
         out.append(f"bounds out of range {np.round(lo, 2)} {np.round(hi, 2)}")
-    # scene graph: every node used, one car number sticker in the scene, the six door clips
+    # scene graph: every node used, one car number plate in the scene, the six door clips
     used = set(); st = [n_ for s in js["scenes"] for n_ in s["nodes"]]
     while st:
         i = st.pop()
         if i in used: continue
         used.add(i); st += js["nodes"][i].get("children", [])
     if len(used) != len(js["nodes"]): out.append(f"{len(js['nodes']) - len(used)} nodes outside the scene")
-    stickers = [i for i in used if js["nodes"][i].get("extras", {}).get("car_sticker")]
-    if len(stickers) != 1: out.append(f"{len(stickers)} car number stickers in the scene")
+    plates = [i for i in used if js["nodes"][i].get("extras", {}).get("car_sticker")]
+    if len(plates) != 1: out.append(f"{len(plates)} car number plates in the scene")
     clips = sorted(a["name"] for a in js.get("animations", []))
     want = sorted(f"doors_{a}_{s}" for a in ("open", "close") for s in ("left", "right", "both"))
     if clips != want: out.append(f"door clips {clips}")
