@@ -101,6 +101,7 @@ def main():
             m = re.match(r"# ([^(,]+?) \(([^)]*)\)", read(readme)) if os.path.exists(readme) else None
             if m: name, note = m[1], f"{m[2]}, {len(F)} cars"
             notes.append(f"{d}: not in the main README's table, so called \"{name}\", on 1,067 mm track")
+        note = re.sub(r", (textured|(livery|stripes?) in grey)(?=,|$)", "", note) # the viewer paints the livery on, see liveries.json
         trains.append(dict(id=d, kind="detailed", group="Detailed sets", name=name, note=note, search=entry.replace("none yet", ""), path=f"models/detailed/{d}", count=len(F), track=track("rail", gauge), cars=car_names(folder, files + spare), spare=spare))
 
     order = lambda t: [int(x) if x.isdigit() else x for x in re.split(r"(\d+)", re.sub(r"^(JR West|JNR|Odakyu|Keikyu New) ", r"~\1 ", t["name"]))]

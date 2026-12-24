@@ -3,6 +3,7 @@
 // The address holds what is on show, so that it can be sent to someone:
 //   #e231-1000                                 the whole consist
 //   #e231-1000/car04_saro_e230_1000            one car
+//   #209-500@keihin-tohoku                     another livery than the first one, or @grey for the grey of the files
 import { layOut } from './formation.js';
 import { Stage } from './stage.js';
 
@@ -13,8 +14,11 @@ const narrow = matchMedia('(max-width: 820px)');
 const still = matchMedia('(prefers-reduced-motion: reduce)');
 
 let trains = [];
+let lines = {}; // the names of the railway lines, see liveries.json
 let stage;
-let now = { train: null, set: null, view: 'consist', car: 0 };
+let now = { train: null, set: null, view: 'consist', car: 0, livery: null };
+
+const GREY = { id: 'grey', name: 'Grey', about: 'grey, as in the model files', colours: null, lines: [] };
 
 function make(tag, props = {}, ...children) {
   const e = Object.assign(document.createElement(tag), props);
@@ -32,7 +36,9 @@ const press = (group, key, value) => { for (const b of $(group).querySelectorAll
 
 // ---------------------------------------------------------------- the list
 
-const simple = (s) => s.toLowerCase().normalize('NFKD').replace(/[^a-z0-9\u3040-\u9fff]+/g, ' ').trim();
+/** Words to compare: no capitals or accents, and every way to write a long vowel (Tōkaidō, Toukaidou) made short. */
+const simple = (s) => s.toLowerCase().normalize('NFKD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9\u3040-\u9fff]+/g, ' ').replace(/o[ou]/g, 'o').replace(/uu/g, 'u').replace(/ヶ/g, 'ケ').trim();
+const lineWords = (ids) => simple(ids.flatMap((id) => lines[id] ?? [id]).join(' '));
 
 function drawList() {
   let group = null, body = null;
@@ -43,16 +49,30 @@ function drawList() {
       $('trains').append(body);
     }
     const b = make('button', { type: 'button', className: `train ${t.kind}` }, make('span', { className: 'name', textContent: t.name }), make('span', { className: 'count', textContent: plural(t.count, 'car') }));
-    if (t.note) b.append(make('span', { className: 'note', textContent: t.note.replace(/,? ?\b\d+( \+ \d+)? cars\b/, '').replace(/^, /, '') }));
+    t.remark = make('span', { className: 'note' });
+    b.append(t.remark);
     b.addEventListener('click', () => {
       showList(false);
-      if (location.hash === `#${t.id}`) open(); // the same one again, after it failed to load
-      else location.hash = t.id;
+      const to = address(t, t.found);
+      if (location.hash === `#${to}`) open(); // the same one again, after it failed to load
+      else location.hash = to;
     });
     body.append(b);
     t.button = b;
-    t.words = simple([t.name, t.note, t.search, t.id, t.group, t.kind].join(' '));
+    t.words = `${simple([t.name, t.note, t.search, t.id, t.group, t.kind].join(' '))} ${lineWords(t.lines ?? [])}`;
+    for (const l of t.liveries) l.words = `${simple([l.name, l.about].join(' '))} ${lineWords(l.lines)}`;
+    remark(t);
   }
+}
+
+/** What a train is, without its number of cars. */
+const what = (t) => (t.note ?? '').replace(/,? ?\b\d+( \+ \d+)? cars\b/, '').replace(/^, /, '') || t.liveries[0]?.about || '';
+
+/** The small print under a train in the list: the livery that a search has found, or else what the train is. */
+function remark(t) {
+  const text = t.liveries.length > 1 ? (t.found ? `${t.found.name} livery` : t.liveries.map((l) => l.name).join(', ')) : what(t);
+  t.remark.textContent = text;
+  t.remark.hidden = !text;
 }
 
 function filter() {
@@ -60,7 +80,10 @@ function filter() {
   const kind = $('kinds').querySelector('[aria-pressed="true"]').dataset.kind;
   let any = false;
   for (const t of trains) {
-    const on = (!kind || t.kind === kind) && words.every((w) => t.words.includes(w));
+    // A word that only a livery has, such as the name of its line, brings up the train in that livery
+    const found = t.liveries.find((l) => words.some((w) => l.words.includes(w)) && words.every((w) => l.words.includes(w) || t.words.includes(w)));
+    const on = (!kind || t.kind === kind) && (!!found || words.every((w) => t.words.includes(w)));
+    if (t.found !== found) { t.found = found; remark(t); }
     t.button.hidden = !on;
     any ||= on;
   }
@@ -89,13 +112,25 @@ const urlOf = (train, file) => new URL(`${train.path}/${encodeURIComponent(file)
 
 /** The room that the words and buttons take, as shares of the picture: top, right, bottom, left. */
 const edge = () => {
-  const h = $('canvas').clientHeight || 1;
-  return narrow.matches ? [100 / h, 0.05, 210 / h, 0.05] : [100 / h, 0.05, 130 / h, 0.05];
+  const h = $('canvas').clientHeight || 1, top = Math.max(100, $('top').offsetTop + $('top').offsetHeight + 16);
+  return [top / h, 0.05, (narrow.matches ? 210 : 130) / h, 0.05];
 };
 
+/** The part of the address after the #. The first livery is the one that a train opens in, so it needs no naming. */
+const address = (train, livery, file) => train.id + (livery && livery !== train.liveries[0] ? `@${livery.id}` : '') + (file ? `/${file}` : '');
+
 async function open() {
-  const [id, file] = decodeURIComponent(location.hash.slice(1)).split('/');
+  const [which, file] = decodeURIComponent(location.hash.slice(1)).split('/');
+  const [id, colours] = which.split('@');
   const train = trains.find((t) => t.id === id) ?? trains.find((t) => t.id === FIRST) ?? trains[0];
+  const livery = train.liveries.length ? [...train.liveries, GREY].find((l) => l.id === colours) ?? train.liveries[0] : null;
+  if (train === now.train && livery !== now.livery && (file ?? '') === (now.view === 'car' ? now.singles[now.car].file : '')) {
+    // Nothing but the livery changes: keep the view as it is
+    now.livery = livery;
+    drawLiveries();
+    stage.paint(livery?.colours ?? null);
+    return;
+  }
   const turn = (open.turn = {});
 
   if (train !== now.train) {
@@ -104,11 +139,11 @@ async function open() {
     const r = train.button.getBoundingClientRect(), box = $('trains').getBoundingClientRect();
     if (r.top < box.top + 36 || r.bottom > box.bottom) train.button.scrollIntoView({ block: 'center' });
     $('name').textContent = train.name;
-    $('about').textContent = train.note || plural(train.count, 'car');
     $('badge').hidden = train.kind !== 'placeholder';
     document.title = `${train.name}, Japanese Trains 2 model viewer`;
     $('cars').replaceChildren();
     $('car').textContent = '';
+    drawLiveries(train, livery);
     now = { train: null };
     let set;
     try {
@@ -122,6 +157,8 @@ async function open() {
     if (open.turn !== turn) return;
     now = { train, set, singles: singles(train, set) };
   }
+  now.livery = livery;
+  drawLiveries();
 
   const { set } = now;
   const car = file ? now.singles.findIndex((c) => c.file === file) : -1;
@@ -136,6 +173,7 @@ async function open() {
   try {
     shown = await stage.show(cars.map((c) => ({ ...c, url: urlOf(train, c.file) })), train.track, {
       hold: all,
+      colours: livery?.colours ?? null,
       outline: train.kind === 'placeholder',
       onProgress: (done, of) => say(done < of ? (of > 1 ? `Loading car ${done + 1} of ${of}` : 'Loading') : ''),
     });
@@ -147,6 +185,25 @@ async function open() {
       : `${plural(e.failed.length, 'car')} could not be loaded: ${e.failed.map((u) => decodeURIComponent(u.split('/').pop().replace('.glb', ''))).join(', ')}`);
   }
   if (shown) stage.home({ consist: now.view === 'consist', edge: edge() });
+}
+
+/** The line under the train's name, and the liveries to choose from. */
+function drawLiveries(train = now.train, livery = now.livery) {
+  $('about').textContent = (train.liveries.length > 1 || livery === GREY ? livery.about : what(train)) || plural(train.count, 'car');
+  const all = train.liveries.length ? [...train.liveries, GREY] : [];
+  $('liveries').hidden = !all.length;
+  if (drawLiveries.train === train) { // the same buttons, so that the keyboard keeps its place
+    [...$('liveries').children].forEach((b, i) => b.setAttribute('aria-pressed', String(all[i] === livery)));
+    return;
+  }
+  drawLiveries.train = train;
+  $('liveries').replaceChildren(...all.map((l) => {
+    const swatch = make('i', { className: 'swatch' }, ...(l.swatch ?? ['#303030', '#808080']).map((c) => { const e = make('i'); e.style.background = c; return e; }));
+    const b = make('button', { type: 'button', title: l.about }, swatch, train.liveries.length === 1 && l !== GREY ? 'Colour' : l.name);
+    b.setAttribute('aria-pressed', String(l === livery));
+    b.addEventListener('click', () => { if (now.train) location.hash = address(now.train, l, now.view === 'car' ? now.singles[now.car].file : ''); });
+    return b;
+  }));
 }
 
 function drawCars() {
@@ -183,7 +240,7 @@ function wheelCars(e) {
 }
 
 function pick(i) {
-  if (now.view === 'car') { location.hash = `${now.train.id}/${now.singles[i].file}`; return; }
+  if (now.view === 'car') { location.hash = address(now.train, now.livery, now.singles[i].file); return; }
   [...$('cars').children].forEach((b, k) => b.setAttribute('aria-pressed', String(k === i)));
   tell(now.set.cars[i]);
   stage.visit(i, { edge: edge(), smooth: !still.matches });
@@ -194,7 +251,7 @@ function change(view) {
   // From the consist, go to the car that was picked there, or to the leading one
   const k = [...$('cars').children].findIndex((b) => b.getAttribute('aria-pressed') === 'true');
   const file = (now.set.cars[k] ?? now.set.cars[0]).file;
-  location.hash = view === 'car' ? `${now.train.id}/${file}` : now.train.id;
+  location.hash = address(now.train, now.livery, view === 'car' ? file : '');
 }
 
 /** Back to the view that this train or car opened with. */
@@ -229,16 +286,23 @@ async function start() {
     stage = new Stage($('canvas'));
     setMode(page.dataset.mode === 'dark' ? 'dark' : 'light');
   } catch {
-    say('This browser could not start 3D graphics (WebGL 2), which the viewer needs.');
-    return;
+    // The list and the names still work, with an empty stage
+    const no = 'This browser could not start 3D graphics (WebGL 2), which the viewer needs.';
+    stage = { setMode() {}, resize() {}, frame() {}, clear() {}, paint() {}, home() {}, visit() {}, show: async () => { setTimeout(say, 0, no); return true; } };
+    say(no);
   }
   const size = () => stage.resize($('canvas').clientWidth, $('canvas').clientHeight, devicePixelRatio);
   new ResizeObserver(size).observe($('canvas'));
   size();
   try {
-    const answer = await fetch(new URL('trains.json', import.meta.url), { cache: 'no-cache' });
-    if (!answer.ok) throw new Error(answer.status);
-    trains = await answer.json();
+    let liveries;
+    [trains, liveries] = await Promise.all(['trains.json', 'liveries.json'].map(async (file) => {
+      const answer = await fetch(new URL(file, import.meta.url), { cache: 'no-cache' });
+      if (!answer.ok) throw new Error(answer.status);
+      return answer.json();
+    }));
+    lines = liveries.lines;
+    for (const t of trains) { t.liveries = liveries.trains[t.id] ?? []; t.lines ??= liveries.others[t.id]; }
   } catch {
     say('The list of trains could not be loaded. Check the connection and reload the page.');
     return;

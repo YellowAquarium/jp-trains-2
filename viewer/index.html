@@ -14,9 +14,9 @@
   document.documentElement.dataset.mode = look === 'light' ? 'light' : 'dark';
 })();
 </script>
-<link rel="stylesheet" href="style.css?v=1920e7d3">
-<script type="importmap">{"imports": {"three": "./lib/three/three.module.js", "./controls.js": "./controls.js?v=4fba0467", "./formation.js": "./formation.js?v=37594d07", "./stage.js": "./stage.js?v=2beadb82"}}</script>
-<script type="module" src="app.js?v=934f4e9b"></script>
+<link rel="stylesheet" href="style.css?v=82d2e0e5">
+<script type="importmap">{"imports": {"three": "./lib/three/three.module.js", "./controls.js": "./controls.js?v=4fba0467", "./formation.js": "./formation.js?v=37594d07", "./stage.js": "./stage.js?v=a3469d12"}}</script>
+<script type="module" src="app.js?v=02987003"></script>
 </head>
 <body>
 <aside class="list" id="list" aria-label="Trains">
@@ -37,24 +37,27 @@
 
 <main class="stage">
   <canvas id="canvas" tabindex="0" aria-label="3D model. Drag with the left button to move, with the right button to turn, and use the wheel to zoom."></canvas>
-  <div class="title">
-    <button class="open" id="open" type="button" aria-controls="list" aria-expanded="false">Trains</button>
-    <div>
-      <h1 id="name">&nbsp;</h1>
-      <p id="about"></p>
-      <p class="badge" id="badge" hidden>Placeholder: a plain box at true size, not a finished model</p>
+  <div class="top" id="top">
+    <div class="title">
+      <button class="open" id="open" type="button" aria-controls="list" aria-expanded="false">Trains</button>
+      <div>
+        <h1 id="name">&nbsp;</h1>
+        <p id="about"></p>
+        <p class="badge" id="badge" hidden>Placeholder: a plain box at true size, not a finished model</p>
+      </div>
     </div>
-  </div>
-  <div class="tools">
-    <div class="switch" id="views" role="group" aria-label="View">
-      <button type="button" data-view="car" aria-pressed="false">Single car</button>
-      <button type="button" data-view="consist" aria-pressed="true">Consist</button>
+    <div class="tools">
+      <div class="switch" id="views" role="group" aria-label="View">
+        <button type="button" data-view="car" aria-pressed="false">Single car</button>
+        <button type="button" data-view="consist" aria-pressed="true">Consist</button>
+      </div>
+      <button class="plain" id="reset" type="button">Reset view</button>
+      <button class="plain mode" id="mode" type="button" aria-label="Dark mode">
+        <svg class="moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="butt" stroke-linejoin="miter" aria-hidden="true"><path d="M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5z"/></svg>
+        <svg class="sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="butt" stroke-linejoin="miter" aria-hidden="true"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.5v2.2M12 19.3v2.2M2.5 12h2.2M19.3 12h2.2M5.3 5.3l1.5 1.5M17.2 17.2l1.5 1.5M5.3 18.7l1.5-1.5M17.2 6.8l1.5-1.5"/></svg>
+      </button>
     </div>
-    <button class="plain" id="reset" type="button">Reset view</button>
-    <button class="plain mode" id="mode" type="button" aria-label="Dark mode">
-      <svg class="moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="butt" stroke-linejoin="miter" aria-hidden="true"><path d="M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5z"/></svg>
-      <svg class="sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="butt" stroke-linejoin="miter" aria-hidden="true"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.5v2.2M12 19.3v2.2M2.5 12h2.2M19.3 12h2.2M5.3 5.3l1.5 1.5M17.2 17.2l1.5 1.5M5.3 18.7l1.5-1.5M17.2 6.8l1.5-1.5"/></svg>
-    </button>
+    <div class="liveries" id="liveries" role="group" aria-label="Livery" hidden></div>
   </div>
   <p class="message" id="message" role="status" hidden></p>
   <div class="foot">

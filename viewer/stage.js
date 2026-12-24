@@ -16,6 +16,24 @@ const LIGHT = {
 };
 const RAIL_HEAD = 0.065; // metres
 
+// ---------------------------------------------------------------- liveries
+
+/**
+ * The parts of a car that carry its livery: the materials called livery_... in the .glb file, which are flat greys there.
+ * A file can hold several of one name (the steps of a fade, for example); nth counts them in the order of the file.
+ */
+function liveryParts(gltf) {
+  const seen = {}, nth = (gltf.parser.json.materials ?? []).map(({ name }) => (seen[name] = (seen[name] ?? -1) + 1));
+  const parts = new Map();
+  gltf.scene.traverse((o) => {
+    if (!o.isMesh) return;
+    for (const m of [].concat(o.material)) {
+      if (m.name.startsWith('livery_')) parts.set(m, { material: m, name: m.name.slice(7), nth: nth[gltf.parser.associations.get(m)?.materials] ?? 0, grey: m.color.clone() });
+    }
+  });
+  return [...parts.values()];
+}
+
 // ---------------------------------------------------------------- track
 // Axes in the .glb files: x along the car from its front end, y up from the rail top, z across.
 
@@ -162,6 +180,7 @@ export class Stage {
     this.files = new Map(); // url: promise of the loaded car, for the set on show
     this.train = null;
     this.places = [];
+    this.shown = []; // the loaded files that the train on show is made of
     this.dirty = true;
     this.frame = this.frame.bind(this);
   }
@@ -235,12 +254,25 @@ export class Stage {
           o.receiveShadow = !clear;
           for (const m of [].concat(o.material)) if (m.map) m.map.anisotropy = 8;
         });
+        g.scene.userData.livery = liveryParts(g);
         return g.scene;
       });
       p.catch(() => this.files.delete(url)); // so that a second try fetches it again
       this.files.set(url, p);
     }
     return this.files.get(url);
+  }
+
+  /** Puts a livery on the cars on show, or takes it off again: null is the grey of the files. See liveries.json for the colours. */
+  paint(colours) {
+    this.colours = colours;
+    if (this.loading) return; // the cars on show are still the train before; show() paints the new ones
+    for (const car of this.shown) for (const { material, name, nth, grey } of car.userData.livery) {
+      const c = [].concat(colours?.[name] ?? []);
+      if (c.length) material.color.set(c[Math.min(nth, c.length - 1)]);
+      else material.color.copy(grey);
+    }
+    this.dirty = true;
   }
 
   /** Lets go of every loaded car that the set on show does not use. */
@@ -254,12 +286,14 @@ export class Stage {
 
   /**
    * Puts cars on the track. cars: [{url, x, flip, length}]; track: {kind, gauge, half, tyreBottom}.
-   * outline: draw the edges, for plain boxes that would otherwise run into one another.
+   * colours: the livery, see paint(). outline: draw the edges, for plain boxes that would otherwise run into one another.
    * hold: urls to keep loaded besides these, the other cars of the set. onProgress(done, all) counts the files.
    * Returns false when a later call has overtaken this one.
    */
-  async show(cars, track, { hold = [], outline = false, onProgress = () => {} } = {}) {
+  async show(cars, track, { hold = [], colours = null, outline = false, onProgress = () => {} } = {}) {
     const turn = (this.turn = {});
+    this.loading = true;
+    this.colours = colours;
     const urls = [...new Set(cars.map((c) => c.url))];
     this.keep(new Set([...urls, ...hold]));
     let done = 0;
@@ -272,6 +306,9 @@ export class Stage {
     if (this.turn !== turn) return false;
 
     this.clear();
+    this.shown = [...loaded.values()];
+    this.loading = false;
+    this.paint(this.colours);
     const train = (this.train = new Group());
     const edges = [];
     this.places = cars.map((c) => {
@@ -327,6 +364,7 @@ export class Stage {
     if (this.train) this.scene.remove(this.train); // the cars themselves stay in this.files
     if (this.track) { this.scene.remove(this.track); dispose(this.track); }
     this.train = this.track = null;
+    this.shown = [];
     this.places = [];
     this.dirty = true;
   }

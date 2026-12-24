@@ -1,0 +1,195 @@
+{
+  "lines": {
+    "keiyo": ["Keiyo Line", "京葉線"],
+    "keihin-tohoku": ["Keihin-Tohoku Line", "京浜東北線"],
+    "negishi": ["Negishi Line", "根岸線"],
+    "chuo-sobu": ["Chuo-Sobu Line", "Chuo-Sobu local", "中央・総武線", "中央総武緩行線", "総武線", "中央線"],
+    "chuo-rapid": ["Chuo Line Rapid", "中央線快速", "中央快速線"],
+    "chuo-main": ["Chuo Main Line", "中央本線", "中央線"],
+    "ome": ["Ome Line", "青梅線"],
+    "itsukaichi": ["Itsukaichi Line", "五日市線"],
+    "joban-local": ["Joban Line local", "常磐緩行線", "常磐線各駅停車"],
+    "joban": ["Joban Line", "常磐線"],
+    "joban-rapid": ["Joban Line Rapid", "常磐線快速", "常磐快速線"],
+    "chiyoda": ["Tokyo Metro Chiyoda Line", "千代田線"],
+    "tozai": ["Tokyo Metro Tozai Line", "東西線"],
+    "uchibo": ["Uchibo Line", "内房線"],
+    "sotobo": ["Sotobo Line", "外房線"],
+    "narita": ["Narita Line", "成田線"],
+    "kashima": ["Kashima Line", "鹿島線"],
+    "togane": ["Togane Line", "東金線"],
+    "sobu-main": ["Sobu Main Line", "総武本線", "総武線"],
+    "sobu-rapid": ["Sobu Line Rapid", "総武線快速", "総武快速線"],
+    "yokosuka": ["Yokosuka Line", "横須賀線"],
+    "tokaido": ["Tokaido Line", "Tokaido Main Line", "東海道線", "東海道本線"],
+    "ito": ["Ito Line", "伊東線"],
+    "utsunomiya": ["Utsunomiya Line", "Tohoku Main Line", "宇都宮線", "東北本線"],
+    "takasaki": ["Takasaki Line", "高崎線"],
+    "shonan-shinjuku": ["Shonan-Shinjuku Line", "湘南新宿ライン"],
+    "ueno-tokyo": ["Ueno-Tokyo Line", "上野東京ライン"],
+    "hachiko": ["Hachiko Line", "八高線"],
+    "kawagoe": ["Kawagoe Line", "川越線"],
+    "shinonoi": ["Shinonoi Line", "篠ノ井線"],
+    "shinetsu": ["Shinetsu Main Line", "信越本線"],
+    "sagami": ["Sagami Line", "相模線"],
+    "nikko": ["Nikko Line", "日光線"],
+    "senseki": ["Senseki Line", "仙石線"],
+    "tsurumi": ["Tsurumi Line", "鶴見線"],
+    "yamanote": ["Yamanote Line", "山手線"],
+    "yokohama": ["Yokohama Line", "横浜線"],
+    "saikyo": ["Saikyo Line", "埼京線"],
+    "rinkai": ["Rinkai Line", "りんかい線"],
+    "sotetsu": ["Sotetsu Line", "Sotetsu-JR through line", "相鉄線", "相鉄・JR直通線"],
+    "nambu": ["Nambu Line", "Nanbu Line", "南武線"],
+    "mito": ["Mito Line", "水戸線"],
+    "odawara": ["Odakyu Odawara Line", "小田急小田原線"],
+    "enoshima": ["Odakyu Enoshima Line", "小田急江ノ島線"],
+    "tama": ["Odakyu Tama Line", "小田急多摩線"],
+    "keikyu": ["Keikyu Main Line", "京急本線"],
+    "keikyu-airport": ["Keikyu Airport Line", "京急空港線"],
+    "kurihama": ["Keikyu Kurihama Line", "京急久里浜線"],
+    "zushi": ["Keikyu Zushi Line", "京急逗子線"],
+    "asakusa": ["Toei Asakusa Line", "都営浅草線"],
+    "tokaido-shinkansen": ["Tokaido Shinkansen", "東海道新幹線"],
+    "sanyo-shinkansen": ["Sanyo Shinkansen", "山陽新幹線"],
+    "hakubi": ["Hakubi Line", "伯備線"],
+    "sanin": ["Sanin Main Line", "山陰本線"],
+    "sanyo": ["Sanyo Main Line", "山陽本線"],
+    "hanwa": ["Hanwa Line", "阪和線"],
+    "kansai-airport": ["Kansai Airport Line", "関西空港線"],
+    "osaka-loop": ["Osaka Loop Line", "大阪環状線"],
+    "kisei": ["Kinokuni Line", "Kisei Main Line", "きのくに線", "紀勢本線"],
+    "jr-kyoto": ["JR Kyoto Line", "JR京都線"],
+    "jr-kobe": ["JR Kobe Line", "JR神戸線"],
+    "biwako": ["Biwako Line", "琵琶湖線"],
+    "kosei": ["Kosei Line", "湖西線"],
+    "hokuriku": ["Hokuriku Main Line", "北陸本線"],
+    "ako": ["Ako Line", "赤穂線"],
+    "seto-ohashi": ["Seto-Ohashi Line", "瀬戸大橋線"],
+    "uno": ["Uno Line", "宇野線"],
+    "yosan": ["Yosan Line", "予讃線"],
+    "fukuchiyama": ["Fukuchiyama Line", "福知山線"],
+    "maizuru": ["Maizuru Line", "舞鶴線"]
+  },
+  "trains": {
+    "209-500": [
+      {"id": "keiyo", "name": "Keiyo", "about": "Keiyo Line, since 2008", "lines": ["keiyo"], "colours": {"stripe": "#cc1c2c"}, "swatch": ["#cc1c2c"]},
+      {"id": "chuo-sobu", "name": "Chuo-Sobu", "about": "Chuo-Sobu Line, 1998 to 2019", "lines": ["chuo-sobu"], "colours": {"stripe": "#fccc00"}, "swatch": ["#fccc00"]},
+      {"id": "keihin-tohoku", "name": "Keihin-Tohoku", "about": "Keihin-Tohoku and Negishi lines, 2001 to 2009", "lines": ["keihin-tohoku", "negishi"], "colours": {"stripe": "#00b2e5"}, "swatch": ["#00b2e5"]}
+    ],
+    "209-1000": [
+      {"id": "chuo", "name": "Chuo Rapid", "about": "Chuo Line Rapid, 2019 to 2024", "lines": ["chuo-rapid", "ome"], "colours": {"stripe": "#f06e28"}, "swatch": ["#f06e28"]},
+      {"id": "joban", "name": "Joban local", "about": "Joban Line local and Chiyoda Line, 1999 to 2018", "lines": ["joban-local", "chiyoda"], "colours": {"stripe": "#18b2a8"}, "swatch": ["#18b2a8"]}
+    ],
+    "209-2100": [
+      {"id": "boso", "name": "Boso", "about": "", "lines": ["uchibo", "sotobo", "sobu-main", "narita", "kashima", "togane"], "colours": {"stripe": "#eec616", "stripe_2": "#2652b2"}, "swatch": ["#eec616", "#2652b2"]}
+    ],
+    "209-3000": [
+      {"id": "hachiko", "name": "Hachiko", "about": "", "lines": ["hachiko", "kawagoe"], "colours": {"stripe": "#7ac842", "stripe_2": "#f46218"}, "swatch": ["#7ac842", "#f46218"]}
+    ],
+    "e131-0": [
+      {"id": "boso", "name": "Boso", "about": "", "lines": ["uchibo", "sotobo", "narita", "kashima"], "colours": {"stripe": "#22a8de", "stripe_2": "#f0d41c", "dot": "#f0d41c", "dot_2": "#22a8de"}, "swatch": ["#22a8de", "#f0d41c"]}
+    ],
+    "e131-200": [
+      {"id": "nagano", "name": "Nagano", "about": "", "lines": ["chuo-main", "shinonoi", "shinetsu"], "colours": {"stripe": "#22c0bc", "stripe_2": "#687cd6", "dot": "#f0f2f0", "dot_2": "#22c0bc"}, "swatch": ["#22c0bc", "#687cd6"]}
+    ],
+    "e131-500": [
+      {"id": "sagami", "name": "Sagami", "about": "", "lines": ["sagami"], "colours": {"stripe": "#48ccd6", "stripe_2": "#609cde", "dot": "#f0f2f0", "dot_2": "#48ccd6"}, "swatch": ["#48ccd6", "#609cde"]}
+    ],
+    "e131-600": [
+      {"id": "utsunomiya", "name": "Utsunomiya", "about": "", "lines": ["utsunomiya", "nikko"], "colours": {"stripe": "#824226", "stripe_2": "#f0c41e", "dot": "#f0c41e", "dot_2": "#ba5c3a"}, "swatch": ["#824226", "#f0c41e"]}
+    ],
+    "e131-800": [
+      {"id": "senseki", "name": "Senseki", "about": "", "lines": ["senseki"], "colours": {"stripe": "#1296d6", "stripe_2": "#4846a0", "dot": "#1caae6", "dot_2": "#165ca8"}, "swatch": ["#1296d6", "#4846a0"]}
+    ],
+    "e131-1000": [
+      {"id": "tsurumi", "name": "Tsurumi", "about": "", "lines": ["tsurumi"], "colours": {"stripe": "#f3c01a", "stripe_2": "#1e9cde", "dot": "#f6c61c", "dot_2": "#a02a32"}, "swatch": ["#f3c01a", "#1e9cde"]}
+    ],
+    "e217": [
+      {"id": "yokosuka", "name": "Yokosuka", "about": "Yokosuka and Sobu Rapid lines, refurbished sets from 2008", "lines": ["yokosuka", "sobu-rapid", "sobu-main", "narita", "uchibo", "sotobo", "kashima"], "colours": {"stripe": "#1048c4", "stripe_2": "#f0e4c4"}, "swatch": ["#1048c4", "#f0e4c4"]},
+      {"id": "yokosuka-1994", "name": "Yokosuka 1994", "about": "Yokosuka and Sobu Rapid lines, as built from 1994", "lines": ["yokosuka", "sobu-rapid", "sobu-main", "narita", "uchibo", "sotobo", "kashima"], "colours": {"stripe": "#1c3c78", "stripe_2": "#e4d3a4"}, "swatch": ["#1c3c78", "#e4d3a4"]}
+    ],
+    "e231-0": [
+      {"id": "joban", "name": "Joban", "about": "Joban Line Rapid and Narita Line, since 2002", "lines": ["joban-rapid", "joban", "narita"], "colours": {"stripe": "#12968c", "stripe_2": "#50be32"}, "swatch": ["#12968c", "#50be32"]}
+    ],
+    "e231-500": [
+      {"id": "yamanote", "name": "Yamanote", "about": "Yamanote Line, 2002 to 2020", "lines": ["yamanote"], "colours": {"stripe": "#6cb232"}, "swatch": ["#6cb232"]},
+      {"id": "chuo-sobu", "name": "Chuo-Sobu", "about": "Chuo-Sobu Line, since 2014", "lines": ["chuo-sobu"], "colours": {"stripe": "#fccc00"}, "swatch": ["#fccc00"]}
+    ],
+    "e231-800": [
+      {"id": "tozai", "name": "Tozai", "about": "", "lines": ["chuo-sobu", "tozai"], "colours": {"stripe": "#40aade", "stripe_2": "#1e4696"}, "swatch": ["#40aade", "#1e4696"]}
+    ],
+    "e231-1000": [
+      {"id": "shonan", "name": "Shonan", "about": "", "lines": ["tokaido", "utsunomiya", "takasaki", "shonan-shinjuku", "ueno-tokyo", "ito"], "colours": {"stripe": "#16a85a", "stripe_2": "#f59626"}, "swatch": ["#16a85a", "#f59626"]}
+    ],
+    "e233-0": [
+      {"id": "chuo", "name": "Chuo Rapid", "about": "", "lines": ["chuo-rapid", "ome", "itsukaichi"], "colours": {"stripe": "#f06e28"}, "swatch": ["#f06e28"]}
+    ],
+    "e233-1000": [
+      {"id": "keihin-tohoku", "name": "Keihin-Tohoku", "about": "", "lines": ["keihin-tohoku", "negishi"], "colours": {"stripe": "#00b2e5"}, "swatch": ["#00b2e5"]}
+    ],
+    "e233-2000": [
+      {"id": "joban", "name": "Joban local", "about": "", "lines": ["joban-local", "chiyoda", "odawara", "tama"], "colours": {"stripe": "#18b2a8"}, "swatch": ["#18b2a8"]}
+    ],
+    "e233-3000": [
+      {"id": "shonan", "name": "Shonan", "about": "Tokaido, Utsunomiya and Takasaki lines", "lines": ["tokaido", "utsunomiya", "takasaki", "shonan-shinjuku", "ueno-tokyo", "ito"], "colours": {"stripe": "#16a85a", "stripe_2": "#f59626"}, "swatch": ["#16a85a", "#f59626"]}
+    ],
+    "e233-5000": [
+      {"id": "keiyo", "name": "Keiyo", "about": "", "lines": ["keiyo", "uchibo", "sotobo", "togane"], "colours": {"stripe": "#c9242f"}, "swatch": ["#c9242f"]}
+    ],
+    "e233-6000": [
+      {"id": "yokohama", "name": "Yokohama", "about": "", "lines": ["yokohama", "negishi"], "colours": {"stripe": "#008860", "stripe_2": "#96cd50"}, "swatch": ["#008860", "#96cd50"]}
+    ],
+    "e233-7000": [
+      {"id": "saikyo", "name": "Saikyo", "about": "", "lines": ["saikyo", "kawagoe", "rinkai", "sotetsu"], "colours": {"stripe": "#0e9871"}, "swatch": ["#0e9871"]}
+    ],
+    "e233-8000": [
+      {"id": "nambu", "name": "Nambu", "about": "", "lines": ["nambu"], "colours": {"stripe": "#fccc28", "stripe_2": "#e46820", "stripe_3": "#502216", "emblem": ["#aac83c", "#e2781e", "#f6be1e"]}, "swatch": ["#fccc28", "#e46820", "#502216"]}
+    ],
+    "e233-8500": [
+      {"id": "nambu", "name": "Nambu", "about": "", "lines": ["nambu"], "colours": {"stripe": "#fccc28", "stripe_2": "#e46820", "stripe_3": "#502216", "emblem": ["#aac83c", "#e2781e", "#f6be1e"]}, "swatch": ["#fccc28", "#e46820", "#502216"]}
+    ],
+    "e235-0": [
+      {"id": "chuo-sobu", "name": "Chuo-Sobu", "about": "Chuo-Sobu Line, since 2026", "lines": ["chuo-sobu"], "colours": {"stripe": "#fccc00"}, "swatch": ["#fccc00"]},
+      {"id": "yamanote", "name": "Yamanote", "about": "Yamanote Line, since 2015", "lines": ["yamanote"], "colours": {"stripe": "#80c241"}, "swatch": ["#80c241"]}
+    ],
+    "e235-1000": [
+      {"id": "yokosuka", "name": "Yokosuka", "about": "", "lines": ["yokosuka", "sobu-rapid", "sobu-main", "narita", "uchibo", "sotobo", "kashima"], "colours": {"stripe": "#1048c4", "stripe_2": "#f0e4c4"}, "swatch": ["#1048c4", "#f0e4c4"]}
+    ],
+    "e257-500": [
+      {"id": "boso", "name": "Boso", "about": "", "lines": ["keiyo", "uchibo", "sotobo", "sobu-main", "narita", "kashima"], "colours": {"stripe": "#2851ad", "stripe_2": ["#ecce45", "#f8cf27"]}, "swatch": ["#2851ad", "#ecce45"]}
+    ],
+    "e257-2000": [
+      {"id": "odoriko", "name": "Odoriko", "about": "", "lines": ["tokaido", "ito"], "colours": {"stripe": "#007ab0"}, "swatch": ["#007ab0"]}
+    ],
+    "keikyu-1000": [
+      {"id": "red", "name": "Red film", "about": "", "lines": ["keikyu", "keikyu-airport", "kurihama", "zushi", "asakusa"], "colours": {"stripe": ["#c81a26", "#c41925"], "stripe_2": "#f4f1e6"}, "swatch": ["#c81a26", "#f4f1e6"]}
+    ],
+    "223-0": [
+      {"id": "kansai-airport", "name": "Kansai Airport", "about": "", "lines": ["hanwa", "kansai-airport", "osaka-loop", "kisei"], "colours": {"stripe": ["#22349c", "#2e40a2"], "stripe_2": ["#7084d0", "#788acf"], "stripe_3": ["#8292ce", "#3e50aa"], "stripe_4": ["#96a0c8", "#6472b6"], "stripe_5": "#8c94be"}, "swatch": ["#22349c", "#7084d0", "#8292ce"]}
+    ],
+    "223-2500": [
+      {"id": "kansai-airport", "name": "Kansai Airport", "about": "", "lines": ["hanwa", "kansai-airport", "osaka-loop", "kisei"], "colours": {"stripe": "#22349c", "stripe_2": "#7084d0"}, "swatch": ["#22349c", "#7084d0"]}
+    ],
+    "223-1000": [
+      {"id": "new-rapid", "name": "New Rapid", "about": "", "lines": ["tokaido", "jr-kyoto", "jr-kobe", "biwako", "sanyo", "hokuriku", "kosei", "ako"], "colours": {"stripe": "#58463c", "stripe_2": "#c4b28a", "stripe_3": "#70503c", "stripe_4": "#3466c4", "stripe_5": "#ece9e0"}, "swatch": ["#58463c", "#c4b28a", "#70503c"]}
+    ],
+    "223-2000": [
+      {"id": "new-rapid", "name": "New Rapid", "about": "", "lines": ["tokaido", "jr-kyoto", "jr-kobe", "biwako", "sanyo", "hokuriku", "kosei", "ako"], "colours": {"stripe": "#58463c", "stripe_2": "#c4b28a", "stripe_3": "#70503c", "stripe_4": "#3466c4", "stripe_5": "#ece9e0"}, "swatch": ["#58463c", "#c4b28a", "#70503c"]}
+    ],
+    "223-5000": [
+      {"id": "marine-liner", "name": "Marine Liner", "about": "", "lines": ["seto-ohashi", "uno", "yosan"], "colours": {"stripe": "#58463c", "stripe_2": "#c4b28a", "stripe_3": "#70503c", "stripe_4": "#3466c4", "stripe_5": "#ece9e0"}, "swatch": ["#58463c", "#c4b28a", "#70503c"]}
+    ],
+    "223-5500": [
+      {"id": "fukuchiyama", "name": "Fukuchiyama", "about": "", "lines": ["fukuchiyama", "sanin", "maizuru"], "colours": {"stripe": "#58463c", "stripe_2": "#c4b28a", "stripe_3": "#70503c", "stripe_4": "#3466c4", "stripe_5": "#ece9e0", "stripe_6": "#e08030"}, "swatch": ["#58463c", "#c4b28a", "#70503c"]}
+    ]
+  },
+  "others": {
+    "255": ["keiyo", "uchibo", "sotobo", "sobu-main"],
+    "e259": ["sobu-rapid", "narita", "yokosuka"],
+    "e531": ["joban", "mito", "ueno-tokyo", "utsunomiya"],
+    "n700s": ["tokaido-shinkansen", "sanyo-shinkansen"],
+    "jnr-381": ["hakubi", "sanin", "sanyo"],
+    "odakyu-4000": ["odawara", "enoshima", "tama", "chiyoda", "joban-local"]
+  }
+}

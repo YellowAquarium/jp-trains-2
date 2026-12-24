@@ -11,8 +11,18 @@ A web page that shows every model in this repo in 3D: one car at a time, or coup
   - Wheel: zoom towards the cursor. With Shift held it is three times as fast.
   - Middle button: back to the opening view, like the Reset view button.
 - **Touch:** one finger turns, two fingers move and zoom.
+- **Liveries:** the models in this repo have grey stripes; the page paints them in the colours of the real trains. A train that wore several liveries has a button for each under its name, and the grey of the files is always the last one.
+- **Search:** by name, series, city or railway line, in English or Japanese ("tokaido", "Tōkaidō" and "東海道" find the same trains). When the line belongs to one livery of a train, the train opens in that livery.
 - **Light and dark:** the button beside Reset view switches between light and dark mode, for the page and the scene round the train. The page opens in dark mode, in the colours of the game (near black, dark grey, white and orange), and remembers the choice on that device.
-- **Links:** the address in the browser names what is on show, so it can be copied, for example `viewer/#e231-1000` or `viewer/#e231-1000/car04_saro_e230_1000`.
+- **Links:** the address in the browser names what is on show, so it can be copied, for example `viewer/#e231-1000` or `viewer/#e231-1000/car04_saro_e230_1000`. A livery other than the first goes behind an @, for example `viewer/#209-500@keihin-tohoku`, or `@grey`.
+
+## Liveries
+
+`liveries.json` holds, for each detailed set, one entry for each livery: its name, a line of text, its railway lines and its colours. A colour belongs to a material of the .glb files whose name starts with `livery_` (`stripe` stands for `livery_stripe`). A list of colours is for files with several materials of that name, in the order of the file. A name that a file does not have is passed over, and a material without a colour stays grey, so a changed model still shows.
+
+Only the colours change, so a livery is listed only when its stripes sit in the same places as on the model. Left out for that reason: the Musashino Line 209-500 (orange with thin white and brown lines) and the Tokaido Line E217 (two broad stripes, orange over green). The first livery of a train is the one that it opens in.
+
+Sets without `livery_` materials (255, E259, E531, JNR 381, N700S, Odakyu 4000) keep the colours of their files.
 
 ## After a change to the models
 
@@ -46,8 +56,9 @@ In the repo's Settings, under Pages: set Source to "Deploy from a branch", Branc
 | `stage.js` | The 3D part: train, track, light, shadows and camera |
 | `controls.js` | Moving, turning and zooming with the mouse or the fingers |
 | `formation.js` | Couples the cars up from `formation.json`: order, direction, gaps and lengths |
+| `liveries.json` | The liveries, their colours and the names of the railway lines, see below |
 | `trains.json` | The list of trains, written by `build_list.py` |
 | `stamp.py` | Gives changed page files a new address, so that browsers fetch them at once |
 | `lib/three/` | A copy of the parts of [three.js](https://threejs.org) 0.188.0 that the page uses, unchanged, with its MIT licence, so the page needs no other site |
 
-The track under each train has the train's own gauge. The rubber-tyred, monorail and maglev placeholders stand on a plain guideway. Track, light and shadows belong to the page only, in both modes; the models are shown as they are in their files.
+The track under each train has the train's own gauge. The rubber-tyred, monorail and maglev placeholders stand on a plain guideway. Track, light and shadows belong to the page only, in both modes; apart from the liveries, the models are shown as they are in their files.
