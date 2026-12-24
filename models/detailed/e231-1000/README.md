@@ -37,12 +37,12 @@ formation.json lists the cars front to rear, car 15 first, with a 0.4 m gap wher
 
 ## Cab and livery
 
-- **Cab front:** `e231_shell.py`, made from photos of the real train and of model trains: a thin silver rim of even width round the black glass, soft top corners and a smooth dome that runs into the roof. Only the skirt is white. The two headlights sit in the top corners of the glazed area, with the destination display between them and the train number display lower down on one side. Below the green and orange stripes, the black lamp band holds only the tail lamps. Car 15 has its headlights lit and car 1 its tail lamps lit; the cab ends at the joint have both off.
+- **Cab front:** `e231_shell.py`, made from photos of the real train and of model trains: a thin silver rim of even width round the black glass, soft top corners and a smooth dome that runs into the roof. The grey of the roof ends on the same line as the front end of the green band. Only the skirt is white. The two headlights sit in the top corners of the glazed area, with the destination display between them and the train number display lower down on one side. Below the green and orange stripes, the black lamp band holds only the tail lamps. Car 15 has its headlights lit and car 1 its tail lamps lit; the cab ends at the joint have both off.
 - **No JR mark** on the cab fronts or the sides, as on the E531 after 17 December and on the E231-0.
 - **Roof:** 8 cm lower than in the first version, checked on four photos, with the ribs, the raised strip along the roof edge, the two aerials behind the cab, and an arched air conditioner whose lower edge follows the roof. The Green cars have the raised roof in the middle and an air conditioner at each end.
 - **Under the floor:** equipment boxes and air tanks placed from the drawing for each car type; everything hangs from the frame.
 - **Cab car sides:** doors, windows and the small panels between them are measured from the drawing. The crew door leaf is green all over, as in the drawing.
-- **Stripes, all cars:** green 1.40 to 1.60 m with orange 1.60 to 1.73 m above it, below the windows, and a green band 2.99 to 3.18 m above the windows. On the Green cars the stripes run along the double-deck section between the decks (green 1.98 to 2.38 m, orange 2.38 to 2.55 m). Heights read off the side drawing. The bands run round the cab corner at the same heights as on the face and the side.
+- **Stripes, all cars:** part of the wall's own surface, not a layer on top, so they don't flicker when the train is far away. green 1.40 to 1.60 m with orange 1.60 to 1.73 m above it, below the windows, and a green band 2.99 to 3.18 m above the windows. On the Green cars the stripes run along the double-deck section between the decks (green 1.98 to 2.38 m, orange 2.38 to 2.55 m). Heights read off the side drawing. The bands run round the cab corner at the same heights as on the face and the side.
 - **Toilets:** at the rear end of cars 1, 10 and 11 on the side the drawing shows without a window, and at one end of car 5, beside the aisle to the gangway.
 
 ## Doors
@@ -51,13 +51,13 @@ Every passenger door opens, with the same nodes, names, extras and six clips (`d
 
 ## Triangle counts
 
-5,094 (car 7) to 6,216 (car 4). The files are 364 to 452 KB each.
+5,178 (car 7) to 6,344 (car 4). The files are 369 to 455 KB each.
 
 ## Files
 
 - `models/detailed/e231-1000/`: one .glb per car (base livery) and `formation.json`.
 - `generators/detailed/e231-1000/`: `e231_1000_lowpoly.py` builds the shapes (`python e231_1000_lowpoly.py OUTDIR`), using `e231_shell.py` (cab), `e231_500_lowpoly.py` and `lowpoly_kit.py`. `e231_1000_textures.py` then adds the pictures (`python e231_1000_textures.py OUTDIR TEXTURED`) and writes three versions: `full` (full colour), `base` (the one in this folder) and `flat` (same shape, no picture). `tools/` holds the older check and render scripts.
-- `generators/detailed/texkit/`: the texture kit, shared by all sets, with its own HOWTO.md and checks.
+- `generators/detailed/texkit/`: the texture kit, shared by all sets, with its own HOWTO.md and checks, among them a test for flicker at 100 and 300 m.
 
 ## Not checked
 

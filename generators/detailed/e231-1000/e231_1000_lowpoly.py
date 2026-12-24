@@ -19,7 +19,7 @@ import e231_500_lowpoly as B
 import e231_shell as S               # cab shell shared by the family
 import parts as K                    # roof and car end parts (texture kit)
 from lowpoly_kit import (MAT, Mesh, A, rect, rrect, WIN_R, clipz, loop, HALF, PROF, FLAT, FLOOR, LIN, END0, END1, CARLEN,
-                         CEIL_LOOP, XSECT, DI, side_strip, roof_strip, panel, door, end_wall, lining, shell_interior, bench,
+                         CEIL_LOOP, XSECT, DI, side_strip, uncut, roof_strip, panel, door, end_wall, lining, shell_interior, bench,
                          screen, panto, bogie, write_glb, air_tank)
 
 MAT.update(S.MATS); MAT.update(K.MATS)
@@ -39,13 +39,25 @@ BANDS = STRIPES
 
 PLATE = 0.24           # the green band above the windows stops either side of each speaker plate (drawing)
 def cantrail(M, s, a, b, plates=()):
-    y = s * (FLAT + 0.005); cut = sorted(p for p in plates if a < p < b)
+    y = s * FLAT; cut = sorted(p for p in plates if a < p < b)
     for z0, z1, m in TOP:
         for x0, x1 in zip([a] + [p + PLATE / 2 for p in cut], [p - PLATE / 2 for p in cut] + [b]):
             M.quad(m, A(x0, y, z0), A(x1, y, z0), A(x1, y, z1), A(x0, y, z1))
+        for p in cut: M.quad("stain", A(p - PLATE / 2, y, z0), A(p + PLATE / 2, y, z0), A(p + PLATE / 2, y, 3.10), A(p - PLATE / 2, y, 3.10))      # bare wall at the plates
+
+Y318 = float(np.interp(3.18, [3.10, 3.25], [1.475, 1.435]))
+def roof_edge(M, x0, x1, plates):
+    """Roof whose lower edge starts at the top of the green band, with a small ledge there and nothing behind the band."""
+    roof_strip(M, x0, x1, prof=[(np.sign(y) * Y318, 3.18) if abs(z - 3.10) < 1e-6 else (y, z) for y, z in PROF])
+    for s in (-1, 1):
+        cut = sorted(p for p in plates if x0 < p < x1)
+        for a, b in zip([x0] + [p + PLATE / 2 for p in cut], [p - PLATE / 2 for p in cut] + [x1]):
+            M.quad("stain", A(a, s * FLAT, 3.18), A(b, s * FLAT, 3.18), A(b, s * Y318, 3.18), A(a, s * Y318, 3.18))
+            for x in (a, b): M.tri("stain", A(x, s * FLAT, 3.10), A(x, s * FLAT, 3.18), A(x, s * Y318, 3.18))
+        for p in cut: M.quad("stain", A(p - PLATE / 2, s * FLAT, 3.10), A(p + PLATE / 2, s * FLAT, 3.10), A(p + PLATE / 2, s * Y318, 3.18), A(p - PLATE / 2, s * Y318, 3.18))
 
 def side_panel(M, s, a, b, wins, mat="stain", plates=()):
-    panel(M, s, a, b, wins, WIN, mat=mat, bands=BANDS); cantrail(M, s, a, b, plates)
+    panel(M, s, a, b, wins, WIN, mat=mat, bands=BANDS, top=TOP); cantrail(M, s, a, b, plates)
 
 def pdoor(M, s, d, **kw):
     door(M, s, d, top_bands=TOP, **kw)
@@ -93,19 +105,19 @@ def build_cab(M, lights):
     M.holes("black", clipz(GL, zmin=3.09), [], lambda u, v: A(xf(v) + D + 0.05, u, v))
     g = lambda u, v, e: A(xf(v) + D + e, u, v)
     # +y is the driver's left, so the viewer's left as you face the cab
-    M.fan("led_o", [g(u, v, -0.004) for u, v in rect(-0.415, 0.415, 3.125, 3.335)])      # destination, centre top
-    M.fan("led_o", [g(u, v, -0.004) for u, v in rect(0.78, 1.16, 2.15, 2.27)])           # train number, lower left as you face it
+    M.fan("led_o", [g(u, v, -0.016) for u, v in rect(-0.415, 0.415, 3.125, 3.335)])      # destination, centre top
+    M.fan("led_o", [g(u, v, -0.016) for u, v in rect(0.78, 1.16, 2.15, 2.27)])           # train number, lower left as you face it
     ang = np.linspace(0, 2 * np.pi, 12, endpoint=False)
     for s in (-1, 1):                                                                     # headlights, just in front of the dark glass
-        M.fan("head" if lights == "head" else "headoff", [g(s * LAMP[0] + LAMP[2] * np.cos(t), LAMP[1] + LAMP[2] * np.sin(t), -0.006) for t in ang])
+        M.fan("head" if lights == "head" else "headoff", [g(s * LAMP[0] + LAMP[2] * np.cos(t), LAMP[1] + LAMP[2] * np.sin(t), -0.016) for t in ang])
     for wy in (-0.70, 0.05):    # wipers parked across the bottom of the windscreen
         M.bar("dark", g(wy, 2.20, -0.012), g(wy + 0.62, 2.13, -0.012), 0.03, 0.02)
     # lamp band: black, set in a little, with the LED tail lamp at each end
     M.ring_wall("black", [A(xf(v), u, v) for u, v in LB], [A(xf(v) + 0.03, u, v) for u, v in LB])
-    M.holes("black", LB, [], lambda u, v: A(xf(v) + 0.03, u, v))
-    for s in (-1, 1):
-        ta, tb = sorted((s * 0.84, s * 1.04))
-        M.fan("tail" if lights == "tail" else "tailoff", [A(xf(v) + 0.027, u, v) for u, v in rrect(ta, tb, 1.20, 1.30, 0.03, 1)])
+    T = [rrect(*sorted((s * 0.84, s * 1.04)), 1.20, 1.30, 0.03, 1) for s in (-1, 1)]
+    M.holes("black", LB, T, lambda u, v: A(xf(v) + 0.03, u, v))
+    for t in T:
+        M.fan("tail" if lights == "tail" else "tailoff", [A(xf(v) + 0.03, u, v) for u, v in t])
     # coupler and its cover, then the skirt
     M.box("black", 0.30, 0.32, -0.44, 0.44, 0.70, 1.05)
     M.box("dark", 0.05, 0.40, -0.13, 0.13, 0.80, 0.94, faces="top")
@@ -123,9 +135,9 @@ XP = 2.15            # back wall of the cab
 
 def side_extras(M, s):
     """Destination display and door lamps on the green band."""
-    y = s * (FLAT + 0.008)
-    M.fan("black", [A(u, y, v) for u, v in rect(9.72, 10.28, 2.985, 3.155)])
-    M.fan("led_o", [A(u, y + s * 0.003, v) for u, v in rect(9.77, 10.23, 3.03, 3.11)])
+    y = s * (FLAT + 0.012); D = list(rect(9.77, 10.23, 3.03, 3.11))
+    M.holes("black", list(rect(9.72, 10.28, 2.985, 3.155)), [D], lambda u, v: A(u, y, v))
+    M.fan("led_o", [A(u, y, v) for u, v in D])
     M.fan("lamp_o", [A(u, y, v) for u, v in rect(9.19, 9.29, 3.03, 3.11)])
     M.fan("lamp_r", [A(u, y, v) for u, v in rect(10.66, 10.76, 3.03, 3.11)])
 
@@ -135,13 +147,12 @@ def build_cab_car(lights, semi, toilet):
     wins = {(2.13, D[0] - 0.70): [], (D[0] + 0.70, D[1] - 0.70): [(5.29, 6.04, None)], (D[1] + 0.70, D[2] - 0.70): [(8.96, 11.01, 0.38)],
             (D[2] + 0.70, D[3] - 0.70): [(13.93, 15.98, 0.38)], (D[3] + 0.70, END1): rear}
     for s in (-1, 1):
-        # silver nose section, then the cab side with its window, then the crew door (leaf all green)
-        panel(M, s, XN, 0.50, [], WIN, mat="shell", bands=BANDS); cantrail(M, s, XN, 0.50)
-        side_panel(M, s, 0.50, CREW - CREW_HALF - CREW_JAMB, [(0.55, 1.28, None, 2.40, 2.93)])
+        # the shell ends at XN; then the cab side with its window, then the crew door (leaf all green)
+        side_panel(M, s, XN, CREW - CREW_HALF - CREW_JAMB, [(0.55, 1.28, None, 2.40, 2.93)])
         pdoor(M, s, CREW, half=CREW_HALF, jamb=CREW_JAMB, single=True, opens=False)
         x0, x1 = CREW - CREW_HALF, CREW + CREW_HALF
         for a, b, za, zb in ((x0, x1, 1.43, 1.86), (x0, x1, 2.89, 2.95), (x0, x0 + 0.105, 1.86, 2.89), (x1 - 0.105, x1, 1.86, 2.89)):
-            side_strip(M, "sgreen", s, a, b, za, zb, inset=DI - 0.003)
+            side_strip(M, "sgreen", s, a, b, za, zb, inset=DI - 0.024)
         M.box("dark", CREW - 0.30, CREW + 0.30, s * 1.22, s * 1.40, 0.78, 0.82)     # crew door step, on two hangers
         for x in (CREW - 0.26, CREW + 0.26): M.quad("dark", A(x - 0.03, s * 1.27, 0.80), A(x + 0.03, s * 1.27, 0.80), A(x + 0.03, s * 1.27, 1.06), A(x - 0.03, s * 1.27, 1.06))
         for d in CAB_DOORS: pdoor(M, s, d)
@@ -149,7 +160,7 @@ def build_cab_car(lights, semi, toilet):
             if toilet and a > 18.0 and s > 0: w = REAR    # the toilet is on the left side only
             side_panel(M, s, a, b, w, plates=CAB_PLATES)
         side_extras(M, s); K.shoulder_strip(M, 1.38, END1 - 0.05, s, HALF)
-    roof_strip(M, XN, END1)
+    roof_edge(M, XN, END1, CAB_PLATES)
     M.quad("dark", A(XN, -1.30, 1.05), A(END1, -1.30, 1.05), A(END1, 1.30, 1.05), A(XN, 1.30, 1.05))
     end_wall(M, END1, 1)
     iw = {k: v for k, v in wins.items() if k[0] > 2.0}
@@ -158,7 +169,7 @@ def build_cab_car(lights, semi, toilet):
     build_cab(M, lights)
     B.cab_interior(M, XP)
     underfloor(M, UNDER["Tc1" if toilet and lights != "off" or not semi else "Tc15"], 0.6)
-    K.ac_unit(M, 8.70, 12.87, HALF, height=0.425); K.aerial_box(M, 17.88, HALF); K.post_aerials(M, HALF, (1.45, 0.38), (1.50, -0.68)); K.gangway_frame(M, END1, 1)
+    K.ac_unit(M, 8.70, 12.87, HALF, height=0.395); K.aerial_box(M, 17.88, HALF); K.post_aerials(M, HALF, (1.45, 0.38), (1.50, -0.68)); K.gangway_frame(M, END1, 1)
     M.mapped(lambda p: A(p[0], p[1] * S.taper(p[0]), p[2]))   # the cab end narrows slightly, in one straight taper
     return M
 
@@ -192,12 +203,12 @@ def build_mid(ctype, pantos=(), semi=False):
         for d in doors: pdoor(M, s, d)
         for (a, b), w in sorted(wins.items()): side_panel(M, s, a, b, w, plates=MID_PLATES)
         side_extras(M, s); K.shoulder_strip(M, END0 + 0.05, END1 - 0.05, s, HALF, lead=0)
-    roof_strip(M, END0, END1)
+    roof_edge(M, END0, END1, MID_PLATES)
     M.quad("dark", A(END0, -1.30, 1.05), A(END1, -1.30, 1.05), A(END1, 1.30, 1.05), A(END0, 1.30, 1.05))
     end_wall(M, END1, 1); end_wall(M, END0, -1)
     interior(M, END0 + 0.02, doors, wins, False, semi)
     underfloor(M, UNDER[ctype], motored=ctype != "T")
-    K.ac_unit(M, 7.13, 11.30, HALF, height=0.425); K.aerial_box(M, 2.12, HALF); K.gangway_frame(M, END1, 1); K.gangway_frame(M, END0, -1)
+    K.ac_unit(M, 7.13, 11.30, HALF, height=0.395); K.aerial_box(M, 2.12, HALF); K.gangway_frame(M, END1, 1); K.gangway_frame(M, END0, -1)
     for px in pantos: panto(M, px, head_dx=-0.42)
     return M
 
@@ -221,32 +232,32 @@ def build_green(left_w, right_w, toilet_left=False, boxes=(), aerial_x=0.36):
         y = s * FLAT
         f = lambda u, v, y=y: A(u, y, v)
         for a, b, ws in ((END0, dA - 0.53, left_w), (dB + 0.53, END1, right_w)):
-            side_strip(M, "stain", s, a, b, 1.05, 1.55)
+            for u, v in uncut(1.05, 1.55, BANDS): side_strip(M, "stain", s, a, b, u, v)
             holes = [rrect(w[0], w[1], *(w[2:4] if len(w) > 2 else WIN), WIN_R) for w in ws]
-            M.holes("stain", [(a, 1.55), (b, 1.55), (b, 3.10), (a, 3.10)], holes, f)
+            for z0, z1 in uncut(1.55, 3.10, [*BANDS, *TOP]): M.holes("stain", [(a, z0), (b, z0), (b, z1), (a, z1)], holes if z0 < 2 < z1 else [], f)
             for h in holes:
                 M.ring_wall("reveal", [f(u, v) for u, v in h], [A(u, s * LIN, v) for u, v in h]); M.fan("glass", [A(u, s * (FLAT - 0.03), v) for u, v in h])
-            for z0, z1, m in BANDS: side_strip(M, m, s, a, b, z0, z1, off=0.005)
+            for z0, z1, m in BANDS: side_strip(M, m, s, a, b, z0, z1)
             cantrail(M, s, a, b, GREEN_PLATES)
         for d in (dA, dB):
             pdoor(M, s, d, half=0.48, single=True, slide=1 if d < 10 else -1)   # leaf slides towards the middle of the car
-            M.quad("stain", A(d - 0.53, y, 3.10), A(d + 0.53, y, 3.10), A(d + 0.53, y, 3.403), A(d - 0.53, y, 3.403))
+            M.quad("stain", A(d - 0.53, y, 3.18), A(d + 0.53, y, 3.18), A(d + 0.53, y, 3.403), A(d - 0.53, y, 3.403))
         a, b = dA + 0.53, dB - 0.53
         hl = [rrect(w0, w1, *LOWZ, WIN_R) for w0, w1 in LOWER] + [rrect(w0, w1, *UPZ, WIN_R) for w0, w1 in UPPER]
         outline = [(a, 1.05), (XL0, 1.05), (XL0 + 0.35, 0.49), (XL1 - 0.35, 0.49), (XL1, 1.05), (b, 1.05), (b, 3.40), (a, 3.40)]
-        M.holes("stain", outline, hl, f)
+        for p, q in ((None, MIDSTRIPES[0][0]), (MIDSTRIPES[-1][1], None)): M.holes("stain", clipz(outline, p, q), [h for h in hl if (h[0][1] < 2.2) == (p is None)], f)
         for h in hl:
             M.ring_wall("reveal", [f(u, v) for u, v in h], [A(u, s * LIN, v) for u, v in h]); M.fan("glass", [A(u, s * (FLAT - 0.03), v) for u, v in h])
         for xe, xo in ((a, XL0), (b, XL1)):      # the straight middle wall stands out past the curved foot of the doorway: close the step
             M.fan("stain", [A(xe, s * q, z) for q, z in ((1.475, 1.55), (1.475, 1.05), (1.30, 1.05), (1.42, 1.30))])
             M.quad("stain", A(xe, s * 1.28, 1.05), A(xo, s * 1.28, 1.05), A(xo, s * 1.475, 1.05), A(xe, s * 1.475, 1.05))
-        yo = s * (FLAT + 0.005)
+        yo = s * FLAT
         for z0, z1, m in MIDSTRIPES:
             M.quad(m, A(a, yo, z0), A(b, yo, z0), A(b, yo, z1), A(a, yo, z1))
         # destination display in the top band of the end section, next to the far door (drawing)
-        yd = s * (FLAT + 0.008)
-        M.fan("black", [A(u, yd, v) for u, v in rect(17.82, 18.34, 3.005, 3.165)])
-        M.fan("led_o", [A(u, yd + s * 0.003, v) for u, v in rect(17.87, 18.29, 3.045, 3.125)])
+        yd = s * (FLAT + 0.012); D = list(rect(17.87, 18.29, 3.045, 3.125))
+        M.holes("black", list(rect(17.82, 18.34, 3.005, 3.165)), [D], lambda u, v, yd=yd: A(u, yd, v))
+        M.fan("led_o", [A(u, yd, v) for u, v in D])
     M.quad("dark", A(END0, -1.30, 1.05), A(XL0, -1.30, 1.05), A(XL0, 1.30, 1.05), A(END0, 1.30, 1.05))
     M.quad("dark", A(XL1, -1.30, 1.05), A(END1, -1.30, 1.05), A(END1, 1.30, 1.05), A(XL1, 1.30, 1.05))
     M.quad("dark", A(XL0 + 0.35, -FLAT, 0.49), A(XL1 - 0.35, -FLAT, 0.49), A(XL1 - 0.35, FLAT, 0.49), A(XL0 + 0.35, FLAT, 0.49))
@@ -254,11 +265,11 @@ def build_green(left_w, right_w, toilet_left=False, boxes=(), aerial_x=0.36):
     M.quad("stain", A(XL1, -FLAT, 1.05), A(XL1, FLAT, 1.05), A(XL1 - 0.35, FLAT, 0.49), A(XL1 - 0.35, -FLAT, 0.49))
     for (y0, z0), (y1, z1) in zip(GTOP, GTOP[1:]):
         M.quad("roof" if min(z0, z1) >= 3.6 else "stain", A(XR[0], y0, z0), A(XR[1], y0, z0), A(XR[1], y1, z1), A(XR[0], y1, z1))
-    roof_strip(M, END0, XR[0]); roof_strip(M, XR[1], END1)
+    roof_edge(M, END0, XR[0], GREEN_PLATES); roof_edge(M, XR[1], END1, GREEN_PLATES)
     low = [p for p in PROF if p[1] >= 3.10 - 1e-6]
     for x in XR: M.holes("roof", [(-FLAT, 3.10)] + GTOP + [(FLAT, 3.10)] + low[::-1][1:-1], [], lambda u, v: A(x, u, v))   # step up to the raised roof
     end_wall(M, END0, -1); end_wall(M, END1, 1)
-    for xa_, xb_ in ((0.62, XR[0] + 0.02), (XR[1] - 0.02, 19.38)): K.ac_unit(M, xa_, xb_, HALF, case=0.30, height=0.495)
+    for xa_, xb_ in ((0.62, XR[0] + 0.02), (XR[1] - 0.02, 19.38)): K.ac_unit(M, xa_, xb_, HALF, case=0.30, height=0.465)
     K.aerial_box(M, aerial_x, HALF); K.gangway_frame(M, END0, -1); K.gangway_frame(M, END1, 1)
     # interior: two decks in the middle, single deck over the bogies
     LF, UF = 0.62, 2.30

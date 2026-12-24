@@ -184,14 +184,20 @@ def roof_strip(M, x0, x1, side_mat="stain", roof_mat="roof", prof=PROF, zroof=3.
     for (y0, z0), (y1, z1) in zip(top, top[1:]):
         M.quad(roof_mat if min(z0, z1) >= zroof else side_mat, A(x0, y0, z0), A(x1, y0, z0), A(x1, y1, z1), A(x0, y1, z1))
 
-def panel(M, s, a, b, windows, win_z, mat="stain", bands=()):
-    """Side wall between doors. windows: (x0, x1, mullion fraction or None[, z0, z1]). bands: (z0, z1, material) painted on."""
-    side_strip(M, mat, s, a, b, 1.05, 1.55)
+def uncut(a, b, bands):
+    """The parts of the height a to b that no band covers. Bands lie in the wall's own surface, with no wall behind them, so they can't flicker from far away."""
+    out = [(a, b)]
+    for z0, z1, *_ in bands: out = [(p, q) for u, v in out for p, q in ((u, min(v, z0)), (max(u, z1), v)) if q - p > 1e-6]
+    return out
+
+def panel(M, s, a, b, windows, win_z, mat="stain", bands=(), top=()):
+    """Side wall between doors. windows: (x0, x1, mullion fraction or None[, z0, z1]). bands: (z0, z1, material) painted on. top: more of them, drawn by the caller."""
+    for u, v in uncut(1.05, 1.55, bands): side_strip(M, mat, s, a, b, u, v)
     holes = []
     for w in windows:
         z0, z1 = (w[3], w[4]) if len(w) > 3 else win_z
         holes.append(rrect(w[0], w[1], z0, z1, WIN_R))
-    M.holes(mat, [(a, 1.55), (b, 1.55), (b, 3.10), (a, 3.10)], holes, lambda u, v: A(u, s * FLAT, v))
+    for z0, z1 in uncut(1.55, 3.10, [*bands, *top]): M.holes(mat, [(a, z0), (b, z0), (b, z1), (a, z1)], [h for h in holes if z0 < h[0][1] < z1], lambda u, v: A(u, s * FLAT, v))
     for w, h in zip(windows, holes):
         hz0, hz1 = min(v for _, v in h), max(v for _, v in h)
         M.ring_wall("reveal", [A(u, s * FLAT, v) for u, v in h], [A(u, s * LIN, v) for u, v in h])
@@ -201,7 +207,7 @@ def panel(M, s, a, b, windows, win_z, mat="stain", bands=()):
             M.quad("reveal", A(xm - 0.03, s * (FLAT - 0.025), hz0), A(xm + 0.03, s * (FLAT - 0.025), hz0),
                    A(xm + 0.03, s * (FLAT - 0.025), hz1), A(xm - 0.03, s * (FLAT - 0.025), hz1))
     for z0, z1, m in bands:
-        side_strip(M, m, s, a, b, z0, z1, off=0.005)
+        side_strip(M, m, s, a, b, z0, z1)
 
 def door(M, s, d, half=0.65, jamb=0.05, single=False, leaf_win=(1.88, 2.87), leaf_bands=(), top_bands=(), z1=2.95, wins=None,
          opens=True, slide=-1):
@@ -212,9 +218,9 @@ def door(M, s, d, half=0.65, jamb=0.05, single=False, leaf_win=(1.88, 2.87), lea
     z0 = 1.08
     for ja, jb in ((x0 - jamb, x0), (x1, x1 + jamb)):
         side_strip(M, "stain", s, ja, jb, 1.05, 1.55)
-        M.quad("stain", A(ja, s * FLAT, 1.55), A(jb, s * FLAT, 1.55), A(jb, s * FLAT, 3.10), A(ja, s * FLAT, 3.10))
+        for u, v in uncut(1.55, 3.10, top_bands): M.quad("stain", A(ja, s * FLAT, u), A(jb, s * FLAT, u), A(jb, s * FLAT, v), A(ja, s * FLAT, v))
         for bz0, bz1, m in leaf_bands: side_strip(M, m, s, ja, jb, bz0, bz1, off=0.005)
-    M.quad("stain", A(x0, s * FLAT, z1), A(x1, s * FLAT, z1), A(x1, s * FLAT, 3.10), A(x0, s * FLAT, 3.10))
+    for u, v in uncut(z1, 3.10, top_bands): M.quad("stain", A(x0, s * FLAT, u), A(x1, s * FLAT, u), A(x1, s * FLAT, v), A(x0, s * FLAT, v))
     side_strip(M, "stain", s, x0, x1, 1.05, z0)
     yl = s * (FLAT - DI)
     if wins is None:
@@ -241,7 +247,7 @@ def door(M, s, d, half=0.65, jamb=0.05, single=False, leaf_win=(1.88, 2.87), lea
     for z in (z0, z1):
         M.quad("reveal", A(x0, s * oy(z), z), A(x1, s * oy(z), z), A(x1, s * (oy(z) - DI), z), A(x0, s * (oy(z) - DI), z))
     for bz0, bz1, m in top_bands:
-        y = s * (FLAT + 0.005)
+        y = s * FLAT
         M.quad(m, A(x0 - jamb, y, bz0), A(x1 + jamb, y, bz0), A(x1 + jamb, y, bz1), A(x0 - jamb, y, bz1))
 
 @contextmanager

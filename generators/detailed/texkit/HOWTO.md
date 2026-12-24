@@ -42,7 +42,7 @@ Destination and train number displays, front and side, are plain dark panels wit
 
 ## Checking
 
-1. `python check.py SOURCE_DIR OUT_DIR`: door parts, pivots and clips unchanged; nothing stretched; no two surfaces in one plane; every roof part meets the roof along its whole edge and every underfloor part hangs from something; nothing from inside shows through the side; displays present. Every line should end in OK, or have a reason you can name.
+1. `python check.py SOURCE_DIR OUT_DIR`: door parts, pivots and clips unchanged; nothing stretched; no two surfaces in one plane; every roof part meets the roof along its whole edge and every underfloor part hangs from something; nothing from inside shows through the side; displays present; and nothing flickers from 100 and 300 m away (this part draws the car: put `xvfb-run -a` in front where there is no screen). A stripe laid a few millimetres over a wall fails that last test: leave the wall out behind it, as `uncut` in the E231-1000's `lowpoly_kit.py` does. Every line should end in OK, or have a reason you can name.
 2. Read the notes that `build` prints. "Spans more than one panel" means a triangle runs across a doorway line and stays plain: fine for a few, a sign of a wrong `jamb` or `body` if there are many.
 3. Render both sides, front, three-quarter and from above, and look: mirrored lettering, seams at the doorways, bars that miss their window, lamps.
 4. Fit the camera to each reference (`overlay_fit.fit`, then `shot`) and lay it over the render.

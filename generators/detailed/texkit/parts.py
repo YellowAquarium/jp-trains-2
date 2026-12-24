@@ -13,7 +13,7 @@ def foot(half, y):
     """Height for the lower edge of a roof part that reaches out to y: a little below the roof there, so no gap shows under it."""
     return roof_curve(half)(y) - SINK
 
-def ac_unit(M, x0, x1, half, width=1.03, case=0.19, height=0.375, lean=0.05, mat="ac", steps=((0.77, 0.45), (0.41, 0.84))):
+def ac_unit(M, x0, x1, half, width=1.03, case=0.19, height=0.375, lean=0.05, mat="ac", steps=tuple((a, 1 - a ** 2.2) for a in (0.90, 0.78, 0.64, 0.49, 0.33, 0.165))):
     """Air conditioner with an arched lid and a low upright casing along each side, the lower edge following the roof.
     width: half width. case: height of the side casing above the roof edge under it. height: top of the lid above the roof's centre line.
     lean: how far the ends lean back towards the top. steps: (share of the width, share of the lid's rise) of the points between casing and top; more points, rounder lid.

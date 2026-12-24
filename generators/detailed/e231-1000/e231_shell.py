@@ -14,11 +14,12 @@ The body behind starts at x = S.XN with lowpoly_kit's normal section, so side pa
 import numpy as np
 from lowpoly_kit import A, HALF, clipz
 
-XN = 0.42                    # the shell ends and the normal body begins here
+XN = 0.515                   # the shell ends here: the grey roof, the green band above the windows and the normal body all begin on this line
 GLASS_IN = 0.018             # the glass sits this far behind the front plate
 RIM = 0.058                  # width of the rim round the glass
 LIP = 0.035                  # radius of the rim's rounded front edge
-RIM_BACK = 0.135             # roof colour starts this far behind the front edge
+RIM_BACK = 0.135             # at the top, the roof colour starts this far behind the front edge
+SEAM = {0: 1.0, 1: 0.985, 2: 0.90, 3: 0.77, 4: 0.62, 5: 0.47, 6: 0.37}      # round the corner that line runs back to XN: share of the way, for each point of TOP from the side up (photo)
 KINKS = (1.06, 1.82)         # heights where the front bends
 def xf(z): return (1.06 - z) * 0.50 if z < 1.06 else 0.0 if z < 1.82 else (z - 1.82) * 0.085
 def taper(x): return 0.95 + 0.05 * float(np.clip(x / 1.43, 0, 1))
@@ -52,16 +53,14 @@ def shell(M, stripes=(), glass=GL, lamp_band=LB, shell_mat="shell", roof_mat="ro
     zs = set(KINKS) | {z for a, b, _ in stripes for z in (a, b)}; H = _split(LOW + TOP, zs); n = len(H); up = n - len(TOP) + 1       # from this point on the body behind is roof
     F = np.array([a for a, _ in H]); B = np.array([b for _, b in H]); D = np.linalg.norm(B - F, axis=1); dr = (B - F) / D[:, None]; x0 = np.array([xf(z) for z in F[:, 1]]); L = np.minimum(LIP, 0.6 * D); dep = XN - x0
     t1, t2 = np.radians(35), np.radians(68); R = [(x0, 0 * D), (x0 + LIP * (1 - np.cos(t1)), L * np.sin(t1)), (x0 + LIP * (1 - np.cos(t2)), L * np.sin(t2))]; xs, rs = R[-1]
-    for u in ((RIM_BACK - (xs - x0)) / (XN - xs), np.full(n, 0.62), np.ones(n)): R.append((xs + (XN - xs) * u, rs + (D - rs) * (1 - (1 - u) ** 2)))
-    off = [(-0.004, 0.0), (-0.003, 0.003), (-0.001, 0.005), (0, 0.005), (0, 0.005), (0, 0.005)]; cut = 1 if F[0, 1] < F[1, 1] else 0
+    u3 = (RIM_BACK - (xs - x0)) / (XN - xs)
+    for j, u in SEAM.items(): u3[n - len(TOP) + j] = max(u, u3[n - len(TOP) + j]) if u < 1 else u3[n - len(TOP) + j]
+    for u in (u3, u3 + (1 - u3) * 0.5, np.ones(n)): R.append((xs + (XN - xs) * u, rs + (D - rs) * (1 - (1 - u) ** 2)))
+    band = lambda z: next((m for a, b, m in stripes if a < z < b), None)      # the stripes are part of the shell's surface, not a layer on top, so they can't flicker from far away
     pt = lambda k, i, s, o=(0, 0): A(R[k][0][i] + o[0], s * (F[i, 0] + dr[i, 0] * R[k][1][i] + o[1]), F[i, 1] + dr[i, 1] * R[k][1][i])
     for s in (-1, 1):
         for k in range(len(R) - 1):
-            for i in range(n - 1): M.quad(roof_mat if k >= 3 and i >= up else shell_mat, pt(k, i, s), pt(k, i + 1, s), pt(k + 1, i + 1, s), pt(k + 1, i, s))
-            for i in range(n - 1):
-                zm = (F[i, 1] + F[i + 1, 1]) / 2
-                for a, b, m in stripes:
-                    if a < zm < b: M.quad(m, pt(k, i, s, off[k]), pt(k, i + 1, s, off[k]), pt(k + 1, i + 1, s, off[k + 1]), pt(k + 1, i, s, off[k + 1]))
+            for i in range(n - 1): M.quad(roof_mat if k >= 3 and i >= up else band((F[i, 1] + F[i + 1, 1]) / 2) or shell_mat, pt(k, i, s), pt(k, i + 1, s), pt(k + 1, i + 1, s), pt(k + 1, i, s))
     # front plate
     half = [tuple(p) for p in F]; outline = [(-y, z) for y, z in half] + half[::-1][1:]
     face = lambda u, v: A(xf(v), u, v); N = [(notch, 0.93), (notch, 1.00), (notch - 0.04, 1.03), (-notch + 0.04, 1.03), (-notch, 1.00), (-notch, 0.93)]
@@ -71,8 +70,11 @@ def shell(M, stripes=(), glass=GL, lamp_band=LB, shell_mat="shell", roof_mat="ro
             if not out or abs(p[0] - out[-1][0]) + abs(p[1] - out[-1][1]) > 1e-9: out.append(p)
         if len(out) > 1 and abs(out[0][0] - out[-1][0]) + abs(out[0][1] - out[-1][1]) <= 1e-9: out.pop()
         return out
-    for a, b, hs in ((None, 1.06, []), (1.06, 1.82, [lamp_band] if lamp_band else []), (1.82, None, [glass])): M.holes(shell_mat, clip(outline + N, a, b), hs, face)
-    for a, b, m in stripes: M.holes(m, clip(outline, a, b), [], lambda u, v: A(xf(v) - 0.004, u, v))
+    Z = [None] + sorted({1.06, 1.82} | {z for a, b, _ in stripes for z in (a, b)}) + [None]; H = [glass] + ([lamp_band] if lamp_band else [])
+    for a, b in zip(Z, Z[1:]):
+        lo, hi = -9 if a is None else a, 9 if b is None else b; hs = [h for h in H if lo < min(v for _, v in h) and max(v for _, v in h) < hi]; H = [h for h in H if h not in hs]
+        M.holes(band((max(lo, 0.9) + min(hi, 3.4)) / 2) or shell_mat, clip(outline + N, a, b), hs, face)
+    assert not H, "a stripe edge crosses the glass or the lamp band"
     for (y0, z0), (y1, z1) in zip(N, N[1:]): M.quad("black", A(xf(z0), y0, z0), A(xf(z1), y1, z1), A(0.30, y1, z1), A(0.30, y0, z0))
     M.ring_wall("black", [face(u, v) for u, v in glass], [A(xf(v) + GLASS_IN, u, v) for u, v in glass])
     M.holes(shell_mat, [(-1.37, 0.93), (1.37, 0.93), (1.42, 1.30), (1.30, 1.05), (-1.30, 1.05), (-1.42, 1.30)], [], lambda u, v: A(XN, u, v))

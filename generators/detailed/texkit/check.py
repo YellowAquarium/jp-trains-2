@@ -125,8 +125,31 @@ def one(a):
             b += [f"{p[0]} and {p[1]} share a plane at {c}" for p, c in V.items()] + seated(T[k], M[k]) + through(T[k], M[k], ["stain", "leaf"])
         bad += [f"[{mode}] {q}" for q in b]
     return f"{name}: {info}" + ("OK" if not bad else f"{len(bad)} to look at\n   " + "\n   ".join(bad)), bool(bad)
+FAR = [(k, d) for k in ("front", "side", "right") for d in (100, 300)]
+def far(path, save=None):
+    """Layers that flicker from far away. Draws the car from 100 and 300 m twice, zoomed in: once with a camera whose depth starts at 0.5 m, as in a game
+    (24 bit depth: layers closer than about 1 mm at 100 m and 1 cm at 300 m get mixed up), and once with exact depth. The two pictures have to agree, bar single thin lines such as a door rubber."""
+    import render_tex as R
+    P = R.load(path); bad = []; pics = []
+    for kind, d in FAR:
+        if kind == "front" and not any(o["name"].startswith("display_front") for o in P): continue
+        w = 5.0 if kind == "front" else 24.0; tgt = (0.3, 2.0, 0.0) if kind == "front" else (10.0, 2.0, 0.0); q = d / np.sqrt(1 + 0.06 ** 2 + 0.03 ** 2)
+        eye = {"front": (tgt[0] - q, 2.0 + 0.03 * q, 0.06 * q), "side": (tgt[0] - 0.06 * q, 2.0 + 0.03 * q, q), "right": (tgt[0] - 0.06 * q, 2.0 + 0.03 * q, -q)}[kind]
+        W, H = (420, 420) if kind == "front" else (1200, 280); fov = 2 * np.degrees(np.arctan(w * H / W / 2 / d)); V = R.look_at(eye, tgt)
+        a, b = (np.asarray(R.render(P, W, H, V, R.persp(fov, W / H, n, d + 60), eye, camlight=0.4, ss=2)).astype(int) for n in (0.5, d - 30.0)); m = np.abs(a - b).max(2) > 45
+        if save: pics.append(R.Image.fromarray(a.astype("uint8")))
+        if m.mean() > 0.001: y, x = np.nonzero(m); bad.append(f"[far] {kind} from {d} m: {m.mean():.2%} of the picture flickers, most of it round ({np.median(x) / W:.2f}, {np.median(y) / H:.2f}) of the picture")
+    if save:
+        S = R.Image.new("RGB", (max(i.width for i in pics), sum(i.height for i in pics))); y = 0
+        for i in pics: S.paste(i, (0, y)); y += i.height
+        S.save(save)
+    return bad
 if __name__ == "__main__":
     src, out, only = sys.argv[1], sys.argv[2], sys.argv[3:]; L = sorted(f[:-4] for f in os.listdir(f"{out}/full") if f.endswith(".glb")); r = False
     with ProcessPoolExecutor(4) as ex:
         for t, b in ex.map(one, [(f, src, out) for f in L if not only or f in only]): print(t, flush=True); r |= b
+    try:                                                      # needs a display for drawing: run with xvfb-run -a where there is none
+        q = {f: far(f"{out}/full/{f}.glb") for f in L if not only or f in only}; r |= any(q.values())
+        for f, b in q.items(): print(f"{f}: far views " + ("OK" if not b else "\n   " + "\n   ".join(b)))
+    except Exception as e: r = True; print("far views not checked:", e)
     sys.exit(int(r))
