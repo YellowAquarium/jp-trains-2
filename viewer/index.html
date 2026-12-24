@@ -36,7 +36,7 @@
 </aside>
 
 <main class="stage">
-  <canvas id="canvas" tabindex="0" aria-label="3D model. Drag to turn it, scroll or pinch to zoom."></canvas>
+  <canvas id="canvas" tabindex="0" aria-label="3D model. Drag with the left button to move, with the right button to turn, and use the wheel to zoom."></canvas>
   <div class="title">
     <button class="open" id="open" type="button" aria-controls="list" aria-expanded="false">Trains</button>
     <div>
@@ -59,7 +59,8 @@
   <p class="message" id="message" role="status" hidden></p>
   <div class="foot">
     <p class="car" id="car"></p>
-    <p class="hint">Drag to turn. Scroll or pinch to zoom. Right-drag or two fingers to move.</p>
+    <p class="hint mouse">Left-drag to move, right-drag to turn, wheel to zoom (3x with Shift), middle button to reset.</p>
+    <p class="hint touch">One finger to turn, two to move and zoom.</p>
     <div class="cars" id="cars" role="group" aria-label="Cars"></div>
   </div>
 </main>

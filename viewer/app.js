@@ -189,6 +189,13 @@ function change(view) {
   location.hash = view === 'car' ? `${now.train.id}/${file}` : now.train.id;
 }
 
+/** Back to the view that this train or car opened with. */
+function reset() {
+  if (!now.train || !stage.box) return;
+  if (now.view === 'consist') { press('cars', 'none', ''); tell(null); }
+  stage.home({ consist: now.view === 'consist', edge: edge(), smooth: !still.matches });
+}
+
 // ---------------------------------------------------------------- light and dark
 
 const night = matchMedia('(prefers-color-scheme: dark)');
@@ -241,11 +248,8 @@ async function start() {
   $('search').addEventListener('input', filter);
   for (const b of $('kinds').children) b.addEventListener('click', () => { press('kinds', 'kind', b.dataset.kind); filter(); });
   for (const b of $('views').children) b.addEventListener('click', () => change(b.dataset.view));
-  $('reset').addEventListener('click', () => {
-    if (!now.train || !stage.box) return;
-    if (now.view === 'consist') { press('cars', 'none', ''); tell(null); }
-    stage.home({ consist: now.view === 'consist', edge: edge(), smooth: !still.matches });
-  });
+  $('reset').addEventListener('click', reset);
+  stage.onReset = reset;
   $('open').addEventListener('click', () => showList(true));
   $('close').addEventListener('click', () => showList(false));
   addEventListener('keydown', (e) => { if (e.key === 'Escape' && $('list').classList.contains('shown')) showList(false); });

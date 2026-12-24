@@ -5,7 +5,7 @@ import {
   PCFShadowMap, PerspectiveCamera, PlaneGeometry, PMREMGenerator, RepeatWrapping, Scene, ShadowMaterial, SphereGeometry,
   SRGBColorSpace, Vector3, WebGLRenderer, BackSide,
 } from 'three';
-import { OrbitControls } from './lib/three/controls/OrbitControls.js';
+import { Controls } from './controls.js';
 import { GLTFLoader } from './lib/three/loaders/GLTFLoader.js';
 
 const FIELD_OF_VIEW = 28; // degrees, up and down: a long lens, as in a catalogue photo
@@ -150,14 +150,12 @@ export class Stage {
     this.setMode('light');
 
     this.camera = new PerspectiveCamera(FIELD_OF_VIEW, 1, 0.1, 5000);
-    const c = (this.controls = new OrbitControls(this.camera, canvas));
-    c.enableDamping = true;
-    c.dampingFactor = 0.12;
-    c.maxPolarAngle = Math.PI / 2 - 0.02; // stay above the baseboard
-    c.zoomToCursor = true;
-    c.minDistance = 2.5;
-    c.addEventListener('change', () => { this.dirty = true; });
-    c.addEventListener('start', () => { this.flight = null; });
+    this.controls = new Controls(this.camera, canvas, {
+      scene: () => ({ box: this.box, solid: [this.train, this.track].filter(Boolean), ground: this.ground.position.y, farthest: this.farthest }),
+      onChange: () => { this.dirty = true; },
+      onStart: () => { this.flight = null; },
+      onReset: () => this.onReset?.(), // the page puts its own buttons back as well, see app.js
+    });
 
     this.pencil = new LineBasicMaterial({ color: 0x8d979b });
     this.loader = new GLTFLoader();
@@ -312,7 +310,7 @@ export class Stage {
     this.#aim(this.sun, new Vector3(-0.38, 0.59, 0.71), lit, 2.5);
     this.#aim(this.overhead, new Vector3(0, 1, 0.12), lit, 9);
     this.renderer.shadowMap.needsUpdate = true;
-    this.controls.maxDistance = Math.max(90, 2.2 * (b.max.x - b.min.x));
+    this.farthest = Math.max(90, 2.2 * (b.max.x - b.min.x)); // metres from the train
     this.dirty = true;
     if (failed.length) throw Object.assign(new Error('Some cars did not load'), { failed });
     return true;
@@ -320,7 +318,9 @@ export class Stage {
 
   #edges(geometry) {
     geometry.userData.edges ??= new EdgesGeometry(geometry, 50); // let go with the car, see keep()
-    return new LineSegments(geometry.userData.edges, this.pencil);
+    const l = new LineSegments(geometry.userData.edges, this.pencil);
+    l.raycast = () => {}; // the pointer takes hold of the box, not of its outline
+    return l;
   }
 
   clear() {
@@ -386,7 +386,7 @@ export class Stage {
     } else {
       this.camera.position.copy(to.eye);
       this.controls.target.copy(to.target);
-      this.controls.update();
+      this.camera.lookAt(to.target);
     }
     this.dirty = true;
   }
@@ -419,6 +419,7 @@ export class Stage {
     const k = Math.min(1, (now - f.start) / 550), e = k * k * (3 - 2 * k);
     this.camera.position.lerpVectors(f.from.eye, f.to.eye, e);
     this.controls.target.lerpVectors(f.from.target, f.to.target, e);
+    this.camera.lookAt(this.controls.target);
     if (k === 1) this.flight = null;
     this.dirty = true;
   }
@@ -435,21 +436,9 @@ export class Stage {
     this.renderer.render(this.scene, c);
   }
 
-  /** Moving and zooming stop at the ends of the train: camera and target shift together, so the view does not swing. */
-  #stayClose() {
-    const t = this.controls.target, b = this.box;
-    const x = Math.min(b.max.x, Math.max(b.min.x, t.x)) - t.x;
-    const y = Math.min(b.max.y, Math.max(-0.3, t.y)) - t.y;
-    const z = Math.min(3, Math.max(-3, t.z)) - t.z;
-    if (!x && !y && !z) return;
-    for (const p of [t, this.camera.position]) p.set(p.x + x, p.y + y, p.z + z);
-  }
-
   frame(now = 0) {
     requestAnimationFrame(this.frame);
     if (this.flight) this.#fly(now);
-    else if (this.box) this.#stayClose();
-    this.controls.update();
     if (!this.dirty) return;
     this.dirty = false;
     this.draw();
