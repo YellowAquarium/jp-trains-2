@@ -154,9 +154,10 @@ def clipz(poly, zmin=None, zmax=None):
 def loop(half): return [(-y, z) for y, z in half] + [(y, z) for y, z in reversed(half[:-1])]
 
 # ---- body cross-section (same as the earlier models) ----
-HALF = [(1.30, 1.05), (1.42, 1.30), (1.475, 1.55), (1.475, 3.10), (1.435, 3.25),
+HALF = [(1.37, 0.93), (1.42, 1.30), (1.475, 1.55), (1.475, 3.10), (1.435, 3.25),
         (1.30, 3.365), (1.00, 3.465), (0.55, 3.55), (0.0, 3.575)]     # roof height from four photos of the real train
 PROF = loop(HALF)
+YB, ZB = HALF[0]      # the side wall ends here, level with the foot of the cab (side photo, drawing, two model railway photos); the sheet that closes the car underneath is at this height
 HZ = np.array([z for _, z in HALF[:4]]); HY = np.array([y for y, _ in HALF[:4]])
 def oy(z): return float(np.interp(z, HZ, HY))
 
@@ -192,7 +193,7 @@ def uncut(a, b, bands):
 
 def panel(M, s, a, b, windows, win_z, mat="stain", bands=(), top=()):
     """Side wall between doors. windows: (x0, x1, mullion fraction or None[, z0, z1]). bands: (z0, z1, material) painted on. top: more of them, drawn by the caller."""
-    for u, v in uncut(1.05, 1.55, bands): side_strip(M, mat, s, a, b, u, v)
+    for u, v in uncut(ZB, 1.55, bands): side_strip(M, mat, s, a, b, u, v)
     holes = []
     for w in windows:
         z0, z1 = (w[3], w[4]) if len(w) > 3 else win_z
@@ -217,11 +218,11 @@ def door(M, s, d, half=0.65, jamb=0.05, single=False, leaf_win=(1.88, 2.87), lea
     x0, x1 = d - half, d + half
     z0 = 1.08
     for ja, jb in ((x0 - jamb, x0), (x1, x1 + jamb)):
-        side_strip(M, "stain", s, ja, jb, 1.05, 1.55)
+        side_strip(M, "stain", s, ja, jb, ZB, 1.55)
         for u, v in uncut(1.55, 3.10, top_bands): M.quad("stain", A(ja, s * FLAT, u), A(jb, s * FLAT, u), A(jb, s * FLAT, v), A(ja, s * FLAT, v))
         for bz0, bz1, m in leaf_bands: side_strip(M, m, s, ja, jb, bz0, bz1, off=0.005)
     for u, v in uncut(z1, 3.10, top_bands): M.quad("stain", A(x0, s * FLAT, u), A(x1, s * FLAT, u), A(x1, s * FLAT, v), A(x0, s * FLAT, v))
-    side_strip(M, "stain", s, x0, x1, 1.05, z0)
+    side_strip(M, "stain", s, x0, x1, ZB, z0)
     yl = s * (FLAT - DI)
     if wins is None:
         wins = [(x0 + 0.11, x1 - 0.11)] if single else [(x0 + 0.13, d - 0.11), (d + 0.11, x1 - 0.13)]
@@ -234,7 +235,7 @@ def door(M, s, d, half=0.65, jamb=0.05, single=False, leaf_win=(1.88, 2.87), lea
             holes = [rrect(a, b, leaf_win[0], leaf_win[1], DOOR_R) for a, b in wins if a >= la - 1e-6 and b <= lb + 1e-6]
             M.holes("leaf", [(la, 1.55), (lb, 1.55), (lb, z1), (la, z1)], holes, lambda u, v: A(u, yl, v))
             for h in holes:
-                M.fan("glass", [A(u, yl - s * 0.01, v) for u, v in h])
+                M.fan("glass", [A(u, yl, v) for u, v in h])      # level with the leaf, or the lining shows as a thin line round the pane
             if not single:
                 e0, e1 = (d - 0.01, d) if lb <= d + 1e-9 else (d, d + 0.01)
                 side_strip(M, "black", s, e0, e1, z0, z1, inset=DI - 0.004)

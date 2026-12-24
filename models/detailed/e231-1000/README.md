@@ -30,7 +30,7 @@ formation.json lists the cars front to rear, car 15 first, with a 0.4 m gap wher
 
 ## Texture
 
-- Each car has one picture inside its .glb (2048 x 2048 or 4096 x 2048 pixels, 51 to 84 KB) with the fine detail: window rubbers and pane bars, door outlines, buttons, car number, type number, hatches, roof ribs, air conditioner mesh, bogies and underfloor doors.
+- Each car has one picture inside its .glb (2048 x 2048 or 4096 x 2048 pixels, 59 to 86 KB) with the fine detail: window rubbers and pane bars, door outlines, buttons, car number, type number, hatches, roof ribs, air conditioner mesh, bogies and underfloor doors.
 - The look is a clean model railway car: crisp drawn lines and lettering, no grime, no photo pixels.
 - **Displays:** the destination and train number displays, front and side, are plain dark panels, because the game changes them. Each kind has its own material: `display_front_destination`, `display_front_number` and `display_side_destination`, with texture coordinates from 0 to 1 across the panel.
 - **Lettering:** キセ and the car's number on both sides, for example キセE231-8048 on car 15. The numbers are those of sets S-20 (cars 11 to 15) and K-21 (cars 1 to 10).
@@ -40,6 +40,8 @@ formation.json lists the cars front to rear, car 15 first, with a 0.4 m gap wher
 - **Cab front:** `e231_shell.py`, made from photos of the real train and of model trains: a thin silver rim of even width round the black glass, soft top corners and a smooth dome that runs into the roof. The grey of the roof ends on the same line as the front end of the green band. Only the skirt is white. The two headlights sit in the top corners of the glazed area, with the destination display between them and the train number display lower down on one side. Below the green and orange stripes, the black lamp band holds only the tail lamps. Car 15 has its headlights lit and car 1 its tail lamps lit; the cab ends at the joint have both off.
 - **No JR mark** on the cab fronts or the sides, as on the E531 after 17 December and on the E231-0.
 - **Roof:** 8 cm lower than in the first version, checked on four photos, with the ribs, the raised strip along the roof edge, the two aerials behind the cab, and an arched air conditioner whose lower edge follows the roof. The Green cars have the raised roof in the middle and an air conditioner at each end.
+- **Skirt and coupler:** the space between the skirt and the cab is open, as on the real train. Only the coupler with its drawbar, the round box under it, two brackets a side and a few small parts cross it, and each one is attached to the frame. The skirt is a closed plate with a back, 3.5 cm thick.
+- **Lower edge of the sides:** level with the foot of the cab along the whole car, 12 cm lower than before, checked on a side photo, the drawing and two model railway photos.
 - **Under the floor:** equipment boxes and air tanks placed from the drawing for each car type; everything hangs from the frame.
 - **Cab car sides:** doors, windows and the small panels between them are measured from the drawing. The crew door leaf is green all over, as in the drawing.
 - **Stripes, all cars:** part of the wall's own surface, not a layer on top, so they don't flicker when the train is far away. green 1.40 to 1.60 m with orange 1.60 to 1.73 m above it, below the windows, and a green band 2.99 to 3.18 m above the windows. On the Green cars the stripes run along the double-deck section between the decks (green 1.98 to 2.38 m, orange 2.38 to 2.55 m). Heights read off the side drawing. The bands run round the cab corner at the same heights as on the face and the side.
@@ -51,18 +53,18 @@ Every passenger door opens, with the same nodes, names, extras and six clips (`d
 
 ## Triangle counts
 
-5,202 (car 7) to 6,352 (car 4). The files are 371 to 458 KB each.
+5,178 (car 7) to 6,328 (car 4). The files are 377 to 473 KB each.
 
 ## Files
 
 - `models/detailed/e231-1000/`: one .glb per car (base livery) and `formation.json`.
 - `generators/detailed/e231-1000/`: `e231_1000_lowpoly.py` builds the shapes (`python e231_1000_lowpoly.py OUTDIR`), using `e231_shell.py` (cab), `e231_500_lowpoly.py` and `lowpoly_kit.py`. `e231_1000_textures.py` then adds the pictures (`python e231_1000_textures.py OUTDIR TEXTURED`) and writes three versions: `full` (full colour), `base` (the one in this folder) and `flat` (same shape, no picture). `tools/` holds the older check and render scripts.
-- `generators/detailed/texkit/`: the texture kit, shared by all sets, with its own HOWTO.md and checks, among them a test for flicker at 100 and 300 m.
+- `generators/detailed/texkit/`: the texture kit, shared by all sets, with its own HOWTO.md and checks, among them a test for flicker at 100 and 300 m, and `preview.py`, which makes preview pictures with real shadows.
 
 ## Not checked
 
 - The car type order, pantograph cars and semi cross seat cars are from the Wikipedia formation tables; I did not check which way round JR East numbers the set on the line.
-- Set U523 in one of the photos has a shallower skirt; the model has the deep V one of sets S-19 and S-20.
+- Set U523 and one of the model railway photos have a shallower skirt notch; the model has the deep one of set S-20, whose number it carries, as in the front photo of that set and another model railway photo.
 - The positions of the door buttons and signs on the far side, and the height of the car number on the Green cars, are assumed from the near side and the ordinary cars.
 - The Green car bodies come from the E233-3000 generator, adjusted to the drawing's windows, doors and stripes; I don't know how far the real E231 Green cars differ in shape beyond what the drawing shows.
 - Interiors (seat layouts, toilet sizes) are simplified and not checked against photos of the inside.

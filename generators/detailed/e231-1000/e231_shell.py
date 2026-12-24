@@ -6,7 +6,9 @@ Measured from the user's photo of an E231-1000 (set U523, camera fitted) and che
 In a set's build_cab(M, ...):
     import e231_shell as S
     S.shell(M, stripes)                 # rim, corners, dome, front plate with the openings for the glass and the lamp band
-    S.skirt(M)
+    S.skirt(M); S.coupler(M); S.brackets(M)
+The space between the skirt and the body is open: never fill it with a block. shell() closes the underside of the cab, and
+everything that crosses the gap (drawbar, brackets) runs up to the frame.
 Openings: S.GL (glass, at S.xf(z) + S.GLASS_IN) and S.LB (lamp band). Pass lamp_band=None, or another outline, where a set differs.
 Before writing the car, narrow the cab with S.taper: M.mapped(lambda p: A(p[0], p[1] * S.taper(p[0]), p[2])).
 stripes: [(z0, z1, material), ...] that run round the corners. shell_mat, roof_mat: material names (add them to MAT).
@@ -48,8 +50,8 @@ def rounded(y0, y1, z0, z1, r, n=3):
     return out
 LB = rounded(-1.33, 1.33, 1.13, 1.365, 0.08)
 
-def shell(M, stripes=(), glass=GL, lamp_band=LB, shell_mat="shell", roof_mat="roof", notch=0.40):
-    """rim, corners and dome, then the front plate with its openings. notch: half width of the black cut-out for the coupler."""
+def shell(M, stripes=(), glass=GL, lamp_band=LB, shell_mat="shell", roof_mat="roof", notch=0.40, base="dark"):
+    """rim, corners and dome, then the front plate with its openings. notch: half width of the black cut-out for the coupler. base: the underside of the cab, seen through the gap over the skirt."""
     zs = set(KINKS) | {z for a, b, _ in stripes for z in (a, b)}; H = _split(LOW + TOP, zs); n = len(H); up = n - len(TOP) + 1       # from this point on the body behind is roof
     F = np.array([a for a, _ in H]); B = np.array([b for _, b in H]); D = np.linalg.norm(B - F, axis=1); dr = (B - F) / D[:, None]; x0 = np.array([xf(z) for z in F[:, 1]]); L = np.minimum(LIP, 0.6 * D); dep = XN - x0
     t1, t2 = np.radians(35), np.radians(68); R = [(x0, 0 * D), (x0 + LIP * (1 - np.cos(t1)), L * np.sin(t1)), (x0 + LIP * (1 - np.cos(t2)), L * np.sin(t2))]; xs, rs = R[-1]
@@ -77,17 +79,66 @@ def shell(M, stripes=(), glass=GL, lamp_band=LB, shell_mat="shell", roof_mat="ro
     assert not H, "a stripe edge crosses the glass or the lamp band"
     for (y0, z0), (y1, z1) in zip(N, N[1:]): M.quad("black", A(xf(z0), y0, z0), A(xf(z1), y1, z1), A(0.30, y1, z1), A(0.30, y0, z0))
     M.ring_wall("black", [face(u, v) for u, v in glass], [A(xf(v) + GLASS_IN, u, v) for u, v in glass])
-    M.holes(shell_mat, [(-1.37, 0.93), (1.37, 0.93), (1.42, 1.30), (1.30, 1.05), (-1.30, 1.05), (-1.42, 1.30)], [], lambda u, v: A(XN, u, v))
+    # behind and below: the underside joins the shell's lower edge point for point, with the coupler cut-out closed at the back
+    if HALF[0][1] > 0.94:                    # a body whose side ends higher than the cab: close the step behind the shell
+      for q in (-1, 1): M.holes(shell_mat, [(1.30, 0.93), (1.37, 0.93), (1.42, 1.30), (1.30, 1.05)], [], lambda u, v: A(XN, q * u, v))
+      M.holes(base, [(-1.30, 0.93), (1.30, 0.93), (1.30, 1.05), (-1.30, 1.05)], [], lambda u, v: A(XN, u, v))
+    low = [tuple(pt(k, 0, 1)[:2]) for k in range(len(R))]; f0 = xf(0.93)
+    M.holes(base, [(f0, notch)] + low + [(x, -y) for x, y in low[::-1]] + [(f0, -notch), (0.30, -notch), (0.30, notch)], [], lambda u, v: A(u, v, 0.93))
+    M.holes("black", N, [], lambda u, v: A(0.30, u, v))
 
-def skirt(M, mat="white", top=0.61, vee=(0.74, 0.38, 0.29), bottom=0.14):
-    """White plate with a deep V cut out of its top edge, slightly pointed in plan, with a strut up to the body on each side."""
-    a, b, zv = vee; x = lambda y, d=0.0: 0.01 + 0.075 * abs(y) + d
+def plate(M, mat, faces, inner):
+    """A closed sheet: faces are flat convex pieces (lists of points) that share edges, inner(p) gives the point on the back."""
+    seen = {}; key = lambda p: tuple(np.round(p, 5))
+    for F in faces:
+        F = [A(*p) for p in F]; n = len(F); least = lambda k: min(np.linalg.norm(np.cross(F[(k + i) % n] - F[k], F[(k + i + 1) % n] - F[k])) for i in range(1, n - 1))
+        k = max(range(n), key=least); F = F[k:] + F[:k]; B = [A(*inner(p)) for p in F]
+        for Q in (F, B[::-1]):
+            for i in range(1, n - 1):
+                if np.linalg.norm(np.cross(Q[i] - Q[0], Q[i + 1] - Q[0])) > 1e-7: M.tri(mat, Q[0], Q[i], Q[i + 1])      # start where no triangle comes out flat
+        for i in range(len(F)):
+            j = (i + 1) % len(F); k = frozenset((key(F[i]), key(F[j]))); seen[k] = None if k in seen else (F[i], F[j], B[j], B[i])
+    for q in seen.values():
+        if q is not None and max(abs(q[0][1]), abs(q[1][1])) > 1e-6: M.quad(mat, *q)      # no wall inside, where the two halves meet
+
+def skirt(M, mat="white", top=0.585, vee=(0.74, 0.38, 0.255), bottom=0.10, step=0.485, back=0.44, end=(0.97, 0.755), t=0.035):
+    """White plate with a deep V cut out of its top edge, slightly pointed in plan, t thick. Its wings run back at full height to
+    x = back, then lower (to the height step) to x = end at the top and the bottom edge."""
+    a, b, zv = vee; x = lambda y: 0.01 + 0.075 * abs(y); zc = bottom + 0.22; yc = 1.03 + 0.21 * (zv - bottom) / (zc - bottom); xc = end[1] + (end[0] - end[1]) * (zc - bottom) / (step - bottom); w = 0.24
+    f = lambda y, z: (x(y), y, z); deep = zv < zc                    # deep notch: its floor line ends on the lower corner's slope; shallow: on the upright edge at y = 1.24
+    up = lambda lo, hi: [f(1.24, z) for z in sorted({zc, step, top} | (set() if deep else {zv})) if lo - 1e-9 <= z <= hi + 1e-9]
+    F = [[f(0, bottom), f(1.03, bottom)] + ([f(yc, zv)] if deep else up(zc, zv)) + [f(b, zv), f(0, zv)], [f(b, zv)] + ([f(yc, zv)] if deep else []) + up(zc if deep else zv, top) + [f(a, top)],
+         [(w, 1.36, step), (w, 1.36, top)] + up(step, top)[::-1], [(w, 1.36, zc), (w, 1.36, step)] + up(zc, step)[::-1], [(w, 1.16, bottom), (w, 1.36, zc), f(1.24, zc)] + ([f(yc, zv)] if deep else []) + [f(1.03, bottom)],
+         [(w, 1.36, step), (back, 1.36, step), (back, 1.36, top), (w, 1.36, top)], [(w, 1.36, zc), (xc, 1.36, zc), (end[0], 1.36, step), (back, 1.36, step), (w, 1.36, step)], [(w, 1.16, bottom), (end[1], 1.16, bottom), (xc, 1.36, zc), (w, 1.36, zc)]]
+    F = [[A(*p) for p in q] for q in F]
+    def inner(p):
+        if p[0] >= w - 1e-9: return (p[0] + (0.012 if p[0] < w + 1e-9 else 0), p[1] - t, p[2] + (0.4 * t if p[2] < bottom + 1e-6 else 0))
+        return (p[0] + t, p[1] * (1 - 0.6 * t * (p[1] > 1.0)), p[2])
     for s in (-1, 1):
-        P = [(0, zv), (b, zv), (a, top), (1.24, top), (1.24, 0.36), (1.03, bottom), (0, bottom)]; O = [(p[0], p[1]) for p in P]
-        M.holes(mat, O, [], lambda u, v: A(x(u), s * u, v))
-        Q = [(1.24, top), (1.24, 0.36), (1.03, bottom)]; W = [(1.36, top - 0.10), (1.36, 0.36), (1.16, bottom)]        # the wings run back and get lower
-        M.quad(mat, A(x(1.24), s * 1.24, top), A(x(1.24), s * 1.24, 0.36), A(0.24, s * 1.36, 0.36), A(0.24, s * 1.36, top)); M.quad(mat, A(x(1.24), s * 1.24, 0.36), A(x(1.03), s * 1.03, bottom), A(0.24, s * 1.16, bottom), A(0.24, s * 1.36, 0.36))
-        M.quad(mat, A(0.24, s * 1.36, top), A(0.24, s * 1.36, 0.36), A(0.80, s * 1.36, 0.36), A(0.80, s * 1.36, 0.50)); M.quad(mat, A(0.24, s * 1.36, 0.36), A(0.24, s * 1.16, bottom), A(0.80, s * 1.16, bottom), A(0.80, s * 1.36, 0.36))
-        M.quad(mat, A(0.24, s * 1.36, top), A(0.80, s * 1.36, 0.50), A(0.80, s * 1.24, 0.50), A(0.24, s * 1.24, top)); M.box(mat, 0.62, 0.70, s * 1.26, s * 1.33, 0.48, 1.00, faces="sides")
+        m = lambda p: (p[0], s * p[1], p[2]); FF = [[m(p) for p in q] for q in F]
+        plate(M, mat, FF, lambda p: m(inner(m(p))))
+
+def coupler(M, z=0.855, x0=-0.06, box=True):
+    """Close coupler: a square head with its opening and cone, the drawbar, and the draft gear hung under the frame. box: the round-cornered
+    electric coupler under the head (sets with the deep skirt notch have it, such as S-20; U523 with its shallow notch has not)."""
+    if box:
+        P = [(0.05 + 0.105 * np.cos(t), 0.47 + 0.085 * np.sin(t)) for t in np.radians(np.arange(0, 360, 45) + 22.5)]
+        M.extrude_xz("equip2", P, -0.22, 0.22)
+        for y in (-0.12, 0.12): M.box("dark", 0.0, 0.05, y - 0.025, y + 0.025, 0.53, z - 0.16)
+    h = 0.165; O = [(-h, z - h), (h, z - h), (h, z + h), (-h, z + h)]; C = [(-0.125, z - 0.09), (0.0, z - 0.09), (0.0, z + 0.09), (-0.125, z + 0.09)]
+    M.holes("equip2", O, [C], lambda u, v: A(x0, u, v)); M.ring_wall("equip2", [A(x0, *p) for p in O], [A(0.05, *p) for p in O]); M.fan("equip2", [A(0.05, *p) for p in O])
+    M.ring_wall("dark", [A(x0, *p) for p in C], [A(x0 + 0.08, *p) for p in C]); M.fan("black", [A(x0 + 0.08, *p) for p in C])
+    c = [A(x0, y, v) for y, v in ((0.02, z - 0.06), (0.135, z - 0.06), (0.135, z + 0.06), (0.02, z + 0.06))]; d = [A(x0 - 0.07, y, v) for y, v in ((0.05, z - 0.03), (0.105, z - 0.03), (0.105, z + 0.03), (0.05, z + 0.03))]
+    M.ring_wall("equip2", c, d); M.fan("equip2", d)
+    M.box("dark", 0.05, 0.46, -0.075, 0.075, z - 0.065, z + 0.065); M.box("dark", 0.46, 1.30, -0.24, 0.24, 0.74, 1.0)
+
+def brackets(M, top=0.585, foot=0.40, post="white"):
+    """What carries the skirt: on each side a slim inner post behind the front plate and an outer one at the end of the wing, both up to the frame.
+    The outer one is painted like the skirt (photos of S-20, U523 and four models)."""
+    for s in (-1, 1):
+        M.box("dark", 0.31, 0.43, s * 0.76, s * 0.84, foot, 0.945); M.box("dark", 0.09, 0.31, s * 0.76, s * 0.84, foot, foot + 0.08)
+        M.box(post, 0.78, 0.89, s * 1.25, s * 1.335, 0.39, 0.90); M.box(post, 0.75, 0.92, s * 1.22, s * 1.345, 0.88, 0.95)
+        M.box("equip", 0.33, 0.37, s * 0.52, s * 0.61, 0.70, 0.945)                              # hose holders beside the coupler
+    M.box("dark", 0.34, 0.40, -0.76, 0.76, top + 0.01, top + 0.08)                             # cross stay
 
 MATS = {"shell": dict(c=(196, 200, 206), metal=0.0, rough=0.42)}      # painted silver, as the sides

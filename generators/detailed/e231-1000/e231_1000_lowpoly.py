@@ -18,7 +18,7 @@ sys.path[:0] = [p for d in (os.path.dirname(os.path.abspath(__file__)),) for p i
 import e231_500_lowpoly as B
 import e231_shell as S               # cab shell shared by the family
 import parts as K                    # roof and car end parts (texture kit)
-from lowpoly_kit import (MAT, Mesh, A, rect, rrect, WIN_R, clipz, loop, HALF, PROF, FLAT, FLOOR, LIN, END0, END1, CARLEN,
+from lowpoly_kit import (MAT, Mesh, A, rect, rrect, WIN_R, clipz, loop, HALF, PROF, YB, ZB, FLAT, FLOOR, LIN, END0, END1, CARLEN,
                          CEIL_LOOP, XSECT, DI, side_strip, uncut, roof_strip, panel, door, end_wall, lining, shell_interior, bench,
                          screen, panto, bogie, write_glb, air_tank)
 
@@ -120,14 +120,8 @@ def build_cab(M, lights):
     M.holes("black", LB, T, lambda u, v: A(xf(v) + 0.03, u, v))
     for t in T:
         M.fan("tail" if lights == "tail" else "tailoff", [A(xf(v) + 0.03, u, v) for u, v in t])
-    # coupler and its cover, then the skirt
-    M.box("black", 0.30, 0.32, -0.44, 0.44, 0.70, 1.05)
-    M.box("dark", 0.05, 0.40, -0.13, 0.13, 0.80, 0.94, faces="top")
-    M.box("equip2", -0.06, 0.05, -0.22, 0.22, 0.76, 0.98)
-    for sg_ in (-1, 1): M.box("dark", 0.05, 0.30, sg_ * 0.20, sg_ * 0.34, 0.88, 0.96)
-    S.skirt(M)
-    M.box("black", 0.25, 0.60, -1.20, 1.20, 0.62, 1.05)
-    for yb in (-0.9, 0.9): M.box("dark", 0.55, 0.85, yb - 0.06, yb + 0.06, 0.60, 1.05)
+    # the skirt, its brackets and the coupler; the space between skirt and body stays open
+    S.skirt(M); S.coupler(M); S.brackets(M)
 LAMP = (0.93, 3.215, 0.050)     # headlights: distance from the middle, height, radius (camera-fitted photo)
 
 # ---------- cars ----------
@@ -166,7 +160,7 @@ def build_cab_car(lights, semi, toilet):
     for s in (-1, 1):                                                            # inside of the cab wall behind the stripes
         for a, b, z0, z1 in ((0.12, XN, 1.36, 1.77), (0.12, XN, 2.95, 3.12)):
             M.quad("lining", A(a, s * (FLAT - 0.07), z0), A(b, s * (FLAT - 0.07), z0), A(b, s * (FLAT - 0.07), z1), A(a, s * (FLAT - 0.07), z1))
-    M.quad("dark", A(XN, -1.30, 1.05), A(END1, -1.30, 1.05), A(END1, 1.30, 1.05), A(XN, 1.30, 1.05))
+    for a, b in ((XN, 1.43), (1.43, END1)): M.quad("dark", A(a, -YB, ZB), A(b, -YB, ZB), A(b, YB, ZB), A(a, YB, ZB))
     end_wall(M, END1, 1)
     iw = {k: v for k, v in wins.items() if k[0] > 2.0}
     if toilet: iw[(D[3] + 0.70, END1)] = REAR
@@ -194,7 +188,6 @@ UNDER = {
     "T":    [(5.89, 7.47, 0.25, "equip"), (9.34, 9.97, 0.25, "equip2"), (10.84, 11.91, "tank")],
 }
 def underfloor(M, items, x0=0.4, motored=False):
-    for b0, b1 in ((x0, 1.0), (1.0, 19.6)): M.box("black", b0, b1, -1.18, 1.18, 0.98, 1.05)
     for a, b, *q in items:
         if q[0] == "tank":
             air_tank(M, a, b)
@@ -209,7 +202,7 @@ def build_mid(ctype, pantos=(), semi=False):
         for (a, b), w in sorted(wins.items()): side_panel(M, s, a, b, w, plates=MID_PLATES)
         side_extras(M, s); K.shoulder_strip(M, END0 + 0.05, END1 - 0.05, s, HALF, lead=0)
     roof_edge(M, END0, END1, MID_PLATES)
-    M.quad("dark", A(END0, -1.30, 1.05), A(END1, -1.30, 1.05), A(END1, 1.30, 1.05), A(END0, 1.30, 1.05))
+    M.quad("dark", A(END0, -YB, ZB), A(END1, -YB, ZB), A(END1, YB, ZB), A(END0, YB, ZB))
     end_wall(M, END1, 1); end_wall(M, END0, -1)
     interior(M, END0 + 0.02, doors, wins, False, semi)
     underfloor(M, UNDER[ctype], motored=ctype != "T")
@@ -237,7 +230,7 @@ def build_green(left_w, right_w, toilet_left=False, boxes=(), aerial_x=0.36):
         y = s * FLAT
         f = lambda u, v, y=y: A(u, y, v)
         for a, b, ws in ((END0, dA - 0.53, left_w), (dB + 0.53, END1, right_w)):
-            for u, v in uncut(1.05, 1.55, BANDS): side_strip(M, "stain", s, a, b, u, v)
+            for u, v in uncut(ZB, 1.55, BANDS): side_strip(M, "stain", s, a, b, u, v)
             holes = [rrect(w[0], w[1], *(w[2:4] if len(w) > 2 else WIN), WIN_R) for w in ws]
             for z0, z1 in uncut(1.55, 3.10, [*BANDS, *TOP]): M.holes("stain", [(a, z0), (b, z0), (b, z1), (a, z1)], holes if z0 < 2 < z1 else [], f)
             for h in holes:
@@ -249,13 +242,13 @@ def build_green(left_w, right_w, toilet_left=False, boxes=(), aerial_x=0.36):
             M.quad("stain", A(d - 0.53, y, 3.18), A(d + 0.53, y, 3.18), A(d + 0.53, y, 3.403), A(d - 0.53, y, 3.403))
         a, b = dA + 0.53, dB - 0.53
         hl = [rrect(w0, w1, *LOWZ, WIN_R) for w0, w1 in LOWER] + [rrect(w0, w1, *UPZ, WIN_R) for w0, w1 in UPPER]
-        outline = [(a, 1.05), (XL0, 1.05), (XL0 + 0.35, 0.49), (XL1 - 0.35, 0.49), (XL1, 1.05), (b, 1.05), (b, 3.40), (a, 3.40)]
+        outline = [(a, ZB), (XL0, ZB), (XL0 + 0.35, 0.49), (XL1 - 0.35, 0.49), (XL1, ZB), (b, ZB), (b, 3.40), (a, 3.40)]
         for p, q in ((None, MIDSTRIPES[0][0]), (MIDSTRIPES[-1][1], None)): M.holes("stain", clipz(outline, p, q), [h for h in hl if (h[0][1] < 2.2) == (p is None)], f)
         for h in hl:
             M.ring_wall("reveal", [f(u, v) for u, v in h], [A(u, s * LIN, v) for u, v in h]); M.fan("glass", [A(u, s * (FLAT - 0.03), v) for u, v in h])
         for xe, xo in ((a, XL0), (b, XL1)):      # the straight middle wall stands out past the curved foot of the doorway: close the step
-            M.fan("stain", [A(xe, s * q, z) for q, z in ((1.475, 1.55), (1.475, 1.05), (1.30, 1.05), (1.42, 1.30))])
-            M.quad("stain", A(xe, s * 1.28, 1.05), A(xo, s * 1.28, 1.05), A(xo, s * 1.475, 1.05), A(xe, s * 1.475, 1.05))
+            M.fan("stain", [A(xe, s * q, z) for q, z in ((1.475, 1.55), (1.475, ZB), (YB, ZB), (1.42, 1.30))])
+            M.quad("stain", A(xe, s * (YB - 0.02), ZB), A(xo, s * (YB - 0.02), ZB), A(xo, s * 1.475, ZB), A(xe, s * 1.475, ZB))
         yo = s * FLAT
         for z0, z1, m in MIDSTRIPES:
             M.quad(m, A(a, yo, z0), A(b, yo, z0), A(b, yo, z1), A(a, yo, z1))
@@ -263,11 +256,11 @@ def build_green(left_w, right_w, toilet_left=False, boxes=(), aerial_x=0.36):
         yd = s * (FLAT + 0.012); D = list(rect(17.87, 18.29, 3.045, 3.125))
         M.holes("black", list(rect(17.82, 18.34, 3.005, 3.165)), [D], lambda u, v, yd=yd: A(u, yd, v))
         M.fan("led_o", [A(u, yd, v) for u, v in D])
-    M.quad("dark", A(END0, -1.30, 1.05), A(XL0, -1.30, 1.05), A(XL0, 1.30, 1.05), A(END0, 1.30, 1.05))
-    M.quad("dark", A(XL1, -1.30, 1.05), A(END1, -1.30, 1.05), A(END1, 1.30, 1.05), A(XL1, 1.30, 1.05))
+    M.quad("dark", A(END0, -YB, ZB), A(XL0, -YB, ZB), A(XL0, YB, ZB), A(END0, YB, ZB))
+    M.quad("dark", A(XL1, -YB, ZB), A(END1, -YB, ZB), A(END1, YB, ZB), A(XL1, YB, ZB))
     M.quad("dark", A(XL0 + 0.35, -FLAT, 0.49), A(XL1 - 0.35, -FLAT, 0.49), A(XL1 - 0.35, FLAT, 0.49), A(XL0 + 0.35, FLAT, 0.49))
-    M.quad("stain", A(XL0, -FLAT, 1.05), A(XL0, FLAT, 1.05), A(XL0 + 0.35, FLAT, 0.49), A(XL0 + 0.35, -FLAT, 0.49))
-    M.quad("stain", A(XL1, -FLAT, 1.05), A(XL1, FLAT, 1.05), A(XL1 - 0.35, FLAT, 0.49), A(XL1 - 0.35, -FLAT, 0.49))
+    M.quad("stain", A(XL0, -FLAT, ZB), A(XL0, FLAT, ZB), A(XL0 + 0.35, FLAT, 0.49), A(XL0 + 0.35, -FLAT, 0.49))
+    M.quad("stain", A(XL1, -FLAT, ZB), A(XL1, FLAT, ZB), A(XL1 - 0.35, FLAT, 0.49), A(XL1 - 0.35, -FLAT, 0.49))
     for (y0, z0), (y1, z1) in zip(GTOP, GTOP[1:]):
         M.quad("roof" if min(z0, z1) >= 3.6 else "stain", A(XR[0], y0, z0), A(XR[1], y0, z0), A(XR[1], y1, z1), A(XR[0], y1, z1))
     roof_edge(M, END0, XR[0], GREEN_PLATES); roof_edge(M, XR[1], END1, GREEN_PLATES)
@@ -304,7 +297,6 @@ def build_green(left_w, right_w, toilet_left=False, boxes=(), aerial_x=0.36):
             M.quad("lightstrip", A(XL0 + 0.6, s * 0.3, zc - 0.01), A(XL1 - 0.6, s * 0.3, zc - 0.01), A(XL1 - 0.6, s * 0.45, zc - 0.01), A(XL0 + 0.6, s * 0.45, zc - 0.01))
     if toilet_left:
         M.box("toilet", tx[0], tx[1], 0.48, 1.30, FLOOR, 2.96)    # one side, leaving the aisle to the gangway clear
-    M.box("black", 0.6, XL0, -1.18, 1.18, 0.98, 1.05); M.box("black", XL1, 19.6, -1.18, 1.18, 0.98, 1.05)
     for a, b, z0, m in boxes: M.box(m, a, b, -1.16, 1.16, z0, 0.98)
     for bc in (3.1, 16.9): bogie(M, bc, False)
     M.mapped(lambda p: A(CARLEN - p[0], -p[1], p[2]))     # turn end for end: car 15 end at x = 0
