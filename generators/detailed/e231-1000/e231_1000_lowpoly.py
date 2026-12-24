@@ -50,6 +50,7 @@ def roof_edge(M, x0, x1, plates):
     """Roof whose lower edge starts at the top of the green band, with a small ledge there and nothing behind the band."""
     roof_strip(M, x0, x1, prof=[(np.sign(y) * Y318, 3.18) if abs(z - 3.10) < 1e-6 else (y, z) for y, z in PROF])
     for s in (-1, 1):
+        u, v, y = max(x0, END0 + 0.02), min(x1, END1 - 0.02), s * (FLAT - 0.07); M.quad("lining", A(u, y, 2.95), A(v, y, 2.95), A(v, y, 3.12), A(u, y, 3.12))      # inside, so the band can't be seen through a window
         cut = sorted(p for p in plates if x0 < p < x1)
         for a, b in zip([x0] + [p + PLATE / 2 for p in cut], [p - PLATE / 2 for p in cut] + [x1]):
             M.quad("stain", A(a, s * FLAT, 3.18), A(b, s * FLAT, 3.18), A(b, s * Y318, 3.18), A(a, s * Y318, 3.18))
@@ -58,6 +59,7 @@ def roof_edge(M, x0, x1, plates):
 
 def side_panel(M, s, a, b, wins, mat="stain", plates=()):
     panel(M, s, a, b, wins, WIN, mat=mat, bands=BANDS, top=TOP); cantrail(M, s, a, b, plates)
+    y = s * (FLAT - 0.07); u, v = max(a - 0.06, END0 + 0.02), min(b + 0.06, END1 - 0.02); M.quad("lining", A(u, y, 1.36), A(v, y, 1.36), A(v, y, 1.77), A(u, y, 1.77))      # inside, so the stripes can't be seen through a window
 
 def pdoor(M, s, d, **kw):
     door(M, s, d, top_bands=TOP, **kw)
@@ -160,7 +162,10 @@ def build_cab_car(lights, semi, toilet):
             if toilet and a > 18.0 and s > 0: w = REAR    # the toilet is on the left side only
             side_panel(M, s, a, b, w, plates=CAB_PLATES)
         side_extras(M, s); K.shoulder_strip(M, 1.38, END1 - 0.05, s, HALF)
-    roof_edge(M, XN, END1, CAB_PLATES)
+    for a, b in ((XN, 1.43), (1.43, END1)): roof_edge(M, a, b, CAB_PLATES)      # in two lengths, because the cab starts to narrow at 1.43 m
+    for s in (-1, 1):                                                            # inside of the cab wall behind the stripes
+        for a, b, z0, z1 in ((0.12, XN, 1.36, 1.77), (0.12, XN, 2.95, 3.12)):
+            M.quad("lining", A(a, s * (FLAT - 0.07), z0), A(b, s * (FLAT - 0.07), z0), A(b, s * (FLAT - 0.07), z1), A(a, s * (FLAT - 0.07), z1))
     M.quad("dark", A(XN, -1.30, 1.05), A(END1, -1.30, 1.05), A(END1, 1.30, 1.05), A(XN, 1.30, 1.05))
     end_wall(M, END1, 1)
     iw = {k: v for k, v in wins.items() if k[0] > 2.0}

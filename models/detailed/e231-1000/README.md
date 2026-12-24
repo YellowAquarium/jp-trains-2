@@ -51,7 +51,7 @@ Every passenger door opens, with the same nodes, names, extras and six clips (`d
 
 ## Triangle counts
 
-5,178 (car 7) to 6,344 (car 4). The files are 369 to 455 KB each.
+5,202 (car 7) to 6,352 (car 4). The files are 371 to 458 KB each.
 
 ## Files
 
