@@ -164,7 +164,7 @@ The models here are base models: liveries are coloured on afterwards, so a train
 - JR West 223-1000, 223-5000 and 223-5500: the same greys as the 223-2000; on the 223-5500 the two orange lines on the through door and crew doors are grey (`livery_stripe_6`).
 - Keikyu New 1000: the red film is dark grey (`livery_stripe`) and the white line and the white front band are mid grey (`livery_stripe_2`); the bare stainless stays as it is. Made by `base_livery.py` from the full colour cars.
 - E235-0 and E235-1000: the livery colours are flat greys with the same material names. On the E235-0 the canary yellow (face frame, dots, door leaves and the band above each door) is dark grey (`livery_stripe`). On the E235-1000 the Yokosuka blue is dark grey (`livery_stripe`) and the cream is mid grey (`livery_stripe_2`). Their generator builds these base models directly (`python e235_lowpoly.py 0|1000 <out dir> mono`); without `mono` it builds the full colour sets.
-- JNR 381 (Yakumo) and N700S: no distinct liveries to strip, so they keep their colours.
+- JNR 381 (Yakumo) and N700S: no distinct liveries to strip, so they keep their colours. The N700S carries one drawn picture per car, made by its own `n700s_textures.py` with `generators/detailed/texkit/`, and its side displays are blank panels on their own material.
 - Odakyu 4000: as far as I know it runs in one livery only (the blue band), so it keeps its colours.
 - E531 and E259: as far as I know each runs in one livery in regular service (Joban blue on the E531, the current black nosed N'EX livery on the E259), so they keep their colours. The E531 carries one drawn picture per car, made by its own `e531_textures.py` with `generators/detailed/texkit/`, and its displays are blank panels on their own materials.
 - 255: it runs in one livery only (Boso View Express), so it keeps its colours.
@@ -175,6 +175,7 @@ The preview renders and the full colour models stay outside this repo. `generato
 ## Changes to the detailed sets
 
 - N700S: the wheels had their inside faces on the gauge line (1,435 mm apart), so the flanges would have run on top of the rails. They now sit at 1,360 mm back to back, 125 mm wide, and the set was rebuilt. Nothing else changed.
+- N700S (25 December): new nose surface, body, windows, skirt, roof covers and pantograph side plates, and a drawn picture on every car; see its README.
 - E235-0 and E235-1000 (added later) are on 1,067 mm gauge the same way: 1,000 mm back to back, 120 mm wide treads.
 - E231-500, E233-3000, Odakyu 4000 and JNR 381 were already on 1,067 mm gauge (1,000 mm back to back, within 5 mm a side of the standard 990 mm), so they are unchanged.
 - E231-0, E233-1000, E531 and E259 (added later) are on 1,067 mm gauge the same way: 1,000 mm back to back.

@@ -122,7 +122,7 @@ def one(a):
             k = np.array(["sticker" not in m for m in M]); L = layers(T[k], M[k]); info += f"{len(T)} triangles  displays: {', '.join(sorted(disp)) or 'none'}  "
             inside = {"floor", "lining", "seat", "seatbase", "gseat", "desk", "toilet", "ceiling", "doorfl", "carpet"}
             V = {p: c for p, c in L.items() if not inside & set(p) and visible(T, np.array(c), T)}
-            b += [f"{p[0]} and {p[1]} share a plane at {c}" for p, c in V.items()] + seated(T[k], M[k]) + through(T[k], M[k], ["stain", "leaf", "green", "ygreen", "red", "livery_stripe", "livery_stripe_2"])
+            b += [f"{p[0]} and {p[1]} share a plane at {c}" for p, c in V.items()] + seated(T[k], M[k]) + through(T[k], M[k], ["stain", "leaf", *(["white"] if not (M[k] == "stain").any() else []), "green", "ygreen", "red", "livery_stripe", "livery_stripe_2"])
         bad += [f"[{mode}] {q}" for q in b]
     return f"{name}: {info}" + ("OK" if not bad else f"{len(bad)} to look at\n   " + "\n   ".join(bad)), bool(bad)
 FAR = [(k, d) for k in ("front", "side", "right") for d in (100, 300)]

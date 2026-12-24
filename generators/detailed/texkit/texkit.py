@@ -204,6 +204,7 @@ def normals(T):
 def cast(O, D, T):
     """First hit distance of each ray (O, D: n x 3) on triangles T; inf where nothing is hit."""
     v0, e1, e2 = T[:, 0], T[:, 1] - T[:, 0], T[:, 2] - T[:, 0]; out = np.full(len(O), np.inf)
+    if not len(T): return out
     for k in range(0, len(O), 128):
         o, d = O[k:k + 128, None], np.broadcast_to(D, O.shape)[k:k + 128, None]
         p = np.cross(d, e2[None]); det = (p * e1).sum(-1); ok = np.abs(det) > 1e-12; inv = np.where(ok, 1 / np.where(ok, det, 1), 0)
