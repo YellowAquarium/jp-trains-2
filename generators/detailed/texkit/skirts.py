@@ -22,10 +22,10 @@ def _plate(M, mat, faces, inner):
 
 def skirt(M, mat, outline, x0=0.14, x1=0.26, back=0.90, taper=0.92, t=0.035, rear=None):
     """outline: starts at the lower corner on the -y side and goes along the bottom to +y, up the +y side and back over the top.
-    x0: front plate; x0 to x1: slanted corner; x1 to back: wings. rear: height the wing's top falls to at its rear end (None: level)."""
+    x0: front plate; x0 to x1: slanted corner; x1 to back: wings. x0 and x1 can be functions of the height, for a plate that leans. rear: height the wing's top falls to at its rear end (None: level)."""
     import shapely
     from shapely.geometry import Polygon
-    P = [tuple(map(float, p)) for p in outline]; f = lambda p: (x0, p[0] * taper, p[1]); faces = []
+    X0, X1 = (q if callable(q) else (lambda z, q=q: q) for q in (x0, x1)); P = [tuple(map(float, p)) for p in outline]; f = lambda p: (X0(p[1]), p[0] * taper, p[1]); faces = []
     zt = max(z for _, z in P); lo = min(z for _, z in P)
     for g in shapely.constrained_delaunay_triangles(Polygon(P)).geoms:
         q = list(g.exterior.coords)[:3]; a = (q[1][0] - q[0][0]) * (q[2][1] - q[0][1]) - (q[1][1] - q[0][1]) * (q[2][0] - q[0][0])
@@ -38,11 +38,11 @@ def skirt(M, mat, outline, x0=0.14, x1=0.26, back=0.90, taper=0.92, t=0.035, rea
         if p[0] < C[-2][0] - 1e-9: C.pop(); break
     for s in (-1, 1):
         for p, q in zip(C, C[1:]):
-            g = [f(p), (x1, p[0], p[1]), (x1, q[0], q[1]), f(q)]; h = [(x1, p[0], p[1]), (back, p[0], p[1]), (back, q[0], q[1]), (x1, q[0], q[1])]
+            g = [f(p), (X1(p[1]), p[0], p[1]), (X1(q[1]), q[0], q[1]), f(q)]; h = [(X1(p[1]), p[0], p[1]), (back, p[0], p[1]), (back, q[0], q[1]), (X1(q[1]), q[0], q[1])]
             for w in (g, h): faces.append([(x, s * y, z) for x, y, z in (w if s > 0 else w[::-1])])
     def inner(p):
         side = max(np.interp(p[2], [c[1] for c in C], [c[0] for c in C]), 0.1); edge = abs(p[1]) > side * taper - 1e-6
-        if p[0] > x0 + 1e-9: return (p[0] + (0.6 * t if p[0] < x1 + 1e-9 else 0), p[1] - np.sign(p[1]) * t, p[2] + (0.3 * t if p[2] < lo + 1e-6 else 0))
+        if p[0] > X0(p[2]) + 1e-9: return (p[0] + (0.6 * t if p[0] < X1(p[2]) + 1e-9 else 0), p[1] - np.sign(p[1]) * t, p[2] + (0.3 * t if p[2] < lo + 1e-6 else 0))
         return (p[0] + t, p[1] - (np.sign(p[1]) * 0.7 * t if edge else 0), p[2])
     _plate(M, mat, faces, inner)
 

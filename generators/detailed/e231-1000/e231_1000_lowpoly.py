@@ -213,6 +213,7 @@ def build_mid(ctype, pantos=(), semi=False):
 
 # ---------- Green car (SaRo, double deck): body from the texture kit's double_deck.py, laid out from the user's drawing and photos ----------
 DOORS_G = (4.19, 15.80); DOOR_G = 0.43            # middle of the doorways and half their width
+GREEN_DISPLAY = (2.988, 3.10)                       # side destination display, in the upper band
 UPPER = [(5.80, 7.50), (7.70, 9.42), (9.61, 11.34), (11.53, 13.25), (13.44, 14.20)]
 LOWER = UPPER[:4]                                  # on the side the drawing shows; the other side has the short fifth window below too (photos)
 UPZ, LOWZ, ENDZ = (2.665, 3.475), (0.99, 1.83), (1.88, 2.84)            # window heights: upper deck, lower deck, car ends
@@ -223,15 +224,17 @@ def build_green(left_w, right_w, toilet_left=False, boxes=(), aerial_x=0.36):
     """Built as the drawing shows it (car 1 end at x = 0), then turned end for end so that it faces the way the models
     run (x = 0 towards car 15). left_w, right_w: end section windows (x0, x1[, z0, z1]) at each end."""
     M = Mesh(); dA, dB = DOORS_G; ends = [(w[0], w[1], *(w[2:4] if len(w) > 2 else ENDZ)) for w in list(left_w) + list(right_w)]
-    B = DD.Body(HALF, DOORS_G, DOOR_G, bands_end=[*BANDS, *TOP], bands_mid=MIDSTRIPES, windows_end=ends, windows_mid={s: [(*w, *UPZ) for w in UPPER] + [(*w, *LOWZ) for w in (LOWER if s < 0 else UPPER)] for s in (-1, 1)}, plates={-1: GREEN_PLATES, 1: [(CARLEN - p[0], p[1]) if isinstance(p, tuple) else CARLEN - p for p in GREEN_PLATES]}, plate_band=(TOP[0][0], TOP[-1][1]))
+    B = DD.Body(HALF, DOORS_G, DOOR_G, bands_end=[*BANDS, *TOP], bands_mid=MIDSTRIPES, windows_end=ends, windows_mid={s: [(*w, *UPZ) for w in UPPER] + [(*w, *LOWZ) for w in (LOWER if s < 0 else UPPER)] for s in (-1, 1)}, plates={-1: GREEN_PLATES, 1: [(CARLEN - p[0], p[1]) if isinstance(p, tuple) else CARLEN - p for p in GREEN_PLATES]}, plate_band=(TOP[0][0], TOP[-1][1]), ends=(END0, END1))
     B.sides(M); B.under(M); B.roof(M); B.dampers(M); B.end_boxes(M)
     for s in (-1, 1):
         for d in DOORS_G:
             door(M, s, d, half=DOOR_G, single=True, slide=1 if d < 10 else -1, leaf_win=(1.93, 2.84), wins=[(d - 0.205, d + 0.205)], win_r=0.165, top_bands=[(a, min(b, 3.10), m) for a, b, m in TOP if a < 3.09])      # the leaf slides towards the middle of the car
         # destination display in the top band of the end section, next to the far door (drawing)
-        g = lambda u: u if s < 0 else CARLEN - u; yd = s * (FLAT + 0.006); D = list(rect(*sorted((g(17.765), g(18.195))), 3.012, 3.076))
-        M.holes("black", rrect(*sorted((g(17.72), g(18.24))), 2.988, 3.10, 0.03), [D], lambda u, v, yd=yd: A(u, yd, v)); M.fan("led_o", [A(u, yd, v) for u, v in D])
-        for u, z, m in ((2.72, 2.945, "dark"), (17.31, 3.07, "sidelamp")): M.prism(m, "y", g(u), z, 0.030, s * (FLAT - 0.01), s * (FLAT + 0.022), n=8)      # small lamps
+        g = lambda u: u if s < 0 else CARLEN - u; yd = s * (FLAT + 0.006); (z0, z1), D = GREEN_DISPLAY, list(rect(*sorted((g(17.765), g(18.195))), GREEN_DISPLAY[0] + 0.024, GREEN_DISPLAY[1] - 0.024))
+        if z1 > 3.1001: ya, yb = (B.pt(0, z, 1)[1] + 0.018 for z in (z0, z1)); f = lambda u, v, s=s: A(u, s * float(np.interp(v, (z0, z1), (ya, yb))), v)      # on the curve of the shoulder
+        else: f = lambda u, v, yd=yd: A(u, yd, v)
+        M.holes("black", rrect(*sorted((g(17.72), g(18.24))), z0, z1, 0.03), [D], f); M.fan("led_o", [f(u, v) for u, v in D])
+        for u, z, m in ((2.72, 2.945, "dark"), (17.31, min(3.07, GREEN_DISPLAY[0] + 0.082), "sidelamp")): M.prism(m, "y", g(u), z, 0.030, s * (FLAT - 0.01), s * (FLAT + 0.022), n=8)      # small lamps
     for d in DOORS_G: B.sill(M, d, DOOR_G + 0.06)
     end_wall(M, END0, -1, prof=B.prof); end_wall(M, END1, 1, prof=B.prof); E = B.ends_half()
     for xa_, xb_ in ((0.625, 3.045), (16.965, 19.375)): K.ac_unit(M, xa_, xb_, E, width=1.0, case=0.165, height=0.485, lean=0.02)

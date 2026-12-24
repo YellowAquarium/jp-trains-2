@@ -104,3 +104,11 @@ Keep the `flat` version of every car: same shape, no picture.
 
 - `setkit.py`: `run(spec, sys.argv)` builds a whole set in four processes, and lets signs and window bars differ between the two sides of a car.
 - `flush.py`: sets thin layers (stripes, displays, window rubbers, lamps) level with the panel behind them and cuts away the hidden part of the panel, so they do not flicker from far away. `setkit.run` does this by itself; on other cars use `python flush.py CAR.glb`.
+
+## Sets with another body or a soft cab
+
+For sets whose sides or cab differ from the E231-1000's (first used on the E531):
+- `body.py`: loads the shared `lowpoly_kit.py` with another body section, floor height or car length. Call it before importing anything else that uses the kit.
+- `commuter.py`: side walls, doors, crew door with rails and step, the wall above the doors with its band, side display, roof edge and interior for four-door cars with their own window and band heights.
+- `soft_cab.py`: a cab that is one smooth face with rounded corners into the side walls and the roof, from a front outline, a side profile and the body section. Paint, glass, lamps and displays are laid in the face's own surface, so nothing flickers.
+- `skirts.py`: `skirt()` takes functions of the height for a plate that leans.

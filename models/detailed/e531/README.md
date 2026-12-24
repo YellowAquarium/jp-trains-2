@@ -1,21 +1,56 @@
-# JR East E531, low poly set for JP Trains (Joban Line, 10 + 5 cars)
+# JR East E531 (Joban Line and Ueno-Tokyo Line), low poly
 
-A 15-car JR East E531 in Joban Line blue (10-car base set plus 5-car add-on set), in the same simplified low poly style as the E231, E233 and E235 sets: flat colour panels, see-through windows, a basic lit interior and blocky running gear, with the details that make the car recognisable kept in.
+15 cars in the Joban blue: a 10-car base set (cars 1 to 10, with the two double-deck Green cars as cars 4 and 5) and a 5-car add-on set (cars 11 to 15). Its own body, cab, doors and windows, read off the side view of KuHa E531-5.
 
-Kept details: the E531 face, gently curved with rounded corners, with its white frame, the black panel with the large windscreen, round headlamps either side of the destination display with square tail lamps at its ends, the white band with blue corner triangles, the stainless bumper band, the black coupler housing and side boxes, and the white skirt; on the sides, the blue lower band and the blue band on the shoulder (with its small gaps and the side destination display), bare stainless doors, the crew door and cab side window, semi cross seats in the cars that have them, toilets where the real cars have them, the two bilevel Green cars with the wide blue band between the decks, the rounded roof air conditioner, single arm pantographs, cab roof antennas, light grey running gear and round wheels on 1,067 mm gauge.
+The E531 keeps its colours here, because as far as I know it runs in one livery. The blue is a material of its own (`blue`) and the picture holds no blue, only light shading along the edges of the bands.
 
-## Cab rework (16 December)
+## Picture and displays
 
-The cab front now has the subtle curve from your 16 December photo. The face was flat before; now:
+- Every car carries one 4096 x 2048 picture inside its .glb, drawn in code in the style of a model railway car: window frames and rubbers, pane bars, door outlines, door buttons, hatches, car type and number, roof ribs, air conditioner mesh and fans, underfloor box doors, bogie and wheel faces, and the glazing, display frame and lamps of the cab front. No photo or drawing is copied into it.
+- The destination and train number displays are plain dark panels for the game to fill, each kind with its own material: `display_front_destination`, `display_front_number` and `display_side_destination`.
+- Car types and numbers follow sets K425 (cars 1 to 10) and K451 (cars 11 to 15); the set number stands in the corner of the windscreen.
 
-- Curved in plan: the face curves back towards the corners, which sit 5 cm behind the middle.
-- Rounded corners: the white corner wraps round to the side over 0.44 m instead of 0.22 m, as in your side drawing and the KuHa E531-5 line scan, so the white pillar beside the windscreen is wider and rounded, as in the photo.
-- The top of the face leans back slightly from 2.9 m up (5 cm at the top of the black panel), from the line scan.
-- Matching it to the photo: I fitted a camera to the photo from 16 points on the side of the car and the far corner of the face (2.5 px average error), then compared the cab at that view.
-- I kept the curve to 5 cm because a deeper curve would show the black panel ahead of the white frame in a straight side view, which the line scan doesn't show.
-- The round decoration on the front of your side and front drawing is left out, as you asked.
-- Doors and the interior are the same as before; only the cab front changed.
-- Each cab car has about 1,500 more triangles than before (5,265 to 5,821 now).
+## Formation
+
+Car 1 is at the Ueno end and leads with its headlamps on. Cars 10 and 11 meet cab to cab with their lamps off, 0.4 m apart, and car 15 is turned round with its tail lamps on. formation.json lists the cars front to rear. Whole train 299.7 m.
+
+| Car | File | Type | Notes | Triangles |
+|---|---|---|---|---|
+| 1 | `car01_kuha_e530_0` | KuHa E530-0 | cab, headlamps lit, toilet, semi cross seats | 7,309 |
+| 2 | `car02_moha_e530_0` | MoHa E530-0 | semi cross seats | 6,310 |
+| 3 | `car03_moha_e531_1000` | MoHa E531-1000 | pantograph | 6,376 |
+| 4 | `car04_saro_e530_0` | SaRo E530-0 | double-deck Green car | 8,840 |
+| 5 | `car05_saro_e531_0` | SaRo E531-0 | double-deck Green car, toilet | 8,652 |
+| 6 | `car06_saha_e530_2000` | SaHa E530-2000 | | 5,758 |
+| 7 | `car07_moha_e530_2000` | MoHa E530-2000 | | 5,728 |
+| 8 | `car08_moha_e531_2000` | MoHa E531-2000 | pantograph | 6,396 |
+| 9 | `car09_saha_e531_0` | SaHa E531-0 | semi cross seats | 6,294 |
+| 10 | `car10_kuha_e531_0` | KuHa E531-0 | cab (coupled end), toilet, semi cross seats, turned round | 7,358 |
+| 11 | `car11_kuha_e530_2000` | KuHa E530-2000 | cab (coupled end), toilet | 6,955 |
+| 12 | `car12_moha_e530_1000` | MoHa E530-1000 | | 5,782 |
+| 13 | `car13_moha_e531_0` | MoHa E531-0 | pantograph, semi cross seats | 6,928 |
+| 14 | `car14_saha_e531_0` | SaHa E531-0 | semi cross seats | 6,216 |
+| 15 | `car15_kuha_e531_1000` | KuHa E531-1000 | cab, tail lamps lit, semi cross seats, turned round | 7,548 |
+| | Total | | | 102,450 |
+
+## Cab
+
+- **Shape:** one smooth surface with a slight curve in plan (5 cm at the edges), upright up to the waist and leaning back above it. The white frame is 4 cm wide beside the black panel and rounds softly into the side walls and the roof; it ends 0.485 m behind the front.
+- **Front:** a black panel level with the frame, with rounded upper corners and an arched top that follows the roof; the one-piece windscreen (2.32 to 3.115 m); above it a frame with the train number and destination displays between two square tail lamps, and a round headlamp on either side; two wipers.
+- **Below the panel:** the white band with the blue corners, level with the blue band on the sides (1.42 to 1.82 m), and the stainless foot with its shallow step and the cut-out for the coupler.
+- **Skirt:** a thin white plate that leans back, with short uprights beside the coupler. The space between skirt and cab is open, with only the coupler and the brackets in it.
+- **Sides:** the cab side window, a stainless crew door with a rail on each side and a step below it.
+- No JR mark, as on the other sets.
+
+## Body
+
+- Width 2.95 m, upright sides up to 3.30 m, roof 3.62 m, lower edge of the sides 0.93 m, level with the foot of the cab.
+- Four double doors a side: at 3.71, 7.33, 12.26 and 16.82 m on the cab cars with a toilet, 17.18 m for the last one on car 15, and 2.62, 7.54, 12.46 and 17.38 m on the other cars. Large windows with slim pane bars.
+- Bands: blue under the windows, broken at the doors, and blue along the top (3.137 to 3.297 m) with gaps for the speaker plates and the side display, a door lamp behind the display, and a bright strip up to the gutter.
+- Roof: ribbed, with one arched air conditioning unit, one square ventilator per car and raised strips along both edges. A thin aerial and two thick ones on the cab cars.
+- Cars 3, 8 and 13: a single arm pantograph with its knee towards car 1, and the high voltage gear for the alternating current section behind it (arrester, circuit breaker and insulators), in simple shapes.
+- Underfloor boxes of the cab cars from the side view of KuHa E531-5, those of the motor cars from side views of a KATO model. Light grey running gear, as on that model.
+- Double-deck Green cars: the shared body in `generators/detailed/texkit/double_deck.py`, with the wide blue band between the decks. One side has four lower windows and the other has five.
 
 ## Doors
 
@@ -36,68 +71,22 @@ This set:
 ## Files
 
 - One .glb per car and `formation.json` (cars front to rear).
-- The generator is in `generators/detailed/e531/` (`python e531_lowpoly.py <out dir>`).
+- The generator is in `generators/detailed/e531/` (`e531_cab.py` is the cab). `python e531_lowpoly.py CARS` builds the shapes, then `python e531_textures.py CARS OUT` writes `OUT/full` and `OUT/base` (the same here, as the set keeps its colours) and `OUT/flat` (the same shape without a picture). Both take car names at the end to build only those. Shared code is in `generators/detailed/texkit/` and `generators/detailed/e231-1000/`.
+- Metres, Y up, the car along X, the face of a cab car at x = 0, the rail top at height 0. Cab cars are 19.82 m long, the others 20.0 m.
 
-## Formation
+## Checked
 
-Car 1 is at the Ueno end. Cars 1 to 10 are the base set, cars 11 to 15 the add-on set at the Takahagi end. Car 1 leads with its headlamps on, cars 10 and 11 meet cab to cab with their lamps off (0.4 m apart), and car 15 is turned round with its tail lamps on. Whole train 299.7 m.
+- `generators/detailed/texkit/check.py` on all 15 cars: door parts and clips the same; nothing stretched; no surfaces sharing a plane; every roof part meets the roof along its whole edge; displays present; no flicker from 100 m or 300 m.
+- Cab cars looked at from 33 directions with the glass closed: no visible slit or hole.
+- Khronos glTF validator: no errors and no warnings.
+- Laid over a head-on photo of set K425, a three-quarter photo, and side photos of a model MoHa E531 and SaRo E531, with the camera fitted to each. The panel, windscreen, lamps, bands, frame, skirt, doors, windows, roof unit, aerials and the Green car's windows, doors, signs and band line up.
 
-| Car | Type | File | Triangles |
-|---|---|---|---|
-| 1 | KuHa E530-0, cab, toilet, semi cross seats | car01_kuha_e530_0 | 5,625 |
-| 2 | MoHa E530-0, semi cross seats | car02_moha_e530_0 | 3,856 |
-| 3 | MoHa E531-1000, pantograph | car03_moha_e531_1000 | 3,402 |
-| 4 | SaRo E530-0, bilevel Green car | car04_saro_e530_0 | 4,118 |
-| 5 | SaRo E531-0, bilevel Green car, toilet | car05_saro_e531_0 | 4,130 |
-| 6 | SaHa E530-2000 | car06_saha_e530_2000 | 3,256 |
-| 7 | MoHa E530-2000 | car07_moha_e530_2000 | 3,316 |
-| 8 | MoHa E531-2000, pantograph | car08_moha_e531_2000 | 3,402 |
-| 9 | SaHa E531-0, semi cross seats | car09_saha_e531_0 | 3,796 |
-| 10 | KuHa E531-0, cab, toilet, semi cross seats | car10_kuha_e531_0 | 5,625 |
-| 11 | KuHa E530-2000, cab, toilet | car11_kuha_e530_2000 | 5,265 |
-| 12 | MoHa E530-1000 | car12_moha_e530_1000 | 3,316 |
-| 13 | MoHa E531-0, pantograph, semi cross seats | car13_moha_e531_0 | 3,942 |
-| 14 | SaHa E531-0, semi cross seats | car14_saha_e531_0 | 3,796 |
-| 15 | KuHa E531-1000, cab, semi cross seats | car15_kuha_e531_1000 | 5,821 |
-| | Total | | 62,666 |
+## Not checked
 
-## Units and axes
+- Toilet cars: on the real cars the sides differ (toilet on one side, wheelchair space on the other). The model has the side layout of the side view on both sides.
+- Car 15 (no toilet): the last door and window come from the side drawing.
+- Trailers (cars 6, 9 and 14): the underfloor boxes are a simple guess; no side view was found.
+- The front drawing shows a second skirt for the add-on sets, with a notch for a sensor. The model has the base set's skirt on every cab.
+- Interiors are simplified and not checked against photos of the inside.
 
-Metres, Y up, flat shaded, one primitive per material; the body is one mesh and each door leaf has its own. Cab cars have the face at x = 0 and are 19.82 m long (19.57 m body plus the rear coupler); other cars are 20.0 m with the body from 0.25 to 19.75 m. The rail top is at height 0. Wheels as on the other sets (1,067 mm gauge).
-
-Estimated sizes: body width 2.95 m, roof 3.62 m above the rail (Wikipedia), floor 1.13 m (Wikipedia), air conditioner top about 4.05 m. Door pitch on intermediate cars 4.92 m, doorways 1.30 m wide. Bogie centres 2.84 and 16.69 m from the face on cab cars (line scan), 3.1 and 16.9 m on the other cars. Side windows 1.99 to 2.97 m above the rail, lower blue band 1.45 to 1.83 m, shoulder band 3.17 to 3.30 m (line scan).
-
-## How it matches the references
-
-| Overlay | Body outline | Everything | Glazing |
-|---|---|---|---|
-| Front, your front drawing (basic set cab) | 97.4% | 97.6% | 98.7% |
-| Side, line scan of KuHa E531-5 (cab car with toilet) | 96.1% | 82.5% | 92.4% |
-| Side, your side drawing (cab car and next car) | 96.0% | 84.4% | not measured |
-
-- Front drawing: 239 px per metre across and 245 up; the grey dome above the face in the drawing is the air conditioner seen head on, so the model's air conditioner has the same rounded shape.
-- Line scan: 58.5 px per metre along (face to rear end = 19.57 m), 55.8 px per metre up. Trees and wires behind the roof spoil the photo's roof line, so the outline figure stops at 3.5 m; the glazing figure counts the side windows only, because the photo's door windows show the bright inside.
-- Side drawing: about 31 px per metre. Door positions match it; the drawing puts the windows and bands about 0.3 m higher than the line scan, and the air conditioner about 0.7 m further forward, and the model follows the photo in both.
-- "Everything" includes the running gear and roof equipment, which are simplified.
-
-## What is assumed or simplified
-
-- Pantograph position: on cars 3, 8 and 13 at the higher-numbered end of the car, from your 15-car illustration and the Kato box art. The K425 photo doesn't settle it, so it is unchecked.
-- Car 13 having the pantograph (MoHa E531-0) is from the formation list; I didn't see a photo of it.
-- Toilet cars: on the real cars the sides differ (toilet on one side, wheelchair space on the other). The model uses the line scan's side layout on both sides.
-- Intermediate cars: door and window positions come from your side drawing only, not from a photo.
-- Car 15 (no toilet): the last door and window come from your side drawing.
-- Green cars: built on the E231/E233 bilevel Green car layout (same body family), with the E531 bands; their window count and door positions were not checked against an E531 photo.
-- Semi cross seats: one facing bay of four seats per side between each pair of doors, simplified.
-- Underfloor equipment: from the line scan on the cab cars; blocks by car type on the others.
-- Running gear is light grey, from the Kato box art.
-- Roof antennas: a thin rod and one stout antenna, from the front drawing and the line scan.
-- No car numbers, logos, or line names; the destination displays are plain glowing panels.
-- Only the basic set's face (left in your front drawing) is modelled; the add-on set cabs use the same face.
-
-## Sources
-
-- Your uploads: the 16 December three-quarter photo of an E531 on the Joban Line (for the cab curve), the front drawing of the two cabs, the K425 photo, the Kato K403 box art, the 15-car side illustration, the side drawing, the general dimension diagram and the line scan photo of KuHa E531-5.
-- Formation, car types, body sizes, floor height, toilet cars and seating: JR東日本E531系電車, Japanese Wikipedia, https://ja.wikipedia.org/wiki/JR東日本E531系電車
-- The shared `lowpoly_kit.py` and the E233-3000 generator (Green car layout) from this project.
-- The models are built from scratch; no reference image is part of them.
+Sources: the user's references (the side view of KuHa E531-5, the front drawing of both cabs, the K425 photo, a three-quarter photo, the side drawings and the box art of KATO's set K403); product photos and the formation chart of KATO 10-1844 at Hobby Search (1999.co.jp, used for measuring only); Wikipedia (Japanese), "JR東日本E531系電車".
