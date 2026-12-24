@@ -1,10 +1,10 @@
-# E231-1000 (Tokaido, Utsunomiya and Takasaki lines), low poly
+# E231-1000 (Tokaido, Utsunomiya and Takasaki lines), low poly, textured
 
 15 cars in the Shonan livery: a 10-car basic set (cars 1 to 10, with the two double-deck Green cars as cars 4 and 5) and a 5-car add-on set (cars 11 to 15). Built from the E231-500 and E231-0 generators (same wide body, doors, windows and detail level) and the E233-3000 generator (double-deck Green cars and semi cross seating), with the layout read off K.Y. Chung's side drawing.
 
 ## In this repo: base livery
 
-The cars in this repo are base models: liveries are coloured on afterwards. The livery colours are flat greys, only to show where each colour goes, with the same greys and material names as the E233-3000: the Shonan green is dark grey (`livery_stripe`) and the Shonan orange is mid grey (`livery_stripe_2`). Nothing else changed. The colours below describe the full colour cars that the generator builds; `generators/detailed/base_livery.py` turns those into these base models.
+The cars in this repo are base models: liveries are coloured on afterwards. The livery colours are flat greys, only to show where each colour goes, with the same greys and material names as the E233-3000: the Shonan green is dark grey (`livery_stripe`) and the Shonan orange is mid grey (`livery_stripe_2`). Nothing else changed. The texture picture holds no livery colour, so a repaint only needs new values for those two materials. The colours below describe the full colour cars that the generator builds; `generators/detailed/base_livery.py` turns those into these base models.
 
 ## Formation
 
@@ -28,17 +28,22 @@ formation.json lists the cars front to rear, car 15 first, with a 0.4 m gap wher
 | 2 | `car02_moha_e230_3500` | MoHa E230-3500 | semi cross seats |
 | 1 | `car01_kuha_e230_8000` | KuHa E230-8000 | cab, tail lamps lit, toilet, semi cross seats, turned round |
 
+## Texture
+
+- Each car has one picture inside its .glb (2048 x 2048 or 4096 x 2048 pixels, 51 to 84 KB) with the fine detail: window rubbers and pane bars, door outlines, buttons, car number, type number, hatches, roof ribs, air conditioner mesh, bogies and underfloor doors.
+- The look is a clean model railway car: crisp drawn lines and lettering, no grime, no photo pixels.
+- **Displays:** the destination and train number displays, front and side, are plain dark panels, because the game changes them. Each kind has its own material: `display_front_destination`, `display_front_number` and `display_side_destination`, with texture coordinates from 0 to 1 across the panel.
+- **Lettering:** キセ and the car's number on both sides, for example キセE231-8048 on car 15. The numbers are those of sets S-20 (cars 11 to 15) and K-21 (cars 1 to 10).
+
 ## Cab and livery
 
-- **Cab front:** the E231-0 suburban face shell. The two HID headlights sit in the top corners of the glazed area, with the destination display between them and the train number display lower down on one side. Below the green and orange stripes, the black lamp band holds only the tail lamps. Car 15 has its headlights lit and car 1 its tail lamps lit; the cab ends at the joint have both off.
+- **Cab front:** `e231_shell.py`, made from photos of the real train and of model trains: a thin silver rim of even width round the black glass, soft top corners and a smooth dome that runs into the roof. Only the skirt is white. The two headlights sit in the top corners of the glazed area, with the destination display between them and the train number display lower down on one side. Below the green and orange stripes, the black lamp band holds only the tail lamps. Car 15 has its headlights lit and car 1 its tail lamps lit; the cab ends at the joint have both off.
 - **No JR mark** on the cab fronts or the sides, as on the E531 after 17 December and on the E231-0.
-- **Cab car sides:** the cab is longer than the E231-0 one, so the door and window layout follows the E233-3000 cab car, which matches the drawing: crew door, then the first doorway further back, with a short panel and one small window between them. The crew door leaf is green all over, as in the drawing.
+- **Roof:** 8 cm lower than in the first version, checked on four photos, with the ribs, the raised strip along the roof edge, the two aerials behind the cab, and an arched air conditioner whose lower edge follows the roof. The Green cars have the raised roof in the middle and an air conditioner at each end.
+- **Under the floor:** equipment boxes and air tanks placed from the drawing for each car type; everything hangs from the frame.
+- **Cab car sides:** doors, windows and the small panels between them are measured from the drawing. The crew door leaf is green all over, as in the drawing.
 - **Stripes, all cars:** green 1.40 to 1.60 m with orange 1.60 to 1.73 m above it, below the windows, and a green band 2.99 to 3.18 m above the windows. On the Green cars the stripes run along the double-deck section between the decks (green 1.98 to 2.38 m, orange 2.38 to 2.55 m). Heights read off the side drawing. The bands run round the cab corner at the same heights as on the face and the side.
 - **Toilets:** at the rear end of cars 1, 10 and 11 on the side the drawing shows without a window, and at one end of car 5, beside the aisle to the gangway.
-
-## Car number sticker
-
-Every car has the car number sticker inside on each end wall that leads to a gangway, as on the other sets: 0.40 m by 0.155 m, centred 1.65 m above the floor, to the left of the gangway door as you face it, with キセ E231 on every car. Cab ends have none. It sits in a child node called `car_sticker` and adds 818 to 878 triangles a sticker.
 
 ## Doors
 
@@ -46,19 +51,21 @@ Every passenger door opens, with the same nodes, names, extras and six clips (`d
 
 ## Triangle counts
 
-Without stickers: 3,354 (cars 6 and 7) to 4,620 (car 15). With stickers: 4,988 (car 7) to 5,924 (car 4).
+5,094 (car 7) to 6,216 (car 4). The files are 364 to 452 KB each.
 
 ## Files
 
 - `models/detailed/e231-1000/`: one .glb per car (base livery) and `formation.json`.
-- `generators/detailed/e231-1000/`: `e231_1000_lowpoly.py` (run `python e231_1000_lowpoly.py OUTDIR`, or add car file names after OUTDIR to build only those), which loads `e231_0_lowpoly.py`, `e231_500_lowpoly.py` and `lowpoly_kit.py`; `tools/` holds the renderer and the check and render scripts. Then `python generators/detailed/base_livery.py OUTDIR` turns the full colour cars into base models (name the folder `e231-1000`). The car number stickers come from the sticker kit, which is not in this repo.
+- `generators/detailed/e231-1000/`: `e231_1000_lowpoly.py` builds the shapes (`python e231_1000_lowpoly.py OUTDIR`), using `e231_shell.py` (cab), `e231_500_lowpoly.py` and `lowpoly_kit.py`. `e231_1000_textures.py` then adds the pictures (`python e231_1000_textures.py OUTDIR TEXTURED`) and writes three versions: `full` (full colour), `base` (the one in this folder) and `flat` (same shape, no picture). `tools/` holds the older check and render scripts.
+- `generators/detailed/texkit/`: the texture kit, shared by all sets, with its own HOWTO.md and checks.
 
 ## Not checked
 
 - The car type order, pantograph cars and semi cross seat cars are from the Wikipedia formation tables; I did not check which way round JR East numbers the set on the line.
-- The face shell (rake and corner curves) is the E231-0 one, and the coupler and skirt are the E231-0 ones; only the lamp layout and displays are new.
+- Set U523 in one of the photos has a shallower skirt; the model has the deep V one of sets S-19 and S-20.
+- The positions of the door buttons and signs on the far side, and the height of the car number on the Green cars, are assumed from the near side and the ordinary cars.
 - The Green car bodies come from the E233-3000 generator, adjusted to the drawing's windows, doors and stripes; I don't know how far the real E231 Green cars differ in shape beyond what the drawing shows.
 - Interiors (seat layouts, toilet sizes) are simplified and not checked against photos of the inside.
 - The renders come from the same software renderer as the previews, not from the game.
 
-Sources: K.Y. Chung (Nanyue Express), E231-1000 side drawing and front drawing; four photos of the cab front; Wikipedia (Japanese), "JR東日本E231系電車"; Wikipedia, "E231 series"; JR Rolling Stock (jrrollingstock.travel.coocan.jp), E231-1000 page; the existing E231-0, E231-500 and E233-3000 generators.
+Sources: K.Y. Chung (Nanyue Express), E231-1000 side drawing and front drawing; photos of the cab front, of set U523 and of the S-19 model; mid-9.com (Tomix 98515); 4gousya.net (car numbers); side photo of KuHa E231-8063 (Train Side View by TKM, shown on 4gousya.net); Wikipedia (Japanese), "JR東日本E231系電車"; Wikipedia, "E231 series"; JR Rolling Stock (jrrollingstock.travel.coocan.jp), E231-1000 page; the existing E231-0, E231-500 and E233-3000 generators.

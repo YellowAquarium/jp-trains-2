@@ -16,7 +16,7 @@ The status of every model, and who is working on it, is tracked in the [model st
 | `models/detailed/` | The detailed low poly sets, one folder per set. Each folder has the car .glb files, `formation.json` and the set's own README. |
 | `models/placeholders/<city>/<train id>/` | One placeholder per train: `<train id>.glb` and `formation.json`. The city folders match the mod's `src/data/trains/cities/` files. |
 | `models/trains.csv` | Every train in the mod: which model it uses, its track gauge and where the gauge came from, car length, width and height, car counts and the wheel layout used. |
-| `generators/detailed/` | The Python generators for the detailed sets (with the shared `lowpoly_kit.py`). |
+| `generators/detailed/` | The Python generators for the detailed sets (with the shared `lowpoly_kit.py`), and `texkit/`, the texture kit. |
 | `generators/placeholders/` | `placeholder_builder.py`, which builds every placeholder from the mod's train data, and `quickview.py`, a small side and front view renderer used for checking. |
 | `showcase/` | Renders of the detailed sets lined up in a depot, and the renderer that made them. |
 
@@ -25,6 +25,7 @@ The status of every model, and who is working on it, is tracked in the [model st
 | Set | Mod entry | Gauge |
 |---|---|---|
 | E231-0 (Joban Line, 10 + 5 cars, livery in grey) | JRE E231 Suburban (`tyo-e231-commuter`) | 1,067 mm |
+| E231-1000 (Tokaido, Utsunomiya and Takasaki lines, 10 + 5 cars, textured, livery in grey) | none yet (JPT2 name JRE E231-1000) | 1,067 mm |
 | E231-800 (Chuo-Sobu and Tozai lines, 10 cars, livery in grey) | JRE E231-800 Tozai (`tyo-e231-800`) | 1,067 mm |
 | 209-500 (Keiyo Line, 10 cars, livery in grey) | JRE 209 Suburban (`tyo-209-suburban`) | 1,067 mm |
 | 209-1000 (Chuo Line rapid, 10 cars, livery in grey) | none yet (JPT2 name JRE 209-1000) | 1,067 mm |

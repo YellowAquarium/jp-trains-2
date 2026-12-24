@@ -83,7 +83,7 @@ class Mesh:
         x0, x1 = sorted((x0, x1)); y0, y1 = sorted((y0, y1)); z0, z1 = sorted((z0, z1))
         v = [A(x0, y0, z0), A(x1, y0, z0), A(x1, y1, z0), A(x0, y1, z0), A(x0, y0, z1), A(x1, y0, z1), A(x1, y1, z1), A(x0, y1, z1)]
         q = ((4, 5, 6, 7), (0, 1, 5, 4), (1, 2, 6, 5), (2, 3, 7, 6), (3, 0, 4, 7), (0, 1, 2, 3))
-        for k in (q if faces == "all" else q[:5]):   # "top": skip the underside nobody sees
+        for k in (q if faces == "all" else q[1:5] if faces == "sides" else q[:5]):   # "top": skip the underside nobody sees; "sides": the four walls
             self.quad(m, *[v[i] for i in k])
     def prism(self, m, axis, c1, c2, r, h0, h1, n=8, caps=True, rot=0.0):
         """n-sided prism (low poly cylinder)."""
@@ -154,8 +154,8 @@ def clipz(poly, zmin=None, zmax=None):
 def loop(half): return [(-y, z) for y, z in half] + [(y, z) for y, z in reversed(half[:-1])]
 
 # ---- body cross-section (same as the earlier models) ----
-HALF = [(1.30, 1.05), (1.42, 1.30), (1.475, 1.55), (1.475, 3.10), (1.43, 3.28),
-        (1.30, 3.41), (1.00, 3.53), (0.55, 3.625), (0.0, 3.655)]
+HALF = [(1.30, 1.05), (1.42, 1.30), (1.475, 1.55), (1.475, 3.10), (1.435, 3.25),
+        (1.30, 3.365), (1.00, 3.465), (0.55, 3.55), (0.0, 3.575)]     # roof height from four photos of the real train
 PROF = loop(HALF)
 HZ = np.array([z for _, z in HALF[:4]]); HY = np.array([y for y, _ in HALF[:4]])
 def oy(z): return float(np.interp(z, HZ, HY))
@@ -179,7 +179,7 @@ def side_strip(M, m, s, x0, x1, za, zb, inset=0.0, off=0.0):
         ya, yb = s * (oy(a) - inset + off), s * (oy(b) - inset + off)
         M.quad(m, A(x0, ya, a), A(x1, ya, a), A(x1, yb, b), A(x0, yb, b))
 
-def roof_strip(M, x0, x1, side_mat="stain", roof_mat="roof", prof=PROF, zroof=3.27):
+def roof_strip(M, x0, x1, side_mat="stain", roof_mat="roof", prof=PROF, zroof=3.24):
     top = [p for p in prof if p[1] >= 3.10 - 1e-6]
     for (y0, z0), (y1, z1) in zip(top, top[1:]):
         M.quad(roof_mat if min(z0, z1) >= zroof else side_mat, A(x0, y0, z0), A(x1, y0, z0), A(x1, y1, z1), A(x0, y1, z1))
@@ -319,12 +319,18 @@ def bogie(M, bc, motored):
     if motored:
         for side in (-1, 1): M.box("dark", bc + side * 0.42, bc + side * 0.88, -0.45, 0.45, 0.32, 0.62)
 
+def air_tank(M, a, b, zc=0.70, r=0.16):
+    """Air tank on each side, hung from the floor on two flat straps."""
+    for s in (-1, 1):
+        M.prism("equip2", "x", s * 0.78, zc, r, a, b, n=6, rot=np.pi / 6)
+        for x in (a + 0.2 * (b - a), b - 0.2 * (b - a)):
+            M.quad("black", A(x - 0.04, s * 0.78, zc + r * 0.7), A(x + 0.04, s * 0.78, zc + r * 0.7), A(x + 0.04, s * 0.78, 1.0), A(x - 0.04, s * 0.78, 1.0))
+
 def under(M, ctype, x0=0.4):
     """Underfloor equipment as plain boxes and tanks."""
     for b0, b1 in ((x0, 1.0), (1.0, 19.6)): M.box("black", b0, b1, -1.18, 1.18, 0.98, 1.05)
     def eq(a, b, z0, m="equip", yw=1.16): M.box(m, a, b, -yw, yw, z0, 0.98)
-    def tank(a, b, zc=0.70, r=0.16):
-        for s in (-1, 1): M.prism("equip2", "x", s * 0.78, zc, r, a, b, n=6, rot=np.pi / 6)
+    def tank(a, b): air_tank(M, a, b)
     if ctype == "Tc":
         tank(6.6, 8.0); eq(9.0, 10.0, 0.45, "equip2"); eq(10.1, 12.9, 0.50); eq(13.2, 14.2, 0.60, "equip2")
     elif ctype == "M":
@@ -335,10 +341,22 @@ def under(M, ctype, x0=0.4):
         tank(6.0, 7.4); eq(9.2, 11.8, 0.58, "equip2"); eq(12.2, 13.4, 0.64)
     for bc in (3.1, 16.9): bogie(M, bc, ctype in ("M", "Mp"))
 
+SINK = 0.03           # how far the foot of a roof part goes below the roof surface
+def roof_z(y, half=HALF):
+    """Height of the roof surface at y across the car (half: the body section from the side up to the centre line)."""
+    top = [p for p in half if p[1] >= 3.10 - 1e-6]
+    return float(np.interp(-abs(y), [-a for a, _ in top], [b for _, b in top]))
+
+def foot(y, half=HALF):
+    """Height for the bottom edge of a roof part whose widest point is y from the centre line. The roof curves down
+    towards the sides, so a flat base at the centre line's height leaves a gap under the outer edges."""
+    return roof_z(y, half) - SINK
+
 def roof_gear(M, cab, ac=(8.7, 12.3), vents=(3.2, 16.8), z=3.57, antenna=(1.30, 1.70)):
     """Air conditioning unit with two painted fan grilles, roof vents, train radio antenna on cab cars."""
     a0, a1 = ac
-    b = [A(a0, -1.02, z), A(a1, -1.02, z), A(a1, 1.02, z), A(a0, 1.02, z)]
+    zb = foot(1.02)      # the casing reaches down to the roof at its outer edges
+    b = [A(a0, -1.02, zb), A(a1, -1.02, zb), A(a1, 1.02, zb), A(a0, 1.02, zb)]
     t = [A(a0 + 0.16, -0.96, z + 0.41), A(a1 - 0.16, -0.96, z + 0.41), A(a1 - 0.16, 0.96, z + 0.41), A(a0 + 0.16, 0.96, z + 0.41)]
     M.ring_wall("ac", b, t); M.fan("ac", t)
     for xc in (a0 + 0.85, a1 - 0.85):
@@ -351,15 +369,15 @@ def roof_gear(M, cab, ac=(8.7, 12.3), vents=(3.2, 16.8), z=3.57, antenna=(1.30, 
         M.box("dark", antenna[0], antenna[1], -0.18, 0.18, 3.62, 3.66, faces="top")
         M.bar("dark", ((antenna[0] + antenna[1]) / 2, 0.0, 3.66), ((antenna[0] + antenna[1]) / 2, 0.0, 3.98), 0.05, 0.04)
 
-def panto(M, px, raised=True):
+def panto(M, px, raised=True, head_dx=-0.05):
     """Single arm pantograph built from bars."""
     for dx in (-0.72, 0.72):
         for s in (-1, 1):
-            M.box("insul", px + dx - 0.07, px + dx + 0.07, s * 0.56 - 0.07, s * 0.56 + 0.07, 3.62, 3.82, faces="top")
+            M.box("insul", px + dx - 0.07, px + dx + 0.07, s * 0.56 - 0.07, s * 0.56 + 0.07, foot(0.63), 3.82, faces="top")
     for s in (-1, 1): M.box("panto", px - 0.82, px + 0.82, s * 0.50, s * 0.62, 3.82, 3.88)
     for dx in (-0.72, 0.72): M.box("panto", px + dx - 0.05, px + dx + 0.05, -0.62, 0.62, 3.82, 3.88)
     if raised:
-        knee = (px + 0.95, 0.0, 4.36); head = (px - 0.05, 0.0, 4.96)
+        knee = (px + 0.95, 0.0, 4.36); head = (px + head_dx, 0.0, 4.96)
         M.bar("panto", (px - 0.55, 0.0, 3.94), knee, 0.06, 0.36)
         M.bar("panto", knee, head, 0.05, 0.05)
         M.box("dark", head[0] - 0.18, head[0] + 0.18, -0.70, 0.70, 4.95, 5.00)
