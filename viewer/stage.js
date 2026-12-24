@@ -12,7 +12,7 @@ const FIELD_OF_VIEW = 28; // degrees, up and down: a long lens, as in a catalogu
 // The light in each mode. In the dark the train stays well lit, and the page's backdrop is a middle grey, so that shadows still show on it.
 const LIGHT = {
   light: { sun: 2.9, overhead: 0.6, sky: 0.42, glow: 0.15, shadow: 0x1d2a33, depth: 0.42 },
-  dark: { sun: 2.35, overhead: 0.45, sky: 0.34, glow: 0.12, shadow: 0x05080a, depth: 0.62 },
+  dark: { sun: 2.6, overhead: 0.5, sky: 0.4, glow: 0.14, shadow: 0x05080a, depth: 0.62 },
 };
 const RAIL_HEAD = 0.065; // metres
 

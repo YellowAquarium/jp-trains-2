@@ -11,7 +11,7 @@ A web page that shows every model in this repo in 3D: one car at a time, or coup
   - Wheel: zoom towards the cursor. With Shift held it is three times as fast.
   - Middle button: back to the opening view, like the Reset view button.
 - **Touch:** one finger turns, two fingers move and zoom.
-- **Light and dark:** the button beside Reset view switches between light and dark mode, for the page and the scene round the train. The page starts in the device's own setting and remembers the choice on that device.
+- **Light and dark:** the button beside Reset view switches between light and dark mode, for the page and the scene round the train. The page opens in dark mode, in the colours of the game (near black, dark grey, white and orange), and remembers the choice on that device.
 - **Links:** the address in the browser names what is on show, so it can be copied, for example `viewer/#e231-1000` or `viewer/#e231-1000/car04_saro_e230_1000`.
 
 ## After a change to the models

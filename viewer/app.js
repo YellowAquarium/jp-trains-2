@@ -198,7 +198,6 @@ function reset() {
 
 // ---------------------------------------------------------------- light and dark
 
-const night = matchMedia('(prefers-color-scheme: dark)');
 const page = document.documentElement;
 
 function setMode(mode) { // the script at the top of index.html has picked the first one
@@ -210,22 +209,14 @@ function setMode(mode) { // the script at the top of index.html has picked the f
 
 function swapMode() {
   const mode = page.dataset.mode === 'dark' ? 'light' : 'dark';
-  try { localStorage.setItem('mode', mode); } catch { /* storage switched off: it lasts until the page closes */ }
+  try { localStorage.setItem('look', mode); } catch { /* storage switched off: it lasts until the page closes */ }
   setMode(mode);
-}
-
-/** Follows the device while nobody has picked a mode here. */
-function followDevice() {
-  let picked = null;
-  try { picked = localStorage.getItem('mode'); } catch { /* storage switched off */ }
-  if (!picked) setMode(night.matches ? 'dark' : 'light');
 }
 
 // ---------------------------------------------------------------- start
 
 async function start() {
   $('mode').addEventListener('click', swapMode);
-  night.addEventListener('change', followDevice);
   try {
     stage = new Stage($('canvas'));
     setMode(page.dataset.mode === 'dark' ? 'dark' : 'light');

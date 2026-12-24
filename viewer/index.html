@@ -5,13 +5,13 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Japanese Trains 2 model viewer</title>
 <meta name="description" content="Turn every Japanese Trains 2 model round in the browser, one car at a time or as a full consist.">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%23175c4c'/%3E%3Crect x='8' y='6' width='16' height='17' rx='4' fill='%23fff'/%3E%3Crect x='10.5' y='9' width='11' height='6' rx='1.5' fill='%23175c4c'/%3E%3Cpath d='M10 27l3-4m9 4l-3-4' stroke='%23fff' stroke-width='2'/%3E%3C/svg%3E">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%230b0d0f'/%3E%3Crect x='8' y='6' width='16' height='17' fill='%23ff9900'/%3E%3Crect x='10' y='9' width='12' height='6' fill='%230b0d0f'/%3E%3Cpath d='M10 27l3-4m9 4l-3-4' stroke='%23ff9900' stroke-width='2'/%3E%3C/svg%3E">
 <script>
-// Before anything is drawn: the mode picked last time on this device, or else the device's own setting
+// Before anything is drawn: the look picked last time on this device, or else the dark one
 (() => {
-  let mode = null;
-  try { mode = localStorage.getItem('mode'); } catch { /* storage switched off */ }
-  document.documentElement.dataset.mode = mode === 'light' || mode === 'dark' ? mode : matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+  let look = null;
+  try { look = localStorage.getItem('look'); } catch { /* storage switched off */ }
+  document.documentElement.dataset.mode = look === 'light' ? 'light' : 'dark';
 })();
 </script>
 <link rel="stylesheet" href="style.css">
@@ -52,8 +52,8 @@
     </div>
     <button class="plain" id="reset" type="button">Reset view</button>
     <button class="plain mode" id="mode" type="button" aria-label="Dark mode">
-      <svg class="moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5z"/></svg>
-      <svg class="sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.5v2.2M12 19.3v2.2M2.5 12h2.2M19.3 12h2.2M5.3 5.3l1.5 1.5M17.2 17.2l1.5 1.5M5.3 18.7l1.5-1.5M17.2 6.8l1.5-1.5"/></svg>
+      <svg class="moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="butt" stroke-linejoin="miter" aria-hidden="true"><path d="M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5z"/></svg>
+      <svg class="sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="butt" stroke-linejoin="miter" aria-hidden="true"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.5v2.2M12 19.3v2.2M2.5 12h2.2M19.3 12h2.2M5.3 5.3l1.5 1.5M17.2 17.2l1.5 1.5M5.3 18.7l1.5-1.5M17.2 6.8l1.5-1.5"/></svg>
     </button>
   </div>
   <p class="message" id="message" role="status" hidden></p>
