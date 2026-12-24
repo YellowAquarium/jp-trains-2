@@ -45,7 +45,7 @@ Car 1 leads; car 10 is turned round (`"flip": true`).
 - The shell is one smooth, even rim round the black glass, a little fuller at the shoulders than the roof behind it.
 - Black upper panel (1.74 to 3.53 m), its top edge arched with the roof, with the gangway door window, the wide windscreen in front of the driver, the train number display over the door window and the destination display over the windscreen.
 - Tozai band below the black panel, from pillar to pillar: a thin blue line (1.50 to 1.57 m) over sky blue (1.22 to 1.50 m), with a black lamp housing at each end, tail lamp outside and headlight inside.
-- Silver lower lip, a step proud of the panel above it, with the coupler opening, the coupler, and a skirt whose top edge dips in the middle.
+- Silver lower lip, a step proud of the panel above it, with the coupler opening, the coupler, and a skirt whose top edge dips in the middle. The skirt is a thin plate with wings along the sides, and the space between it and the cab is open, with only the coupler and the skirt posts in it.
 - No JR mark, as on the other sets.
 - Heights and widths read off the front photo and fitted to a front drawing (its shape only); see the overlays in the delivery.
 

@@ -43,7 +43,7 @@ Car 1 leads; car 10 is turned round (`"flip": true`). The formation is the one t
 - Flat front with an emergency gangway door on the co-driver's side (the left as you face the front), the same shell as the E231-800 cab: one smooth, even rim round the black glass that runs into the sides and the roof. The grey of the roof starts where the top band starts.
 - Black upper panel with the gangway door window, the wide windscreen, the train number display and the destination display.
 - One orange band across the face (1.22 to 1.57 m) from pillar to pillar, with a black lamp housing at each end: tail lamp outside, headlight inside.
-- The Chuo Line skirt from the front drawing: its top edge at 0.69 m, a cut in the middle that slopes in from 0.73 m to 0.61 m either side of the centre line and drops to 0.47 m, and cut off lower corners. A small box hangs under the face on the gangway door side.
+- The Chuo Line skirt from the front drawing: its top edge at 0.69 m, a cut in the middle that slopes in from 0.73 m to 0.61 m either side of the centre line and drops to 0.47 m, and cut off lower corners. A small box hangs under the face on the gangway door side. The skirt is a thin plate with wings along the sides, and the space between it and the cab is open, with only the coupler and the skirt posts in it.
 - No JR mark, as on the other sets.
 
 ## Livery (full colour cars)

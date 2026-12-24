@@ -4,7 +4,13 @@
 
 ## In this repo: base livery
 
-The cars in this repo are base models: liveries are coloured on afterwards. The livery colours are flat greys, only to show where each colour goes: the Boso yellow is dark grey (`livery_stripe`) and the Boso blue is mid grey (`livery_stripe_2`). Nothing else changed. The colours below describe the full colour cars that the generator builds; `generators/detailed/base_livery.py` turns those into these base models.
+The cars in this repo are base models: liveries are coloured on afterwards. The Boso yellow is flat dark grey (`livery_stripe`) and the Boso blue is flat mid grey (`livery_stripe_2`), only to show where the livery colours go. The picture holds no livery colour, only light shading along the edges of the bands, so both materials can be recoloured freely. The colours below describe the full colour cars.
+
+## Picture and displays
+
+- Every car carries one 4096 x 2048 picture inside its .glb, drawn in code in the style of a model railway car: window frames and rubbers, pane bars, door outlines, hatches, car type and number, roof ribs, air conditioner mesh and fans, underfloor box doors, bogie and wheel faces, and the glazing and lamp units of the cab front. No photo or drawing is copied into it.
+- The destination and train number displays are plain dark panels for the game to fill, each kind with its own material: `display_front_destination`, `display_front_number` and `display_side_destination`.
+- Car types and numbers follow set C602.
 
 ## Formation
 
@@ -23,25 +29,26 @@ The 4-car sets (C4xx) are KuHa 208, MoHa 208, MoHa 209 and KuHa 209, so cars 1, 
 
 ## Body
 
-- Width 2.80 m with straight sides, as on the E231-800; Wikipedia gives 2.87 m over everything. Height to the roof 3.64 m, floor 1.165 m, cars 20 m over the couplers, on 1,067 mm gauge.
-- The roof is one smooth curve from the top of the straight side to the crest, with the side going straight up to the top band as on the end view of the MoHa drawing.
-- Four double doors a side, 1.30 m wide, at 2.66, 7.55, 12.45 and 17.34 m on every car, read off the MoHa 209-2100 drawing. The cab cars have a crew door at 1.00 m and a plain panel before the first doorway.
-- Windows: a large window between each pair of doors and a small fixed window at each car end. One large window on each side is a single fixed pane; the other two have a fixed third and an opening part with a bar across it, as on the converted cars. Which windows are which follows the drawing on the MoHa cars and the model side view on the KuHa cars.
-- Roof: one air conditioning unit and no roof vents. On the MoHa 209-2100 the unit sits where the drawing has it (8.8 to 12.1 m) and the pantograph is a lozenge type at 3.5 m with a small equipment box beside it and a small vent at the far end; on the other cars the unit is centred. Two small aerials on the front of the cab roof.
-- A destination display on each side, in the top band above the middle window.
+- Width 2.80 m with straight sides, height to the roof 3.655 m, lower edge of the body 0.90 m, level with the foot of the cab, floor 1.165 m, cars 20 m over the couplers, on 1,067 mm gauge.
+- Four double doors a side at 2.66, 7.55, 12.45 and 17.34 m, as on the drawing; a crew door with a rail on each side behind the cab front.
+- A large window between each pair of doors, one a single pane and two split into a fixed third and an opening part with a bar across it, and a small window at each car end.
+- Roof: ribbed, with one arched air conditioning unit (8.70 to 12.03 m) and one square ventilator near the end away from car 1, as on the drawing and the model photos. A lozenge pantograph on each MoHa 209-2100, at its car 1 end, with its box beside it. Two post aerials on the cab cars.
+- Underfloor boxes of the MoHa 209-2100 from the drawing, those of the KuHa from a side view of a model.
+- Car ends: a raised frame round the gangway door.
 
 ## Cab front
 
-- White frame round a black panel set back 3.5 cm, with rounded corners (0.26 m at the top, 0.13 m at the bottom). The cab corners are one rounded edge all the way round, from the bottom of the frame, over the top corners and across the roof, as on the E233 sets, and the white carries on round the corner onto the side. Behind it a black band runs down each side, as on the converted cars.
-- Upper part of the black panel: the windscreen (2.22 to 3.39 m) with the train number display (left), destination display (middle) and a dark display (right) behind its top, and two wipers parked across its bottom.
-- Lower part: a yellow over blue band (1.65 to 1.91 m) and a framed lamp box at each end, tail lamp outside and headlight inside.
-- A white ledge under the face, its top light grey and its corners rounded to follow the cab, then the dark under-front with the coupler and its housing, and a full width white skirt with a deep opening cut down from its top and the lower part sloping back.
+- The 209-0 front: a white shell with one smooth, even edge all the way round, running into the sides and the roof, round a black panel set 3 cm into it (2.53 m wide, 1.25 to 3.52 m, large round corners, its top following the roof).
+- Windscreen from 2.175 m up, with the displays behind its dark top (train number, destination and a third one on the driver's side), a ledge under the glass and two wipers.
+- The yellow over blue band lies on the black panel (1.57 to 1.86 m).
+- Two framed lamp units under the stripes (1.285 to 1.535 m): tail lamp outside, headlight inside.
+- A stepped white lip under the face with the coupler opening, and a white skirt (top at 0.74 m) with a deep, slanted opening in the middle, on white posts. The space between the skirt and the cab is open, with only the coupler and the posts in it.
 - No JR mark, as on the other sets.
-- Heights and widths read off the 1:80 kit's front render at true scale and checked against its three-quarter render, the photo of the Uchibo train and the model close-up; see the overlays in the delivery.
 
-## Livery
+## Livery (full colour cars)
 
-- Sides, all cars: yellow (1.66 to 1.80 m) over blue (1.55 to 1.66 m) under the windows, broken at the doors; a blue line (3.26 to 3.30 m) over a yellow band (3.15 to 3.26 m) along the top of the side, the length of the car and over the doors. The crew door is bare stainless.
+- Boso yellow over blue under the windows (1.51 to 1.82 m), broken at the doors, and a blue line over a yellow band along the top of the sides (3.08 to 3.26 m), broken at the side display.
+- A narrow black joint behind the white front, as on the drawing and the model photos.
 
 ## Doors
 
@@ -49,23 +56,19 @@ Every passenger door opens, and a script can open and close the doors on either 
 
 ## QC check
 
-- Cab face join on both cab cars: no see-through points (`tools/e209_2100_wholecheck.py`, which runs `tools/gapcheck.py` with this cab's shape).
-- Whole-car check on all 6 cars, full colour and base: all pass.
-- Close-ups of both cab corners, the narrow panels either side of the crew door, the doors fully open and the joint between cars 1 and 2 from both sides were looked over (`tools/corners.py`, `tools/e209_2100_doors_joint.py`).
+- `generators/detailed/texkit/check.py` on all 6 cars: door parts, pivots and clips unchanged; nothing stretched; no surfaces sharing a plane; every roof part meets the roof along its whole edge; displays present; no flicker from 100 m or 300 m.
+- Cab cars looked at from 33 directions with the glass closed: no visible slit or hole.
+- Khronos glTF validator: no errors and no warnings.
+- Laid over a front and a three-quarter picture of a kit, a close-up photo of a model, a side view of a model KuHa and the side drawing of the MoHa 209-2100, with the camera fitted to each: the front, doors, windows, bands, roof unit, pantograph and underfloor boxes line up.
 
 ## Files
 
 - One .glb per car and `formation.json` (cars front to rear).
-- The generator is in `generators/detailed/209-2100/` (`python e209_2100_lowpoly.py <out dir>`); it builds the full colour cars, and `python generators/detailed/base_livery.py <out dir>` then turns them into the base models in this folder. Name the out dir `209-2100` so the script picks the right greys.
-- `tools/q2100.py` draws the front and side overlays against the references.
+- The generator is in `generators/detailed/209-2100/` and builds on `generators/detailed/209-narrow/` (the white front, the pantograph and the roof layout of the narrow 209s) and `generators/detailed/e231-800/` (the body). `python e209_2100_lowpoly.py CARS` builds the shapes, then `python e209_2100_textures.py CARS OUT` writes `OUT/full` (full colour), `OUT/base` (the cars in this folder) and `OUT/flat` (the same shape without a picture). The shared drawing code is in `generators/detailed/texkit/`.
 
 ## Not checked
 
-- Body width: the drawing's end view and the E231-800 give 2.80 m; Wikipedia's 2.87 m may include the handrails and mirrors.
-- The bogies are at the kit's usual 3.1 and 16.9 m (13.8 m apart); the drawing puts them a little closer together.
-- The cab cars are 20 m long like the other sets; the real KuHa cars are a little longer, so their cab and crew door are slightly shorter than on the real car.
-- The pattern of fixed and split windows is the same on both sides of each car; the references show one side only.
-- The toilet in car 2 is not modelled, and the transverse seat bays in the end cars are not modelled; seats are plain long benches.
-- Underfloor equipment is the kit's standard layout for each car type, not the real 209-2100 layout.
+- The top bands sit about 4 cm higher than on the kit pictures and match the model photo; the two differ.
+- The underfloor boxes of the MoHa 208-2100 follow the related E231-0, because no reference shows them.
 
 Sources: the user's references (a MoHa 209-2100 drawing with side, roof and end views; front and three-quarter renders of a 1:80 kit; a photo of an Uchibo Line train; model photos of a KuHa side, a MoHa side, a 6-car set, a two-cab close-up and a 10-car 209-0 set); Wikipedia, "209 series" (formations, car order, pantograph cars, toilet, seating).

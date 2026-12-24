@@ -42,7 +42,7 @@ It is open on the real train: what looks black there is shadow. Never fill it wi
 
 1. Take out the black boxes behind the skirt (in the E231-1000 they stood in `build_cab`, after the coupler).
 2. Close the underside of the cab, or the openings lead up into the car. `e231_shell.shell` does this along the lower edge of the shell, point for point, with the coupler cut-out closed at the back. A set with another cab needs the same: a dark sheet at the height of the cab's lower edge, sharing the edge's points.
-3. Give the skirt a back. `e231_shell.plate(M, material, faces, inner)` turns flat pieces that share edges into a closed sheet; `skirt` uses it, 3.5 cm thick.
+3. Give the skirt a back. `e231_shell.plate(M, material, faces, inner)` turns flat pieces that share edges into a closed sheet; `skirt` uses it, 3.5 cm thick. For any other cab, `skirts.py` makes the same from a front outline: `skirts.skirt(M, material, OUTLINE)`, with `skirts.posts` and `skirts.coupler`.
 4. Draw only what the photos show across the gap: `coupler` (head, drawbar, draft gear) and `brackets` (two slim posts a side, cross stay, hose holders). Every part must run up to the frame or into another part that does. Take the positions from the set's own photos.
 5. If the floor sheet under the car is one long piece, split it where the cab starts to narrow (x = 1.43 on the E231), or a slit shows along the bottom of the side.
 6. Check the lower edge of the sides. On the real train it runs level from the cab along the whole car, below the doors. The E231-1000's sides ended 12 cm too high, which showed as a step behind the cab; `HALF` in its `lowpoly_kit.py` now starts at (1.37, 0.93), and `ZB`, `YB` give that edge to everything that joins it.

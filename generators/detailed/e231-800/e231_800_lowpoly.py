@@ -31,6 +31,7 @@ K.XSECT[:] = [(-K.LIN, K.FLOOR), (K.LIN, K.FLOOR)] + [(y, z) for y, z in K.CEIL]
 from lowpoly_kit import (MAT, Mesh, A, rect, rrect, WIN_R, clipz, loop, FLOOR, END0, END1, side_strip, roof_strip, panel, door,
                          end_wall, lining, shell_interior, bench, screen, under, roof_gear, panto, write_glb)
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "texkit"))
+import skirts as T
 from parts import ac_unit, post_aerials, gangway_frame, foot, roof_curve, MATS
 FLAT, LIN, PROF = K.FLAT, K.LIN, K.PROF
 
@@ -150,7 +151,7 @@ def build_cab(M, lights):
     R0 = loop(section(SM, RIM[0][1])); rings = [[A(d + xf(z), y, z) for y, z in loop(section(SM, i))] for d, i in RIM]
     rings.append([A(XN, y, z) for y, z in loop(section(SM))]); rings.append([A(XN, y, z) for y, z in loop(section(ON))])      # small step down to the roof
     for P, Q in zip(rings, rings[1:]):
-        for i in range(len(P)): j = (i + 1) % len(P); M.quad("shell" if j else "black", P[i], P[j], Q[j], Q[i])      # the last one is the underside
+        for i in range(len(P)): j = (i + 1) % len(P); M.quad("shell" if j else "dark", P[i], P[j], Q[j], Q[i])      # the last one is the underside
     # closes the underside between the face lip and the body bottom
     M.holes("stain", [(-1.35, BOT), (1.35, BOT), (1.35, 1.05), (-1.35, 1.05)], [], lambda u, v: A(XN, u, v))
     face = lambda u, v: A(xf(v), u, v)
@@ -193,18 +194,10 @@ def build_cab(M, lights):
         ha, hb = sorted((s * 0.67, s * 0.91)); ta, tb = sorted((s * 0.94, s * 1.17))
         M.fan("head" if lit else "headoff", [A(xf(v) + 0.045, u, v) for u, v in rrect(ha, hb, 1.30, 1.48, 0.03, 1)])
         M.fan("tailoff" if lit else "tail", [A(xf(v) + 0.045, u, v) for u, v in rrect(ta, tb, 1.30, 1.48, 0.02, 1)])
-    # coupler and its cover
-    M.box("black", 0.30, 0.32, -0.36, 0.36, 0.66, 1.02)
-    M.box("dark", 0.05, 0.40, -0.13, 0.13, 0.76, 0.885, faces="top")
-    M.box("equip2", -0.04, 0.07, -0.22, 0.22, 0.72, 0.94)
-    for sg in (-1, 1): M.box("dark", 0.07, 0.30, sg * 0.20, sg * 0.34, 0.80, 0.88)
-    # skirt with the dip in the middle of its top edge
-    SK = SKIRT
-    RR = [[A(x, y * sc, z) for y, z in SK] for x, sc in ((0.14, 0.92), (0.26, 1.0), (0.66, 1.0))]
-    M.holes("white", SK, [], lambda u, v: A(0.14, u * 0.92, v))
-    M.ring_wall("white", RR[0], RR[1]); M.ring_wall("white", RR[1], RR[2])
-    M.box("black", 0.27, 0.64, -1.25, 1.25, 0.60, 0.92)
-    for yb in (-0.9, 0.9): M.box("dark", 0.55, 0.85, yb - 0.06, yb + 0.06, 0.60, 0.88)
+    # coupler, its draft gear, and the skirt with the open space behind it
+    T.coupler(M, z=0.80, x0=-0.06, box=False)
+    M.box("black", 0.30, 0.32, -0.36, 0.36, BOT, 1.02)      # back of the notch
+    T.skirt(M, "white", SKIRT); T.posts(M, top=max(z for _, z in SKIRT))
 
 def cab_interior(M, XP=1.50):
     M.quad("floor", A(0.10, -1.30, FLOOR), A(XP, -1.30, FLOOR), A(XP, 1.30, FLOOR), A(0.10, 1.30, FLOOR))
@@ -230,6 +223,9 @@ CREW = 1.12
 CAB_DOORS = [2.92, 7.45, 12.50, 17.50]
 CAB_WINS = {(1.48, 2.22): [], (3.62, 6.75): [(4.42, 5.96, None)], (8.15, 11.80): [(8.96, 11.00, 0.5)],
             (13.20, 16.80): [(13.99, 16.04, 0.5)], (18.20, END1): [(19.03, 19.71, None)]}
+PANTO_X = 17.26
+CREW_H = 0.36         # half width of the crew door with its frame
+SILL = 0.0            # where the sill starts behind the cab shell (sets with a joint there)
 MID_DOORS = [2.50, 7.50, 12.50, 17.50]
 MID_WINS = {(END0, 1.80): [(0.33, 1.01, None)], (3.20, 6.80): [(3.97, 6.02, 0.5)], (8.20, 11.80): [(8.98, 11.02, 0.5)],
             (13.20, 16.80): [(13.98, 16.03, 0.5)], (18.20, END1): [(18.99, 19.67, None)]}
@@ -240,14 +236,14 @@ def build_car(kind, ctype, with_panto=False, lights="head"):
     x_start = XN if cab else END0
     for s in (-1, 1):
         if cab:
-            side_panel(M, s, XN, CREW - 0.36, [], bands=())           # the band starts behind the crew door
+            side_panel(M, s, XN, CREW - CREW_H, [], bands=())           # the band starts behind the crew door
             crew_door(M, s, CREW)
             M.box("dark", CREW - 0.30, CREW + 0.30, s * 1.22, s * 1.38, 0.78, 0.82)      # cab door step
         for d in doors: door(M, s, d); cantrail(M, s, d - 0.70, d + 0.70)
         for (a, b), w in sorted(wins.items()):
             side_panel(M, s, a, b, w, plates=PLATES[cab])
         side_display(M, s)
-        M.quad("stain", A(x_start, s * 1.35, BOT), A(END1, s * 1.35, BOT), A(END1, s * 1.35, 1.05), A(x_start, s * 1.35, 1.05))      # sill below the doors
+        x0 = x_start + (SILL if cab else 0); M.quad("stain", A(x0, s * 1.35, BOT), A(END1, s * 1.35, BOT), A(END1, s * 1.35, 1.05), A(x0, s * 1.35, 1.05))      # sill below the doors
     for xe in ((END1,) if cab else (END0, END1)): M.quad("stain", A(xe, -1.35, BOT), A(xe, 1.35, BOT), A(xe, 1.35, 1.05), A(xe, -1.35, 1.05))
     roof_strip(M, x_start, END1, prof=PROF)
     M.quad("dark", A(x_start, -1.35, 1.05), A(END1, -1.35, 1.05), A(END1, 1.35, 1.05), A(x_start, 1.35, 1.05))
@@ -273,7 +269,7 @@ def build_car(kind, ctype, with_panto=False, lights="head"):
         radio_plate(M)
     else: gangway_frame(M, END0, -1)
     gangway_frame(M, END1, 1)
-    if with_panto: panto(M, 17.26)
+    if with_panto: panto(M, PANTO_X)
     return M
 
 CARS = {   # type: (kind, ctype, pantograph, lights)
