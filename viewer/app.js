@@ -174,6 +174,14 @@ function tell(c) {
   $('car').textContent = [number ? `Car ${number}: ${name}` : name, note].filter(Boolean).join(', ');
 }
 
+/** The wheel over the row of cars moves the row: down is towards the later cars. */
+function wheelCars(e) {
+  if (e.ctrlKey || Math.abs(e.deltaX) > Math.abs(e.deltaY)) return; // a pinch, or a sideways swipe that the browser scrolls by itself
+  e.preventDefault();
+  const row = $('cars'), unit = [1, 34, row.clientWidth][e.deltaMode]; // some browsers count in lines or pages, not in pixels
+  row.scrollLeft += e.deltaY * unit;
+}
+
 function pick(i) {
   if (now.view === 'car') { location.hash = `${now.train.id}/${now.singles[i].file}`; return; }
   [...$('cars').children].forEach((b, k) => b.setAttribute('aria-pressed', String(k === i)));
@@ -240,6 +248,7 @@ async function start() {
   for (const b of $('kinds').children) b.addEventListener('click', () => { press('kinds', 'kind', b.dataset.kind); filter(); });
   for (const b of $('views').children) b.addEventListener('click', () => change(b.dataset.view));
   $('reset').addEventListener('click', reset);
+  $('cars').addEventListener('wheel', wheelCars, { passive: false });
   stage.onReset = reset;
   $('open').addEventListener('click', () => showList(true));
   $('close').addEventListener('click', () => showList(false));
