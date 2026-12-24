@@ -6,6 +6,7 @@ The kit takes a set's finished cars (.glb) and gives each car one picture with t
 
 - `texkit.py`: the kit. `build(src, {"full": ..., "base": ..., "flat": ...}, spec)` does one car.
 - `parts.py`: roof and car end parts for a set's generator, sized by its own numbers: `shoulder_strip` (the raised strip along the roof edge of a stainless JR East car), `ac_unit` (arched air conditioner that follows the roof), `post_aerials` (the thick and the slim post behind a JR East cab), `vent` (round-topped ventilator), `aerial_box`, `gangway_frame`, and `foot` / `roof_curve` for anything else that stands on a roof.
+- `double_deck.py`: the body of a JR East double-deck Green car (see its own section below).
 - `check.py`: the checks. `render_tex.py`, `render.py`: pictures of textured cars. `overlay_fit.py`: fits a camera to a photo and lays the photo over the model. `gapcheck.py`: see-through points at an E231 type cab corner. `preview.py`: preview pictures with real shadows.
 - `e231_1000_textures.py`, in the E231-1000 generator folder: a complete set script. Start from a copy of it.
 - `e231_shell.py`, in the E231-1000 generator folder: the cab shell of the E231 family (rim, soft corners, dome, openings for the glass and the lamp band, skirt), for any set with that face. It needs the body section `HALF` of the E231-1000's `lowpoly_kit.py`.
@@ -48,6 +49,23 @@ It is open on the real train: what looks black there is shadow. Never fill it wi
 6. Check the lower edge of the sides. On the real train it runs level from the cab along the whole car, below the doors. The E231-1000's sides ended 12 cm too high, which showed as a step behind the cab; `HALF` in its `lowpoly_kit.py` now starts at (1.37, 0.93), and `ZB`, `YB` give that edge to everything that joins it.
 7. Look at it from the front, the side, at an angle, from slightly below and from behind, and check that light passes between skirt and body in the side view.
 
+## Double-deck Green cars
+
+`double_deck.py` builds the outer body from the set's own numbers. An older Green car probably has the same faults as the first E231-1000 one: a hump of roof over the middle with a step at the doors, flat and short upper windows, a lower deck that ends far too high, wide door windows. On the real car:
+
+- the side is one surface from end to end. It runs up past the top stripe and curves over the shoulder; the grey roof starts above that (3.525 m), all along the car. Only the roof is higher over the middle, level with the air conditioners at the ends, with a plain light cover between them;
+- the upper windows run up into that curve (2.67 to 3.47 m) and their glass is curved;
+- the lower deck reaches down to 0.13 m above the rail, with a dark foot, and is cut out in a curve round the wheels.
+
+How to use it:
+
+1. In the generator: `B = DD.Body(HALF, doors, door_half, bands_end=..., bands_mid=..., windows_end=..., windows_mid=..., plates=...)`, then `B.sides(M)`, `B.under(M)`, `B.roof(M)`, `B.lining(M, floor)`, `B.sill(M, door, half)`, `B.dampers(M)`, `B.end_boxes(M)`. `B.prof` is the outline for `end_wall`, and `B.ends_half()` the roof section for `ac_unit` and `aerial_box`. Add `DD.MATS` to the materials. `build_green` in `e231_1000_lowpoly.py` is a complete example, with the interior.
+2. Read every position off the set's own drawing and photos. The two sides differ: windows and plates can be given as `{-1: [...], 1: [...]}`. On the E231-1000 one side has a fifth short window on the lower deck and the other does not, and the destination display is always near the right-hand end as you look at the side.
+3. In the set's texture script, for these cars: `tall=3.525` (the side runs on round the shoulder), `type_at=(x, z)` for the lettering at the left end of either side, `plates` as `{-1: (...), 1: (...)}`, and the marks `green_car` (the four-leaf sign with its lettering) and `panel` (the small cover on the lower deck).
+4. Check with `insidecheck.py` as well: it looks into the shell from 60 directions.
+
+A Green car built this way has about 8,600 to 8,900 triangles, 530 to 540 KB.
+
 ## Displays
 
 Destination and train number displays, front and side, are plain dark panels with no text, because the game changes them. Each kind has its own material: `display_front_destination`, `display_front_number`, `display_side_destination`. Their texture coordinates run from 0 to 1 across the panel, upright and the right way round from outside. If a set uses other display materials than `led_o`, `led_w`, `led`, `lcd`, `dest`, `disp`, list them in `displays`. The front one with the largest area is taken as the destination.
@@ -57,7 +75,8 @@ Destination and train number displays, front and side, are plain dark panels wit
 1. `python check.py SOURCE_DIR OUT_DIR`: door parts, pivots and clips unchanged; nothing stretched; no two surfaces in one plane; every roof part meets the roof along its whole edge and every underfloor part hangs from something; nothing from inside shows through the side; displays present; and nothing flickers from 100 and 300 m away (this part draws the car: put `xvfb-run -a` in front where there is no screen). A stripe laid a few millimetres over a wall fails that last test: leave the wall out behind it, as `uncut` in the E231-1000's `lowpoly_kit.py` does. Every line should end in OK, or have a reason you can name.
 2. Read the notes that `build` prints. "Spans more than one panel" means a triangle runs across a doorway line and stays plain: fine for a few, a sign of a wrong `jamb` or `body` if there are many.
 3. Render both sides, front, three-quarter and from above, and look: mirrored lettering, seams at the doorways, bars that miss their window, lamps.
-4. Fit the camera to each reference (`overlay_fit.fit`, then `shot`) and lay it over the render.
+4. `xvfb-run -a python insidecheck.py CAR.glb`: finds holes in the shell through which something of the inside shows.
+5. Fit the camera to each reference (`overlay_fit.fit`, then `shot`) and lay it over the render. Do this for special middle cars too, not only for the cab.
 
 ## Size
 

@@ -211,7 +211,7 @@ def panel(M, s, a, b, windows, win_z, mat="stain", bands=(), top=()):
         side_strip(M, m, s, a, b, z0, z1)
 
 def door(M, s, d, half=0.65, jamb=0.05, single=False, leaf_win=(1.88, 2.87), leaf_bands=(), top_bands=(), z1=2.95, wins=None,
-         opens=True, slide=-1):
+         opens=True, slide=-1, win_r=None):
     """Recessed sliding door (single or double leaf) with square windows you can see through.
     opens: passenger door whose leaves are separate parts that slide open (False for crew doors, which stay shut).
     slide: direction a single leaf slides along x when it opens (double leaves part from the middle)."""
@@ -232,7 +232,7 @@ def door(M, s, d, half=0.65, jamb=0.05, single=False, leaf_win=(1.88, 2.87), lea
         ctx = leaf(M, s, la, lb, dirn, group=("door", s, round(d, 3)), y=FLAT - DI) if opens else _nullpart()
         with ctx:
             side_strip(M, "leaf", s, la, lb, z0, 1.55, inset=DI)
-            holes = [rrect(a, b, leaf_win[0], leaf_win[1], DOOR_R) for a, b in wins if a >= la - 1e-6 and b <= lb + 1e-6]
+            holes = [rrect(a, b, leaf_win[0], leaf_win[1], win_r or DOOR_R, 3 if win_r else 2) for a, b in wins if a >= la - 1e-6 and b <= lb + 1e-6]
             M.holes("leaf", [(la, 1.55), (lb, 1.55), (lb, z1), (la, z1)], holes, lambda u, v: A(u, yl, v))
             for h in holes:
                 M.fan("glass", [A(u, yl, v) for u, v in h])      # level with the leaf, or the lining shows as a thin line round the pane

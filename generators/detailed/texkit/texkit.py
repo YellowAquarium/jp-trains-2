@@ -67,8 +67,8 @@ class Spec:
     jamb        width of the frame strip either side of a doorway
     shoulder_from   height on the curve above the side wall from which the roof colour starts (None: bare metal up to the gutter)
     density     pixels per metre on the sides
-    Per car: number ("15"), type_no ("E231-8048"), plates (x of speaker plates in the band above the windows), hatches (x),
-    marks [(kind, x, z, size)], buttons (door buttons: 1 on the rear side of each doorway, -1 on the front side, "outer" away from the middle of the car, 0 none), ac (options for the air conditioner drawing), density (this car only), ribs_from (m of smooth roof before the ribs start, on cab cars), edge_strip (False when the raised strip along the roof edge is modelled, see parts.shoulder_strip), plus anything `face` wants."""
+    Per car: number ("15"), type_no ("E231-8048"), plates (x of speaker plates in the band above the windows, or {-1: (...), 1: (...)} when the two sides differ), hatches (x),
+    marks [(kind, x, z, size)], buttons (door buttons: 1 on the rear side of each doorway, -1 on the front side, "outer" away from the middle of the car, 0 none), ac (options for the air conditioner drawing), density (this car only), ribs_from (m of smooth roof before the ribs start, on cab cars), edge_strip (False when the raised strip along the roof edge is modelled, see parts.shoulder_strip), tall (double-deck cars built with double_deck.py: height of the edge of the grey roof, 3.525), type_at ((x, z) of the car type and number, at the left end as you look at either side), plus anything `face` wants."""
     def __init__(s, livery, cars, **k):
         s.livery, s.cars = livery, cars
         s.body, s.leaves, s.nose, s.displays = ("stain",), ("leaf", "dleaf", "leafs"), ("white",), ("led_o", "led_w", "led", "lcd", "dest", "disp")
@@ -174,11 +174,17 @@ def mark(c, kind, x, z, k, car):
         c.poly([p(-0.05 + 0.52 * np.cos(a), 0.05 + 0.50 * np.sin(a)) for a in np.linspace(0, np.pi, 14)], WHITE)
         c.poly([p(-0.57, -0.02), p(0.47, -0.02), p(0.30, -0.36), p(-0.38, -0.36)], WHITE); c.line(*p(0.44, 0.02), *p(0.72, 0.42), WHITE, 0.12 * k)
         for a in (-0.32, 0.26): c.disc(*p(a, -0.58), 0.16 * k, WHITE)
-    elif kind == "green_car":                       # four-leaf sign of the first class cars
-        c.rr(x - k, z - k, x + k, z + k, 0.10 * k + 0.01, WHITE, line=GREEN, lw=0.006)
-        for a in (45, 135, 225, 315):
-            q = np.radians(a); c.disc(x + 0.42 * k * np.cos(q), z + 0.42 * k * np.sin(q), 0.36 * k, GREEN)
-        c.line(*p(-0.72, -0.72), *p(0.72, 0.72), WHITE, 0.08 * k); c.line(*p(-0.72, 0.72), *p(0.72, -0.72), WHITE, 0.08 * k)
+    elif kind == "green_car":                       # four-leaf sign of the first class cars, with its lettering; k: half its height
+        for d, col in ((0.030, WHITE), (0.0, GREEN)):
+            for a in range(4):                         # each leaf: a wedge with rounded outer corners
+                q = np.radians(90 * a); t = lambda u, v: (x + u * np.cos(q) - v * np.sin(q), z + u * np.sin(q) + v * np.cos(q)); L = [(0.0, 0.0), (0.58, -0.60), (0.80, -0.60), (0.96, -0.52), (1.0, -0.38), (1.0, 0.38), (0.96, 0.52), (0.80, 0.60), (0.58, 0.60)]
+                P = [t(u * k, v * k) for u, v in L]; c.poly(P, col)
+                if d: c.d.line(c.P(P + P[:2]), fill=tuple(col) + (255,), width=max(1, round(2 * d * c.du * SS)), joint="curve")
+        for a in (45, 135): q = np.radians(a); c.line(x - 0.86 * k * np.cos(q), z - 0.86 * k * np.sin(q), x + 0.86 * k * np.cos(q), z + 0.86 * k * np.sin(q), WHITE, 0.016)
+        c.text(x, z - 1.40 * k, "GREEN CAR", 0.31 * k, INTER % "Medium", GREEN)
+    elif kind == "panel":                           # small flush cover with rounded corners on the lower deck
+        c.rr(x - 0.165, z - 0.085, x + 0.165, z + 0.085, 0.03, None, line=(128, 132, 138), lw=0.009)
+        for a in (-0.13, 0.13): c.disc(x + a, z, 0.008, (128, 132, 138))
     elif kind == "hatch":
         c.rr(x - 0.118, z - 0.12, x + 0.118, z + 0.12, 0.012, (214, 217, 221), line=(120, 124, 130), lw=0.008); c.rect(x - 0.032, z - 0.105, x + 0.032, z - 0.02, (70, 73, 78))
     elif kind == "button":
@@ -290,6 +296,7 @@ class Layout:
         body = np.isin(M, sp.body); flat = body & (np.abs(n[:, 1]) > 0.999); W = np.median(ay[flat & (np.ptp(T[..., 2], axis=1) > 0.10)]) if flat.any() else ay[body].max(); s.W = W
         big_ = flat & (ay.min(1) > W - 0.03) & (np.ptp(T[..., 2], axis=1) > 0.10); s.top = T[big_][..., 2].max(); c = T.mean(1); s.sideof = np.where(c[:, 1] > 0, 1, -1)
         s.side = (np.abs(n[:, 1]) > 0.6) & (ay.min(1) > 0.80 * W)
+        if car.tall: s.side = (np.abs(n[:, 1]) > 0.33) & (ay.min(1) > 0.75 * W) & (np.abs(n[:, 0]) < 0.3); s.top = car.tall       # double deck: the side runs on round the shoulder to this height
         s.x0, s.x1 = T[body & s.side][..., 0].min(), T[body & s.side][..., 0].max(); s.ways = {}; s.panels = {}
         isdoor = np.isin(N, list(car.door))
         for sd in (-1, 1):
@@ -309,7 +316,7 @@ class Layout:
 def outline(T):
     """Boundary points of a flat piece (x, z), its corner radius, and whether it is a plain rounded rectangle."""
     P = T.reshape(-1, 3)[:, [0, 2]]; x0, z0 = P.min(0); x1, z1 = P.max(0); topx = P[P[:, 1] > z1 - 1e-3][:, 0]; r = float(np.clip(topx.min() - x0, 0, 0.3))
-    a = np.cross(T[:, 1] - T[:, 0], T[:, 2] - T[:, 0]); area = np.linalg.norm(a, axis=1).sum() / 2; full = (x1 - x0) * (z1 - z0) - 0.86 * r * r
+    F = T * np.array([1.0, 0, 1.0]); a = np.cross(F[:, 1] - F[:, 0], F[:, 2] - F[:, 0]); area = np.linalg.norm(a, axis=1).sum() / 2; full = (x1 - x0) * (z1 - z0) - 0.86 * r * r
     if abs(area / full - 1) < 0.06: return (x0, x1, z0, z1, max(r, 0.015), None)
     u = np.unique(P.round(4), axis=0); m = u.mean(0); u = u[np.argsort(np.arctan2(*(u - m).T[::-1]))]
     return (x0, x1, z0, z1, 0.02, u)
@@ -350,7 +357,7 @@ class Painter:
                     if w[2]:
                         e = I.get("buttons", 1); e = (1 if w[0] > (lay.x0 + lay.x1) / 2 else -1) if e == "outer" else e; x = (w[1] if e > 0 else w[0]) + e * 0.15
                         if a < x < b: marks.append(("button", float(U(x)), 2.045, 0))
-        plates = [float(U(x)) for x in I.get("plates", ()) if a < x < b]
+        plates = I.get("plates", ()); plates = [float(U(x)) for x in (plates[sd] if isinstance(plates, dict) else plates) if a < x < b]
         cab_edge = way is None and car.cab and abs(a - lay.x0) < 1e-3
         ends = tuple(round(float(U(e)), 3) for e in (a, b) if abs(e - lay.x0) > 1e-3 or not car.cab) if way is None else ()
         sig = lambda *v: tuple(round(float(q) * 200) for q in v)
@@ -440,6 +447,7 @@ class Painter:
         for sd in (-1, 1):
             P = [p for p in s.lay.panels[sd] if p[1] - p[0] > 1.2]
             if not P: continue
+            if "type_at" in s.info: q = s.info["type_at"]; s.loose[sd] = [("type_no", q[0] if sd < 0 else s.lay.x0 + s.lay.x1 - q[0], q[1], 0.074)]; continue      # at the left end as you look at either side
             xc = s.info.get("type_x", (s.lay.x0 + s.lay.x1) / 2); a, b = min(P, key=lambda p: abs((p[0] + p[1]) / 2 - xc) - 0.01 * (p[0] < xc < p[1])); T, M = s.car.T, s.car.M
             q = s.lay.side & (s.lay.sideof == sd) & np.isin(M, s.sp.body) & (T[..., 0].min(1) > a - .01) & (T[..., 0].max(1) < b + .01)
             z0 = T[q][..., 2].min(); k = q & (T[..., 2].min(1) < z0 + 1e-3); z1 = T[k][..., 2].max()
@@ -550,14 +558,18 @@ class Painter:
     def end(s, W, z0, z1, gang):
         def make():
             B = s.sp.base[s.sp.metal]; c = Chart(-W, W, z0, z1, 150, fac=s.sp.metal, bg=B); lf = s.sp.base["leaf"]
-            for u in (-1.10, -0.78, 0.78, 1.10): c.vline(u, SOFT, 0.012, z0 + 0.15, z1 - 0.4); c.vline(u + 0.012, HI, 0.010, z0 + 0.15, z1 - 0.4)
-            for z in (1.5, 2.1, 2.7):
+            if s.car.tall:                                                              # pressed ribs across the end, either side of the gangway
+                for z in np.arange(z0 + 0.17, 3.02, 0.175):
+                    for k in (-1, 1): a, b = sorted((k * 0.66, k * (W - 0.10))); c.rr(a, z, b, z + 0.030, 0.012, tuple(q + 14 for q in B)); c.rect(a, z - 0.010, b, z + 0.002, SHADE)
+            else:
+              for u in (-1.10, -0.78, 0.78, 1.10): c.vline(u, SOFT, 0.012, z0 + 0.15, z1 - 0.4); c.vline(u + 0.012, HI, 0.010, z0 + 0.15, z1 - 0.4)
+              for z in (1.5, 2.1, 2.7):
                 for k in (-1, 1): c.rect(k * 0.62, z, k * 1.42, z + 0.012, SOFT)
             if gang:
                 x, a, b = gang; c.rr(-x - 0.15, a - 0.08, x + 0.15, b + 0.15, 0.05, (70, 73, 78)); c.rr(-x - 0.11, a - 0.06, x + 0.11, b + 0.11, 0.04, (104, 108, 114)); c.rect(-x, a - 0.12, x, b, lf)
                 c.rr(-x + 0.03, a + 0.03, x - 0.03, b - 0.03, 0.03, tuple(q + 6 for q in lf), line=(140, 144, 150), lw=0.012); c.rect(-x + 0.07, 1.95, -x + 0.11, 2.25, (90, 93, 99)); window(c, -0.25, 0.25, 2.1, 2.8, 0.07, frame=False, gasket=0.03)
             return c
-        return s.chart(("end", round(W, 2), round(z1, 2)), make)
+        return s.chart(("end", round(W, 2), round(z1, 2), bool(s.car.tall)), make)
 
 def assign(car, lay, info, log):
     """Finds the piece, and the place on it, for every triangle. Returns (painter, list of (chart key, uv in metres, material))."""
@@ -630,8 +642,10 @@ def assign(car, lay, info, log):
     for i in range(len(T)):
         if R[i] is not None: continue
         m = M[i]; sd = lay.sideof[i]
+        if car.tall and m in sp.body and sd and Z[i].min() > car.tall - 0.05: R[i] = p.flat(m); continue      # nearly level edge beside the roof
+        if car.tall and m in sp.body and Z[i].max() < 0.95 and Z[i].min() < 0.92 and any(w[0] - sp.jamb - 0.6 < c[i, 0] < w[1] + sp.jamb + 0.6 and not any(a - 0.02 <= X[i].min() and X[i].max() <= b + 0.02 for a, b in lay.panels[sd]) for w in lay.ways[sd]): R[i] = p.flat(m); continue      # beside the wheel cut-outs
         if lay.side[i] and m in sidemats and not (m in sp.nose):
-            if m in sp.body and Z[i].min() >= lay.top - 1e-3 and np.ptp(X[i]) > 0.5 or (m in sp.body and i in sh and Z[i].min() > 3.05 and an[i, 1] < 0.99): R[i] = shoulder(i); continue
+            if not car.tall and (m in sp.body and Z[i].min() >= lay.top - 1e-3 and np.ptp(X[i]) > 0.5) or not car.tall and (m in sp.body and i in sh and Z[i].min() > 3.05 and an[i, 1] < 0.99): R[i] = shoulder(i); continue
             hit = None
             for w in lay.ways[sd]:
                 a, b = w[0] - sp.jamb, w[1] + sp.jamb
@@ -695,7 +709,7 @@ DISPLAY = dict(doubleSided=True, pbrMetallicRoughness=dict(baseColorFactor=lin((
 def build(src, dsts, spec, log=print, atlas_png=None):
     """src: a generator's .glb. dsts: {"full": path, "base": path, "flat": path}, any of them. Returns a dict of figures."""
     name = os.path.splitext(os.path.basename(src))[0]; info = dict(spec.cars.get(name, {})); lines = []; L = lambda t: lines.append(t)
-    car = Car(src, spec); tidy(car, L); seat_parts(car, L); hang_parts(car, L); front_displays(car, L); lay = Layout(car); png = None; size = (0, 0); keep = len(lines)
+    car = Car(src, spec); car.tall = info.get("tall"); tidy(car, L); seat_parts(car, L); hang_parts(car, L); front_displays(car, L); lay = Layout(car); png = None; size = (0, 0); keep = len(lines)
     for shrink in (1, 0.85, 0.7, 0.55):                              # a car with many different panels gets slightly coarser sides rather than a bigger picture
         info["density"] = spec.cars.get(name, {}).get("density", spec.density) * shrink; p, R = assign(car, lay, info, L); fit = pack(p.C)
         if fit: break
@@ -740,7 +754,7 @@ def smooth(car, spec, angle=38.0):
     """Corner normals that make the curved shells look round: where neighbouring faces of the same part meet at less than `angle`,
     they share one direction, weighted by area, so large flat faces stay flat. Costs no triangles."""
     n, _ = normals(car.T); area = np.linalg.norm(np.cross(car.T[:, 1] - car.T[:, 0], car.T[:, 2] - car.T[:, 0]), axis=1); out = np.repeat(n[:, None], 3, 1)
-    for grp in ((*spec.nose, *spec.body, "roof"), ("ac",), *[(m,) for m in spec.livery]):
+    for grp in ((*spec.nose, *spec.body, "roof"), ("ac",), ("collar",), ("foot",), tuple(spec.leaves), *[(m,) for m in spec.livery]):
         i = np.where(np.isin(car.M, grp))[0]
         if not len(i): continue
         P = np.c_[np.repeat(car.N[i], 3) * 1000, car.T[i].reshape(-1, 3)]; _, v = np.unique(np.round(P * 2500).astype(np.int64), axis=0, return_inverse=True); v = v.ravel(); f = np.repeat(i, 3)

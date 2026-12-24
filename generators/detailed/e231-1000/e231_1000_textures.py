@@ -44,14 +44,15 @@ taper = lambda x: 0.95 + 0.05 * np.clip(np.asarray(x, float) / 1.43, 0, 1)
 TYPES = {15: "E231-8048", 14: "E231-3048", 13: "E231-1089", 12: "E230-1089", 11: "E230-6048", 10: "E231-8521", 9: "E231-3521", 8: "E230-1521",
          7: "E231-1080", 6: "E231-1081", 5: "E231-1062", 4: "E230-1062", 3: "E231-1562", 2: "E230-3562", 1: "E230-8062"}
 def car(n):
-    d = dict(number=str(n), type_no=TYPES[n], set="S-20" if n > 10 else "K-21", edge_strip=n in (4, 5))
+    d = dict(number=str(n), type_no=TYPES[n], set="S-20" if n > 10 else "K-21", edge_strip=False)
     if n in (1, 10, 11, 15): d.update(ribs_from=1.137, plates=(5.67, 14.97), hatches=(5.69, 15.83), marks=[("number", 18.42, 2.78, 0.08), ("wheelchair", 18.415, 2.60, 0.075), ("pushchair", 18.585, 2.60, 0.075)])
-    elif n in (4, 5): d.update(plates=(2.82, 17.17), hatches=(1.80, 18.15), ac=dict(mesh=0.42, fans=1, mesh_end="outer"), type_x=10.0, buttons="outer", density=235, marks=[q for x in (4.86, 15.14) for q in (("number", x, 2.78, 0.08), ("green_car", x + (0.26 if x < 10 else -0.26), 2.74, 0.13))])
+    elif n in (4, 5): d.update(plates={-1: (2.99, 16.97), 1: (3.03, 17.01)}, hatches=(2.02, 17.98), ac=dict(mesh=0.42, fans=1, mesh_end="outer"), tall=3.525, type_at=(2.98, 1.27), buttons="outer", density=235, edge_strip=False,
+                               marks=[q for k in (1, -1) for q in (("number", 10 - k * 5.20, 2.90, 0.065), ("green_car", 10 - k * 4.94, 2.84, 0.135), ("panel", 10 - k * 4.94, 1.20, 0))])
     else: d.update(plates=(5.02, 14.98), hatches=(5.89, 15.85), buttons=-1, ac=dict(mesh_end="front"), marks=[("number", 18.33, 2.78, 0.08)])
     return d
 NAMES = {int(f[3:5]): f for f in ("car15_kuha_e231_8000 car14_saha_e231_3000 car13_moha_e231_1000 car12_moha_e230_1000 car11_kuha_e230_6000 car10_kuha_e231_8500 car09_moha_e231_3500 car08_moha_e230_1500 "
          "car07_saha_e231_1000 car06_saha_e231_1000 car05_saro_e231_1000 car04_saro_e230_1000 car03_moha_e231_1500 car02_moha_e230_3500 car01_kuha_e230_8000").split()}
-SPEC = K.Spec(livery={"sgreen": K.GREY1, "orange": K.GREY2}, cars={f: car(n) for n, f in NAMES.items()}, nose=("shell",), shoulder_from=3.19, base={"shell": c_shell}, fac={"shell": (238, 241, 245)}, face=face, face_box=(-1.45, 1.45, 0.90, 3.50), taper=taper, bars=lambda w, h: (0.18, 0.82) if w > 1.9 else ())
+SPEC = K.Spec(livery={"sgreen": K.GREY1, "orange": K.GREY2}, cars={f: car(n) for n, f in NAMES.items()}, nose=("shell",), shoulder_from=3.19, base={"shell": c_shell}, fac={"shell": (238, 241, 245)}, face=face, face_box=(-1.45, 1.45, 0.90, 3.50), taper=taper, bars=lambda w, h: (0.18, 0.82) if w > 1.9 else (0.5,) if w > 1.6 else ())
 
 def one(a):
     f, src, out = a; L = []; K.build(f"{src}/{f}.glb", {m: f"{out}/{m}/{f}.glb" for m in ("full", "base", "flat")}, SPEC, L.append); return "\n".join(L)
