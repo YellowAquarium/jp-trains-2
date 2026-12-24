@@ -50,7 +50,7 @@ TOP = [(3.02, 3.18, "sky")]
 
 def crew_door(M, s, x):
     """Crew door: the whole leaf is sky blue from the band's lower edge up, round its window (photos)."""
-    door(M, s, x, half=0.30, jamb=0.06, single=True, leaf_win=(2.05, 2.83), top_bands=TOP, opens=False)
+    door(M, s, x, half=0.30, jamb=0.06, single=True, leaf_win=(2.05, 2.83), opens=False); cantrail(M, s, x - 0.36, x + 0.36)
     y = s * (FLAT - K.DI + 0.003); w = rrect(x - 0.19, x + 0.19, 2.05, 2.83, K.DOOR_R)
     M.quad("sky", A(x - 0.30, y, 1.38), A(x + 0.30, y, 1.38), A(x + 0.30, y, 1.55), A(x - 0.30, y, 1.55))
     M.holes("sky", rect(x - 0.30, x + 0.30, 1.55, 2.95), [w], lambda u, v: A(u, y, v))
@@ -61,7 +61,9 @@ def cantrail(M, s, a, b, plates=()):
     """Upper band, broken at the speaker plates, which stay bare metal."""
     y = s * (FLAT + 0.005); e = [a] + [v for p in plates if a < p < b for v in (p - 0.12, p + 0.12)] + [b]
     for z0, z1, m in TOP:
-        for u, v in zip(e[::2], e[1::2]): M.quad(m, A(u, y, z0), A(v, y, z0), A(v, y, z1), A(u, y, z1))
+        ks = [z0] + [k for _, k in HALF8 if z0 < k < z1] + [z1]; half = lambda z: s * (np.interp(z, [k for _, k in HALF8], [h for h, _ in HALF8]) + 0.005)      # follows the wall where it starts to curve
+        for u, v in zip(e[::2], e[1::2]):
+            for a_, b_ in zip(ks, ks[1:]): M.quad(m, A(u, half(a_), a_), A(v, half(a_), a_), A(v, half(b_), b_), A(u, half(b_), b_))
 
 def side_panel(M, s, a, b, wins, mat="stain", bands=BANDS, plates=()):
     panel(M, s, a, b, wins, WIN, mat=mat, bands=bands); cantrail(M, s, a, b, plates)
@@ -240,7 +242,7 @@ def build_car(kind, ctype, with_panto=False, lights="head"):
             side_panel(M, s, XN, CREW - 0.36, [], bands=())           # the band starts behind the crew door
             crew_door(M, s, CREW)
             M.box("dark", CREW - 0.30, CREW + 0.30, s * 1.22, s * 1.38, 0.78, 0.82)      # cab door step
-        for d in doors: door(M, s, d, top_bands=TOP)
+        for d in doors: door(M, s, d); cantrail(M, s, d - 0.70, d + 0.70)
         for (a, b), w in sorted(wins.items()):
             side_panel(M, s, a, b, w, plates=PLATES[cab])
         side_display(M, s)

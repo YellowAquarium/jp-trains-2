@@ -22,4 +22,7 @@ def run(spec, argv):
     for m in ("full", "base", "flat"): os.makedirs(f"{out}/{m}", exist_ok=True); shutil.copy(f"{src}/formation.json", f"{out}/{m}/")
     import multiprocessing as mp
     with ProcessPoolExecutor(4, mp_context=mp.get_context("fork")) as ex:
-        for t in ex.map(one, [f for f in sorted(spec.cars) if not only or f in only]): print(t, flush=True)
+        L = [f for f in sorted(spec.cars) if not only or f in only]
+        for t in ex.map(one, L): print(t, flush=True)
+        from flush import flush                          # stripes, displays and rubbers set level with the panel behind them
+        for t in ex.map(flush, [f"{out}/{m}/{f}.glb" for m in ("full", "base", "flat") for f in L]): pass

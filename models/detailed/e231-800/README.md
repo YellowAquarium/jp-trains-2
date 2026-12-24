@@ -60,7 +60,8 @@ Every passenger door opens, and a script can open and close the doors on either 
 ## QC check
 
 - `generators/detailed/texkit/check.py` on all 10 cars: door parts, pivots and clips unchanged; nothing stretched; no surfaces sharing a plane; every roof part meets the roof along its whole edge; every underfloor part hangs from something; displays present.
-- Cab and car ends looked at from 33 directions with the glass closed: no slit or hole.
+- Seen from 100 m and 300 m: the stripes, lamps and displays keep their shape and do not flicker. They are set level with the panel behind them, and the hidden part of the panel is cut away.
+- Cab and car ends looked at from 33 directions with the glass closed: no visible slit or hole.
 - Khronos glTF validator: no errors and no warnings.
 - Laid over a front photo, two three-quarter photos and a side view of a model set, with the camera fitted to each.
 
@@ -71,7 +72,7 @@ Every passenger door opens, and a script can open and close the doors on either 
 
 ## Not checked
 
-- One pantograph on each MoHa E231-800 is assumed; the sources say the pantographs are on these cars but not how many each. Their end of the car follows the model set, not a photo of the real cars.
+- The end of the car where the pantograph sits follows the model set and one photo of a real car.
 - The window heights are the other E231 sets' heights; the stripe heights on the sides are scaled from the model set, not from a drawing of the real cars.
 - Underfloor equipment is the kit's standard layout for each car type, not the real E231-800 layout.
 - Seats are plain long benches; no wheelchair spaces are modelled.

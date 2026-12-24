@@ -56,3 +56,8 @@ Destination and train number displays, front and side, are plain dark panels wit
 ## Flat versions
 
 Keep the `flat` version of every car: same shape, no picture.
+
+## Two helpers
+
+- `setkit.py`: `run(spec, sys.argv)` builds a whole set in four processes, and lets signs and window bars differ between the two sides of a car.
+- `flush.py`: sets thin layers (stripes, displays, window rubbers, lamps) level with the panel behind them and cuts away the hidden part of the panel, so they do not flicker from far away. `setkit.run` does this by itself; on other cars use `python flush.py CAR.glb`.
