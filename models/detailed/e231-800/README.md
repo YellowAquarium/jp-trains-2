@@ -59,7 +59,7 @@ Every passenger door opens, and a script can open and close the doors on either 
 
 ## QC check
 
-- `generators/detailed/texture-kit/check.py` on all 10 cars: door parts, pivots and clips unchanged; nothing stretched; no surfaces sharing a plane; every roof part meets the roof along its whole edge; every underfloor part hangs from something; displays present.
+- `generators/detailed/texkit/check.py` on all 10 cars: door parts, pivots and clips unchanged; nothing stretched; no surfaces sharing a plane; every roof part meets the roof along its whole edge; every underfloor part hangs from something; displays present.
 - Cab and car ends looked at from 33 directions with the glass closed: no slit or hole.
 - Khronos glTF validator: no errors and no warnings.
 - Laid over a front photo, two three-quarter photos and a side view of a model set, with the camera fitted to each.
@@ -67,7 +67,7 @@ Every passenger door opens, and a script can open and close the doors on either 
 ## Files
 
 - One .glb per car and `formation.json` (cars front to rear).
-- The generator is in `generators/detailed/e231-800/`. `python e231_800_lowpoly.py CARS` builds the shapes, then `python e231_800_textures.py CARS OUT` writes `OUT/full` (full colour), `OUT/base` (the cars in this folder) and `OUT/flat` (the same shape without a picture). The shared drawing code is in `generators/detailed/texture-kit/`.
+- The generator is in `generators/detailed/e231-800/`. `python e231_800_lowpoly.py CARS` builds the shapes, then `python e231_800_textures.py CARS OUT` writes `OUT/full` (full colour), `OUT/base` (the cars in this folder) and `OUT/flat` (the same shape without a picture). The shared drawing code is in `generators/detailed/texkit/`.
 
 ## Not checked
 

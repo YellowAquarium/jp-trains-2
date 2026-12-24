@@ -2,7 +2,7 @@
 usage: python e231_800_textures.py IN_DIR OUT_DIR [car names ...]
 IN_DIR holds the cars from e231_800_lowpoly.py. Writes OUT_DIR/full, OUT_DIR/base (recolourable) and OUT_DIR/flat (no picture)."""
 import sys, os
-sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "texture-kit"))
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "texkit"))
 import setkit as S
 from setkit import K, SS, INTER, Image, ImageDraw
 import numpy as np

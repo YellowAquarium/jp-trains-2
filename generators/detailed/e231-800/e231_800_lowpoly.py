@@ -30,7 +30,7 @@ K.XSECT[:] = [(-K.LIN, K.FLOOR), (K.LIN, K.FLOOR)] + [(y, z) for y, z in K.CEIL]
 
 from lowpoly_kit import (MAT, Mesh, A, rect, rrect, WIN_R, clipz, loop, FLOOR, END0, END1, side_strip, roof_strip, panel, door,
                          end_wall, lining, shell_interior, bench, screen, under, roof_gear, panto, write_glb)
-sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "texture-kit"))
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "texkit"))
 from parts import ac_unit, post_aerials, gangway_frame, foot, roof_curve, MATS
 FLAT, LIN, PROF = K.FLAT, K.LIN, K.PROF
 
