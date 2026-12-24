@@ -22,6 +22,8 @@ A web page that shows every model in this repo in 3D: one car at a time, or coup
 
 Only the colours change, so a livery is listed only when its stripes sit in the same places as on the model. Left out for that reason: the Musashino Line 209-500 (orange with thin white and brown lines) and the Tokaido Line E217 (two broad stripes, orange over green). The first livery of a train is the one that it opens in.
 
+`lines` holds the names of the railway lines that the search knows, and `others` the lines of the trains without liveries, placeholders included. The placeholders' lines come from the descriptions in the mod; a placeholder whose description names no line is found by its name and city only.
+
 Sets without `livery_` materials (255, E259, E531, JNR 381, N700S, Odakyu 4000) keep the colours of their files.
 
 ## After a change to the models

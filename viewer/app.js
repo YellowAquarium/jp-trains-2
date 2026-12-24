@@ -66,7 +66,7 @@ function drawList() {
 }
 
 /** What a train is, without its number of cars. */
-const what = (t) => (t.note ?? '').replace(/,? ?\b\d+( \+ \d+)? cars\b/, '').replace(/^, /, '') || t.liveries[0]?.about || '';
+const what = (t) => (t.note ?? '').replace(/,? ?\b\d+( \+ \d+)? cars\b/, '').replace(/^, /, '') || t.liveries[0]?.about || (t.lines ?? []).map((l) => lines[l]?.[0]).filter(Boolean).slice(0, 3).join(', ');
 
 /** The small print under a train in the list: the livery that a search has found, or else what the train is. */
 function remark(t) {

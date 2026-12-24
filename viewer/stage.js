@@ -246,7 +246,8 @@ export class Stage {
 
   load(url) {
     if (!this.files.has(url)) {
-      const p = this.loader.loadAsync(url).then((g) => {
+      const fetched = this.loader.loadAsync(url).catch(() => this.loader.loadAsync(url)); // a dropped connection gets a second go
+      const p = fetched.then((g) => {
         g.scene.traverse((o) => {
           if (!o.isMesh) return;
           const clear = [].concat(o.material).every((m) => m.transparent);
