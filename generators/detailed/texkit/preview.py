@@ -4,7 +4,7 @@ texture: light and shadow exist in the picture only.
 
     pip install bpy                       (once; no screen needed)
     python preview.py OUT_DIR CAR.glb [CAR.glb ...] [--views forward,side,oblique,rear,close,low] [--size 1600] [--samples 48]
-    python preview.py OUT_DIR --set DIR   [--views set_side,set_oblique,set_front]           DIR holds formation.json and its cars
+    python preview.py OUT_DIR --set DIR   [--views set_side,set_oblique,set_front] [--near 4]           DIR holds formation.json and its cars; car 1 leads
 
 Own angles, before and after, close-ups: import it.
     import preview as P
@@ -13,7 +13,7 @@ Own angles, before and after, close-ups: import it.
     P.shot("side.png", *P.VIEWS["side"](20.0), size=(1600, 420))
     P.stack("before_after.png", ["old.png", "new.png"], ["Before", "After"])
 Axes: x along the car from its cab, y across (the driver's left is +), z up from the rail, in metres."""
-import sys, os, json, math, contextlib
+import sys, os, re, json, math, contextlib
 import warnings; warnings.filterwarnings("ignore", category=DeprecationWarning)
 import numpy as np
 import bpy
@@ -100,19 +100,37 @@ VIEWS = {
     "rear":    lambda L: dict(eye=(L + 10.0, -9.5, 4.4), tgt=(L - 6.0, 0.2, 1.35), fov=38, size=(1, 0.56)),
     "close":   lambda L: dict(eye=(-5.8, -4.9, 2.7), tgt=(0.9, -0.1, 1.80), fov=40, size=(1, 0.80)),
     "low":     lambda L: dict(eye=(-3.6, -2.7, 0.95), tgt=(0.5, 0, 0.72), fov=34, size=(1, 0.60)),
-    "set_side":    lambda L: dict(eye=(L / 2, -400, 40), tgt=(L / 2, 0, 1.95), ortho=L + 4, size=(2.5, 0.075)),
-    "set_oblique": lambda L: dict(eye=(-16, -13, 6.0), tgt=(14, 0, 1.2), fov=40, size=(1, 0.56)),
-    "set_front":   lambda L: dict(eye=(-30, -7, 2.4), tgt=(4, 0, 2.0), fov=16, size=(1, 0.62)),
+    "set_oblique": lambda L: (lambda k: dict(eye=(-56 * k, -66 * k, 14 * k), tgt=(35 * k, 0, 1.6), fov=36.5, size=(1.25, 0.34)))(min(1.0, max(0.35, L / 100))),      # the first five cars fill the picture; a long lens keeps the fifth one large
+    "set_front":   lambda L: dict(eye=(-30, -9, 3.4), tgt=(5, 0, 1.9), fov=19, size=(1, 0.60)),
 }
 def view(name, out, L=20.0, width=None, **k):
     v = VIEWS[name](L); a, b = v.pop("size"); w = width or SIZE; v.update(k); return shot(out, size=(int(w * a), int(w * b)), **v)
 
-def formation(d):
-    """The cars of a set in place, from its formation.json, and the set's length."""
+def number(name):
+    """Car number in a file name: car04_saro... is 4; None if there is none."""
+    m = re.match(r"car_?(\d+)", os.path.basename(name)); return int(m[1]) if m else None
+
+def formation(d, lead=1):
+    """The cars of a set in place, from its formation.json, and the set's length. Car 1 always leads, at x = 0, because the special
+    cars (the Green cars of the JR East commuter sets) are near it; lead=None keeps the file's own order."""
+    F = json.load(open(os.path.join(d, "formation.json"))); n = [number(c["file"]) for c in F]
+    if lead is not None and lead in n and n.index(lead) > n[::-1].index(lead):          # turn the whole set end for end, with the gaps between the same cars
+        g = [c.get("gap", 0.0) for c in F]; F = [dict(c, flip=not c.get("flip"), gap=g[len(F) - i] if i else 0.0) for i, c in enumerate(reversed(F))]
     x, cars = 0.0, []
-    for c in json.load(open(os.path.join(d, "formation.json"))):
-        L = c.get("length", 20.0); x += c.get("gap", 0.0); cars.append((os.path.join(d, c["file"] + ".glb"), x, bool(c.get("flip")), 0.0, L)); x += L
+    for c in F: L = c.get("length", 20.0); x += c.get("gap", 0.0); cars.append((os.path.join(d, c["file"] + ".glb"), x, bool(c.get("flip")), 0.0, L)); x += L
     return cars, x
+
+def set_side(out, cars, per_row=5, width=None):
+    """The whole set from the side, in rows of a few cars so that each is easy to see; the leading car is at the top left."""
+    w = int((width or SIZE) * 1.25); rows = [cars[i:i + per_row] for i in range(0, len(cars), per_row)]; span = max(r[-1][1] + r[-1][4] - r[0][1] for r in rows) + 2.4; F = []
+    for k, r in enumerate(rows):
+        c = r[0][1] - 1.2 + span / 2; F.append(f"{out}.{k}.png"); shot(F[-1], eye=(c, -400, 40), tgt=(c, 0, 1.75), ortho=span, size=(w, int(w * 7.2 / span)))
+    stack(out, F); [os.remove(f) for f in F]; return out
+
+def near(out, cars, n, width=None):
+    """Car number n and the next one, close up from the leading end's side: for Green cars and other special cars."""
+    c = next(c for c in cars if number(c[0]) == n); w = int((width or SIZE) * 1.25); x = c[1]
+    return shot(out, eye=(x - 14, -29, 7.6), tgt=(x + 16.5, 0, 1.5), fov=48, size=(w, int(w * 0.40)))
 
 def stack(out, files, labels=None, across=False):
     """Pictures under (or beside) each other, with a small label: for before and after."""
@@ -128,11 +146,12 @@ def stack(out, files, labels=None, across=False):
 
 if __name__ == "__main__":
     import argparse
-    a = argparse.ArgumentParser(); a.add_argument("out"); a.add_argument("cars", nargs="*"); a.add_argument("--set"); a.add_argument("--views"); a.add_argument("--size", type=int, default=SIZE); a.add_argument("--samples", type=int, default=SAMPLES); q = a.parse_args()
+    a = argparse.ArgumentParser(); a.add_argument("out"); a.add_argument("cars", nargs="*"); a.add_argument("--set"); a.add_argument("--near", type=int, action="append", default=[]); a.add_argument("--views"); a.add_argument("--size", type=int, default=SIZE); a.add_argument("--samples", type=int, default=SAMPLES); q = a.parse_args()
     SIZE, SAMPLES = q.size, q.samples; os.makedirs(q.out, exist_ok=True)
     if q.set:
         C, L = formation(q.set); stage(C)
-        for v in (q.views or "set_side,set_oblique,set_front").split(","): print(view(v, os.path.join(q.out, v + ".png"), L), flush=True)
+        for v in (q.views or "set_side,set_oblique,set_front").split(","): f = os.path.join(q.out, v + ".png"); print(set_side(f, C) if v == "set_side" else view(v, f, L), flush=True)
+        for n in q.near: print(near(os.path.join(q.out, f"car{n:02d}_close.png"), C, n), flush=True)
     for f in q.cars:
         stage([(f, 0.0, False)]); n = os.path.splitext(os.path.basename(f))[0]
         for v in (q.views or "forward,side,oblique,close").split(","): print(view(v, os.path.join(q.out, f"{n}_{v}.png")), flush=True)

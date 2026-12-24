@@ -71,7 +71,9 @@ Every picture that is shown to someone is made with `preview.py`, which gives re
 
 - `pip install bpy` once (Blender as a python module, no screen needed).
 - One car: `python preview.py OUT_DIR CAR.glb` gives forward, side, oblique and close. `--views` also takes `rear` and `low` (from just above the rail, for the skirt and the space over it).
-- A set: `python preview.py OUT_DIR --set DIR`, where DIR holds the cars and `formation.json`, gives set_side, set_oblique and set_front.
+- A set: `python preview.py OUT_DIR --set DIR`, where DIR holds the cars and `formation.json`, gives set_side, set_oblique and set_front. Car 1 always leads, whatever the order in the file, because the special cars (such as the Green cars of the JR East commuter sets) are near it. set_oblique fills the picture with the first five cars, and set_side shows five cars to a row, with car 1 at the top left.
+- Special cars: `--near 4` adds a close picture of car 4 and the one behind it. Use it for Green cars, pantograph cars and the like.
+- Pictures of a single car: take car 1, so that they match the set.
 - Before and after, or any other angle: import it, `stage` the cars, `shot` or `view`, then `stack` the pictures. The top of the file shows how.
 - About 10 to 25 seconds a picture at 1600 wide on four cores. `--size` and `--samples 24` make quick looks cheaper.
 
