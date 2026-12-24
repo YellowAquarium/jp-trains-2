@@ -5,6 +5,10 @@ Japanese Trains 2
 
 ![The detailed sets in the depot, nearest first: N700S, then the JR suburban and limited express sets, then the JR urban sets, then the Odakyu 4000](showcase/showcase_main.png)
 
+## Model viewer
+
+Every model can be turned round in the browser, as a single car or as a full consist: https://yellowaquarium.github.io/jp-trains-2/
+
 ## Model status
 
 The status of every model, and who is working on it, is tracked in the [model status sheet](https://docs.google.com/spreadsheets/d/1URaLPjy6TpjeZTuXcceuxzoQgTTagWy5_R_2yymwy4w/edit). Community contributors can use it to see which models are free and to claim one by adding their name.
@@ -19,6 +23,7 @@ The status of every model, and who is working on it, is tracked in the [model st
 | `generators/detailed/` | The Python generators for the detailed sets (with the shared `lowpoly_kit.py`), and `texkit/`, the texture kit, which draws the picture on the sets that have one. |
 | `generators/placeholders/` | `placeholder_builder.py`, which builds every placeholder from the mod's train data, and `quickview.py`, a small side and front view renderer used for checking. |
 | `showcase/` | Renders of the detailed sets lined up in a depot, and the renderer that made them. |
+| `viewer/` | The web page that shows the models in 3D, and `build_list.py`, which writes its list of trains. |
 
 ### Detailed sets and the mod entries they stand for
 

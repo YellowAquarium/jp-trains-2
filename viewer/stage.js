@@ -1,0 +1,457 @@
+// The 3D part of the viewer: the train, its track, the light and the camera. The page around it is app.js.
+import {
+  Box3, BoxGeometry, BufferAttribute, BufferGeometry, Color, DataTexture, DirectionalLight, EdgesGeometry, Group,
+  HemisphereLight, InstancedMesh, LineBasicMaterial, LineSegments, Matrix4, Mesh, MeshBasicMaterial, MeshStandardMaterial, NoToneMapping,
+  PCFShadowMap, PerspectiveCamera, PlaneGeometry, PMREMGenerator, RepeatWrapping, Scene, ShadowMaterial, SphereGeometry,
+  SRGBColorSpace, Vector3, WebGLRenderer, BackSide,
+} from 'three';
+import { OrbitControls } from './lib/three/controls/OrbitControls.js';
+import { GLTFLoader } from './lib/three/loaders/GLTFLoader.js';
+
+const FIELD_OF_VIEW = 28; // degrees, up and down: a long lens, as in a catalogue photo
+// The light in each mode. In the dark the train stays well lit, and the page's backdrop is a middle grey, so that shadows still show on it.
+const LIGHT = {
+  light: { sun: 2.9, overhead: 0.6, sky: 0.42, glow: 0.15, shadow: 0x1d2a33, depth: 0.42 },
+  dark: { sun: 2.35, overhead: 0.45, sky: 0.34, glow: 0.12, shadow: 0x05080a, depth: 0.62 },
+};
+const RAIL_HEAD = 0.065; // metres
+
+// ---------------------------------------------------------------- track
+// Axes in the .glb files: x along the car from its front end, y up from the rail top, z across.
+
+function speckle(low, high, size = 128) {
+  const px = new Uint8Array(size * size * 4);
+  let seed = 7;
+  for (let i = 0; i < size * size; i++) {
+    seed = (seed * 16807) % 2147483647; // the same stones every time
+    const v = low + (high - low) * (seed / 2147483647);
+    px.set([v, v * 0.985, v * 0.96, 255], i * 4);
+  }
+  const t = new DataTexture(px, size, size);
+  t.wrapS = t.wrapT = RepeatWrapping;
+  t.colorSpace = SRGBColorSpace;
+  t.generateMipmaps = true;
+  t.minFilter = 1008; // LinearMipmapLinearFilter
+  t.magFilter = 1006; // LinearFilter
+  t.anisotropy = 8;
+  t.needsUpdate = true;
+  return t;
+}
+
+/** A long shape with the same section all the way: section is [[z, y], ...], left to right. */
+function strip(section, x0, x1, material, texel = 0) {
+  const p = [], uv = [], ix = [];
+  let run = 0;
+  for (let i = 0; i + 1 < section.length; i++) {
+    const [a, b] = [section[i], section[i + 1]];
+    const w = Math.hypot(b[0] - a[0], b[1] - a[1]);
+    const n = p.length / 3;
+    for (const [[z, y], v] of [[a, run], [b, run + w]]) {
+      for (const x of [x0, x1]) { p.push(x, y, z); uv.push(x * texel, v * texel); }
+    }
+    ix.push(n, n + 2, n + 1, n + 1, n + 2, n + 3);
+    run += w;
+  }
+  const g = new BufferGeometry();
+  g.setAttribute('position', new BufferAttribute(new Float32Array(p), 3));
+  g.setAttribute('uv', new BufferAttribute(new Float32Array(uv), 2));
+  g.setIndex(ix);
+  g.computeVertexNormals();
+  return new Mesh(g, material);
+}
+
+const box = (x0, x1, y0, y1, z0, z1, material) => {
+  const m = new Mesh(new BoxGeometry(x1 - x0, y1 - y0, z1 - z0), material);
+  m.position.set((x0 + x1) / 2, (y0 + y1) / 2, (z0 + z1) / 2);
+  return m;
+};
+
+/** What the train stands on, from x0 to x1. Returns {group, ground}: ground is the height of the baseboard. */
+function buildTrack(track, x0, x1) {
+  const g = new Group();
+  const concrete = new MeshStandardMaterial({ color: 0xc9c7c1, roughness: 0.95 });
+  const steel = new MeshStandardMaterial({ color: 0x8d857c, roughness: 0.4, metalness: 0.7 });
+  let ground = -0.5;
+
+  if (track.kind === 'beam') { // straddle monorail
+    ground = -3.4;
+    g.add(box(x0, x1, -1.5, 0, -0.4, 0.4, concrete));
+    for (let x = x0 + 4; x < x1; x += 15) {
+      g.add(box(x - 0.45, x + 0.45, ground, -1.9, -0.45, 0.45, concrete), box(x - 0.45, x + 0.45, -1.9, -1.5, -0.8, 0.8, concrete));
+    }
+  } else if (track.kind === 'girder') { // suspended monorail: the tyres run in a girder over the roof
+    ground = -1.6;
+    const low = track.tyreBottom, high = low + 1.15;
+    // closed at the back only, so that the wheels can be seen
+    g.add(box(x0, x1, high, high + 0.06, -0.66, 0.62, concrete), box(x0, x1, low - 0.05, high, -0.72, -0.62, concrete));
+    for (const s of [-1, 1]) g.add(box(x0, x1, low - 0.05, low, s * 0.38 - 0.24, s * 0.38 + 0.24, concrete));
+    for (let x = x0 + 4; x < x1; x += 18) {
+      g.add(box(x - 0.3, x + 0.3, high + 0.06, high + 0.6, -3.2, 0.7, concrete), box(x - 0.3, x + 0.3, ground, high + 0.06, -3.2, -2.6, concrete));
+    }
+  } else if (track.kind === 'slab') { // rubber tyres or maglev
+    g.add(strip([[-1.75, -0.5], [-1.75, -0.12], [1.75, -0.12], [1.75, -0.5]], x0, x1, concrete));
+    for (const s of [-1, 1]) g.add(box(x0, x1, -0.12, 0, s * track.half - 0.28, s * track.half + 0.28, concrete));
+  } else {
+    const half = track.gauge / 2;
+    const stones = new MeshStandardMaterial({ map: speckle(104, 158), roughness: 1 });
+    g.add(strip([[-half - 1.42, -0.5], [-half - 0.82, -0.19], [half + 0.82, -0.19], [half + 1.42, -0.5]], x0, x1, stones, 0.42));
+    for (const s of [-1, 1]) {
+      const z = s * (half + RAIL_HEAD / 2);
+      g.add(
+        box(x0, x1, -0.045, 0, z - RAIL_HEAD / 2, z + RAIL_HEAD / 2, steel),
+        box(x0, x1, -0.13, -0.045, z - 0.009, z + 0.009, steel),
+        box(x0, x1, -0.15, -0.13, z - 0.06, z + 0.06, steel),
+      );
+    }
+    const pitch = 0.62, n = Math.floor((x1 - x0) / pitch);
+    const sleepers = new InstancedMesh(new BoxGeometry(0.22, 0.1, 2 * half + 0.93), new MeshStandardMaterial({ color: 0xb4b0a7, roughness: 0.9 }), n);
+    const m = new Matrix4();
+    for (let i = 0; i < n; i++) sleepers.setMatrixAt(i, m.makeTranslation(x0 + (i + 0.5) * pitch, -0.2, 0));
+    g.add(sleepers);
+  }
+  g.traverse((o) => { if (o.isMesh) o.castShadow = o.receiveShadow = true; });
+  return { group: g, ground };
+}
+
+function dispose(root) {
+  root.traverse((o) => {
+    if (!o.isMesh) return;
+    o.geometry.dispose();
+    o.geometry.userData.edges?.dispose();
+    for (const m of [].concat(o.material)) {
+      for (const v of Object.values(m)) if (v && v.isTexture) v.dispose();
+      m.dispose();
+    }
+    if (o.isInstancedMesh) o.dispose();
+  });
+}
+
+// ---------------------------------------------------------------- stage
+
+export class Stage {
+  constructor(canvas) {
+    this.canvas = canvas;
+    const r = (this.renderer = new WebGLRenderer({ canvas, antialias: true, alpha: true })); // see-through, so that the page's own backdrop shows behind the train
+    r.shadowMap.enabled = true;
+    r.shadowMap.type = PCFShadowMap;
+    r.shadowMap.autoUpdate = false;
+    r.toneMapping = NoToneMapping; // the colours as they are in the files
+
+    this.scene = new Scene();
+    this.scene.environment = this.#sky();
+    this.scene.add((this.glow = new HemisphereLight(0xf4f8ff, 0x77746f)));
+    this.sun = this.#lamp(0xfffaf2);
+    this.overhead = this.#lamp(0xf1f6ff); // the open sky above: makes it dark under the cars and in the gaps
+
+    this.ground = new Mesh(new PlaneGeometry(6000, 6000), new ShadowMaterial()); // shows nothing but the shadows
+    this.ground.rotation.x = -Math.PI / 2;
+    this.ground.receiveShadow = true;
+    this.scene.add(this.ground);
+    this.setMode('light');
+
+    this.camera = new PerspectiveCamera(FIELD_OF_VIEW, 1, 0.1, 5000);
+    const c = (this.controls = new OrbitControls(this.camera, canvas));
+    c.enableDamping = true;
+    c.dampingFactor = 0.12;
+    c.maxPolarAngle = Math.PI / 2 - 0.02; // stay above the baseboard
+    c.zoomToCursor = true;
+    c.minDistance = 2.5;
+    c.addEventListener('change', () => { this.dirty = true; });
+    c.addEventListener('start', () => { this.flight = null; });
+
+    this.pencil = new LineBasicMaterial({ color: 0x8d979b });
+    this.loader = new GLTFLoader();
+    this.files = new Map(); // url: promise of the loaded car, for the set on show
+    this.train = null;
+    this.places = [];
+    this.dirty = true;
+    this.frame = this.frame.bind(this);
+  }
+
+  /** 'light' or 'dark' */
+  setMode(mode) {
+    const l = LIGHT[mode], m = this.ground.material;
+    this.sun.intensity = l.sun;
+    this.overhead.intensity = l.overhead;
+    this.glow.intensity = l.glow;
+    this.scene.environmentIntensity = l.sky;
+    m.color.set(l.shadow);
+    m.opacity = l.depth;
+    this.dirty = true;
+  }
+
+  /** A soft, pale studio sky for the metal parts to reflect. */
+  #sky() {
+    const s = new Scene(), g = new SphereGeometry(50, 32, 24), n = g.attributes.position.count;
+    const c = new Float32Array(n * 3), up = new Color(0xffffff), side = new Color(0xc9d6df), down = new Color(0x8a8883), k = new Color();
+    for (let i = 0; i < n; i++) {
+      const h = g.attributes.position.getY(i) / 50;
+      k.copy(side).lerp(h > 0 ? up : down, Math.min(1, Math.abs(h) * 1.6)).toArray(c, i * 3);
+    }
+    g.setAttribute('color', new BufferAttribute(c, 3));
+    s.add(new Mesh(g, new MeshBasicMaterial({ vertexColors: true, side: BackSide })));
+    const p = new PMREMGenerator(this.renderer), t = p.fromScene(s, 0.02).texture;
+    p.dispose();
+    return t;
+  }
+
+  #lamp(colour) {
+    const l = new DirectionalLight(colour);
+    l.castShadow = true;
+    l.shadow.bias = -0.0004;
+    l.shadow.normalBias = 0.025;
+    this.scene.add(l, l.target);
+    return l;
+  }
+
+  /** Points a lamp at the box and fits its shadow picture tightly round it, with the long side along the train. */
+  #aim(lamp, from, b, softness) {
+    const mid = b.getCenter(new Vector3()), d = from.clone().normalize();
+    const along = new Vector3(1, 0, 0).addScaledVector(d, -d.x).normalize(), across = new Vector3().crossVectors(d, along);
+    let w = 0, h = 0, deep = 0;
+    for (const x of [b.min.x, b.max.x]) for (const y of [b.min.y, b.max.y]) for (const z of [b.min.z, b.max.z]) {
+      const v = new Vector3(x, y, z).sub(mid);
+      w = Math.max(w, Math.abs(v.dot(along))); h = Math.max(h, Math.abs(v.dot(across))); deep = Math.max(deep, Math.abs(v.dot(d)));
+    }
+    const s = lamp.shadow, c = s.camera, most = Math.min(8192, this.renderer.capabilities.maxTextureSize);
+    lamp.target.position.copy(mid);
+    lamp.position.copy(mid).addScaledVector(d, deep + 5);
+    lamp.target.updateMatrixWorld();
+    lamp.updateMatrixWorld();
+    c.up.copy(across);
+    Object.assign(c, { left: -w - 0.5, right: w + 0.5, top: h + 0.5, bottom: -h - 0.5, near: 1, far: 2 * deep + 60 });
+    c.updateProjectionMatrix();
+    const density = Math.min(110, most / (2 * w + 1)); // shadow points per metre
+    s.mapSize.set(Math.round((2 * w + 1) * density), Math.round((2 * h + 1) * Math.min(110, density * 2)));
+    s.radius = softness;
+    if (s.map) { s.map.dispose(); s.map = null; }
+  }
+
+  load(url) {
+    if (!this.files.has(url)) {
+      const p = this.loader.loadAsync(url).then((g) => {
+        g.scene.traverse((o) => {
+          if (!o.isMesh) return;
+          const clear = [].concat(o.material).every((m) => m.transparent);
+          o.castShadow = !clear;
+          o.receiveShadow = !clear;
+          for (const m of [].concat(o.material)) if (m.map) m.map.anisotropy = 8;
+        });
+        return g.scene;
+      });
+      p.catch(() => this.files.delete(url)); // so that a second try fetches it again
+      this.files.set(url, p);
+    }
+    return this.files.get(url);
+  }
+
+  /** Lets go of every loaded car that the set on show does not use. */
+  keep(urls) {
+    for (const [url, p] of this.files) {
+      if (urls.has(url)) continue;
+      this.files.delete(url);
+      p.then(dispose, () => {});
+    }
+  }
+
+  /**
+   * Puts cars on the track. cars: [{url, x, flip, length}]; track: {kind, gauge, half, tyreBottom}.
+   * outline: draw the edges, for plain boxes that would otherwise run into one another.
+   * hold: urls to keep loaded besides these, the other cars of the set. onProgress(done, all) counts the files.
+   * Returns false when a later call has overtaken this one.
+   */
+  async show(cars, track, { hold = [], outline = false, onProgress = () => {} } = {}) {
+    const turn = (this.turn = {});
+    const urls = [...new Set(cars.map((c) => c.url))];
+    this.keep(new Set([...urls, ...hold]));
+    let done = 0;
+    onProgress(0, urls.length);
+    const loaded = new Map();
+    const failed = [];
+    await Promise.all(urls.map((u) => this.load(u).then((s) => loaded.set(u, s), () => failed.push(u)).then(() => {
+      if (this.turn === turn) onProgress(++done, urls.length);
+    })));
+    if (this.turn !== turn) return false;
+
+    this.clear();
+    const train = (this.train = new Group());
+    const edges = [];
+    this.places = cars.map((c) => {
+      const src = loaded.get(c.url);
+      if (!src) return null;
+      const car = new Group();
+      car.add(src.clone());
+      if (outline) {
+        car.traverse((o) => {
+          if (!o.isMesh) return;
+          Object.assign(o.material, { polygonOffset: true, polygonOffsetFactor: 1, polygonOffsetUnits: 2 }); // or the lines sink into the faces
+          edges.push(o);
+        });
+      }
+      for (const o of edges.splice(0)) o.add(this.#edges(o.geometry));
+      car.position.x = c.flip ? c.x + c.length : c.x;
+      car.rotation.y = c.flip ? Math.PI : 0;
+      train.add(car);
+      car.updateMatrixWorld(true);
+      return new Box3().setFromObject(car);
+    });
+    const b = (this.box = new Box3());
+    for (const p of this.places) if (p) b.union(p);
+    if (b.isEmpty()) b.set(new Vector3(0, 0, -1.4), new Vector3(20, 3.6, 1.4));
+    const t = buildTrack(track, b.min.x - 13, b.max.x + 13);
+    this.track = t.group;
+    this.ground.position.y = t.ground;
+    this.scene.add(train, this.track);
+
+    const lit = b.clone();
+    lit.expandByVector(new Vector3(6, 0, 0));
+    lit.min.y = t.ground;
+    lit.min.z = Math.min(lit.min.z, -3.3);
+    lit.max.z = Math.max(lit.max.z, 3.3);
+    lit.max.y += track.kind === 'girder' ? 2 : 0;
+    this.#aim(this.sun, new Vector3(-0.38, 0.59, 0.71), lit, 2.5);
+    this.#aim(this.overhead, new Vector3(0, 1, 0.12), lit, 9);
+    this.renderer.shadowMap.needsUpdate = true;
+    this.controls.maxDistance = Math.max(90, 2.2 * (b.max.x - b.min.x));
+    this.dirty = true;
+    if (failed.length) throw Object.assign(new Error('Some cars did not load'), { failed });
+    return true;
+  }
+
+  #edges(geometry) {
+    geometry.userData.edges ??= new EdgesGeometry(geometry, 50); // let go with the car, see keep()
+    return new LineSegments(geometry.userData.edges, this.pencil);
+  }
+
+  clear() {
+    if (this.train) this.scene.remove(this.train); // the cars themselves stay in this.files
+    if (this.track) { this.scene.remove(this.track); dispose(this.track); }
+    this.train = this.track = null;
+    this.places = [];
+    this.dirty = true;
+  }
+
+  // -------------------------------------------------------------- camera
+
+  resize(width, height, ratio) {
+    if (!width || !height) return;
+    this.renderer.setPixelRatio(Math.min(ratio || 1, 2));
+    this.renderer.setSize(width, height, false);
+    this.camera.aspect = width / height;
+    this.camera.updateProjectionMatrix();
+    this.dirty = true;
+  }
+
+  /** Where the camera has to be, looking along dir, for the box to fill the picture. edge: the free share at top, right, bottom, left. */
+  #fit(b, dir, edge) {
+    const cam = this.camera.clone();
+    const target = b.getCenter(new Vector3());
+    let far = Math.max(8, b.getSize(new Vector3()).length());
+    const corners = [];
+    for (const x of [b.min.x, b.max.x]) for (const y of [b.min.y, b.max.y]) for (const z of [b.min.z, b.max.z]) corners.push(new Vector3(x, y, z));
+    const [top, right, bottom, left] = edge;
+    const x0 = -1 + 2 * left, x1 = 1 - 2 * right, y0 = -1 + 2 * bottom, y1 = 1 - 2 * top;
+    const side = new Vector3(), up = new Vector3(), v = new Vector3();
+    const place = () => { cam.position.copy(target).addScaledVector(dir, far); cam.lookAt(target); cam.updateMatrixWorld(); };
+    for (let i = 0; i < 60; i++) {
+      place();
+      let l = Infinity, r = -Infinity, d = Infinity, u = -Infinity, behind = false;
+      for (const c of corners) {
+        v.copy(c).applyMatrix4(cam.matrixWorldInverse);
+        if (v.z > -0.5) { behind = true; break; }
+        v.applyMatrix4(cam.projectionMatrix);
+        l = Math.min(l, v.x); r = Math.max(r, v.x); d = Math.min(d, v.y); u = Math.max(u, v.y);
+      }
+      if (behind) { far *= 1.5; continue; }
+      const t = Math.tan((cam.fov * Math.PI) / 360) * far;
+      side.setFromMatrixColumn(cam.matrixWorld, 0);
+      up.setFromMatrixColumn(cam.matrixWorld, 1);
+      target.addScaledVector(side, ((l + r) / 2 - (x0 + x1) / 2) * t * cam.aspect * 0.8).addScaledVector(up, ((d + u) / 2 - (y0 + y1) / 2) * t * 0.8);
+      far *= 1 + 0.7 * (Math.max((r - l) / (x1 - x0), (u - d) / (y1 - y0)) - 1);
+    }
+    place();
+    // Turn round a point on the train's centre line, not one floating beside it
+    const look = target.clone().sub(cam.position).normalize();
+    if (Math.abs(look.z) > 0.05) {
+      const p = cam.position.clone().addScaledVector(look, -cam.position.z / look.z);
+      if (p.x > b.min.x && p.x < b.max.x) target.copy(p);
+    }
+    return { eye: cam.position.clone(), target };
+  }
+
+  #go(to, smooth) {
+    this.flight = null;
+    if (smooth) {
+      this.flight = { from: { eye: this.camera.position.clone(), target: this.controls.target.clone() }, to, start: null };
+    } else {
+      this.camera.position.copy(to.eye);
+      this.controls.target.copy(to.target);
+      this.controls.update();
+    }
+    this.dirty = true;
+  }
+
+  /** The opening view of what is on show: a three-quarter view from the front, car 1 nearest. */
+  home({ consist = false, edge = [0.12, 0.05, 0.16, 0.05], smooth = false } = {}) {
+    const b = this.box.clone(), tall = this.camera.aspect < 0.9;
+    if (consist) b.max.x = Math.min(b.max.x, b.min.x + 104); // the first five cars fill the picture, the rest run on behind them
+    b.min.y = Math.min(0, b.min.y);
+    const dir = consist
+      ? (tall ? new Vector3(-0.9, 0.3, 0.36) : new Vector3(-0.86, 0.2, 0.47))
+      : (tall ? new Vector3(-0.88, 0.3, 0.45) : new Vector3(-0.8, 0.22, 0.56));
+    this.#go(this.#fit(b, dir.normalize(), edge), smooth);
+  }
+
+  /** Moves along to one car of the set, from the same side as now. */
+  visit(i, { edge = [0.12, 0.05, 0.16, 0.05], smooth = true } = {}) {
+    const b = this.places[i];
+    if (!b) return;
+    const d = this.camera.position.clone().sub(this.controls.target).normalize();
+    d.set(Math.max(-0.5, Math.min(0.5, d.x)), Math.max(0.16, Math.min(0.5, d.y)), d.z < 0 ? -0.8 : 0.8).normalize();
+    this.#go(this.#fit(b, d, edge), smooth);
+  }
+
+  // -------------------------------------------------------------- drawing
+
+  #fly(now) {
+    const f = this.flight;
+    f.start ??= now;
+    const k = Math.min(1, (now - f.start) / 550), e = k * k * (3 - 2 * k);
+    this.camera.position.lerpVectors(f.from.eye, f.to.eye, e);
+    this.controls.target.lerpVectors(f.from.target, f.to.target, e);
+    if (k === 1) this.flight = null;
+    this.dirty = true;
+  }
+
+  draw() {
+    const b = this.box, c = this.camera;
+    if (b) {
+      // Keep the camera's depth range tight, so that thin parts do not flicker far away
+      const near = b.distanceToPoint(c.position), size = b.max.x - b.min.x;
+      c.near = Math.max(0.08, near * 0.4);
+      c.far = near + size + 2500;
+      c.updateProjectionMatrix();
+    }
+    this.renderer.render(this.scene, c);
+  }
+
+  /** Moving and zooming stop at the ends of the train: camera and target shift together, so the view does not swing. */
+  #stayClose() {
+    const t = this.controls.target, b = this.box;
+    const x = Math.min(b.max.x, Math.max(b.min.x, t.x)) - t.x;
+    const y = Math.min(b.max.y, Math.max(-0.3, t.y)) - t.y;
+    const z = Math.min(3, Math.max(-3, t.z)) - t.z;
+    if (!x && !y && !z) return;
+    for (const p of [t, this.camera.position]) p.set(p.x + x, p.y + y, p.z + z);
+  }
+
+  frame(now = 0) {
+    requestAnimationFrame(this.frame);
+    if (this.flight) this.#fly(now);
+    else if (this.box) this.#stayClose();
+    this.controls.update();
+    if (!this.dirty) return;
+    this.dirty = false;
+    this.draw();
+  }
+}

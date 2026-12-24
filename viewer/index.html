@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Japanese Trains 2 model viewer</title>
+<meta name="description" content="Turn every Japanese Trains 2 model round in the browser, one car at a time or as a full consist.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%23175c4c'/%3E%3Crect x='8' y='6' width='16' height='17' rx='4' fill='%23fff'/%3E%3Crect x='10.5' y='9' width='11' height='6' rx='1.5' fill='%23175c4c'/%3E%3Cpath d='M10 27l3-4m9 4l-3-4' stroke='%23fff' stroke-width='2'/%3E%3C/svg%3E">
+<script>
+// Before anything is drawn: the mode picked last time on this device, or else the device's own setting
+(() => {
+  let mode = null;
+  try { mode = localStorage.getItem('mode'); } catch { /* storage switched off */ }
+  document.documentElement.dataset.mode = mode === 'light' || mode === 'dark' ? mode : matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+})();
+</script>
+<link rel="stylesheet" href="style.css">
+<script type="importmap">{ "imports": { "three": "./lib/three/three.module.js" } }</script>
+<script type="module" src="app.js"></script>
+</head>
+<body>
+<aside class="list" id="list" aria-label="Trains">
+  <header>
+    <p class="brand">Japanese Trains 2</p>
+    <button class="plain close" id="close" type="button">Close</button>
+    <label class="search"><span class="hidden">Search trains</span><input id="search" type="search" placeholder="Search trains" autocomplete="off" spellcheck="false"></label>
+    <div class="switch small" id="kinds" role="group" aria-label="Which models to list">
+      <button type="button" data-kind="" aria-pressed="true">All</button>
+      <button type="button" data-kind="detailed" aria-pressed="false">Detailed</button>
+      <button type="button" data-kind="placeholder" aria-pressed="false">Placeholders</button>
+    </div>
+  </header>
+  <div class="trains" id="trains"></div>
+  <p class="none" id="none" hidden>No train matches that search.</p>
+  <footer><a href="https://github.com/YellowAquarium/jp-trains-2">Models and source on GitHub</a></footer>
+</aside>
+
+<main class="stage">
+  <canvas id="canvas" tabindex="0" aria-label="3D model. Drag to turn it, scroll or pinch to zoom."></canvas>
+  <div class="title">
+    <button class="open" id="open" type="button" aria-controls="list" aria-expanded="false">Trains</button>
+    <div>
+      <h1 id="name">&nbsp;</h1>
+      <p id="about"></p>
+      <p class="badge" id="badge" hidden>Placeholder: a plain box at true size, not a finished model</p>
+    </div>
+  </div>
+  <div class="tools">
+    <div class="switch" id="views" role="group" aria-label="View">
+      <button type="button" data-view="car" aria-pressed="false">Single car</button>
+      <button type="button" data-view="consist" aria-pressed="true">Consist</button>
+    </div>
+    <button class="plain" id="reset" type="button">Reset view</button>
+    <button class="plain mode" id="mode" type="button" aria-label="Dark mode">
+      <svg class="moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5z"/></svg>
+      <svg class="sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.5v2.2M12 19.3v2.2M2.5 12h2.2M19.3 12h2.2M5.3 5.3l1.5 1.5M17.2 17.2l1.5 1.5M5.3 18.7l1.5-1.5M17.2 6.8l1.5-1.5"/></svg>
+    </button>
+  </div>
+  <p class="message" id="message" role="status" hidden></p>
+  <div class="foot">
+    <p class="car" id="car"></p>
+    <p class="hint">Drag to turn. Scroll or pinch to zoom. Right-drag or two fingers to move.</p>
+    <div class="cars" id="cars" role="group" aria-label="Cars"></div>
+  </div>
+</main>
+<noscript><p class="message">The viewer needs JavaScript.</p></noscript>
+</body>
+</html>
