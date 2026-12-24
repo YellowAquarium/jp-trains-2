@@ -9,15 +9,16 @@ Built with the shared low poly kit, like the other E231 sets, with these differe
 - doors and windows measured off the user's side view of a model set: doors at 2.50, 7.50, 12.50 and 17.50 m on
   the middle cars; a crew door, then doorways at 2.92, 7.45, 12.50 and 17.50 m on the cab cars;
 - livery: a thin blue line over a sky blue band under the windows, a sky blue band over the windows;
-- no roof vents; one air conditioning unit in the middle of the roof; a pantograph on each MoHa E231-800.
+- no roof vents; one arched air conditioning unit per car, off the middle of the roof as on the real cars; a pantograph
+  on each MoHa E231-800; two post aerials behind the cab and the flat induction radio plate further back.
 In the models x = 0 is the front of the car; car 1 (KuHa E231-800, Nishi-Funabashi end) leads the set.
 """
-import sys, json
+import sys, json, os
 import numpy as np
 import lowpoly_kit as K
 
 # ---------- narrow straight-sided body: patch the kit's cross-section before anything uses it ----------
-HALF8 = [(1.35, 1.05), (1.39, 1.20), (1.40, 1.55), (1.40, 3.10), (1.36, 3.28), (1.24, 3.41), (0.95, 3.53), (0.52, 3.625), (0.0, 3.655)]
+HALF8 = [(1.35, 1.05), (1.39, 1.22), (1.40, 1.55), (1.40, 3.10), (1.36, 3.28), (1.24, 3.41), (0.95, 3.53), (0.52, 3.625), (0.0, 3.655)]
 K.HALF[:] = HALF8
 K.PROF[:] = K.loop(HALF8)                 # in place: roof_strip and end_wall hold this list as their default
 K.HZ = np.array([z for _, z in HALF8[:4]]); K.HY = np.array([y for y, _ in HALF8[:4]])
@@ -29,9 +30,14 @@ K.XSECT[:] = [(-K.LIN, K.FLOOR), (K.LIN, K.FLOOR)] + [(y, z) for y, z in K.CEIL]
 
 from lowpoly_kit import (MAT, Mesh, A, rect, rrect, WIN_R, clipz, loop, FLOOR, END0, END1, side_strip, roof_strip, panel, door,
                          end_wall, lining, shell_interior, bench, screen, under, roof_gear, panto, write_glb)
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "texture-kit"))
+from parts import ac_unit, post_aerials, gangway_frame, foot, roof_curve, MATS
 FLAT, LIN, PROF = K.FLAT, K.LIN, K.PROF
 
+MAT.update(MATS)
 MAT.update({
+    "shell": dict(c=(196, 200, 205), metal=0.45, rough=0.40),  # cab front, bare metal like the sides
+    "plate": dict(c=(178, 181, 186), metal=0.2, rough=0.6),
     "sky":   dict(c=(64, 170, 222), metal=0.0, rough=0.45),    # Tozai sky blue (photos, brightened from shade)
     "navy":  dict(c=(30, 70, 150), metal=0.0, rough=0.45),     # blue line
     "cabgl": dict(c=(14, 22, 30), metal=0.3, rough=0.05, alpha=0.70),
@@ -41,14 +47,24 @@ MAT.update({
 WIN = (1.86, 2.85)
 BANDS = [(1.38, 1.62, "sky"), (1.62, 1.70, "navy")]
 TOP = [(3.02, 3.18, "sky")]
-CREW_BANDS = [(1.38, 1.86, "sky")]
 
-def cantrail(M, s, a, b):
-    y = s * (FLAT + 0.005)
-    for z0, z1, m in TOP: M.quad(m, A(a, y, z0), A(b, y, z0), A(b, y, z1), A(a, y, z1))
+def crew_door(M, s, x):
+    """Crew door: the whole leaf is sky blue from the band's lower edge up, round its window (photos)."""
+    door(M, s, x, half=0.30, jamb=0.06, single=True, leaf_win=(2.05, 2.83), top_bands=TOP, opens=False)
+    y = s * (FLAT - K.DI + 0.003); w = rrect(x - 0.19, x + 0.19, 2.05, 2.83, K.DOOR_R)
+    M.quad("sky", A(x - 0.30, y, 1.38), A(x + 0.30, y, 1.38), A(x + 0.30, y, 1.55), A(x - 0.30, y, 1.55))
+    M.holes("sky", rect(x - 0.30, x + 0.30, 1.55, 2.95), [w], lambda u, v: A(u, y, v))
+    M.ring_wall("black", [A(u, y, v) for u, v in w], [A(u, s * (FLAT - K.DI - 0.012), v) for u, v in w])      # window rubber
 
-def side_panel(M, s, a, b, wins, mat="stain", bands=BANDS):
-    panel(M, s, a, b, wins, WIN, mat=mat, bands=bands); cantrail(M, s, a, b)
+PLATES = {True: (5.03, 14.90), False: (5.0, 14.97)}      # speaker plates in the upper band: cab cars, middle cars
+def cantrail(M, s, a, b, plates=()):
+    """Upper band, broken at the speaker plates, which stay bare metal."""
+    y = s * (FLAT + 0.005); e = [a] + [v for p in plates if a < p < b for v in (p - 0.12, p + 0.12)] + [b]
+    for z0, z1, m in TOP:
+        for u, v in zip(e[::2], e[1::2]): M.quad(m, A(u, y, z0), A(v, y, z0), A(v, y, z1), A(u, y, z1))
+
+def side_panel(M, s, a, b, wins, mat="stain", bands=BANDS, plates=()):
+    panel(M, s, a, b, wins, WIN, mat=mat, bands=bands); cantrail(M, s, a, b, plates)
 
 def side_display(M, s):
     y = s * (FLAT + 0.008)
@@ -56,16 +72,25 @@ def side_display(M, s):
     M.fan("led_o", [A(u, y + s * 0.003, v) for u, v in rect(9.77, 10.23, 3.04, 3.13)])
 
 # ---------- cab front ----------
-KINKS = (1.06, 1.62)
+KINKS = (1.10, 1.62)
 def xf(z):
-    if z < 1.06: return (1.06 - z) * 0.50
+    if z < 1.10: return -0.018                      # lower lip, a step proud of the panel above it
     if z < 1.62: return 0.0
     return (z - 1.62) * 0.085
 
-# face outline (R0), a ring 0.12 m behind it (R1) and the body section at XN (R2), same point count each
-R0H = [(1.31, 0.88), (1.33, 1.05), (1.36, 1.20), (1.37, 1.55), (1.37, 3.10), (1.33, 3.26), (1.235, 3.395), (0.95, 3.48), (0.52, 3.52), (0.0, 3.53)]
-R1H = [(1.33, 0.88), (1.345, 1.05), (1.38, 1.20), (1.39, 1.55), (1.39, 3.10), (1.35, 3.27), (1.24, 3.405), (0.95, 3.51), (0.52, 3.58), (0.0, 3.605)]
-R2H = [(1.34, 0.88)] + HALF8
+# The shell: a flat face inside an even rim that turns smoothly into the sides and the roof. OUT is the body section with extra
+# points on its straight pieces, so the last ring meets the body without a gap; The rings run from the face back to the body (see build_cab).
+# SM: the cab cap, fuller at the shoulders than the roof behind it, so it stands a little proud there (front photo).
+CAP = [(1.40, 3.10), (1.398, 3.20), (1.380, 3.295), (1.335, 3.385), (1.255, 3.455), (1.13, 3.508), (0.95, 3.552), (0.72, 3.594), (0.40, 3.638), (0.0, 3.655)]
+def _shoulder(n=13):
+    """The body section above the straight side, and the cap, with the same number of points."""
+    B = np.array([p for p in HALF8 if p[1] >= 3.10 - 1e-9]); C = np.array(CAP); arc = lambda P: np.r_[0, np.cumsum(np.hypot(*np.diff(P, axis=0).T))]
+    b, c = arc(B), arc(C); t = np.unique(np.round(np.r_[b / b[-1], np.linspace(0, 1, n)], 4)); t = t[np.r_[True, np.diff(t) > 0.02]]; t[-1] = 1
+    from scipy.interpolate import PchipInterpolator as Q
+    return np.c_[np.interp(t * b[-1], b, B[:, 0]), np.interp(t * b[-1], b, B[:, 1])], np.c_[Q(c, C[:, 0])(t * c[-1]), Q(c, C[:, 1])(t * c[-1])]
+ON, SM = _shoulder()
+BOT = 0.90                                             # lower edge of the body
+LOW = [(1.35, BOT), (1.35, 1.05), (1.39, 1.22), (1.40, 1.55)]
 XN = 0.40
 
 def split_at(half, zs=KINKS):
@@ -84,25 +109,24 @@ def clip_poly(poly, zmin=None, zmax=None):
     if len(out) > 1 and abs(out[0][0] - out[-1][0]) + abs(out[0][1] - out[-1][1]) <= 1e-9: out.pop()
     return out
 
-def rounded(y0, y1, z0, z1, rb, rt, n=5):
-    pts = []
-    for cy, cz, r, a0 in ((y0 + rb, z0 + rb, rb, 180), (y1 - rb, z0 + rb, rb, 270), (y1 - rt, z1 - rt, rt, 0), (y0 + rt, z1 - rt, rt, 90)):
-        for k in range(n + 1):
-            t = np.radians(a0 + 90 * k / n)
-            pts.append((cy + r * np.cos(t), cz + r * np.sin(t)))
-    return pts
+def section(up, inset=0.0, top=1.2):
+    """Half outline of the shell, drawn in by `inset` at the sides and `top` times as much over the roof."""
+    out = [(y - inset, z) for y, z in LOW]; up = np.asarray(up)
+    n = np.gradient(up, axis=0); n = np.c_[n[:, 1], -n[:, 0]]; n /= np.linalg.norm(n, axis=1)[:, None]; n[0] = (1, 0); n[-1] = (0, 1)
+    k = inset * (1 + (top - 1) * n[:, 1:2] ** 2); return split_at(out + [tuple(p) for p in up - n * k])
 
 # +y is the viewer's left when looking at the front (the side with the gangway door)
-BLACK = rounded(-1.33, 1.33, 1.67, 3.44, 0.06, 0.34, 6)
-DOORWIN = rrect(0.62, 1.20, 2.17, 2.88, 0.05)           # window in the gangway door
-SCREEN = rrect(-1.23, 0.48, 2.17, 2.96, 0.06)           # windscreen in front of the driver
+_b = [(1.22, 1.74), (1.276, 1.763), (1.30, 1.82)] + [p for p in section(SM, 0.10, 1.15) if p[1] > 1.9]       # the glass follows the shell at an even distance
+BLACK = loop(_b)
+DOORWIN = rrect(0.62, 1.21, 2.15, 2.96, 0.05)           # window in the gangway door
+SCREEN = rrect(-1.24, 0.50, 2.13, 2.99, 0.06)           # windscreen in front of the driver
 DEST = rect(-0.43, 0.39, 3.12, 3.36)                    # destination display
 NUMBER = rect(0.66, 1.06, 3.14, 3.32)                   # train number display
 BOX = {s: rrect(*sorted((s * 0.62, s * 1.23)), 1.25, 1.53, 0.04) for s in (-1, 1)}   # lamp housings
 BAND = ((1.22, 1.50, "sky"), (1.50, 1.57, "navy"))
 BAND_U = 1.31
 DOOR_U = (0.56, 1.27)                                   # gangway door edges, seen as seams below the black panel
-DOOR_Z0 = 1.08
+DOOR_Z0 = 1.13
 
 def band_pieces(z0, z1):
     """band layer z0..z1 across the face, cut round the lamp housings"""
@@ -117,24 +141,20 @@ def band_pieces(z0, z1):
                 out.append(rect(u0, u1, a, b))
     return out
 
+RIM = [(0.0, 0.060), (0.012, 0.036), (0.040, 0.015), (0.085, 0.003), (0.140, 0.0)]      # (distance behind the face, inset)
 def build_cab(M, lights):
-    R0, R1, R2 = loop(split_at(R0H)), loop(split_at(R1H)), loop(split_at(R2H))
-    assert len(R0) == len(R1) == len(R2)
-    P0 = [A(xf(z), y, z) for y, z in R0]
-    P1 = [A(0.12 + xf(z), y, z) for y, z in R1]
-    P2 = [A(XN, y, z) for y, z in R2]
-    for i in range(len(P1)):
-        j = (i + 1) % len(P1)
-        M.quad("stain", P0[i], P0[j], P1[j], P1[i])
-        M.quad("roof" if min(P1[i][2], P1[j][2]) >= 3.39 else "stain", P1[i], P1[j], P2[j], P2[i])
+    R0 = loop(section(SM, RIM[0][1])); rings = [[A(d + xf(z), y, z) for y, z in loop(section(SM, i))] for d, i in RIM]
+    rings.append([A(XN, y, z) for y, z in loop(section(SM))]); rings.append([A(XN, y, z) for y, z in loop(section(ON))])      # small step down to the roof
+    for P, Q in zip(rings, rings[1:]):
+        for i in range(len(P)): j = (i + 1) % len(P); M.quad("shell" if j else "black", P[i], P[j], Q[j], Q[i])      # the last one is the underside
     # closes the underside between the face lip and the body bottom
-    M.holes("stain", [(-1.34, 0.88), (1.34, 0.88), (1.35, 1.05), (-1.35, 1.05)], [], lambda u, v: A(XN, u, v))
+    M.holes("stain", [(-1.35, BOT), (1.35, BOT), (1.35, 1.05), (-1.35, 1.05)], [], lambda u, v: A(XN, u, v))
     face = lambda u, v: A(xf(v), u, v)
-    notch = [(0.36, 0.88), (0.36, 0.98), (0.32, 1.02), (-0.32, 1.02), (-0.36, 0.98), (-0.36, 0.88)]
+    notch = [(0.36, BOT), (0.36, 0.98), (0.32, 1.02), (-0.32, 1.02), (-0.36, 0.98), (-0.36, BOT)]
     outline = R0 + notch
-    for z0, z1, hs in ((0.88, 1.06, []), (1.06, 1.62, [BOX[-1], BOX[1]]), (1.62, 3.50, [BLACK])):
-        poly = clip_poly(outline, zmin=z0 if z0 > 0.88 else None, zmax=z1 if z1 < 3.50 else None)
-        M.holes("stain", poly, hs, face)
+    for z0, z1, hs in ((BOT, 1.10, []), (1.10, 1.62, [BOX[-1], BOX[1]]), (1.62, 9.0, [BLACK])):
+        poly = clip_poly(outline, zmin=z0 if z0 > BOT else None, zmax=z1 if z1 < 9 else None)
+        M.holes("shell", poly, hs, face)
     for (y0, z0), (y1, z1) in zip(notch, notch[1:]):
         M.quad("black", A(xf(z0), y0, z0), A(xf(z1), y1, z1), A(0.30, y1, z1), A(0.30, y0, z0))
     # black upper panel with the two windows and the two displays
@@ -156,10 +176,10 @@ def build_cab(M, lights):
     # gangway door edges: thin dark seams in the silver and the band below the black panel
     sx = lambda u, v: A(xf(v) - 0.006, u, v)
     for u in DOOR_U:
-        M.fan("dark", [sx(uu, vv) for uu, vv in rect(u - 0.008, u + 0.008, DOOR_Z0, 1.62)])
-    M.fan("dark", [sx(uu, vv) for uu, vv in rect(DOOR_U[0] - 0.008, DOOR_U[1] + 0.008, DOOR_Z0 - 0.016, DOOR_Z0)])
+        for za, zb in ((DOOR_Z0, 1.62), (1.62, 1.735)): M.fan("dark", [sx(uu, vv) for uu, vv in rect(u - 0.005, u + 0.005, za, zb)])
+    M.fan("dark", [sx(uu, vv) for uu, vv in rect(DOOR_U[0] - 0.005, DOOR_U[1] + 0.005, DOOR_Z0 - 0.010, DOOR_Z0)])
     # the door's inner edge carries on up the black panel, between the door window and the windscreen (photo)
-    M.fan("equip", [sx(uu, vv) for uu, vv in rect(DOOR_U[0] - 0.006, DOOR_U[0] + 0.006, 1.70, 3.40)])
+    M.fan("equip", [sx(uu, vv) for uu, vv in rect(DOOR_U[0] - 0.005, DOOR_U[0] + 0.005, 1.77, 3.49)])
     # lamp housings: set in, framed, tail lamp on the outside, headlight on the inside
     lit = lights == "head"
     for s in (-1, 1):
@@ -171,16 +191,16 @@ def build_cab(M, lights):
         M.fan("tailoff" if lit else "tail", [A(xf(v) + 0.045, u, v) for u, v in rrect(ta, tb, 1.30, 1.48, 0.02, 1)])
     # coupler and its cover
     M.box("black", 0.30, 0.32, -0.36, 0.36, 0.66, 1.02)
-    M.box("dark", 0.05, 0.40, -0.13, 0.13, 0.76, 0.90, faces="top")
+    M.box("dark", 0.05, 0.40, -0.13, 0.13, 0.76, 0.885, faces="top")
     M.box("equip2", -0.04, 0.07, -0.22, 0.22, 0.72, 0.94)
-    for sg in (-1, 1): M.box("dark", 0.07, 0.30, sg * 0.20, sg * 0.34, 0.84, 0.92)
+    for sg in (-1, 1): M.box("dark", 0.07, 0.30, sg * 0.20, sg * 0.34, 0.80, 0.88)
     # skirt with the dip in the middle of its top edge
-    SK = [(-1.10, 0.12), (1.10, 0.12), (1.30, 0.30), (1.30, 0.64), (0.78, 0.64), (0.62, 0.50), (-0.62, 0.50), (-0.78, 0.64),
-          (-1.30, 0.64), (-1.30, 0.30)]
-    RR = [[A(x, y * sc, z) for y, z in SK] for x, sc in ((0.04, 0.92), (0.16, 1.0), (0.58, 1.0))]
-    M.holes("white", SK, [], lambda u, v: A(0.04, u * 0.92, v))
+    SK = [(-1.10, 0.085), (1.10, 0.085), (1.30, 0.275), (1.30, 0.62), (0.78, 0.62), (0.62, 0.48), (-0.62, 0.48), (-0.78, 0.62),
+          (-1.30, 0.62), (-1.30, 0.275)]
+    RR = [[A(x, y * sc, z) for y, z in SK] for x, sc in ((0.14, 0.92), (0.26, 1.0), (0.66, 1.0))]
+    M.holes("white", SK, [], lambda u, v: A(0.14, u * 0.92, v))
     M.ring_wall("white", RR[0], RR[1]); M.ring_wall("white", RR[1], RR[2])
-    M.box("black", 0.25, 0.60, -1.25, 1.25, 0.62, 0.88)
+    M.box("black", 0.27, 0.64, -1.25, 1.25, 0.60, 0.92)
     for yb in (-0.9, 0.9): M.box("dark", 0.55, 0.85, yb - 0.06, yb + 0.06, 0.60, 0.88)
 
 def cab_interior(M, XP=1.50):
@@ -195,6 +215,12 @@ def cab_interior(M, XP=1.50):
     M.extrude_xz("desk", [(0.26, FLOOR), (0.85, FLOOR), (0.85, 1.92), (0.62, 2.06), (0.26, 2.00)], -1.25, 0.45)
     M.box("dark", 0.95, 1.30, -0.85, -0.45, FLOOR, 1.62, faces="top")
     M.box("seat", 1.24, 1.32, -0.85, -0.45, 1.62, 2.35)
+
+def radio_plate(M, x0=4.15, x1=5.65, w=0.62):
+    """Flat induction radio aerial for the subway line, on the roof behind the cab, with a short post in the middle."""
+    z = roof_curve(HALF8)(0) + 0.012; b = [A(x, y, foot(HALF8, w)) for x, y in ((x0, -w), (x1, -w), (x1, w), (x0, w))]; t = [A(p[0], p[1], z) for p in b]
+    M.ring_wall("plate", b, t); M.fan("plate", t); xc = (x0 + x1) / 2
+    M.prism("dark", "z", xc, 0.0, 0.055, z - 0.01, z + 0.16, n=8); M.prism("dark", "z", xc, 0.0, 0.028, z + 0.16, z + 0.27, n=6)
 
 # ---------- whole car ----------
 CREW = 1.12
@@ -211,22 +237,24 @@ def build_car(kind, ctype, with_panto=False, lights="head"):
     x_start = XN if cab else END0
     for s in (-1, 1):
         if cab:
-            side_panel(M, s, XN, CREW - 0.36, [])
-            door(M, s, CREW, half=0.30, jamb=0.06, single=True, top_bands=TOP, opens=False, leaf_bands=CREW_BANDS)   # crew door
+            side_panel(M, s, XN, CREW - 0.36, [], bands=())           # the band starts behind the crew door
+            crew_door(M, s, CREW)
             M.box("dark", CREW - 0.30, CREW + 0.30, s * 1.22, s * 1.38, 0.78, 0.82)      # cab door step
         for d in doors: door(M, s, d, top_bands=TOP)
         for (a, b), w in sorted(wins.items()):
-            side_panel(M, s, a, b, w)
+            side_panel(M, s, a, b, w, plates=PLATES[cab])
         side_display(M, s)
+        M.quad("stain", A(x_start, s * 1.35, BOT), A(END1, s * 1.35, BOT), A(END1, s * 1.35, 1.05), A(x_start, s * 1.35, 1.05))      # sill below the doors
+    for xe in ((END1,) if cab else (END0, END1)): M.quad("stain", A(xe, -1.35, BOT), A(xe, 1.35, BOT), A(xe, 1.35, 1.05), A(xe, -1.35, 1.05))
     roof_strip(M, x_start, END1, prof=PROF)
     M.quad("dark", A(x_start, -1.35, 1.05), A(END1, -1.35, 1.05), A(END1, 1.35, 1.05), A(x_start, 1.35, 1.05))
     end_wall(M, END1, 1, prof=PROF)
     if not cab: end_wall(M, END0, -1, prof=PROF)
-    xi0 = 1.52 if cab else END0 + 0.02
-    shell_interior(M, xi0, END1 - 0.02, doors, gang0=not cab)
+    xi0 = 1.52 if cab else END0 + 0.07
+    shell_interior(M, xi0, END1 - 0.07, doors, gang0=not cab)
     winlist = [(w[0], w[1]) + WIN for ws in wins.values() for w in ws]
     for s in (-1, 1):
-        lining(M, s, xi0, END1 - 0.02, doors, winlist)
+        lining(M, s, xi0, END1 - 0.07, doors, winlist)
         for (a, b), _ in sorted(wins.items()):
             a2, b2 = max(a, xi0) + 0.10, b - 0.10
             if b2 - a2 < 0.6: continue
@@ -236,8 +264,13 @@ def build_car(kind, ctype, with_panto=False, lights="head"):
     if cab:
         build_cab(M, lights); cab_interior(M)
     under(M, ctype, 0.6 if cab else 0.4)
-    roof_gear(M, cab, ac=(8.2, 11.8), vents=())
-    if with_panto: panto(M, 16.6)
+    ac_unit(M, *((8.70, 12.87) if cab else (7.13, 11.30)), HALF8, width=1.08, case=0.17, height=0.37, steps=((0.88, 0.36), (0.66, 0.70), (0.36, 0.92)))
+    if cab:
+        post_aerials(M, HALF8, thick=(1.40, 0.57), thin=(1.40, -0.54))
+        radio_plate(M)
+    else: gangway_frame(M, END0, -1)
+    gangway_frame(M, END1, 1)
+    if with_panto: panto(M, 17.26)
     return M
 
 CARS = {   # type: (kind, ctype, pantograph, lights)

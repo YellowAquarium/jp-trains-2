@@ -16,7 +16,7 @@ The status of every model, and who is working on it, is tracked in the [model st
 | `models/detailed/` | The detailed low poly sets, one folder per set. Each folder has the car .glb files, `formation.json` and the set's own README. |
 | `models/placeholders/<city>/<train id>/` | One placeholder per train: `<train id>.glb` and `formation.json`. The city folders match the mod's `src/data/trains/cities/` files. |
 | `models/trains.csv` | Every train in the mod: which model it uses, its track gauge and where the gauge came from, car length, width and height, car counts and the wheel layout used. |
-| `generators/detailed/` | The Python generators for the detailed sets (with the shared `lowpoly_kit.py`), and `texkit/`, the texture kit. |
+| `generators/detailed/` | The Python generators for the detailed sets (with the shared `lowpoly_kit.py`, and `texture-kit/`, which draws the picture on the sets that have one), and `texkit/`, the texture kit. |
 | `generators/placeholders/` | `placeholder_builder.py`, which builds every placeholder from the mod's train data, and `quickview.py`, a small side and front view renderer used for checking. |
 | `showcase/` | Renders of the detailed sets lined up in a depot, and the renderer that made them. |
 
@@ -144,7 +144,7 @@ The 20 trains with no rail gauge (AGT, monorails, Sapporo subway and the two mag
 The models here are base models: liveries are coloured on afterwards, so a train with more than one livery carries no line colours.
 
 - E231-500, E231-0, E233-3000 and E233-1000: the stripes are flat greys, only to show where a livery's stripe goes. On the E231-500 the green stripe is dark grey (`livery_stripe`). On the E231-0 the Joban teal is dark grey (`livery_stripe`) and the yellow-green line is mid grey (`livery_stripe_2`). On the E233-3000 the Shonan green is dark grey (`livery_stripe`) and the Shonan orange is mid grey (`livery_stripe_2`). On the E233-1000 the sky blue is dark grey (`livery_stripe`). Nothing else on these cars changed.
-- E231-800: the sky blue is dark grey (`livery_stripe`) and the thin blue line is mid grey (`livery_stripe_2`), made by `base_livery.py` from the full colour cars.
+- E231-800: the sky blue is dark grey (`livery_stripe`) and the thin blue line is mid grey (`livery_stripe_2`). This set carries one drawn picture per car, made by its own `e231_800_textures.py` with the shared `generators/detailed/texture-kit/`; the picture holds no livery colour, and the destination and train number displays are blank panels on their own materials.
 - 209-500: the Keiyo red is dark grey (`livery_stripe`), made by `base_livery.py` from the full colour cars; the Musashino and Sobu-Chuo liveries go on the same places.
 - 209-1000: the Chuo Line orange is dark grey (`livery_stripe`), made by `base_livery.py` from the full colour cars; the Joban Line emerald goes on the same places.
 - 209-2100: the Boso yellow is dark grey (`livery_stripe`) and the Boso blue is mid grey (`livery_stripe_2`), made by `base_livery.py` from the full colour cars.
