@@ -228,7 +228,7 @@ async function start() {
   new ResizeObserver(size).observe($('canvas'));
   size();
   try {
-    const answer = await fetch(new URL('trains.json', import.meta.url));
+    const answer = await fetch(new URL('trains.json', import.meta.url), { cache: 'no-cache' });
     if (!answer.ok) throw new Error(answer.status);
     trains = await answer.json();
   } catch {

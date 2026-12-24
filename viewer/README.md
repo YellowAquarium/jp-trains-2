@@ -20,6 +20,7 @@ A web page that shows every model in this repo in 3D: one car at a time, or coup
 |---|---|
 | New .glb files or a new `formation.json` in a set that is already listed | Nothing. The page reads them straight from `models/`. |
 | A set or placeholder added, renamed or taken away, or a README's car table changed | Run `python viewer/build_list.py` and commit `viewer/trains.json`. |
+| `style.css` or a `.js` file of the viewer changed | Run `python viewer/stamp.py` and commit `viewer/index.html`. |
 
 `build_list.py` needs only Python 3. It takes the names from the tables in the READMEs and from `models/trains.csv`, and prints a note about anything it could not find there.
 
@@ -46,6 +47,7 @@ In the repo's Settings, under Pages: set Source to "Deploy from a branch", Branc
 | `controls.js` | Moving, turning and zooming with the mouse or the fingers |
 | `formation.js` | Couples the cars up from `formation.json`: order, direction, gaps and lengths |
 | `trains.json` | The list of trains, written by `build_list.py` |
+| `stamp.py` | Gives changed page files a new address, so that browsers fetch them at once |
 | `lib/three/` | A copy of the parts of [three.js](https://threejs.org) 0.188.0 that the page uses, unchanged, with its MIT licence, so the page needs no other site |
 
 The track under each train has the train's own gauge. The rubber-tyred, monorail and maglev placeholders stand on a plain guideway. Track, light and shadows belong to the page only, in both modes; the models are shown as they are in their files.
