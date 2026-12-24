@@ -145,7 +145,7 @@ The models here are base models: liveries are coloured on afterwards, so a train
 
 - E231-500, E231-0, E233-3000 and E233-1000: the stripes are flat greys, only to show where a livery's stripe goes. On the E231-500 the green stripe is dark grey (`livery_stripe`). On the E231-0 the Joban teal is dark grey (`livery_stripe`) and the yellow-green line is mid grey (`livery_stripe_2`). On the E233-3000 the Shonan green is dark grey (`livery_stripe`) and the Shonan orange is mid grey (`livery_stripe_2`). On the E233-1000 the sky blue is dark grey (`livery_stripe`). Nothing else on these cars changed.
 - E231-800: the sky blue is dark grey (`livery_stripe`) and the thin blue line is mid grey (`livery_stripe_2`). This set carries one drawn picture per car, made by its own `e231_800_textures.py` with the shared `generators/detailed/texkit/`; the picture holds no livery colour, and the destination and train number displays are blank panels on their own materials.
-- E231-0: carries one drawn picture per car, made by its own `e231_0_textures.py` with `generators/detailed/texkit/`, and its displays are blank panels on their own materials.
+- E231-0 and E231-500: carry one drawn picture per car, made by their own `e231_0_textures.py` and `e231_500_textures.py` with `generators/detailed/texkit/`, and their displays are blank panels on their own materials.
 - 209-500: the Keiyo red is dark grey (`livery_stripe`); the Musashino and Sobu-Chuo liveries go on the same places. This set carries one drawn picture per car, made by its own `e209_500_textures.py` with `generators/detailed/texkit/`, and its displays are blank panels on their own materials.
 - 209-1000: the Chuo Line orange is dark grey (`livery_stripe`); the Joban Line emerald goes on the same places. This set carries one drawn picture per car, made by its own `jre209_1000_textures.py` with `generators/detailed/texkit/`, and its displays are blank panels on their own materials.
 - 209-2100: the Boso yellow is dark grey (`livery_stripe`) and the Boso blue is mid grey (`livery_stripe_2`), made by `base_livery.py` from the full colour cars.
@@ -164,7 +164,7 @@ The models here are base models: liveries are coloured on afterwards, so a train
 - 255: it runs in one livery only (Boso View Express), so it keeps its colours.
 - Placeholders: plain white, so nothing to strip.
 
-The preview renders and the full colour models stay outside this repo. `generators/detailed/base_livery.py` turns the full colour E231-500, E233-3000 and E233-1000 cars from the generators into these base models; sets with a drawn picture write their base cars themselves; the name of each set's folder picks its greys.
+The preview renders and the full colour models stay outside this repo. `generators/detailed/base_livery.py` turns the full colour E233-3000 and E233-1000 cars from the generators into these base models; sets with a drawn picture write their base cars themselves; the name of each set's folder picks its greys.
 
 ## Changes to the detailed sets
 
@@ -182,7 +182,7 @@ Needs Python 3 with numpy (and mapbox_earcut for the detailed sets).
 
 ```
 python generators/placeholders/placeholder_builder.py <japanese-trains repo> <out dir> tyo-e231-500-6-door,tyo-e233-commuter,odq-4000-emu,jp-jnr-381-limited-express,jp-n700s-shinkansen,tyo-e235-yamanote,tyo-e235-1000,tyo-e231-commuter,tyo-e233-urban,tyo-e531-commuter,tyo-e259-narita-express
-python generators/detailed/base_livery.py models/detailed/e231-500 models/detailed/e231-0 models/detailed/e233-3000 models/detailed/e233-1000
+python generators/detailed/base_livery.py models/detailed/e233-3000 models/detailed/e233-1000
 ```
 
 The last argument lists the trains that have detailed sets, so they get no placeholder. The builder also writes `trains.csv`. `base_livery.py` changes the cars in place, so run it on freshly built full colour cars, not on the base models already here.

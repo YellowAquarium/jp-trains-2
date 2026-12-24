@@ -50,8 +50,9 @@ def rounded(y0, y1, z0, z1, r, n=3):
     return out
 LB = rounded(-1.33, 1.33, 1.13, 1.365, 0.08)
 
-def shell(M, stripes=(), glass=GL, lamp_band=LB, shell_mat="shell", roof_mat="roof", notch=0.40, base="dark"):
-    """rim, corners and dome, then the front plate with its openings. notch: half width of the black cut-out for the coupler. base: the underside of the cab, seen through the gap over the skirt."""
+def shell(M, stripes=(), glass=GL, lamp_band=LB, shell_mat="shell", roof_mat="roof", notch=0.40, base="dark", across=False):
+    """rim, corners and dome, then the front plate with its openings. notch: half width of the black cut-out for the coupler. base: the underside of the cab, seen through the gap over the skirt.
+    lamp_band: one opening or a list of them. across: the glass opening may run over the bends of the front."""
     zs = set(KINKS) | {z for a, b, _ in stripes for z in (a, b)}; H = _split(LOW + TOP, zs); n = len(H); up = n - len(TOP) + 1       # from this point on the body behind is roof
     F = np.array([a for a, _ in H]); B = np.array([b for _, b in H]); D = np.linalg.norm(B - F, axis=1); dr = (B - F) / D[:, None]; x0 = np.array([xf(z) for z in F[:, 1]]); L = np.minimum(LIP, 0.6 * D); dep = XN - x0
     t1, t2 = np.radians(35), np.radians(68); R = [(x0, 0 * D), (x0 + LIP * (1 - np.cos(t1)), L * np.sin(t1)), (x0 + LIP * (1 - np.cos(t2)), L * np.sin(t2))]; xs, rs = R[-1]
@@ -72,11 +73,18 @@ def shell(M, stripes=(), glass=GL, lamp_band=LB, shell_mat="shell", roof_mat="ro
             if not out or abs(p[0] - out[-1][0]) + abs(p[1] - out[-1][1]) > 1e-9: out.append(p)
         if len(out) > 1 and abs(out[0][0] - out[-1][0]) + abs(out[0][1] - out[-1][1]) <= 1e-9: out.pop()
         return out
-    Z = [None] + sorted({1.06, 1.82} | {z for a, b, _ in stripes for z in (a, b)}) + [None]; H = [glass] + ([lamp_band] if lamp_band else [])
+    Z = [None] + sorted({1.06, 1.82} | {z for a, b, _ in stripes for z in (a, b)}) + [None]; H = [glass] + ([] if not lamp_band else list(lamp_band) if np.ndim(lamp_band[0]) > 1 else [lamp_band])
     for a, b in zip(Z, Z[1:]):
         lo, hi = -9 if a is None else a, 9 if b is None else b; hs = [h for h in H if lo < min(v for _, v in h) and max(v for _, v in h) < hi]; H = [h for h in H if h not in hs]
+        part = [h for h in H if min(v for _, v in h) < hi - 1e-9 and max(v for _, v in h) > lo + 1e-9]; m = band((max(lo, 0.9) + min(hi, 3.4)) / 2) or shell_mat
+        if part and across:                  # an opening that runs over a bend of the front: cut it out of each length of the plate
+            from shapely.geometry import Polygon
+            P = Polygon(clip(outline + N, a, b))
+            for h in part + hs: P = P.difference(Polygon(h))
+            for g in getattr(P, "geoms", [P]): M.holes(m, list(g.exterior.coords)[:-1], [list(i.coords)[:-1] for i in g.interiors], face)
+            continue
         M.holes(band((max(lo, 0.9) + min(hi, 3.4)) / 2) or shell_mat, clip(outline + N, a, b), hs, face)
-    assert not H, "a stripe edge crosses the glass or the lamp band"
+    assert across or not H, "a stripe edge crosses the glass or the lamp band"
     for (y0, z0), (y1, z1) in zip(N, N[1:]): M.quad("black", A(xf(z0), y0, z0), A(xf(z1), y1, z1), A(0.30, y1, z1), A(0.30, y0, z0))
     M.ring_wall("black", [face(u, v) for u, v in glass], [A(xf(v) + GLASS_IN, u, v) for u, v in glass])
     # behind and below: the underside joins the shell's lower edge point for point, with the coupler cut-out closed at the back

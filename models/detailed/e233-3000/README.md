@@ -2,7 +2,7 @@
 
 Simplified low poly versions of the JR East E231-500 (Yamanote Line, 11 cars) and E233-3000 (Shonan livery, 15 cars) for the Japanese Trains mod for Subway Builder. The look follows legacy Japanese train games (A-Train, Trainz, Train Maker) and the Sketchfab "JR東日本E231系電車" low poly model, at the detail level you picked: Sketchfab level plus a basic lit interior.
 
-This is the third version. It keeps the low poly style and the character details of the real cars, and the E233 cab front matches your reference drawing. The E231-500 is unchanged from the second version.
+This is the third version. It keeps the low poly style and the character details of the real cars, and the E233 cab front matches your reference drawing. The E231-500 has since been rebuilt; see its own README.
 
 ## Front destination display, the same on every E233 (20 December)
 
