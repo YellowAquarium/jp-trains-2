@@ -14,7 +14,7 @@ The 10-car E233-5000 in Keiyo red. Built on the same generator as the E233-1000 
 - The cab corners of the E233-5000 are now one rounded edge all the way round, from the bottom of the white pillars, over the top corners and across the roof edge, as on the E233-3000. Before, the corner was two flat bevels patched with many thin triangles, which showed as streaks, and at the top corners the face was wider than the body and stuck out past it.
 - The face's outer edge is the body section moved 7 cm inwards down the sides and 4 to 5 cm over the top corners, so the glazing still holds the headlights high in its corners. The rounded edge then runs 8 cm back along the side in 6 facets; the rest of the nose side is straight.
 - The glazed area keeps at least a 10 cm white pillar down the sides and 6 cm at the top, so its top corners are a little rounder than before. Lamps, displays and stripes are where they were.
-- Only the cab cars changed (cars 1 and 10); the middle cars, stickers, doors and their clips are as before.
+- Only the cab cars changed (cars 1 and 10); the middle cars, doors and their clips are as before.
 - Check: `e233_wholecheck.py` and `e233_roundcheck.py` in the generator's `tools/` find no see-through points at the cab corners, and every car passes the whole car check in full colour and in grey.
 
 ## In this repo: base livery

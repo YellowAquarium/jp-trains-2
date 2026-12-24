@@ -68,7 +68,7 @@ Car 10 leads with its headlamps on. Car 1 is turned round (`flip: true`) with it
 | 2 | DeHa 4500 (M6) | car02_deha_4500 | 3,258 |
 | 1 | KuHa 4550 (Tc2) | car01_kuha_4550 | 3,978 |
 
-Total: 34,068 triangles (doors included, car number stickers not).
+Total: 34,068 triangles (doors included).
 
 `formation.json` has a `length` field on each car, because the cars are not all the same length: cab cars are 19.95 m (body 19.70 m plus the rear coupler) and intermediate cars are 20.0 m. If the mod only reads `file`, `flip` and `gap`, the extra field can be ignored, and the cab cars then need a `gap` of 0.05 m instead.
 

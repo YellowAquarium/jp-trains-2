@@ -21,13 +21,13 @@ The cars in this repo are base models: liveries are coloured on afterwards. The 
 - The face's outer edge is now the body section moved 7 cm inwards down the sides and 4 to 5 cm over the top corners (narrowed there later the same day, so the E233-6000's high headlights still fit in the glazing). Before, the face was wider than the body at the top corners and stuck out past it, which is why the corner folded there. The rounded edge runs 7 cm across the face and 8 cm back along the side, in 6 facets, then the nose side runs straight back to the body.
 - The glazed area keeps at least a 10 cm white pillar down the sides (6 cm at the top) round it, so its top corners are a little rounder than before. The front view still lines up with the K.Y. Chung drawing (the overlay is in the shared project folder).
 - The white to grey colour change at the top now sits at the same height (3.38 m) on the face and on the corner, so it reads as one line.
-- Only the four cab cars changed (cars 1, 10, 11 and 15); each gains about 600 triangles. The middle cars, stickers, doors and their clips and the destination displays are as before.
+- Only the four cab cars changed (cars 1, 10, 11 and 15); each gains about 600 triangles. The middle cars, doors and their clips and the destination displays are as before.
 - Check: `tools/e233_wholecheck.py` and `tools/e233_roundcheck.py` find no see-through points at the cab corners, and every car passes the whole car check in full colour and in grey.
 
 ## Cab corner slits closed (20 December)
 
 - The top cab corners of the E233-3000 had thin see-through slits, 13 spots on each cab car, because the corner pieces ran straight past the bends in the cab face. The corner pieces are now split at every height where the face bends or steps back, so they follow it exactly. It is the same fix as on the E231-500 (19 December) and the E233-5000.
-- Only the cab cars changed (the four E233-3000 cab cars (1, 10, 11 and 15)); each gains 152 triangles. The middle cars, the car number stickers, the doors and their clips, the destination displays and formation.json are as before.
+- Only the cab cars changed (the four E233-3000 cab cars (1, 10, 11 and 15)); each gains 152 triangles. The middle cars, the doors and their clips, the destination displays and formation.json are as before.
 - Check: `tools/e233_wholecheck.py` (it runs `tools/gapcheck.py` with the E233 cab shape) finds no see-through points on any cab car, and every car passes the whole car check, in full colour and in grey. Close-ups of every cab corner and of the gangway ends were looked over by eye as well.
 - The QC tools are in `generators/detailed/e231-500-e233-3000/tools/`: `e233_wholecheck.py GEN_DIR SET_DIR`, and the close-up sheets `corners.py`, `e233_joints.py` and `e233_topcorner_ba.py` (run them under `xvfb-run -a`).
 

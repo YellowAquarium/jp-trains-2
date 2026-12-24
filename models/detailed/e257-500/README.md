@@ -40,10 +40,6 @@ formation.json lists the cars front to rear, car 1 first, with no gaps. The orde
 
 Every passenger door opens, with the same node names, extras and six clips (`doors_open_left`, `doors_open_right`, `doors_open_both`, `doors_close_left`, `doors_close_right`, `doors_close_both`) as the earlier sets. Each leaf slides 0.93 m towards the solid wall next to its doorway. The root node of each car now also lists the leaves for each side, the clip names and the timings in `extras.doors`, as on the E231 and E233 sets. Crew doors and the gangway doors stay shut and part of the body. 
 
-## Signature
-
-The signature is on the lower body side at one end of every car, both sides, as on the earlier sets.
-
 ## Triangle counts
 
 About 6,500 to 6,900 for the middle cars and about 27,800 to 27,900 for the cab cars; about 75,900 for the whole set. The cab cars carry most of it, from the finer mesh on the nose.

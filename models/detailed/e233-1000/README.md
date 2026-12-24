@@ -14,7 +14,7 @@
 - The cab corners of the E233-1000 are now one rounded edge all the way round, from the bottom of the white pillars, over the top corners and across the roof edge, as on the E233-3000. Before, the corner was two flat bevels patched with many thin triangles, which showed as streaks, and at the top corners the face was wider than the body and stuck out past it.
 - The face's outer edge is the body section moved 7 cm inwards down the sides and 4 to 5 cm over the top corners, so the glazing still holds the headlights high in its corners. The rounded edge then runs 8 cm back along the side in 6 facets; the rest of the nose side is straight.
 - The glazed area keeps at least a 10 cm white pillar down the sides and 6 cm at the top, so its top corners are a little rounder than before. Lamps, displays and stripes are where they were.
-- Only the cab cars changed (cars 1 and 10); the middle cars, stickers, doors and their clips are as before.
+- Only the cab cars changed (cars 1 and 10); the middle cars, doors and their clips are as before.
 - Check: `e233_wholecheck.py` and `e233_roundcheck.py` in the generator's `tools/` find no see-through points at the cab corners, and every car passes the whole car check in full colour and in grey.
 
 ## In this repo: base livery
@@ -24,7 +24,7 @@ The cars in this repo are base models: liveries are coloured on afterwards. The 
 ## Cab corner slits closed (20 December)
 
 - The top cab corners of the E233-1000 had thin see-through slits, 13 spots on each cab car, because the corner pieces ran straight past the bends in the cab face. The corner pieces are now split at every height where the face bends or steps back, so they follow it exactly. It is the same fix as on the E231-500 (19 December) and the E233-5000.
-- Only the cab cars changed (cars 1 and 10); each gains 152 triangles. The middle cars, the car number stickers, the doors and their clips, the destination displays and formation.json are as before.
+- Only the cab cars changed (cars 1 and 10); each gains 152 triangles. The middle cars, the doors and their clips, the destination displays and formation.json are as before.
 - Check: `tools/e233_wholecheck.py` (it runs `tools/gapcheck.py` with the E233 cab shape) finds no see-through points on any cab car, and every car passes the whole car check, in full colour and in grey. Close-ups of every cab corner and of the gangway ends were looked over by eye as well.
 - The QC tools are in `generators/detailed/e233-1000/tools/`: `e233_wholecheck.py GEN_DIR SET_DIR`, and the close-up sheets `corners.py`, `e233_joints.py` and `e233_topcorner_ba.py` (run them under `xvfb-run -a`).
 
@@ -33,7 +33,6 @@ The cars in this repo are base models: liveries are coloured on afterwards. The 
 - Front: a lit panel 0.90 m wide and 0.15 m tall at the top centre of the black band above the windscreen, between the headlights and level with them, in a black frame.
 - Sides: the destination display above the middle window of each car is now 0.80 m by 0.14 m (it was 0.46 m by 0.06 m); its frame cuts into the bottom of the upper stripe.
 - Sizes are estimates from photos of the E233-3000, which has the same cab; I found no published dimensions.
-- Each car now carries its car number sticker once; the earlier files had the same sticker twice in the same place.
 
 ## Doors (15 December)
 
