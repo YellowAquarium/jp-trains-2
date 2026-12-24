@@ -1,7 +1,7 @@
 """What the pictures of the E231 family's commuter cars share: the drawn front (one-piece black glazing in a painted shell).
 face(...) returns the drawing function for one set; its measures come from that set's own photos."""
 import sys, os
-sys.path[:0] = [os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", d) for d in ("texkit", "e231-commuter")]
+sys.path[:0] = [os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", d) for d in ("texkit", "e231-1000")]
 import numpy as np
 from PIL import Image, ImageDraw
 import setkit as S
@@ -14,7 +14,7 @@ def grow(P, d):
     """the glass outline moved outwards by d (inwards if negative)"""
     P = np.asarray(P, float); t = np.roll(P, -1, 0) - np.roll(P, 1, 0); n = np.c_[t[:, 1], -t[:, 0]]; n /= np.linalg.norm(n, axis=1)[:, None]; return [tuple(q) for q in P + n * d]
 
-def face(stripes, lamps, band, sun=(2.87, 3.06), panel=2.13, step=1.062, set_at=(0.95, 2.965), set_col=(150, 190, 236), dest=(-0.42, 0.42, 3.10, 3.33), number=(0.74, 1.14, 3.13, 3.29), wipers=()):
+def face(stripes, lamps, band, sun=(2.87, 3.06), panel=2.13, step=1.062, set_at=(0.95, 2.965), set_col=(150, 190, 236), dest=(-0.42, 0.42, 3.10, 3.33), number=(0.74, 1.14, 3.13, 3.29), extra=None):
     """stripes: heights where paint meets the shell; lamps: outer box of a lamp pair (y0, y1, z0, z1) and the line between them; band: z0, z1 of the black lamp band.
     y is to the driver's left here as in the model; the drawing is seen from the front, so it runs the other way."""
     def draw(c, car):
@@ -36,4 +36,5 @@ def face(stripes, lamps, band, sun=(2.87, 3.06), panel=2.13, step=1.062, set_at=
         for q in (dest, number): d.rounded_rectangle(R(-q[1] - 0.03, q[2] - 0.022, -q[0] + 0.03, q[3] + 0.022), radius=0.015 * c.du * SS, outline=(52, 55, 60, 255), width=px(0.010))
         c.im.paste(g, (0, 0), m)
         if set_at: c.text(-set_at[0], set_at[1], car["set"], 0.115, INTER % "Medium", set_col, "mm")
+        if extra: extra(c, car)
     return draw

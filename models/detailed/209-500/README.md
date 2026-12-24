@@ -67,10 +67,10 @@ Every passenger door opens, and a script can open and close the doors on either 
 ## Files
 
 - One .glb per car and `formation.json` (cars front to rear).
-- The generator is in `generators/detailed/209-500/` and builds on `generators/detailed/e231-commuter/`, which the E231 family's commuter cars share. `python e209_500_lowpoly.py CARS` builds the shapes, then `python e209_500_textures.py CARS OUT` writes `OUT/full` (full colour), `OUT/base` (the cars in this folder) and `OUT/flat` (the same shape without a picture). The shared drawing code is in `generators/detailed/texkit/`.
+- The generator is in `generators/detailed/209-500/` and builds on `generators/detailed/e231-commuter/`, which the E231 family's commuter cars share, and on `generators/detailed/e231-1000/`. `python e209_500_lowpoly.py CARS` builds the shapes, then `python e209_500_textures.py CARS OUT` writes `OUT/full` (full colour), `OUT/base` (the cars in this folder) and `OUT/flat` (the same shape without a picture). The shared drawing code is in `generators/detailed/texkit/`.
 
 ## Not checked
 
-- Underfloor equipment is the kit's standard layout for each car type, not the real 209-500 layout.
+- Underfloor boxes follow the closely related E231-0, not a drawing of the 209-500.
 
 Sources: the user's references (a photo of Keiyo set 34 at a platform, front drawings of the 209-500, a photo of a Keihin-Tohoku set, a photo of a 10-car Keiyo model set and a side view of a 10-car 209-0 model set); 4gousya.net (car numbers).

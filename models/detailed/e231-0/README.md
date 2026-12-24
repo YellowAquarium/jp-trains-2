@@ -1,19 +1,55 @@
 # E231-0 (Joban Line), low poly
 
-15 cars (10-car base set and 5-car add-on set), built from the E231-500 generator: the same wide body, doors, windows and detail level, with the suburban E231 cab front and the Joban livery. No Green cars.
+15 cars (10-car base set and 5-car add-on set), built with the shared low poly kit at the same detail level as the other JR East sets: see-through windows, a basic lit interior, opening passenger doors, blocky bogies and roof gear. No Green cars.
 
 ## In this repo: base livery
 
-The cars in this repo are base models: liveries are coloured on afterwards. The livery colours are flat greys, only to show where each colour goes, with the same greys and material names as the E231-500 and E233-3000: the Joban teal is dark grey (`livery_stripe`) and the yellow-green line is mid grey (`livery_stripe_2`). Nothing else changed. The colours below describe the full colour cars that the generator builds; `generators/detailed/base_livery.py` turns those into these base models.
+The cars in this repo are base models: liveries are coloured on afterwards. The livery colours are flat greys, only to show where each colour goes: the Joban teal is dark grey (`livery_stripe`) and the yellow-green line is mid grey (`livery_stripe_2`). The picture holds no livery colour, only light shading along the edges of the bands, so the materials can be recoloured freely. The colours below describe the full colour cars.
 
-## QC check (19 December)
+## Picture and displays
 
-- The cab face join was checked with the gap check from `generators/detailed/e231-0/tools/gapcheck.py`: no see-through points on any of the four cab cars, so they are unchanged.
-- The whole-car check (`tools/wholecheck.py`) found an older duplicate node outside the scene on the 11 middle cars. It is removed (`tools/drop_orphans.py`); nothing in the scene changed. All 15 cars pass.
+- Every car carries one 4096 x 2048 picture inside its .glb, drawn in code in the style of a model railway car: window frames and rubbers, window bars, door outlines, hatches, car type and number, roof ribs, air conditioner mesh and fans, underfloor box doors, bogie and wheel faces, and the glazing of the cab front. No photo or drawing is copied into it.
+- The destination and train number displays are plain dark panels for the game to fill, each kind with its own material: `display_front_destination`, `display_front_number` and `display_side_destination`.
+- Car types and numbers follow sets 101 (cars 1 to 10) and 121 (cars 11 to 15).
 
-## Doors (15 December)
+## Formation
 
-Every passenger door now opens, and a script can open and close the doors on either side. Crew doors in the cabs are left shut and stay part of the body. Shut, every car looks exactly as it did before: the same surfaces in the same places and colours.
+Cars 1 and 11 lead their sets; cars 10 and 15 are turned round (`"flip": true`).
+
+| Car | Type | Notes |
+|---|---|---|
+| 1, 11 | KuHa E231-0 | cab |
+| 2, 5, 6, 9, 14 | SaHa E231-0 | |
+| 3, 7, 12 | MoHa E231-0 | pantograph, at the end away from car 1 |
+| 4, 8, 13 | MoHa E230-0 | |
+| 10, 15 | KuHa E230-0 | cab |
+
+## Body
+
+- Width 2.95 m with the lower tumblehome of the E231, height to the roof 3.575 m, lower edge of the body 0.93 m, level with the foot of the cab, floor 1.165 m, cars 20 m over the couplers, on 1,067 mm gauge.
+- Four double doors a side, 1.30 m wide; a crew door right behind the cab front on the cab cars.
+- Windows: a single pane between the first two doors of the cab cars, two-pane windows between the other doors, and a small fixed window at each car end.
+- Roof: ribbed, with one arched air conditioning unit that follows the roof, a raised strip along each edge, one small ventilator, a single arm pantograph on each MoHa E231 and two post aerials on the cab cars.
+- Car ends: a raised frame round the gangway door.
+- Underfloor boxes and tanks laid out for each car type as on the side drawing.
+- A small destination display on each side, in the top band.
+
+## Cab front
+
+- White shell shared with the other E231 sets: one smooth, even rim round the black glass that runs into the sides and the roof. The grey of the roof starts where the teal top band starts.
+- One-piece black glazing with a blue sun band, the train number display (left) and the destination display (middle) along its top, a white set number plate and two wipers.
+- The teal band (1.51 to 1.755 m) with the yellow-green line under it (1.435 to 1.51 m), running round the corners onto the sides, and a black lamp band (1.115 to 1.385 m) with a framed lamp box at each end: tail lamp outside, headlight inside.
+- The skirt of the Ueno photo: low wings (top at 0.50 m), a taller tab on each side of the coupler (0.69 m) and a deep cut-out between them. The space between the skirt and the cab is open, with only the coupler, its frame and the skirt brackets in it.
+- No JR mark, as on the other sets.
+- Heights measured on the photo of a Joban set at Ueno, with the camera fitted to it.
+
+## Livery (full colour cars)
+
+- Teal band with the yellow-green line under it below the windows (1.435 to 1.755 m), broken at the doors, and a teal band above the windows (2.99 to 3.18 m) running the length of the car. The crew door is teal from 1.44 m up.
+
+## Doors
+
+Every passenger door opens, and a script can open and close the doors on either side. Crew doors in the cabs are left shut and stay part of the body.
 
 ### How the doors are built
 
@@ -49,22 +85,21 @@ Each clip is a translation track per leaf with eased keys (slow start, slow fini
 - The doors use only standard glTF nodes and animations, so any engine that reads glTF can use them. I checked them only in the renderer here.
 - The door checks are renders from the same software renderer as the previews, not from the game.
 
-## Cab and livery (14 December)
+## QC check
 
-- **Cab front:** the suburban E231 layout on the same face shell. A large black glazed area with rounded corners, with the number display, destination display and a black panel along its top; a white gap; the plain teal band with the yellow-green line under it, with no JR mark; a white strip; a full-width black lamp band with a framed lamp box at each end (tail lamp outside, headlight inside); a white lower panel with a dark grille line; the coupler and the skirt.
-- **Heights:** read off the photo at Ueno, scaled to the 0.93 m to 3.46 m face: glazing 1.83 to 3.37 m, teal 1.52 to 1.75 m, yellow-green 1.45 to 1.52 m, lamp band 1.16 to 1.41 m. Lamp widths from the Bandai box art.
-- **Sides, all 15 cars:** teal band with the yellow-green line under it below the windows (1.45 to 1.75 m), and a teal band above the windows (2.98 to 3.16 m). On the cab cars the lower band runs round from the front onto the side, and the crew door is teal below its window, as in the side drawing.
+- `generators/detailed/texkit/check.py` on all 15 cars: door parts, pivots and clips unchanged; nothing stretched; no surfaces sharing a plane; every roof part meets the roof along its whole edge; displays present; no flicker from 100 m or 300 m.
+- Cab cars looked at from 33 directions with the glass closed: no visible slit or hole.
+- Khronos glTF validator: no errors and no warnings.
+- Laid over the photo at Ueno, with the camera fitted to it, and over the side drawing of all four car types: the glass, displays, bands, lamps, skirt, doors, windows, roof unit and underfloor boxes line up.
 
 ## Files
 
 - One .glb per car and `formation.json` (cars front to rear).
-- The generator is in `generators/detailed/e231-0/` (`python e231_0_lowpoly.py <out dir>`); it builds the full colour cars, and `python generators/detailed/base_livery.py <out dir>` then turns them into the base models in this folder. Name the out dir `e231-0` so the script picks the right greys.
+- The generator is in `generators/detailed/e231-0/` and builds on `generators/detailed/e231-commuter/` and `generators/detailed/e231-1000/`. `python e231_0_lowpoly.py CARS` builds the shapes, then `python e231_0_textures.py CARS OUT` writes `OUT/full` (full colour), `OUT/base` (the cars in this folder) and `OUT/flat` (the same shape without a picture). The shared drawing code is in `generators/detailed/texkit/`.
 
 ## Not checked
 
-- The order of the car types (which cars carry pantographs, where the trailers sit) is from memory, not from a source.
-- The face shell (its rake and corner curves) is the E231-500 one; only the layout on it is new.
-- The skirt is the E231-500 skirt, not the black skirt with white strips on the box art.
-- No toilets are modelled.
+- The order of the car types comes from the first version of this set, not from a source.
+- The box art and newer model photos show a later skirt with sloped edges; this set has the one in the Ueno photo.
 
-Sources: the user's photo of an E231-0 at Ueno, bound for Toride; K.Y. Chung (Nanyue Express), E231-0 side drawing; Bandai B Train Shorty E231 Joban Line box art; Wikimedia Commons, JREast-E231-Mato111.jpg (Chabata_k); the existing E231-500 generator; Wikipedia, "E231 series".
+Sources: the user's references (a photo of an E231-0 at Ueno, bound for Toride; Bandai B Train Shorty E231 Joban Line box art; photos of model sets in Chuo-Sobu Line and Musashino Line colours); K.Y. Chung (Nanyue Express), E231-0 side drawing, for measurements only; 4gousya.net (car numbers); Wikipedia, "E231 series".
