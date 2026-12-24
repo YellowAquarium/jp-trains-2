@@ -8,10 +8,13 @@ from setkit import K, SS, INTER, Image, ImageDraw
 import numpy as np
 import e231_800_lowpoly as G
 
+EDGES = ((1.225, 214), (1.50, 206), (1.565, 232))      # height and shade of the thin lines along the band's edges
+def set_number(c, car): c.text(-1.165, 2.225, car["set"], 0.062, INTER % "Medium", (226, 230, 232), "lm")      # in the gangway door window
+
 def face(c, car):
     """E231-800 front, seen from the front: u to the viewer's right, z up. The gangway door is on the viewer's left."""
     GR, GD, HI = (150, 154, 160), (112, 116, 122), (232, 235, 239)
-    for z, k in ((1.225, 214), (1.50, 206), (1.565, 232)): c.rect(-1.31, z - 0.004, 1.31, z + 0.004, (k,) * 3)     # edges of the band
+    for z, k in EDGES: c.rect(-1.31, z - 0.004, 1.31, z + 0.004, (k,) * 3)     # edges of the band
     c.hline(1.094, GD, 0.012); c.hline(1.108, HI, 0.010); c.hline(0.925, GR, 0.010)
     P = c.P([(-y, z) for y, z in G.BLACK]); w = lambda v: max(1, round(v * c.du * SS))
     for v, k in ((0.034, GR), (0.022, (70, 73, 78))): c.d.line(P + P[:2], fill=k + (255,), width=w(v), joint="curve")      # rubber round the black panel
@@ -33,7 +36,7 @@ def face(c, car):
     for a, b in ((-1.19, -0.63), (-0.50, 1.20)): d.rounded_rectangle(R(a, 1.955, b, 1.985), radius=w(0.01), fill=(44, 48, 56, 255), outline=(66, 70, 78, 255), width=w(0.005))    # grab rails under the glass
     d.rounded_rectangle(R(-0.66, 1.83, -0.61, 1.93), radius=w(0.01), fill=(120, 124, 130, 255))                       # door handle
     c.im.paste(g, (0, 0), m)
-    c.text(-1.165, 2.225, car["set"], 0.062, INTER % "Medium", (226, 230, 232), "lm")
+    set_number(c, car)
 
 # numbers of set K1, 4gousya.net
 TYPES = "E231-801 E231-801 E230-801 E231-801 E231-802 E230-802 E231-802 E231-803 E230-803 E230-801".split()

@@ -143,6 +143,8 @@ def band_pieces(z0, z1):
                 out.append(rect(u0, u1, a, b))
     return out
 
+SKIRT = [(-1.10, 0.085), (1.10, 0.085), (1.30, 0.275), (1.30, 0.62), (0.78, 0.62), (0.62, 0.48), (-0.62, 0.48), (-0.78, 0.62),
+         (-1.30, 0.62), (-1.30, 0.275)]      # outline of the skirt
 RIM = [(0.0, 0.060), (0.012, 0.036), (0.040, 0.015), (0.085, 0.003), (0.140, 0.0)]      # (distance behind the face, inset)
 def build_cab(M, lights):
     R0 = loop(section(SM, RIM[0][1])); rings = [[A(d + xf(z), y, z) for y, z in loop(section(SM, i))] for d, i in RIM]
@@ -197,8 +199,7 @@ def build_cab(M, lights):
     M.box("equip2", -0.04, 0.07, -0.22, 0.22, 0.72, 0.94)
     for sg in (-1, 1): M.box("dark", 0.07, 0.30, sg * 0.20, sg * 0.34, 0.80, 0.88)
     # skirt with the dip in the middle of its top edge
-    SK = [(-1.10, 0.085), (1.10, 0.085), (1.30, 0.275), (1.30, 0.62), (0.78, 0.62), (0.62, 0.48), (-0.62, 0.48), (-0.78, 0.62),
-          (-1.30, 0.62), (-1.30, 0.275)]
+    SK = SKIRT
     RR = [[A(x, y * sc, z) for y, z in SK] for x, sc in ((0.14, 0.92), (0.26, 1.0), (0.66, 1.0))]
     M.holes("white", SK, [], lambda u, v: A(0.14, u * 0.92, v))
     M.ring_wall("white", RR[0], RR[1]); M.ring_wall("white", RR[1], RR[2])

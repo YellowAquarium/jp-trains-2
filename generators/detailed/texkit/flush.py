@@ -5,6 +5,7 @@ import sys, os, json, struct
 import numpy as np, shapely
 from shapely.geometry import Polygon
 LIM, LIFT, UNDER = 0.0125, 0.0003, 0.0002         # deepest gap treated, height left over the panel per layer, overlap kept under the edge (m)
+BACK = 0.022                                     # how far behind its painted front the inner face of a door leaf is kept (m)
 SKIP = {"glass", "glass_inner", "cabgl", "lining", "ceiling", "floor", "seat", "seatbase", "desk", "lightstrip"}
 CT = {5121: np.uint8, 5123: np.uint16, 5125: np.uint32, 5126: np.float32}; NC = dict(SCALAR=1, VEC2=2, VEC3=3, VEC4=4)
 
@@ -111,6 +112,15 @@ def work(parts, shift):
                     if np.cross(z[1, :3] - z[0, :3], z[2, :3] - z[0, :3]) @ f0 < 0: z = z[::-1]
                     z[:, 3:6] /= np.linalg.norm(z[:, 3:6], axis=1)[:, None]; rows.append(z); n1 += 1
             new += drop(rows, q["c"])
+            # a door leaf keeps its inner face behind a painted front, so the paint does not show from inside the car
+            if parts[k][0] == "leaf":
+                hid = body.intersection(shapely.unary_union(q["over"]))
+                for poly in getattr(hid, "geoms", [hid]):
+                    if poly.geom_type != "Polygon" or poly.area < 0.03: continue
+                    for tr in shapely.constrained_delaunay_triangles(poly).geoms:
+                        z = (M @ np.c_[np.array(tr.exterior.coords)[:3], np.ones(3)].T).T @ r
+                        if np.cross(z[1, :3] - z[0, :3], z[2, :3] - z[0, :3]) @ f0 < 0: z = z[::-1]
+                        z[:, :3] -= q["n"] * BACK; new.append(z); n1 += 1
         if not same: out[k] = np.array(new)
     return out, (n0, n1)
 
