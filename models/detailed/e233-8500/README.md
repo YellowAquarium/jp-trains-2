@@ -34,7 +34,6 @@ Every passenger door opens, with the same nodes, names, extras and six clips (`d
 - `e233_wholecheck.py` passes every car in full colour and in grey, with no see-through points where the cab face meets the sides.
 - The cab close-ups show no gaps, slits, holes, z-fighting or stray faces at the corners, bands, bumper, skirt or coupler.
 - `e233_roundcheck.py` flags 9 points low on the cab side, 0.5 m behind the nose, just under the bands. They come from the bumper's back corner, which stands about 1 cm proud of the body side; the close-ups show solid faces there. The E233-8000 has the same points.
-- The cars line up with the K.Y. Chung (Nanyue Express) side drawing of the E233-8000 and with a head-on photo of set N1; no drawing or photo of N36 itself was used.
 
 ## Triangle counts
 
@@ -46,10 +45,10 @@ The cars in this repo are base models: liveries are coloured on afterwards. The 
 
 ## Not checked
 
-- I couldn't get a photo of N36 itself, so the front is checked only against E233-0 and E233-8000 photos and the written sources.
+- The front follows the E233-0 and E233-8000 and the written sources; it is not confirmed for N36 itself.
 - The car numbers are from Japanese Wikipedia; English Wikipedia gives different ones.
 - The seats: Japanese Wikipedia says they were re-covered in the Nambu Line colours in 2018, another source says they are still the E233-0 orange. The model keeps the E233-8000 seats.
 - The underfloor equipment copies the E233-8000; the WiMAX antenna and the side destination display position of the E233-0 are not modelled.
 - N36 has not run on the Nambu Line since March 2025 and is reported to be moving to the Chiba area; no repaint has been recorded, so the model keeps the Nambu Line livery.
 
-Sources: Japanese Wikipedia, "JR東日本E233系電車"; English Wikipedia, "E233 series"; Enpedia, "JR東日本E233系電車8500番台ナハN36編成"; the galakenya blog on N36 (March 2025); note.com, "E233系・E131系 千葉地区車両動向"; the E233-8000 generator and its references.
+Sources: Japanese Wikipedia, "JR東日本E233系電車"; English Wikipedia, "E233 series"; Enpedia, "JR東日本E233系電車8500番台ナハN36編成"; the galakenya blog on N36 (March 2025); note.com, "E233系・E131系 千葉地区車両動向".

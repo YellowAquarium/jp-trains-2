@@ -8,7 +8,7 @@ The cars in this repo are base models: liveries are coloured on afterwards. The 
 
 ## Formation
 
-Car 1 leads; car 3 is turned round (`"flip": true`). Car types, order and pantographs from itreni.net and Hobidas, positions checked on railfile.jp side photos of set T1.
+Car 1 leads; car 3 is turned round (`"flip": true`). Car types, order and pantographs from itreni.net and Hobidas.
 
 | Car | Type | Notes |
 |---|---|---|
@@ -21,7 +21,7 @@ Both bogies of the KuMoHa and one bogie of the MoHa are motored (1.5M1.5T); the 
 ## Body
 
 - Width 2.778 m with straight sides from the sill to the cant rail (no lower tumblehome), as on the real cars; height to the roof 3.625 m; the side runs up to about 3.34 m and turns over in one tight curve to a low, nearly flat roof. Cars 20 m over the couplers, on 1,067 mm gauge.
-- Doors and windows read off railfile.jp side photos of all three cars of set T1, with the length scale set from the body ends and the height scale from the doorways (both sides of the cab cars checked; the layout is the same, turned round).
+- Doors and windows: the layout is the same on both sides of the cab cars, turned round.
   - Cab cars: the cab side window (0.35 to 1.19 m from the front), the crew door centred at 1.70 m, then four double doors 1.30 m wide at 3.74, 7.48, 12.39 and 17.29 m. The long full width cab makes the first door pitch short. A small window between the first and second doorway, a wide window with a split pane between the others, and a small window at the inner end.
   - MoHa: four double doors at 2.71, 7.58, 12.43 and 17.30 m, a wide window with a split pane between each pair and a small window at each end.
   - Windows 1.93 to 2.90 m above the rail.
@@ -34,7 +34,6 @@ Both bogies of the KuMoHa and one bogie of the MoHa are motored (1.5M1.5T); the 
 - The headlight (outside) and three small tail lamps (inside) behind the top of each windscreen; a wiper parked across each windscreen, two dark slots under each.
 - The dot pattern under each windscreen: four rows of four dots, each row half a pitch nearer the middle than the one above, yellow, with the two outer dots of the lower two rows in brown.
 - A sky blue band across the bottom of the face (0.92 to 1.195 m) either side of the black middle column; below it the dark under-front with the coupler and its brackets, and a dark grey skirt with an upright top half, a lower half raked back, and a dip over the coupler.
-- Heights and widths read off the user's front three-quarter photo (scaled separately for its two halves) and checked against the side photos.
 
 ## Livery
 
@@ -51,7 +50,6 @@ Every passenger door opens, and a script can open and close the doors on either 
 - Cab face join on both cab cars: no see-through points (`tools/gapcheck.py`, run by `tools/wholecheck.py`).
 - Whole-car check on all 3 cars, full colour and base: all pass (`tools/wholecheck.py`).
 - Close-ups of every cab corner of both cab cars, the coupler opening, the cab side window, the cab tops, the pantograph, the doors fully open and the joint between cars 1 and 2 from both sides were looked over (`tools/corners.py`, `tools/e131_1000_doors_joint.py`, `tools/closeup.py`).
-- Side overlays on the three side photos and a front overlay on the front photo line up (`tools/e131_1000_ovl_side.py`, `tools/e131_1000_ovl_front.py`).
 
 ## Files
 
@@ -64,4 +62,4 @@ Every passenger door opens, and a script can open and close the doors on either 
 - Set T8 carries track monitoring equipment; the model is a standard set (T1).
 - The interior is plain long benches; the free spaces are not modelled.
 
-Sources: the user's photos (three front three-quarter views); railfile.jp side photos of set T1 (KuMoHa E131-1001, MoHa E131-1001, KuHa E130-1001, both sides); itreni.net and Hobidas (formation, pantographs, livery meaning); Wikipedia, "E131 series" and trafficnews.jp (2,778 mm straight body).
+Sources: itreni.net and Hobidas (formation, pantographs, livery meaning); Wikipedia, "E131 series" and trafficnews.jp (2,778 mm straight body).

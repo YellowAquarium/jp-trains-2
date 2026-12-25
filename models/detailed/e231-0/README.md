@@ -8,7 +8,7 @@ The cars in this repo are base models: liveries are coloured on afterwards. The 
 
 ## Picture and displays
 
-- Every car carries one 4096 x 2048 picture inside its .glb, drawn in code in the style of a model railway car: window frames and rubbers, window bars, door outlines, hatches, car type and number, roof ribs, air conditioner mesh and fans, underfloor box doors, bogie and wheel faces, and the glazing of the cab front. No photo or drawing is copied into it.
+- Every car carries one 4096 x 2048 picture inside its .glb, drawn in code in the style of a model railway car: window frames and rubbers, window bars, door outlines, hatches, car type and number, roof ribs, air conditioner mesh and fans, underfloor box doors, bogie and wheel faces, and the glazing of the cab front.
 - The destination and train number displays are plain dark panels, left blank, each kind with its own material: `display_front_destination`, `display_front_number` and `display_side_destination`.
 - Car types and numbers follow sets 101 (cars 1 to 10) and 121 (cars 11 to 15).
 
@@ -31,7 +31,7 @@ Cars 1 and 11 lead their sets; cars 10 and 15 are turned round (`"flip": true`).
 - Windows: a single pane between the first two doors of the cab cars, two-pane windows between the other doors, and a small fixed window at each car end.
 - Roof: ribbed, with one arched air conditioning unit that follows the roof, a raised strip along each edge, one small ventilator, a single arm pantograph on each MoHa E231 and two post aerials on the cab cars.
 - Car ends: a raised frame round the gangway door.
-- Underfloor boxes and tanks laid out for each car type as on the side drawing.
+- Underfloor boxes and tanks laid out for each car type.
 - A small destination display on each side, in the top band.
 
 ## Cab front
@@ -39,9 +39,8 @@ Cars 1 and 11 lead their sets; cars 10 and 15 are turned round (`"flip": true`).
 - White shell shared with the other E231 sets: one smooth, even rim round the black glass that runs into the sides and the roof. The grey of the roof starts where the teal top band starts.
 - One-piece black glazing with a blue sun band, the train number display (left) and the destination display (middle) along its top, a white set number plate and two wipers.
 - The teal band (1.51 to 1.755 m) with the yellow-green line under it (1.435 to 1.51 m), running round the corners onto the sides, and a black lamp band (1.115 to 1.385 m) with a framed lamp box at each end: tail lamp outside, headlight inside.
-- The skirt of the Ueno photo: low wings (top at 0.50 m), a taller tab on each side of the coupler (0.69 m) and a deep cut-out between them. The space between the skirt and the cab is open, with only the coupler, its frame and the skirt brackets in it.
+- The skirt: low wings (top at 0.50 m), a taller tab on each side of the coupler (0.69 m) and a deep cut-out between them. The space between the skirt and the cab is open, with only the coupler, its frame and the skirt brackets in it.
 - No JR mark, as on the other sets.
-- Heights measured on the photo of a Joban set at Ueno, with the camera fitted to it.
 
 ## Livery (full colour cars)
 
@@ -82,15 +81,13 @@ Each clip is a translation track per leaf with eased keys (slow start, slow fini
 
 ### Not checked
 
-- The doors use only standard glTF nodes and animations, so any engine that reads glTF can use them. I checked them only in the renderer here.
-- The door checks are renders from the same software renderer as the previews, not from the game.
+- The doors use only standard glTF nodes and animations, so any engine that reads glTF can use them. They have been checked in a renderer, not in the game.
 
 ## QC check
 
 - `generators/detailed/texkit/check.py` on all 15 cars: door parts, pivots and clips unchanged; nothing stretched; no surfaces sharing a plane; every roof part meets the roof along its whole edge; displays present; no flicker from 100 m or 300 m.
 - Cab cars looked at from 33 directions with the glass closed: no visible slit or hole.
 - Khronos glTF validator: no errors and no warnings.
-- Laid over the photo at Ueno, with the camera fitted to it, and over the side drawing of all four car types: the glass, displays, bands, lamps, skirt, doors, windows, roof unit and underfloor boxes line up.
 
 ## Files
 
@@ -99,7 +96,7 @@ Each clip is a translation track per leaf with eased keys (slow start, slow fini
 
 ## Not checked
 
-- The order of the car types comes from the first version of this set, not from a source.
-- The box art and newer model photos show a later skirt with sloped edges; this set has the one in the Ueno photo.
+- The order of the car types is not confirmed by a source.
+- Later sets have a skirt with sloped edges; this set has the earlier one.
 
-Sources: the user's references (a photo of an E231-0 at Ueno, bound for Toride; Bandai B Train Shorty E231 Joban Line box art; photos of model sets in Chuo-Sobu Line and Musashino Line colours); K.Y. Chung (Nanyue Express), E231-0 side drawing, for measurements only; 4gousya.net (car numbers); Wikipedia, "E231 series".
+Sources: 4gousya.net (car numbers); Wikipedia, "E231 series".

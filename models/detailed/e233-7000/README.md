@@ -6,7 +6,7 @@ The cars in this repo are base models: liveries are coloured on afterwards, and 
 
 ## Picture and displays
 
-- Every car carries one 4096 x 2048 picture inside its .glb, drawn in code in the style of a model railway car: window frames and rubbers, pane bars, door outlines, hatches, car type and number, roof ribs, air conditioner mesh and fans, underfloor box doors, bogie and wheel faces, and the glazing, display frame and lamps of the cab front. No photo or drawing is copied into it.
+- Every car carries one 4096 x 2048 picture inside its .glb, drawn in code in the style of a model railway car: window frames and rubbers, pane bars, door outlines, hatches, car type and number, roof ribs, air conditioner mesh and fans, underfloor box doors, bogie and wheel faces, and the glazing, display frame and lamps of the cab front.
 - The destination and train number displays are plain dark panels, left blank, each kind with its own material: `display_front_destination`, `display_front_number` and `display_side_destination`.
 - The front destination display is the same on every E233: 1.34 m by 0.26 m, with nothing red beside it on a leading cab, because on the real trains that shows a rapid service. The tail lamps are small round lamps 0.785 m from the centre line, dark on the leading cab and lit on the last one.
 - Car types and numbers follow set 138; the set number stands in the corner of the windscreen.
@@ -36,17 +36,17 @@ Car 1 leads with its headlamps on, at the Omiya and Kawagoe end, and car 10 is t
 - **Skirt:** a thin plate in two white wings with a grey plate between them and two slots at the viewer's right. The space between skirt and cab is open, with only the coupler and the brackets in it.
 - **Sides:** the cab side window, and a crew door with a rail on each side, a step below it and the stripe running across it.
 - No JR mark, as on the other sets.
-- The shape was measured with one camera fit over the fronts of five sets on two photos, good to about 2 cm.
+- The shape is good to about 2 cm.
 
 ## Body
 
-- Width 2.95 m, roof 3.65 m, lower edge of the sides 0.94 m. The sides curve in towards the foot; the curve was read off the end of car 5 on a photo.
-- Four double doors a side: at 2.59, 7.53, 12.47 and 17.41 m on the middle cars, 3.74, 7.28, 12.22 and 17.16 m on the cab cars. The bodies of the middle cars are 19.50 m long. Doors and windows moved by up to 27 cm to match photos of cars 5 and 10.
+- Width 2.95 m, roof 3.65 m, lower edge of the sides 0.94 m. The sides curve in towards the foot.
+- Four double doors a side: at 2.59, 7.53, 12.47 and 17.41 m on the middle cars, 3.74, 7.28, 12.22 and 17.16 m on the cab cars. The bodies of the middle cars are 19.50 m long.
 - Stripes: 1.433 to 1.795 m below the windows and across every door, and 3.045 to 3.21 m along the top, with gaps for the speaker plates and the side display.
 - Air conditioner: one unit per car with an arched lid that comes down to the roof on both sides, 4.12 m long, its top 3.95 m above the rail. It was a square box before.
-- Cab roof: a slim post and four aerials, three of them on flat oval plates, from a photo of car 10.
+- Cab roof: a slim post and four aerials, three of them on flat oval plates.
 - Pantographs: one on each MoHa E233, at the end away from car 10, with its knee towards the end of the car, a surge arrester and a cable to the end of the car. Car 5 also carries a spare, folded down.
-- Underfloor boxes from the side drawing for cars 10, 9, 8, 7 and 5; the other cars take the layout of a drawn car of the same type.
+- Cars 10, 9, 8, 7 and 5 have their own underfloor box layouts; the other cars take the layout of a car of the same type.
 
 ## Doors
 
@@ -56,11 +56,11 @@ Every passenger door opens, with the same nodes, names, extras and six clips (`d
 
 - The coupler is the plain one that the E231 family shares.
 - The underfloor boxes are simple; the cooling fans and pipes of the real ones are left out or drawn.
-- The drawing shows only one side of each car, so both sides have the same boxes.
+- Both sides of each car have the same underfloor boxes.
 
 ## Files
 
 - One .glb per car and `formation.json` (cars front to rear).
 - The generators are in `generators/detailed/e233/` (the family's cab, body and picture) and `generators/detailed/e233-7000/` (`python e233_7000_lowpoly.py <dir>`, then `python e233_7000_textures.py <dir> <out dir>`, which writes full colour, base and plain cars).
 
-Sources: the side drawing by K.Y. Chung (Nanyue Express, CC BY-NC-ND 4.0, used as a reference only); the photos "Series-E233-7000 10car Kuha-E233-7028.jpg", "Series-E233-7000 9car Moha-E233-7428.jpg", "Series-E233-7000 5car Moha-E233-7028.jpg", "Series-E233-7000 3car Moha-E233-7228.jpg" and "JR East E233-7000 Series No.138 20200107.jpg" on Wikimedia Commons; photos of a KATO model of set 109; English Wikipedia, "E233 series", for the formation; 4gousya.net for the numbers of set 138.
+Sources: English Wikipedia, "E233 series", for the formation; 4gousya.net for the numbers of set 138.

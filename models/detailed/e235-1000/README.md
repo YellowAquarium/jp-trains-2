@@ -6,7 +6,7 @@ Kept details: the E235 face with its blue frame, whose top is a flat lip standin
 
 ## Base train colours
 
-In this repo the set is the plain base train, so the livery can be coloured on afterwards. The livery colours are flat greys, only to show where each colour goes, with the same greys and material names as the E231-500 and E233-3000: the Yokosuka blue (face frame, dots and the blue bands) is dark grey (`livery_stripe`) and the cream (lower face panel and the cream bands) is mid grey (`livery_stripe_2`). Nothing else changed: stainless body, black face panel, glass, roof, running gear and interior keep their colours. The full colour models and preview renders stay outside this repo.
+In this repo the set is the plain base train, so the livery can be coloured on afterwards. The livery colours are flat greys, only to show where each colour goes, with the same greys and material names as the E231-500 and E233-3000: the Yokosuka blue (face frame, dots and the blue bands) is dark grey (`livery_stripe`) and the cream (lower face panel and the cream bands) is mid grey (`livery_stripe_2`). Nothing else changed: stainless body, black face panel, glass, roof, running gear and interior keep their colours. The full colour models stay outside this repo.
 
 ## Doors (15 December)
 
@@ -45,8 +45,7 @@ Each clip is a translation track per leaf with eased keys (slow start, slow fini
 
 ### Not checked
 
-- The doors use only standard glTF nodes and animations, so any engine that reads glTF can use them. I checked them only in the renderer here.
-- The door checks are renders from the same software renderer as the previews, not from the game.
+- The doors use only standard glTF nodes and animations, so any engine that reads glTF can use them. They have been checked in a renderer, not in the game.
 
 ## Files
 
@@ -55,7 +54,7 @@ Each clip is a translation track per leaf with eased keys (slow start, slow fini
 
 ## Formation
 
-Built as an 11-car F set with a 4-car J set coupled on. The add-on set leads at the Tokyo end, so car +4 leads with its headlamps on, cars +1 and 11 meet cab to cab with their lamps off, and car 1 at the Kurihama end is turned round with its tail lamps on. The add-on set coupling at the Tokyo end is my inference (it is the part dropped at Zushi), not something a source states.
+Built as an 11-car F set with a 4-car J set coupled on. The add-on set leads at the Tokyo end, so car +4 leads with its headlamps on, cars +1 and 11 meet cab to cab with their lamps off, and car 1 at the Kurihama end is turned round with its tail lamps on. The add-on set coupling at the Tokyo end is inferred from it being the part dropped at Zushi.
 
 | Car | Type | File | Triangles |
 |---|---|---|---|
@@ -83,33 +82,22 @@ Total: 56,934 triangles, 3,264 to 4,504 a car.
 
 Metres, Y up, one mesh with one primitive per material, flat shaded. Cab cars have the face at x = 0. The rail top is at height 0. The wheels are on 1,067 mm gauge: the treads run 0.50 to 0.62 m out from the centre line (1,000 mm back to back, 120 mm wide), the same as the E231-500, E233-3000, Odakyu 4000 and JNR 381 sets, which the repo counts as within 5 mm a side of the standard 990 mm. Wheels are 0.86 m across.
 
-## How it matches the references
+## Face frame
 
-The body is the same on both E235 sets, so these figures hold for both. The side views use a line scan of a Yamanote E235 at true scale (42.8 px per metre up, 43.5 px per metre along, from the door pitch of 4.94 m); the front view uses a photo of set J-10 at 286 px per metre.
+The top of the face frame is at 3.70 m, about 0.1 m above the roof: a flat lip with a vertical step down to the roof 0.44 m back from the face.
 
-| Overlay | Body outline | Everything | Windows and doors |
 |---|---|---|---|
-| Side, whole cab car | 95.8% | 84.1% | 72.0% |
-| Side, cab end | 96.7% | 85.3% | 57.5% |
-| Side, intermediate car | 94.0% | 84.0% | 76.6% |
-| Front (J-10) | 92.4% | 90.4% | not measured |
 
-"Everything" includes the running gear and roof equipment. The windows and doors figure is lower than the outline because picking out the door leaves from the photo's colours is not exact; the front figure is lowered by trees in the photo's background. The face frame stands about 0.1 m above the roof in the line scan but less in the J-10 photo, so the model splits the difference at 3.70 m. The top of the frame is a flat lip with a vertical step down to the roof 0.44 m back from the face, as in the line scan.
 
 ## What is assumed or simplified
 
 - The add-on set's position at the Tokyo end is inferred, as above.
-- Green car window count and door positions are approximated from a photo.
+- Green car window count and door positions are approximate.
 - Pantograph positions on each car are assumed.
-- Underfloor equipment is simplified to blocks laid out by car type, not copied from photos.
+- Underfloor equipment is simplified to blocks laid out by car type.
 - Tail lamp placement on the face is assumed.
 - No logos, car numbers or line names are modelled; the destination displays are plain glowing panels.
 
 ## Sources
 
 - Formations and car types: E235 series, English and Japanese Wikipedia, https://en.wikipedia.org/wiki/E235_series and https://ja.wikipedia.org/wiki/JR東日本E235系電車
-- Side line scan of a Yamanote E235 (MoHa E234-27 and others) by Dllu, Wikimedia Commons, CC BY-SA 4.0
-- Front and three-quarter photos of E235-1000 set J-10 by MaedaAkihiko, Wikimedia Commons, CC BY-SA 4.0
-- "E235-1000 series Green car Saro E234-1001" by minto choco, Wikimedia Commons, CC BY 3.0 (viewed only)
-- The Sketchfab model "JR East E235-0 series" has no licence and no download, so none of its geometry was used; only its thumbnail was looked at.
-- The models are built from scratch; no reference image is part of them.

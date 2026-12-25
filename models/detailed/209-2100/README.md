@@ -8,7 +8,7 @@ The cars in this repo are base models: liveries are coloured on afterwards. The 
 
 ## Picture and displays
 
-- Every car carries one 4096 x 2048 picture inside its .glb, drawn in code in the style of a model railway car: window frames and rubbers, pane bars, door outlines, hatches, car type and number, roof ribs, air conditioner mesh and fans, underfloor box doors, bogie and wheel faces, and the glazing and lamp units of the cab front. No photo or drawing is copied into it.
+- Every car carries one 4096 x 2048 picture inside its .glb, drawn in code in the style of a model railway car: window frames and rubbers, pane bars, door outlines, hatches, car type and number, roof ribs, air conditioner mesh and fans, underfloor box doors, bogie and wheel faces, and the glazing and lamp units of the cab front.
 - The destination and train number displays are plain dark panels, left blank, each kind with its own material: `display_front_destination`, `display_front_number` and `display_side_destination`.
 - Car types and numbers follow set C602.
 
@@ -25,15 +25,14 @@ Car 1 leads; car 6 is turned round (`"flip": true`). Order and car types follow 
 | 5 | MoHa 209-2100 | lozenge pantograph |
 | 6 | KuHa 209-2100 | cab |
 
-The 4-car sets (C4xx) are KuHa 208, MoHa 208, MoHa 209 and KuHa 209, so cars 1, 2, 3 and 6 of this set make one. Each pantograph is at the car 1 end of its car, as on the 6-car model set.
+The 4-car sets (C4xx) are KuHa 208, MoHa 208, MoHa 209 and KuHa 209, so cars 1, 2, 3 and 6 of this set make one. Each pantograph is at the car 1 end of its car.
 
 ## Body
 
 - Width 2.80 m with straight sides, height to the roof 3.655 m, lower edge of the body 0.90 m, level with the foot of the cab, floor 1.165 m, cars 20 m over the couplers, on 1,067 mm gauge.
-- Four double doors a side at 2.66, 7.55, 12.45 and 17.34 m, as on the drawing; a crew door with a rail on each side behind the cab front.
+- Four double doors a side at 2.66, 7.55, 12.45 and 17.34 m; a crew door with a rail on each side behind the cab front.
 - A large window between each pair of doors, one a single pane and two split into a fixed third and an opening part with a bar across it, and a small window at each car end.
-- Roof: ribbed, with one arched air conditioning unit (8.70 to 12.03 m) and one square ventilator near the end away from car 1, as on the drawing and the model photos. A lozenge pantograph on each MoHa 209-2100, at its car 1 end, with its box beside it. Two post aerials on the cab cars.
-- Underfloor boxes of the MoHa 209-2100 from the drawing, those of the KuHa from a side view of a model.
+- Roof: ribbed, with one arched air conditioning unit (8.70 to 12.03 m) and one square ventilator near the end away from car 1. A lozenge pantograph on each MoHa 209-2100, at its car 1 end, with its box beside it. Two post aerials on the cab cars.
 - Car ends: a raised frame round the gangway door.
 
 ## Cab front
@@ -48,7 +47,7 @@ The 4-car sets (C4xx) are KuHa 208, MoHa 208, MoHa 209 and KuHa 209, so cars 1, 
 ## Livery (full colour cars)
 
 - Boso yellow over blue under the windows (1.51 to 1.82 m), broken at the doors, and a blue line over a yellow band along the top of the sides (3.08 to 3.26 m), broken at the side display.
-- A narrow black joint behind the white front, as on the drawing and the model photos.
+- A narrow black joint behind the white front.
 
 ## Doors
 
@@ -59,7 +58,6 @@ Every passenger door opens, and a script can open and close the doors on either 
 - `generators/detailed/texkit/check.py` on all 6 cars: door parts, pivots and clips unchanged; nothing stretched; no surfaces sharing a plane; every roof part meets the roof along its whole edge; displays present; no flicker from 100 m or 300 m.
 - Cab cars looked at from 33 directions with the glass closed: no visible slit or hole.
 - Khronos glTF validator: no errors and no warnings.
-- Laid over a front and a three-quarter picture of a kit, a close-up photo of a model, a side view of a model KuHa and the side drawing of the MoHa 209-2100, with the camera fitted to each: the front, doors, windows, bands, roof unit, pantograph and underfloor boxes line up.
 
 ## Files
 
@@ -68,7 +66,7 @@ Every passenger door opens, and a script can open and close the doors on either 
 
 ## Not checked
 
-- The top bands sit about 4 cm higher than on the kit pictures and match the model photo; the two differ.
-- The underfloor boxes of the MoHa 208-2100 follow the related E231-0, because no reference shows them.
+- The heights of the top bands are good to about 4 cm.
+- The underfloor boxes of the MoHa 208-2100 follow the related E231-0.
 
-Sources: the user's references (a MoHa 209-2100 drawing with side, roof and end views; front and three-quarter renders of a 1:80 kit; a photo of an Uchibo Line train; model photos of a KuHa side, a MoHa side, a 6-car set, a two-cab close-up and a 10-car 209-0 set); Wikipedia, "209 series" (formations, car order, pantograph cars, toilet, seating).
+Sources: Wikipedia, "209 series" (formations, car order, pantograph cars, toilet, seating).

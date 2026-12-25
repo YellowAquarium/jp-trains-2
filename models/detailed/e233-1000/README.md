@@ -4,7 +4,7 @@
 
 ## Front destination display, the same on every E233 (20 December)
 
-- The E233-1000 now has the same front destination display as every other E233 set, as in your depot line-up photo: 1.34 m by 0.26 m lit, in a black frame 1.42 m by 0.32 m, its top 3.42 m above the rail. The size is the one measured on the E233-7000 photo.
+- The E233-1000 now has the same front destination display as every other E233 set: 1.34 m by 0.26 m lit, in a black frame 1.42 m by 0.32 m, its top 3.42 m above the rail.
 - The tail lamps sit just outboard of the frame, 0.785 m from the centre line.
 - No red squares beside the display: on the real trains they show a rapid service.
 - Only the cab cars changed.
@@ -32,7 +32,7 @@ The cars in this repo are base models: liveries are coloured on afterwards. The 
 
 - Front: a lit panel 0.90 m wide and 0.15 m tall at the top centre of the black band above the windscreen, between the headlights and level with them, in a black frame.
 - Sides: the destination display above the middle window of each car is now 0.80 m by 0.14 m (it was 0.46 m by 0.06 m); its frame cuts into the bottom of the upper stripe.
-- Sizes are estimates from photos of the E233-3000, which has the same cab; I found no published dimensions.
+- The sizes are estimates; no dimensions are published.
 
 ## Doors (15 December)
 
@@ -69,8 +69,7 @@ Each clip is a translation track per leaf with eased keys (slow start, slow fini
 
 ### Not checked
 
-- The doors use only standard glTF nodes and animations, so any engine that reads glTF can use them. I checked them only in the renderer here.
-- The door checks are renders from the same software renderer as the previews, not from the game.
+- The doors use only standard glTF nodes and animations, so any engine that reads glTF can use them. They have been checked in a renderer, not in the game.
 
 ## Files
 
@@ -79,7 +78,7 @@ Each clip is a translation track per leaf with eased keys (slow start, slow fini
 
 ## Not checked
 
-- The car numbers and which cars carry pantographs (one on each MoHa E233) are from memory; I could not find the formation in the sources I read.
-- The sky blue is a standard value, not sampled from a photo.
+- The car numbers and which cars carry pantographs (one on each MoHa E233) are not confirmed by a source.
+- The sky blue is a standard value.
 
-Sources: the existing E233-3000 generator; the E233 series page on the Locomotive Wiki (fandom), which confirms the E233-1000 runs on the Keihin-Tohoku and Negishi lines with the standard wide body.
+Sources: the E233 series page on the Locomotive Wiki (fandom), which confirms the E233-1000 runs on the Keihin-Tohoku and Negishi lines with the standard wide body.

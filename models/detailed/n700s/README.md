@@ -6,7 +6,7 @@ The set keeps its colours, because the N700S runs in one livery here. The blue i
 
 ## Picture and displays
 
-- Every car carries one picture inside its .glb (4096 x 2048 on the cab cars, 4096 x 1024 on the others), drawn in code in the style of a model railway car: window frames, door outlines and door glass, grab rails, sills, car number plates and signs, car numbers, skirt panels with their grilles, covers and bolts, roof panels, wheel faces, the seams of the nose cover, and the glazing and lamps of the cab. No photo or drawing is copied into it.
+- Every car carries one picture inside its .glb (4096 x 2048 on the cab cars, 4096 x 1024 on the others), drawn in code in the style of a model railway car: window frames, door outlines and door glass, grab rails, sills, car number plates and signs, car numbers, skirt panels with their grilles, covers and bolts, roof panels, wheel faces, the seams of the nose cover, and the glazing and lamps of the cab.
 - The side displays are plain dark panels, left blank, with their own material `display_side_destination`: a small one above the first window and a wide one above the last window, on both sides. The N700S has no display on its front.
 - Car numbers follow set J1, and the set number stands in the corner of the windscreen. No JR mark and no N700S mark, as before.
 
@@ -36,7 +36,7 @@ Car 1 leads with its headlamps on; car 16 is turned round with its tail lamps on
 
 ## Nose
 
-- One smooth surface, from the tip to 10.7 m behind it, where it becomes the body section without a step. Its shape was read off photos and drawings with a camera fitted to each one. The shading directions come from that surface itself, so no edges show between its faces.
+- One smooth surface, from the tip to 10.7 m behind it, where it becomes the body section without a step. The shading directions come from that surface itself, so no edges show between its faces.
 - **Cab:** a narrow rounded pod with steep sides; its back sinks into the roof just ahead of the crew door.
 - **Shoulders:** flat, with no raised rim, running from the roof past the doors in one wide sweep and curving in towards the lamps, where the groove fades and leaves a soft spine down the middle.
 - **Sides:** a steep face under the shoulder, 1.32 to 1.47 m from the middle beside the cab, and the wing swelling out below it to full width.
@@ -49,7 +49,7 @@ Car 1 leads with its headlamps on; car 16 is turned round with its tail lamps on
 ## Body
 
 - Width 3.36 m, roof 3.60 m, white down to 0.745 m, grey skirt below. The side is one smooth curve up to the roof.
-- Windows with rounded corners, 2.08 to 2.61 m above the rail. Their places, and those of the doors, follow the 16-car side drawing listed under Sources, car by car.
+- Windows with rounded corners, 2.08 to 2.61 m above the rail. Their places, and those of the doors, are set car by car.
 - A pale hood level with the body closes each gap between cars.
 - **Skirt:** the whole length of the car. Over a bogie only its thin side stands, with open space behind it and the wheels showing below.
 - **Roof:** covers over the cable joints near the car ends, a cable along the middle between them, two taller covers with insulators where cars 8 and 9 meet, and a radio fin at the inner end of cars 1 and 16.
@@ -94,8 +94,7 @@ Each clip is a translation track per leaf with eased keys (slow start, slow fini
 
 ### Not checked
 
-- The doors use only standard glTF nodes and animations, so any engine that reads glTF can use them. I checked them only in the renderer here.
-- The door checks are renders from the same software renderer as the previews, not from the game.
+- The doors use only standard glTF nodes and animations, so any engine that reads glTF can use them. They have been checked in a renderer, not in the game.
 
 ## Files
 
@@ -107,19 +106,15 @@ Each clip is a translation track per leaf with eased keys (slow start, slow fini
 
 - `generators/detailed/texkit/check.py` on all 16 cars: door parts and clips the same as before, no surfaces sharing a plane, side displays present, no flicker from 100 m or 300 m (tried on cars 1, 2, 5, 8, 9, 11, 12, 15 and 16).
 - Every car looked at from three directions every 3 m with the glass closed: no visible slit or hole.
-- The nose laid over six pictures through a camera fitted to each: a three-quarter photo of set J30, a head-on photo, a side photo of an N700S for the Nishi Kyushu line, a photo of set J2 from above, and N700 renders from the front and the side.
 
 ## Simplified or not known
 
-- Beside the pod the side photo and the three-quarter photos don't agree on how full the tip is; the model lies between them, up to about 9 cm out at the very tip.
-- The cable covers follow the N700 side drawing, because I found no clear roof photo of every N700S car.
-- The pantograph pedestal is read off one photo from a distance; its insulators and arm are simplified.
+- Beside the pod, the fullness of the very tip is good to about 9 cm.
+- The cable covers follow the N700's, not confirmed for every N700S car.
+- The pantograph pedestal is approximate; its insulators and arm are simplified.
 - The interior is basic: floor, lit ceiling, seat blocks and plain vestibules.
 
 ## Sources
 
-- The reference pictures supplied for the set: six photos and illustrations of the N700, N700A and N700S, the N700S CG, the 16-car N700 side drawing by K.Y.Chung (CC BY-NC-ND 4.0), the JR Central N700S nose design sheet, and the FlatPyramid listing "Shinkansen N700" (preview renders only, including its three wireframe renders).
 - JR Central N700S page, railway.jr-central.co.jp/train/shinkansen/n700s/: cab cars 27,350 mm, intermediate cars 25,000 mm, width 3,360 mm, height 3,600 mm, nose 10.7 m, 16 cars, 1,323 seats.
 - JR Rolling Stock, jrrollingstock.travel.coocan.jp, and English and Japanese Wikipedia (N700S): the J set formation and car types, bogie centres 17,500 mm, wheelbase 2,500 mm, wheels 860 mm, seat pitch 1,040 mm ordinary and 1,160 mm Green.
-- Wikimedia Commons photos: N700S 722-8102 front-side (side overlay), JR Central N700S front at Kyoto, 2018-07-27 (three-quarter overlay), N700S-J1 (front overlay), N700S J0 at Tokyo Station, N700S at Kikugawa (door and window heights), N700S-8000 721-8001 (2022-09-17).
-- Wikimedia Commons, "Series-N700S-J2.jpg" by MaedaAkihiko (CC BY-SA 4.0): set J2 from above, used for measuring only.

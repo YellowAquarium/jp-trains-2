@@ -46,7 +46,7 @@ python3 showcase/generator/limited_expresses.py showcase e257-2000 e259 jnr-381
 
 ## E233 line-up
 
-`e233_lineup.png`: six E233 cab cars nose out on berths 26 to 31, recreating a depot photo: E233-8000 (Nambu), E233-7000 (Saikyo), E233-6000 (Yokohama), E233-5000 (Keiyo), E233-3000 (Tokaido) and E233-0 (Chuo), nearest first. The camera was fitted to the photo; the photo itself is not in this repository. The render uses the full-colour sets, with the rounded cab corners and the standard front display of 20 December.
+`e233_lineup.png`: six E233 cab cars nose out on berths 26 to 31 of a depot: E233-8000 (Nambu), E233-7000 (Saikyo), E233-6000 (Yokohama), E233-5000 (Keiyo), E233-3000 (Tokaido) and E233-0 (Chuo), nearest first. The render uses the full-colour sets, with the rounded cab corners and the standard front display of 20 December.
 
 The generator is in `generator/e233_lineup/` (`lineup.py` with its own copies of `scene.py` and `raster.py`; it needs Python 3 with `numpy`, `numba` and `Pillow`):
 

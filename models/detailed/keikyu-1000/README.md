@@ -1,6 +1,6 @@
 # Keikyu New 1000 (second generation 1000 series, stainless cars with the red film), low poly
 
-8 cars in the look of the stainless sets with the red film livery and the white line, as on the photo of the train running as 301. Built with the shared low poly kit at the same detail level as the JR sets: see-through windows, a basic lit interior, opening passenger doors, blocky bogies and roof gear. Shapes and sizes come from a side and front drawing of the earlier painted cars, which share the body, the front and the door and window layout.
+8 cars in the look of the stainless sets with the red film livery and the white line, running as 301. Built with the shared low poly kit at the same detail level as the JR sets: see-through windows, a basic lit interior, opening passenger doors, blocky bogies and roof gear. The body, the front and the door and window layout are the same as on the earlier painted cars.
 
 ## In this repo: base livery
 
@@ -35,7 +35,7 @@ The 8-car formation of the stainless sets (6 motored cars, 2 trailers, five pant
 
 ## Cab front
 
-- Upright below the white band and leaning back above it, and bowed outward in plan: the face is 0.12 m further back at its edges than in the middle. The corners are smooth curves that carry on from the bowed face and run into the sides and the roof without a crease, and the top of the face curves over into the roof. The shape was matched by setting the camera of a three-quarter photo of the train running as 024 from known points on it (headlights, lamps, the white band and the crew door) and laying the model over the photo with the same camera. The corner is made of 12 narrow steps so it reads as one smooth radius. The back edge of the black glazing and the white band is one flowing curve traced from the three-quarter photo of 024: it runs up the corner about a third of the way round, with red curving round behind it to the crew door, leans forward slightly at the bottom of the white band, and at the top curves forward to meet the face's rounded top edge in the same direction, so the black's top edge carries on from it without a kink and then runs just inside the face's top. The curve is cut exactly into the corner surface, so it has no steps.
+- Upright below the white band and leaning back above it, and bowed outward in plan: the face is 0.12 m further back at its edges than in the middle. The corners are smooth curves that carry on from the bowed face and run into the sides and the roof without a crease, and the top of the face curves over into the roof. The corner is made of 12 narrow steps so it reads as one smooth radius. The back edge of the black glazing and the white band is one flowing curve: it runs up the corner about a third of the way round, with red curving round behind it to the crew door, leans forward slightly at the bottom of the white band, and at the top curves forward to meet the face's rounded top edge in the same direction, so the black's top edge carries on from it without a kink and then runs just inside the face's top. The curve is cut exactly into the corner surface, so it has no steps.
 - Black glazed upper half: the gangway door on the viewer's left with its window, the wide windscreen in front of the driver, one long display across the top and a headlight at each end of it. The black reaches the edges of the face, so it runs on round the corners as one surface, and it stops where the face curves over into the roof, with red above. Only the gangway door's inner edge shows, as a fine line down the white band and the red below it.
 - White band across the front with "1000" on the right in black; no run number.
 - Red lower half with an oval express lamp at each side; the tail lamp sits in the same housing.
@@ -49,7 +49,7 @@ Every passenger door opens, and a script can open and close the doors on either 
 
 - Cab face join on both cab cars: no see-through points (`tools/gapcheck.py`).
 - Whole-car check on all 8 cars, full colour and base: all pass (`tools/wholecheck.py`).
-- Close-ups of both cab corners on both cab cars (including the top corners), the doors fully open, and the joint between cars 1 and 2 from both sides were looked over, and the set was compared with the photo of 301 from about the same viewpoint.
+- Close-ups of both cab corners on both cab cars (including the top corners), the doors fully open, and the joint between cars 1 and 2 from both sides were looked over.
 
 ## Files
 
@@ -58,7 +58,5 @@ Every passenger door opens, and a script can open and close the doors on either 
 
 ## Sources
 
-- Photo of the train running as 301: livery, the "KEIKYU" panel, and the front display. Three-quarter photo of the train running as 024: the curve of the front and its corners.
-- Side and front drawing of the 5th batch painted cars by K.Y. Chung (Nanyue Express), front photos (run numbers 501 and 801) and a model set: proportions, door and window positions, roof gear and the front.
 - English Wikipedia, Keikyu N1000 series: batches, body material and the 8-car formations.
 - Japanese Wikipedia, 京急1000形電車 (2代): door size, window widths and the car end to door distance.

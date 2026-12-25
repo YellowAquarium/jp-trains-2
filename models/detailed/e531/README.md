@@ -1,12 +1,12 @@
 # JR East E531 (Joban Line and Ueno-Tokyo Line), low poly
 
-15 cars in the Joban blue: a 10-car base set (cars 1 to 10, with the two double-deck Green cars as cars 4 and 5) and a 5-car add-on set (cars 11 to 15). Its own body, cab, doors and windows, read off the side view of KuHa E531-5.
+15 cars in the Joban blue: a 10-car base set (cars 1 to 10, with the two double-deck Green cars as cars 4 and 5) and a 5-car add-on set (cars 11 to 15). It has its own body, cab, doors and windows.
 
 The E531 keeps its colours here, because as far as I know it runs in one livery. The blue is a material of its own (`blue`) and the picture holds no blue, only light shading along the edges of the bands.
 
 ## Picture and displays
 
-- Every car carries one 4096 x 2048 picture inside its .glb, drawn in code in the style of a model railway car: window frames and rubbers, pane bars, door outlines, door buttons, hatches, car type and number, roof ribs, air conditioner mesh and fans, underfloor box doors, bogie and wheel faces, and the glazing, display frame and lamps of the cab front. No photo or drawing is copied into it.
+- Every car carries one 4096 x 2048 picture inside its .glb, drawn in code in the style of a model railway car: window frames and rubbers, pane bars, door outlines, door buttons, hatches, car type and number, roof ribs, air conditioner mesh and fans, underfloor box doors, bogie and wheel faces, and the glazing, display frame and lamps of the cab front.
 - The destination and train number displays are plain dark panels, left blank, each kind with its own material: `display_front_destination`, `display_front_number` and `display_side_destination`.
 - Car types and numbers follow sets K425 (cars 1 to 10) and K451 (cars 11 to 15); the set number stands in the corner of the windscreen.
 
@@ -49,7 +49,7 @@ Car 1 is at the Ueno end and leads with its headlamps on. Cars 10 and 11 meet ca
 - Bands: blue under the windows, broken at the doors, and blue along the top (3.137 to 3.297 m) with gaps for the speaker plates and the side display, a door lamp behind the display, and a bright strip up to the gutter.
 - Roof: ribbed, with one arched air conditioning unit, one square ventilator per car and raised strips along both edges. A thin aerial and two thick ones on the cab cars.
 - Cars 3, 8 and 13: a single arm pantograph with its knee towards car 1, and the high voltage gear for the alternating current section behind it (arrester, circuit breaker and insulators), in simple shapes.
-- Underfloor boxes of the cab cars from the side view of KuHa E531-5, those of the motor cars from side views of a KATO model. Light grey running gear, as on that model.
+- Each type of motor car and cab car has its own underfloor boxes. Light grey running gear.
 - Double-deck Green cars: the shared body in `generators/detailed/texkit/double_deck.py`, with the wide blue band between the decks. One side has four lower windows and the other has five.
 
 ## Doors
@@ -66,7 +66,7 @@ This set:
 - Commuter cars have four double doors a side (16 leaves); the leaves part from the middle and slide into the wall.
 - The Green cars (cars 4 and 5) have two single-leaf doors a side, sliding towards the middle of the car.
 - The crew doors on the cab cars stay shut and are part of the body.
-- The doors use only standard glTF nodes and animations, and I checked them only in the renderer here.
+- The doors use only standard glTF nodes and animations. They have been checked in a renderer, not in the game.
 
 ## Files
 
@@ -79,14 +79,13 @@ This set:
 - `generators/detailed/texkit/check.py` on all 15 cars: door parts and clips the same; nothing stretched; no surfaces sharing a plane; every roof part meets the roof along its whole edge; displays present; no flicker from 100 m or 300 m.
 - Cab cars looked at from 33 directions with the glass closed: no visible slit or hole.
 - Khronos glTF validator: no errors and no warnings.
-- Laid over a head-on photo of set K425, a three-quarter photo, and side photos of a model MoHa E531 and SaRo E531, with the camera fitted to each. The panel, windscreen, lamps, bands, frame, skirt, doors, windows, roof unit, aerials and the Green car's windows, doors, signs and band line up.
 
 ## Not checked
 
 - Toilet cars: on the real cars the sides differ (toilet on one side, wheelchair space on the other). The model has the side layout of the side view on both sides.
-- Car 15 (no toilet): the last door and window come from the side drawing.
-- Trailers (cars 6, 9 and 14): the underfloor boxes are a simple guess; no side view was found.
-- The front drawing shows a second skirt for the add-on sets, with a notch for a sensor. The model has the base set's skirt on every cab.
-- Interiors are simplified and not checked against photos of the inside.
+- Car 15 (no toilet): the last door and window are placed as on the other cars without a toilet.
+- Trailers (cars 6, 9 and 14): the underfloor boxes are estimates.
+- The add-on sets have a second kind of skirt, with a notch for a sensor. The model has the base set's skirt on every cab.
+- Interiors are simplified.
 
-Sources: the user's references (the side view of KuHa E531-5, the front drawing of both cabs, the K425 photo, a three-quarter photo, the side drawings and the box art of KATO's set K403); product photos and the formation chart of KATO 10-1844 at Hobby Search (1999.co.jp, used for measuring only); Wikipedia (Japanese), "JR東日本E531系電車".
+Sources: Wikipedia (Japanese), "JR東日本E531系電車".

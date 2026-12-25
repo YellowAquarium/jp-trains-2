@@ -8,7 +8,7 @@ The cars in this repo are base models: liveries are coloured on afterwards. The 
 
 ## Picture and displays
 
-- Every car carries one 4096 x 2048 picture inside its .glb, drawn in code in the style of a model railway car: window frames and rubbers, pane bars, door outlines, hatches, car type and number, roof ribs, air conditioner mesh and fans, underfloor box doors, bogie and wheel faces, and the glazing and lamp units of the cab front. No photo or drawing is copied into it.
+- Every car carries one 4096 x 2048 picture inside its .glb, drawn in code in the style of a model railway car: window frames and rubbers, pane bars, door outlines, hatches, car type and number, roof ribs, air conditioner mesh and fans, underfloor box doors, bogie and wheel faces, and the glazing and lamp units of the cab front.
 - The destination and train number displays are plain dark panels, left blank, each kind with its own material: `display_front_destination`, `display_front_number` and `display_side_destination`.
 - Car types and numbers follow set 63.
 
@@ -23,13 +23,13 @@ Car 1 leads; car 4 is turned round (`"flip": true`).
 | 3 | MoHa 209-3000 | pantograph, at the car 2 end |
 | 4 | KuHa 209-3000 | cab, Kawagoe end |
 
-Car numbers, types and ends follow the Wikipedia formation table (car 1 at the Hachioji end, car 4 at the Kawagoe end, one PS28 lozenge pantograph on the MoHa 209-3000). Which end of car 3 the pantograph sits at follows the user's photo of a 4-car model set.
+Car numbers, types and ends follow the Wikipedia formation table (car 1 at the Hachioji end, car 4 at the Kawagoe end, one PS28 lozenge pantograph on the MoHa 209-3000). 
 
 ## Body
 
 - Width 2.80 m with straight sides, height to the roof 3.655 m, lower edge of the body 0.90 m, level with the foot of the cab, floor 1.165 m, cars 20 m over the couplers, on 1,067 mm gauge.
 - Four double doors a side, 4.82 m apart, with a door button beside each doorway; a crew door with a rail on each side behind the cab front.
-- Two-pane windows between the doors, one pane with a bar across it, and a single pane in the middle of the car, as on the photo; a small window at each car end.
+- Two-pane windows between the doors, one pane with a bar across it, and a single pane in the middle of the car; a small window at each car end.
 - Roof: ribbed, with one arched air conditioning unit and one square ventilator near the end away from car 1. A lozenge pantograph on the MoHa 209-3000, at its car 2 end. Two post aerials on the cab cars.
 - Car ends: a raised frame round the gangway door.
 
@@ -55,7 +55,6 @@ Every passenger door opens, and a script can open and close the doors on either 
 - `generators/detailed/texkit/check.py` on all 4 cars: door parts, pivots and clips unchanged; nothing stretched; no surfaces sharing a plane; every roof part meets the roof along its whole edge; displays present; no flicker from 100 m or 300 m.
 - Cab cars looked at from 33 directions with the glass closed: no visible slit or hole.
 - Khronos glTF validator: no errors and no warnings.
-- Laid over a photo of a set heading to Hachioji, with the camera fitted to it: the front, lamps, stripes, skirt plate, posts, doors and side bands line up.
 
 ## Files
 
@@ -64,7 +63,7 @@ Every passenger door opens, and a script can open and close the doors on either 
 
 ## Not checked
 
-- The windows of the middle cars follow the cab car on the photo, because no reference shows them clearly.
+- The windows of the middle cars are taken to be the same as those of the cab car.
 - Underfloor boxes follow the closely related 209-2100 and E231-0.
 
-Sources: the user's references (a photo of a set heading to Hachioji, a head-on photo at Kawagoe, a roof view and side views of a 4-car model set, a photo of a Nambu Line 209 for the shape and a 10-car 209-0 model set as a general reference); Wikipedia, "209 series" (formation, car ends, pantograph); JR Rolling Stock, "209 series 3000" page (2,800 mm width, four double doors a side, fixed windows between the doors, AU720A air conditioner, no roof vents, the pantograph on the MoHa 209-3000).
+Sources: Wikipedia, "209 series" (formation, car ends, pantograph); JR Rolling Stock, "209 series 3000" page (2,800 mm width, four double doors a side, fixed windows between the doors, AU720A air conditioner, no roof vents, the pantograph on the MoHa 209-3000).

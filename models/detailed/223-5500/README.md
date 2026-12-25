@@ -19,16 +19,8 @@ From Wikipedia. Car 2 is turned round (`"flip": true`).
 
 The 5500 uses the 5000's cab, with its gangway frame, door plate and lamp housings. On top of that:
 
-- Two thin orange lines across the through door and the crew doors, at the bottom of the beige band (photos of KuMoHa 223-5508 in 2009 and set F10 in 2025).
-- Anti-fall plates at both corners, as on the 223-2000 (photo of set F10, 2025).
-
-## Checked against
-
-True overlays: a camera fitted to each picture on points from both the face and the side, and the picture laid semi-transparently over the render (`223-5500_overlay_*.png` in the delivery).
-
-- Photo of KuMoHa 223-5508 (Wikimedia Commons, 2009), three-quarter front: 2.5 px mean error. This photo, with the 5007, gave the narrower gangway frame, the lamp housing position, the higher display and the curved skirt bottom (see the 223-5000), and the orange lines' height.
-- Photo of set F10 (Wikimedia Commons, 2025), three-quarter front: 5.1 px; face, side doors and windows line up, with the anti-fall plates and the orange lines.
-- The user's photo of a test run (set "A02"), laid over a head-on view at true scale: the gangway front lines up. That photo shows the 5000 and 5500 type front, so it was used here.
+- Two thin orange lines across the through door and the crew doors, at the bottom of the beige band.
+- Anti-fall plates at both corners, as on the 223-2000.
 
 ## QC check
 
@@ -51,4 +43,4 @@ Each car is 9,988 to 10,392 triangles; the whole set is 20,380.
 - Which end of the KuMoHa carries its pantograph, and where the toilet is on the KuHa 222-5500 (shown at its inner end).
 - The 5500 has longitudinal seats near the car ends; the model has 2+2 rows along the whole car. Underfloor equipment is the kit's standard layout for each car type.
 
-Sources: the user's photo of set A02 on a test run; Wikimedia Commons, photos of KuMoHa 223-5508 (2009) and set F10 (2025); Wikipedia, "223 series" (formation); Japanese Wikipedia, "JR西日本223系電車" (front, seats, pantographs).
+Sources: Wikipedia, "223 series" (formation); Japanese Wikipedia, "JR西日本223系電車" (front, seats, pantographs).

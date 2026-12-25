@@ -18,10 +18,10 @@ Car 1 leads; car 2 is turned round (`"flip": true`).
 ## Body
 
 - Width 2.95 m, height to the roof 3.62 m (Wikipedia), on 1,067 mm gauge. The cars are 20 m over the couplers, like the other sets.
-- The wide stainless body of the E233 family, with the side carried down to a sill at 0.92 m as in the drawing, and one smooth roof curve from the top of the side to the crest.
-- Doors and windows read off the user's K.Y. Chung drawing of the E131-0 at true scale (45.75 px to the metre).
+- The wide stainless body of the E233 family, with the side carried down to a sill at 0.92 m, and one smooth roof curve from the top of the side to the crest.
+- Doors and windows, in metres from the car end:
   - Cab cars: the cab side window (0.40 to 1.22 m from the front), the crew door just behind it (centred at 1.70 m), then four double doors 1.30 m wide at 3.71, 7.32, 12.26 and 17.20 m. The window between the first and second doorway is small; the other two are large two-pane windows with the bar a third of the way along.
-  - Middle cars: four double doors at 2.66, 7.55, 12.45 and 17.34 m, a large two-pane window between each pair and a small window at each end (E131-200 middle car drawing).
+  - Middle cars: four double doors at 2.66, 7.55, 12.45 and 17.34 m, a large two-pane window between each pair and a small window at each end.
 - Roof: one air conditioning unit at 8.5 to 12.7 m on every car; aerials and a horn cover on the front of the cab roof; a side destination display in the top band.
 
 ## Cab front
@@ -31,12 +31,11 @@ Car 1 leads; car 2 is turned round (`"flip": true`).
 - The through door in the middle: a black leaf with its window, in a silver frame 0.86 m wide up to 3.14 m; the destination display above it.
 - The dot pattern below each windscreen (see Livery).
 - Below the panel: white either side of the door down to the sill, then the dark under-front with the coupler and the electric coupler box, and a black skirt in two blocks that slope back towards the bottom, with chamfered outer corners.
-- Heights and widths read off the front view of the drawing at true scale and checked against the photos (`e131-0_overlay_front.png` and the photo comparisons in the delivery).
 
 ## Livery
 
-- Sides: yellow (1.645 to 1.755 m) over blue (1.41 to 1.645 m) under the windows, broken at the doors; a blue line (3.10 to 3.19 m) over a yellow band (3.005 to 3.10 m) along the top of the side, the length of the car and over the doors (drawing).
-- Front: four rows of dots under each windscreen, yellow along the top row and down the edge towards the door, blue inside, as in the drawing and the photo.
+- Sides: yellow (1.645 to 1.755 m) over blue (1.41 to 1.645 m) under the windows, broken at the doors; a blue line (3.10 to 3.19 m) over a yellow band (3.005 to 3.10 m) along the top of the side, the length of the car and over the doors.
+- Front: four rows of dots under each windscreen, yellow along the top row and down the edge towards the door, blue inside.
 
 ## Doors
 
@@ -52,15 +51,14 @@ Every passenger door opens, and a script can open and close the doors on either 
 
 - One .glb per car and `formation.json` (cars front to rear, the last car turned round).
 - One generator builds all four E131 sets: `generators/detailed/e131/` (`python e131_lowpoly.py <out dir> 0`). It builds the full colour cars, and `python generators/detailed/base_livery.py <out dir>` then turns them into the base models in this folder. Name the out dir `e131-0` so the script picks the right greys.
-- `tools/e131_overlay.py` draws the front and side overlays against the E131-0 drawing; `tools/e131_overlay_rows.py` draws side overlays against any side drawing at a given scale.
 
 ## Not checked
 
 - The cab cars are 20 m long like the other sets; the real cars are 19.57 m over the body, so the plain wall at the inner end is about 0.28 m longer than on the real car.
-- The pattern of windows is the same on both sides of each car; the drawing shows one side of each car. The bar in the large windows is put a third of the way along from the cab end on both sides.
-- The toilet is shown on both sides as plain wall; the drawing shows the KuHa E130 from one side only.
+- The pattern of windows is taken to be the same on both sides of each car. The bar in the large windows is put a third of the way along from the cab end on both sides.
+- The toilet is shown on both sides as plain wall; only one side is confirmed.
 - The seats are plain long benches; the real cars have transverse seat bays away from the cab.
 - Underfloor equipment is the kit's standard layout for each car type, not the real E131 layout.
-- The pantograph is shown raised; the drawing shows it lowered.
+- The pantograph is shown raised.
 
-Sources: the user's references (a K.Y. Chung side and front drawing of both cars, a photo of set R06, a photo of a model of the 2-car set); Wikipedia, "E131 series" (dimensions, formation, pantograph, toilet, seating).
+Sources: Wikipedia, "E131 series" (dimensions, formation, pantograph, toilet, seating).

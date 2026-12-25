@@ -6,7 +6,7 @@ The set keeps its colours, because the 381 is modelled in one livery here.
 
 ## Picture and displays
 
-- Every car carries one picture inside its .glb, drawn in code in the style of a model railway car: window frames, door rubbers and door glass, the red panel with its louvre, joints, covers, rivets on the plates at the car ends, car numbers, roof joints, skirt panels, equipment boxes with their latches, cooling units and wheel faces. No photo or drawing is copied into it.
+- Every car carries one picture inside its .glb, drawn in code in the style of a model railway car: window frames, door rubbers and door glass, the red panel with its louvre, joints, covers, rivets on the plates at the car ends, car numbers, roof joints, skirt panels, equipment boxes with their latches, cooling units and wheel faces.
 - The displays are plain dark panels, left blank, with their own materials: `display_front_destination` on the cab cars and `display_side_destination` on both sides of every car. The spare car has the frame for a headboard in place of the front display.
 - The car type and number stand on the side near the middle of each car. No JNR mark, as before.
 
@@ -36,13 +36,13 @@ Spare, not in `formation.json`: `spare_kuha_381_0_gangway` (17,522 triangles), a
 - **Red panel:** its outline, three cream lines and slanted rear edge are cut into the surface, so nothing floats above it or flickers. Lamps sit in steel rings, a little sunk; the round covers above them are cream and nearly flush.
 - **Emblem:** folded about its middle, gold above and silver below, standing 7 cm proud.
 - **Coupler:** set back in its notch, with the two jumper drums under it.
-- **Skirt:** a thin plate with open space behind it. Car 6 and the spare car have the closed kind seen on KuMoHa 381-507, car 1 the kind with open boxes for the jumper cables and a black plough, as in the drawing and on the Mahoroba photo.
+- **Skirt:** a thin plate with open space behind it. Car 6 and the spare car have the closed kind seen on KuMoHa 381-507, car 1 the kind with open boxes for the jumper cables and a black plough.
 
 ## Body
 
 - The side curves in towards the foot much more than before: 2.90 m wide from the window sill up, 2.33 m at the foot, 0.78 m above the rail.
 - Red gutter along the top of the side, with the grey roof starting right above it.
-- Doors, windows and side displays stand where photos of the real cars have them. The KuHa has its passenger door at the rear end, the KuMoHa just behind the crew door, the MoHa 380 and the SaHa about 3 m from one end.
+- Doors, windows and side displays stand where the real cars have them. The KuHa has its passenger door at the rear end, the KuMoHa just behind the crew door, the MoHa 380 and the SaHa about 3 m from one end.
 - Two PS16 diamond pantographs on each MoHa 380, on insulators that stand on the roof, with a cable between them. No air conditioner on the roof: the cooling units are under the floor.
 - Wheels at 1,000 mm back to back for 1,067 mm gauge.
 
@@ -82,8 +82,7 @@ Each clip is a translation track per leaf with eased keys (slow start, slow fini
 
 ### Not checked
 
-- The doors use only standard glTF nodes and animations, so any engine that reads glTF can use them. I checked them only in the renderer here.
-- The door checks are renders from the same software renderer as the previews, not from the game.
+- The doors use only standard glTF nodes and animations, so any engine that reads glTF can use them. They have been checked in a renderer, not in the game.
 
 ## Files
 
@@ -95,18 +94,15 @@ Each clip is a translation track per leaf with eased keys (slow start, slow fini
 
 - `generators/detailed/texkit/check.py` on all seven cars: no surfaces sharing a plane, displays present, no flicker from 100 m or 300 m, no broken shading on the nose or the sides.
 - Every car looked at from several directions with the glass closed: no visible slit or hole.
-- The cars laid over six photos through a camera fitted to each: two cabs from the front and from above, KuMoHa 381-507 from the side front, and one intermediate car of each kind.
 
 ## Simplified or not known
 
-- On the photo of KuMoHa 381-507 the cream lines and the red panel sit up to about 4 cm lower along the side than on the model; on the two front photos they match. That car has the frame of a gangway door in its face, which this model leaves out on car 6.
-- I found no photo of car 1's own number from the side. Its door and windows follow another KuHa 381-100.
+- The cream lines and the red panel are good to about 4 cm. KuMoHa 381-507 has the frame of a gangway door in its face, which this model leaves out on car 6.
+- Car 1's door and windows follow another KuHa 381-100.
 - The real revival set has a Green car as car 1. Here it is a plain KuHa 381, as before.
-- Bogies, underfloor boxes and the interior are simple blocks. The roof equipment follows photos from the platform and one from above.
+- Bogies, underfloor boxes and the interior are simple blocks.
 
 ## Sources
 
-- The reference pictures supplied for the set: the drawing of three cab ends, the photo of a model of KuMoHa 381-507, three photos of Yakumo and Mahoroba trains and one of a model set.
-- Wikimedia Commons photos by Rsa (CC BY-SA 3.0): KuMoHa 381-507, MoHa 380-66, SaHa 381-231 and MoHa 381-71, 20 March 2022; and a Yakumo from above by 川口リサーチ商会 (CC BY-SA 4.0). Used for measuring only.
 - Japanese Wikipedia, 国鉄381系電車, and JR Rolling Stock, jrrollingstock.travel.coocan.jp: car 21,300 mm over couplers, body 20,800 mm, width 2,900 mm, roof 3,385 mm, cab roof 3,880 mm, bogie wheelbase 2,300 mm, wheels 860 mm, seats at 910 mm pitch.
 - Car numbers: ne.jp/asahi/naga-ten/marron/newpage277 and railway-catalog.com.

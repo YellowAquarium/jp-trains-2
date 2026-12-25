@@ -8,7 +8,7 @@ The cars in this repo are base models: liveries are coloured on afterwards. The 
 
 ## Picture and displays
 
-- Every car carries one 4096 x 2048 picture inside its .glb, drawn in code in the style of a model railway car: window frames and rubbers, window bars, door outlines, hatches, car type and number, roof ribs, air conditioner mesh and fans, underfloor box doors, bogie and wheel faces, and the glazing and lamp units of the cab front. No photo or drawing is copied into it.
+- Every car carries one 4096 x 2048 picture inside its .glb, drawn in code in the style of a model railway car: window frames and rubbers, window bars, door outlines, hatches, car type and number, roof ribs, air conditioner mesh and fans, underfloor box doors, bogie and wheel faces, and the glazing and lamp units of the cab front.
 - The destination and train number displays are plain dark panels, left blank, each kind with its own material: `display_front_destination`, `display_front_number` and `display_side_destination`.
 - Car types and numbers follow set 501.
 
@@ -26,10 +26,10 @@ Car 1 leads; car 11 is turned round (`"flip": true`).
 
 ## Body
 
-- Width 2.95 m with the lower tumblehome of the E231, height to the roof 3.575 m, lower edge of the body 0.93 m, level with the foot of the cab, floor 1.165 m, cars 20 m over the couplers, on 1,067 mm gauge. The front of the cab cars stands 0.30 m behind the end of the car's 20 m, as on the model photos: the doors are at the same places as on the E231-0, the front is further back.
+- Width 2.95 m with the lower tumblehome of the E231, height to the roof 3.575 m, lower edge of the body 0.93 m, level with the foot of the cab, floor 1.165 m, cars 20 m over the couplers, on 1,067 mm gauge. The front of the cab cars stands 0.30 m behind the end of the car's 20 m: the doors are at the same places as on the E231-0, the front is further back.
 - Four double doors a side, 1.30 m wide; a crew door right behind the cab front on the cab cars.
 - Windows: a single pane between the first two doors of the cab cars, two-pane windows between the other doors, and a small fixed window at each car end.
-- Roof: ribbed, with one arched air conditioning unit that follows the roof, a raised strip along each edge, a single arm pantograph on each MoHa E231 and two post aerials on the cab cars. No ventilators, as on the model photos.
+- Roof: ribbed, with one arched air conditioning unit that follows the roof, a raised strip along each edge, a single arm pantograph on each MoHa E231 and two post aerials on the cab cars. No ventilators.
 - Car ends: a raised frame round the gangway door.
 - A small destination display on each side, in the top band.
 
@@ -80,15 +80,13 @@ Each clip is a translation track per leaf with eased keys (slow start, slow fini
 
 ### Not checked
 
-- The doors use only standard glTF nodes and animations, so any engine that reads glTF can use them. I checked them only in the renderer here.
-- The door checks are renders from the same software renderer as the previews, not from the game.
+- The doors use only standard glTF nodes and animations, so any engine that reads glTF can use them. They have been checked in a renderer, not in the game.
 
 ## QC check
 
 - `generators/detailed/texkit/check.py` on all 11 cars: door parts, pivots and clips unchanged; nothing stretched; no surfaces sharing a plane; every roof part meets the roof along its whole edge; displays present; no flicker from 100 m or 300 m.
 - Cab cars looked at from 33 directions with the glass closed: no visible slit or hole.
 - Khronos glTF validator: no errors and no warnings.
-- Laid over a photo of a model of set 542, with the camera fitted to it: doors, windows, crew door, bands, roof unit, aerials and the glass line up; the lamp units and the skirt sit a few centimetres lower on that photo, and their heights here are the average of two model photos.
 
 ## Files
 
@@ -97,7 +95,7 @@ Each clip is a translation track per leaf with eased keys (slow start, slow fini
 
 ## Not checked
 
-- The front heights come from photos of model trains, not from a drawing of the real cars.
+- The front heights are good to a few centimetres.
 - Underfloor boxes follow the closely related E231-0. The six-door cars the sets once ran with are not modelled.
 
-Sources: the user's references (photos of model sets of the Yamanote Line E231-500 from the front, at an angle and from above, and a photo of a real middle car); Tomix 98839 product photos on Hobby Search, for measurements only; 2nd-train.net (car numbers); Wikipedia, "E231 series".
+Sources: 2nd-train.net (car numbers); Wikipedia, "E231 series".

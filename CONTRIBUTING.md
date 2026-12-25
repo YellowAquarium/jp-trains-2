@@ -63,7 +63,7 @@ Copy this into `models/detailed/<set>/README.md`, fill it in and leave out what 
 
 Author / Copyright: Copyright (c) 2026 [Contributor Name/Handle]. All Rights Reserved.
 
-10 cars in the Example Line livery. Say in a sentence or two what the set shows and what it was built from.
+10 cars in the Example Line livery. Say in a sentence or two what the set shows.
 
 ## In this repo: base livery
 
@@ -103,7 +103,7 @@ Every passenger door opens, with the usual nodes, `extras` and six clips. Crew d
 
 ## Sources
 
-- The drawings, photos and articles you measured from, with their authors and licences.
+- The articles and data the formation, car numbers and sizes come from, with links.
 
 Railway names, logos and liveries are trademarks of their owners, shown only for accuracy in a non-commercial fan project.
 ```

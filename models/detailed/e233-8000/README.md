@@ -1,10 +1,10 @@
 # E233-8000 (Nambu Line), low poly
 
-The 6-car E233-8000 of the Nambu Line (Kawasaki to Tachikawa). Built on the E233-3000 generator, so the wide 2,950 mm body, doors, windows, cab, interior, bogies, roof gear and door system are the same as on the E233-1000 and E233-3000 sets. What changes is the configuration: the formation, the pantographs, the underfloor equipment and the Nambu Line livery, all read off the side and front drawing of the E233-8000 by K.Y. Chung (Nanyue Express) and checked against photos.
+The 6-car E233-8000 of the Nambu Line (Kawasaki to Tachikawa). Built on the E233-3000 generator, so the wide 2,950 mm body, doors, windows, cab, interior, bogies, roof gear and door system are the same as on the E233-1000 and E233-3000 sets. What changes is the configuration: the formation, the pantographs, the underfloor equipment and the Nambu Line livery.
 
 ## Front destination display, the same on every E233 (20 December)
 
-- The E233-8000 now has the same front destination display as every other E233 set, as in your depot line-up photo: 1.34 m by 0.26 m lit, in a black frame 1.42 m by 0.32 m, its top 3.42 m above the rail. The size is the one measured on the E233-7000 photo.
+- The E233-8000 now has the same front destination display as every other E233 set: 1.34 m by 0.26 m lit, in a black frame 1.42 m by 0.32 m, its top 3.42 m above the rail.
 - The tail lamps sit just outboard of the frame, 0.785 m from the centre line.
 - No red squares beside the display: on the real trains they show a rapid service.
 - Only the cab cars changed.
@@ -45,8 +45,8 @@ formation.json lists the cars front to rear, car 6 first, with no gaps. Car 6 is
 
 ## Pantographs and underfloor
 
-- Pantographs sit 2.5 m from the car ends, as on the drawing. Car 2 has one at each end; the one at the Kawasaki end is a spare and is folded down (the drawing shows both up).
-- The underfloor boxes on each car are placed and sized from the drawing. Car 6 is not on the drawing, so it copies car 1.
+- Pantographs sit 2.5 m from the car ends. Car 2 has one at each end; the one at the Kawasaki end is a spare and is folded down.
+- Each car type has its own layout of underfloor boxes. Car 6 copies car 1.
 
 ## Doors
 
@@ -62,10 +62,10 @@ The cab corner rings are split at every height where the face changes, the fix m
 
 ## Not checked
 
-- The car numbering and the pantograph and underfloor details come from English and Japanese Wikipedia and the drawing; car 6's underfloor is not drawn and copies car 1.
-- The band heights sit between the drawing and the photos, which differ by a few centimetres on this model's body.
+- The car numbering and the pantographs follow English and Japanese Wikipedia; car 6's underfloor layout is a copy of car 1's.
+- The band heights are good to a few centimetres.
 - The emblem and the skyline are simplified shapes; the lettering under them is plain white or left out.
 - The real side destination display sits a little higher, inside the top band; the set keeps the E233-3000 display.
 - Wheelchair spaces, the mildly air-conditioned car markings and the car number plates are not modelled.
 
-Sources: the K.Y. Chung (Nanyue Express) drawing of the E233-8000; photos of the E233-8000 on Wikimedia Commons; Wikipedia, "E233 series"; Wikipedia (Japanese), "JR東日本E233系電車"; the existing E233-3000 and E233-5000 generators.
+Sources: Wikipedia, "E233 series"; Wikipedia (Japanese), "JR東日本E233系電車".

@@ -34,20 +34,15 @@ Each clip is a translation track per leaf with eased keys (slow start, slow fini
 ### This set
 
 - Every car has four double doors a side (16 leaves). Each pair parts from the middle and the leaves slide into the wall either side.
-- Door check renders: `odakyu-4000_doors_check.png`.
 
 ### Not checked
 
-- The doors use only standard glTF nodes and animations, so any engine that reads glTF can use them. I checked them only in the renderer here.
-- The door checks are renders from the same software renderer as the previews, not from the game.
+- The doors use only standard glTF nodes and animations, so any engine that reads glTF can use them. They have been checked in a renderer, not in the game.
 
 ## Files
 
-- `odakyu-4000_lowpoly_glb.zip`: one .glb per car plus `formation.json`, laid out like the E233-3000 set.
-- `generators.zip`: `odakyu_4000_lowpoly.py`, the shared `lowpoly_kit.py`, and the tools used for the overlays and renders.
-- `overlay_*.png`: the model laid over the reference drawing at true scale.
-- `photo_comparison.png`: the photo of 4053 next to the model from a similar viewpoint.
-- `car*.png` and `set_full.png`: renders of the cab cars, an intermediate car, the interior and the full set.
+- `odakyu_4000_lowpoly.py`: the generator (`python odakyu_4000_lowpoly.py <out dir>`), with the shared `lowpoly_kit.py`. It writes one .glb per car and `formation.json`.
+- `tools/`: the renderer and the checking scripts.
 
 ## Formation
 
@@ -74,31 +69,21 @@ Total: 32,240 triangles.
 
 Metres, Y up, one mesh with one primitive per material, flat shaded. Cab cars have the foremost point of the face at x = 0 with the body running to x = 19.70 and the coupler head just ahead of the nose. Intermediate cars run from x = 0 to 20.0, coupler to coupler, with the body from 0.25 to 19.75.
 
-## How it matches the references
+## Cab front and livery
 
-Every view was laid over the drawing at true scale (45.8 px per metre) and corrected until it lined up. The match figure is the share of the outline that the drawing and the model have in common:
+The black glazed band with the emergency door window on the left and the windscreen on the right, the imperial blue band with the swept black headlamp housings and lamps, the silver lower face and corner pillars, the blue roof cap, the light grey skirt with its coupler recess and silver bar, the wipers, the crew door with its grab rails, and the blue band running along the side across the doors, are all modelled.
 
-- Cab front: 94.4%
-- Cab end, side: 93.3%
-- Whole cab car, side: 93.4%
-- Intermediate car (car 9), side: 94.2%
-
-These are for the body up to the roof line. The rest of the difference is mostly the detailed bogies and underfloor boxes in the drawing, which are kept as simple blocks here, and the glow drawn round the headlamps.
-
-What was checked against the photos: the black glazed band with the emergency door window on the left and the windscreen on the right, the imperial blue band with the swept black headlamp housings and lamps, the silver lower face and corner pillars, the blue roof cap, the light grey skirt with its coupler recess and silver bar, the wipers, the crew door with its grab rails, and the blue band running along the side across the doors.
-
-## Sources and measurements
+## Measurements
 
 - Body width 2,770 mm, straight sided (built to run on the Chiyoda Line).
 - Cab car body 19,700 mm, intermediate car body 19,500 mm.
 - Door centres 4,820 mm apart, or 4,780 mm for the door nearest the cab.
 - Windows between the doors are 1,890 mm wide, split into a drop window and a fixed pane. End windows are 700 mm.
 - Bogie centres 13.8 m apart, wheelbase 2.1 m, 1,067 mm gauge.
-- The cross-section, the cab profile, the roof equipment and the underfloor boxes were traced from the drawing.
 
 ## Assumptions and things left out
 
-- The photos show the pantograph on car 9 at the end next to car 10. The pantographs on cars 3 and 7 are assumed to sit the same way round. I could not confirm this from the references.
-- The blue is between the drawing and the photos, because the photos disagree with each other depending on the light.
+- The pantograph on car 9 is at the end next to car 10. The pantographs on cars 3 and 7 are assumed to sit the same way round.
+- The shade of the blue is approximate.
 - Logos, car numbers and the destination text are not modelled, as with the E233 and E231 sets.
-- The underfloor boxes of car 6 and the trailer cars are simplified from the drawing, and car 8 and car 2 share one layout.
+- The underfloor boxes of car 6 and the trailer cars are simplified, and car 8 and car 2 share one layout.

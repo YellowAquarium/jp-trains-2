@@ -6,7 +6,7 @@ Kept details: the E235 face with its coloured frame, whose top is a flat lip sta
 
 ## Base train colours
 
-In this repo the set is the plain base train, so the livery can be coloured on afterwards. The livery colours are flat greys, only to show where each colour goes, with the same greys and material names as the E231-500 and E233-3000: the canary yellow (face frame, dots, door leaves and the shoulder band above each door) is dark grey (`livery_stripe`). Nothing else changed: stainless body, black face panel, glass, roof, running gear and interior keep their colours. The full colour models and preview renders stay outside this repo.
+In this repo the set is the plain base train, so the livery can be coloured on afterwards. The livery colours are flat greys, only to show where each colour goes, with the same greys and material names as the E231-500 and E233-3000: the canary yellow (face frame, dots, door leaves and the shoulder band above each door) is dark grey (`livery_stripe`). Nothing else changed: stainless body, black face panel, glass, roof, running gear and interior keep their colours. The full colour models stay outside this repo.
 
 ## Doors (15 December)
 
@@ -44,8 +44,7 @@ Each clip is a translation track per leaf with eased keys (slow start, slow fini
 
 ### Not checked
 
-- The doors use only standard glTF nodes and animations, so any engine that reads glTF can use them. I checked them only in the renderer here.
-- The door checks are renders from the same software renderer as the previews, not from the game.
+- The doors use only standard glTF nodes and animations, so any engine that reads glTF can use them. They have been checked in a renderer, not in the game.
 
 ## Files
 
@@ -54,7 +53,7 @@ Each clip is a translation track per leaf with eased keys (slow start, slow fini
 
 ## Formation
 
-Built as set B31, the ex Yamanote set Tou 31 moved to the Chuo-Sobu Line at Mitaka in 10 cars (SaHa E235-4634 removed). Car 1 leads with its headlamps on; car 10 is turned round (`flip: true`) with its tail lamps on. Which end of the real set faces Chiba is not in the sources I found, so car 1 leading is my choice.
+Built as set B31, the ex Yamanote set Tou 31 moved to the Chuo-Sobu Line at Mitaka in 10 cars (SaHa E235-4634 removed). Car 1 leads with its headlamps on; car 10 is turned round (`flip: true`) with its tail lamps on. Which end of the real set faces Chiba is not confirmed, so car 1 leading is a choice made here.
 
 The mod's entry for this train (JRE E235-0, `tyo-e235-yamanote`) allows up to 11 cars, as on the Yamanote Line; this set has the 10 cars of the Chuo-Sobu set.
 
@@ -79,33 +78,22 @@ Total: 37,732 triangles, 3,448 to 4,688 a car.
 
 Metres, Y up, one mesh with one primitive per material, flat shaded. Cab cars have the face at x = 0. The rail top is at height 0. The wheels are on 1,067 mm gauge: the treads run 0.50 to 0.62 m out from the centre line (1,000 mm back to back, 120 mm wide), the same as the E231-500, E233-3000, Odakyu 4000 and JNR 381 sets, which the repo counts as within 5 mm a side of the standard 990 mm. Wheels are 0.86 m across.
 
-## How it matches the references
+## Face frame
 
-The body is the same on both E235 sets, so these figures hold for both. The side views use a line scan of a Yamanote E235 at true scale (42.8 px per metre up, 43.5 px per metre along, from the door pitch of 4.94 m); the front view uses a photo of set J-10 at 286 px per metre.
+The top of the face frame is at 3.70 m, about 0.1 m above the roof: a flat lip with a vertical step down to the roof 0.44 m back from the face.
 
-| Overlay | Body outline | Everything | Windows and doors |
 |---|---|---|---|
-| Side, whole cab car | 95.8% | 84.1% | 72.0% |
-| Side, cab end | 96.7% | 85.3% | 57.5% |
-| Side, intermediate car | 94.0% | 84.0% | 76.6% |
-| Front (J-10) | 92.4% | 90.4% | not measured |
 
-"Everything" includes the running gear and roof equipment. The windows and doors figure is lower than the outline because picking out the door leaves from the photo's colours is not exact; the front figure is lowered by trees in the photo's background. The face frame stands about 0.1 m above the roof in the line scan but less in the J-10 photo, so the model splits the difference at 3.70 m. The top of the frame is a flat lip with a vertical step down to the roof 0.44 m back from the face, as in the line scan.
 
 ## What is assumed or simplified
 
 - Livery: the yellow sits everywhere the Yamanote set has its green (face frame, dots, door leaves, shoulder bands). The yellow livery is real: B31 ran trials in July 2026 and is expected in service around the March 2027 timetable change.
-- Seat colour is approximate; I don't know whether set B31's interior changed when it moved to the Chuo-Sobu Line.
+- Seat colour is approximate; whether set B31's interior changed when it moved to the Chuo-Sobu Line is not known.
 - Pantograph positions on each car are assumed.
-- Underfloor equipment is simplified to blocks laid out by car type, not copied from photos.
+- Underfloor equipment is simplified to blocks laid out by car type.
 - Tail lamp placement on the face is assumed.
 - No logos, car numbers or line names are modelled; the destination displays are plain glowing panels.
 
 ## Sources
 
 - Formations and car types: E235 series, English and Japanese Wikipedia, https://en.wikipedia.org/wiki/E235_series and https://ja.wikipedia.org/wiki/JR東日本E235系電車
-- Side line scan of a Yamanote E235 (MoHa E234-27 and others) by Dllu, Wikimedia Commons, CC BY-SA 4.0
-- Front and three-quarter photos of E235-1000 set J-10 by MaedaAkihiko, Wikimedia Commons, CC BY-SA 4.0
-- E235-0 at Shibuya by S5A-0043, Wikimedia Commons, CC BY 4.0
-- The Sketchfab model "JR East E235-0 series" has no licence and no download, so none of its geometry was used; only its thumbnail was looked at.
-- The models are built from scratch; no reference image is part of them.

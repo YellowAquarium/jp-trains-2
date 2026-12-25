@@ -67,7 +67,7 @@ The E235-0 set is the 10-car Chuo-Sobu set B31; the mod's E235-0 entry allows up
 
 The E233-1000 set has the 10 cars of the Keihin-Tohoku Line; the mod's E233 Urban entry allows up to 12 cars. It is mapped to that entry because the mod has no separate Keihin-Tohoku E233.
 
-The Keikyu New 1000 set is an 8-car stainless set in the red film livery, after a photo of the train running as 301; the mod's KQ New 1000 entry allows 4 to 12 cars.
+The Keikyu New 1000 set is an 8-car stainless set in the red film livery; the mod's KQ New 1000 entry allows 4 to 12 cars.
 
 The 209-1000 set has no entry in the mod yet; it is listed in the model status sheet as JRE 209-1000.
 

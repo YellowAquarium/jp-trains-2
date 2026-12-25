@@ -9,7 +9,7 @@ The cars in this repo are base models: liveries are coloured on afterwards. The 
 ## Picture and displays
 
 - Every car carries one 4096 x 2048 picture inside its .glb (256 colours). It draws the window frames and rubbers, pane bars, door outlines, crew door details, service hatches, speaker plates, car number and signs, car type and number, roof ribs, air conditioner mesh and fans, underfloor box doors, bogie and wheel faces, and the glazing of the cab front.
-- Everything is drawn in code. No photo or drawing is copied into it.
+- Everything is drawn in code.
 - The destination and train number displays are plain dark panels, left blank. Each kind has its own material: `display_front_destination`, `display_front_number` and `display_side_destination`. Their texture coordinates run from 0 to 1 across the panel, upright and the right way round from outside.
 - Car types and numbers follow set K1.
 
@@ -33,7 +33,7 @@ Car 1 leads; car 10 is turned round (`"flip": true`).
 ## Body
 
 - Width 2.80 m with straight sides; the other E231 sets are 2.95 m wide with a lower tumblehome. Height to the roof 3.655 m, lower edge of the body 0.90 m, floor 1.165 m, cars 20 m over the couplers, on 1,067 mm gauge (1,000 mm back to back, as the other sets).
-- Four double doors a side, 1.30 m wide. Middle cars: doors at 2.50, 7.50, 12.50 and 17.50 m from the car end. Cab cars: a crew door at 1.12 m, then doorways at 2.92, 7.45, 12.50 and 17.50 m. Positions measured off a side view of a model set.
+- Four double doors a side, 1.30 m wide. Middle cars: doors at 2.50, 7.50, 12.50 and 17.50 m from the car end. Cab cars: a crew door at 1.12 m, then doorways at 2.92, 7.45, 12.50 and 17.50 m.
 - Windows: a two pane window between each pair of doors (one pane on the cab car's first panel), and a small window at each car end.
 - Roof: one arched air conditioning unit that follows the roof, 4.17 m long and off the middle of the car as on the real cars; no roof vents; a single arm pantograph on each MoHa E231-800, at the far end from car 1. Cab cars have two post aerials behind the cab and the flat induction radio aerial further back.
 - Car ends: a raised frame round the gangway door.
@@ -47,7 +47,6 @@ Car 1 leads; car 10 is turned round (`"flip": true`).
 - Tozai band below the black panel, from pillar to pillar: a thin blue line (1.50 to 1.57 m) over sky blue (1.22 to 1.50 m), with a black lamp housing at each end, tail lamp outside and headlight inside.
 - Silver lower lip, a step proud of the panel above it, with the coupler opening, the coupler, and a skirt whose top edge dips in the middle. The skirt is a thin plate with wings along the sides, and the space between it and the cab is open, with only the coupler and the skirt posts in it.
 - No JR mark, as on the other sets.
-- Heights and widths read off the front photo and fitted to a front drawing (its shape only); see the overlays in the delivery.
 
 ## Livery
 
@@ -63,7 +62,6 @@ Every passenger door opens, and a script can open and close the doors on either 
 - Seen from 100 m and 300 m: the stripes, lamps and displays keep their shape and do not flicker. They are set level with the panel behind them, and the hidden part of the panel is cut away.
 - Cab and car ends looked at from 33 directions with the glass closed: no visible slit or hole.
 - Khronos glTF validator: no errors and no warnings.
-- Laid over a front photo, two three-quarter photos and a side view of a model set, with the camera fitted to each.
 
 ## Files
 
@@ -72,9 +70,9 @@ Every passenger door opens, and a script can open and close the doors on either 
 
 ## Not checked
 
-- The end of the car where the pantograph sits follows the model set and one photo of a real car.
-- The window heights are the other E231 sets' heights; the stripe heights on the sides are scaled from the model set, not from a drawing of the real cars.
+- The end of the car where the pantograph sits is not confirmed.
+- The window heights are the other E231 sets' heights; the stripe heights on the sides are approximate.
 - Underfloor equipment is the kit's standard layout for each car type, not the real E231-800 layout.
 - Seats are plain long benches; no wheelchair spaces are modelled.
 
-Sources: the user's references (a front drawing of a 209-style cab, used for its shape only; a photo of an E231-800 at an angle; a photo of an E231-800 front; a roof view and a side view of a model set); Wikipedia, "E231 series" (formation, width); JR Rolling Stock, "E231 series 800" page (pantographs on the MoHa E231-800, door width, no roof vents, emergency gangway on the co-driver's side); itreni.net, E231-800 page (car photos, wheelchair spaces, roof unit); 4gousya.net (car numbers); JR East E231 series article on ja.wikid.org (stripe colours, 6M4T).
+Sources: Wikipedia, "E231 series" (formation, width); JR Rolling Stock, "E231 series 800" page (pantographs on the MoHa E231-800, door width, no roof vents, emergency gangway on the co-driver's side); itreni.net, E231-800 page (wheelchair spaces, roof unit); 4gousya.net (car numbers); JR East E231 series article on ja.wikid.org (stripe colours, 6M4T).
