@@ -6,6 +6,7 @@ import {
   SRGBColorSpace, Vector3, WebGLRenderer, BackSide, DoubleSide, ShaderChunk,
 } from 'three';
 import { Controls } from './controls.js';
+import { RAIL_HEAD, bed, box, bufferStops, lengths } from './ends.js';
 import { GLTFLoader } from './lib/three/loaders/GLTFLoader.js';
 
 // A long train gets few shadow points per metre along its length, and a surface that slopes away from the lamp within the points that
@@ -37,7 +38,6 @@ const WIRE = {
   dark: { body: 0x5a6268, lines: 0xffffff },
 };
 const LOW = 0.6; // the opening view: how much of the height left over goes under the train
-const RAIL_HEAD = 0.065; // metres
 const OPENING = 2, CLOSING = 2.5; // seconds, as in the cars' own clips
 const TURN = 6; // how quickly doors that are called back slow down and turn, each second
 const AT = new Vector3();
@@ -115,37 +115,9 @@ function speckle(low, high, size = 128) {
   return t;
 }
 
-/** A long shape with the same section all the way: section is [[z, y], ...], left to right. */
-function strip(section, x0, x1, material, texel = 0) {
-  const p = [], uv = [], ix = [];
-  let run = 0;
-  for (let i = 0; i + 1 < section.length; i++) {
-    const [a, b] = [section[i], section[i + 1]];
-    const w = Math.hypot(b[0] - a[0], b[1] - a[1]);
-    const n = p.length / 3;
-    for (const [[z, y], v] of [[a, run], [b, run + w]]) {
-      for (const x of [x0, x1]) { p.push(x, y, z); uv.push(x * texel, v * texel); }
-    }
-    ix.push(n, n + 2, n + 1, n + 1, n + 2, n + 3);
-    run += w;
-  }
-  const g = new BufferGeometry();
-  g.setAttribute('position', new BufferAttribute(new Float32Array(p), 3));
-  g.setAttribute('uv', new BufferAttribute(new Float32Array(uv), 2));
-  g.setIndex(ix);
-  g.computeVertexNormals();
-  return new Mesh(g, material);
-}
-
-const box = (x0, x1, y0, y1, z0, z1, material) => {
-  const m = new Mesh(new BoxGeometry(x1 - x0, y1 - y0, z1 - z0), material);
-  m.position.set((x0 + x1) / 2, (y0 + y1) / 2, (z0 + z1) / 2);
-  return m;
-};
-
-/** What the train stands on, from x0 to x1. Returns {group, ground}: ground is the height of the baseboard. */
-function buildTrack(track, x0, x1) {
-  const g = new Group();
+/** What a train from `from` to `to` stands on. Returns {group, ground, reach}: the height of the baseboard, and where the track ends. */
+function buildTrack(track, from, to) {
+  const g = new Group(), { rails: [x0, x1], stones: level } = lengths(from, to);
   const concrete = new MeshStandardMaterial({ color: 0xc9c7c1, roughness: 0.95 });
   const steel = new MeshStandardMaterial({ color: 0x8d857c, roughness: 0.4, metalness: 0.7 });
   let ground = -0.5;
@@ -166,12 +138,12 @@ function buildTrack(track, x0, x1) {
       g.add(box(x - 0.3, x + 0.3, high + 0.06, high + 0.6, -3.2, 0.7, concrete), box(x - 0.3, x + 0.3, ground, high + 0.06, -3.2, -2.6, concrete));
     }
   } else if (track.kind === 'slab') { // rubber tyres or maglev
-    g.add(strip([[-1.75, -0.5], [-1.75, -0.12], [1.75, -0.12], [1.75, -0.5]], x0, x1, concrete));
+    g.add(box(x0, x1, -0.5, -0.12, -1.75, 1.75, concrete));
     for (const s of [-1, 1]) g.add(box(x0, x1, -0.12, 0, s * track.half - 0.28, s * track.half + 0.28, concrete));
   } else {
     const half = track.gauge / 2;
     const stones = new MeshStandardMaterial({ map: speckle(104, 158), roughness: 1 });
-    g.add(strip([[-half - 1.42, -0.5], [-half - 0.82, -0.19], [half + 0.82, -0.19], [half + 1.42, -0.5]], x0, x1, stones, 0.42));
+    g.add(bed(level[0], level[1], half + 0.82, -0.19, ground, 0.6, stones, 0.42));
     for (const s of [-1, 1]) {
       const z = s * (half + RAIL_HEAD / 2);
       g.add(
@@ -186,8 +158,9 @@ function buildTrack(track, x0, x1) {
     for (let i = 0; i < n; i++) sleepers.setMatrixAt(i, m.makeTranslation(x0 + (i + 0.5) * pitch, -0.2, 0));
     g.add(sleepers);
   }
+  g.add(...bufferStops(track, from, to, concrete));
   g.traverse((o) => { if (o.isMesh) o.castShadow = o.receiveShadow = true; });
-  return { group: g, ground };
+  return { group: g, ground, reach: level };
 }
 
 function dispose(root) {
@@ -439,14 +412,15 @@ export class Stage {
     for (const p of this.places) if (p) b.union(p);
     if (b.isEmpty()) b.set(new Vector3(0, 0, -1.4), new Vector3(20, 3.6, 1.4));
     Object.assign(this.doors, { open: false, at: 0, pace: 0 });
-    const t = buildTrack(track, b.min.x - 13, b.max.x + 13);
+    const t = buildTrack(track, b.min.x, b.max.x);
     this.track = t.group;
     this.ground.position.y = t.ground;
     this.#dress();
     this.scene.add(train, this.track);
+    this.bed = new Box3().setFromObject(this.track);
 
     const lit = b.clone();
-    lit.expandByVector(new Vector3(6, 0, 0));
+    [lit.min.x, lit.max.x] = t.reach;
     lit.min.y = t.ground;
     lit.min.z = Math.min(lit.min.z, -3.3);
     lit.max.z = Math.max(lit.max.z, 3.3);
@@ -650,7 +624,7 @@ export class Stage {
     const b = this.box, c = this.camera;
     if (b) {
       // Keep the camera's depth range tight, so that thin parts do not flicker far away
-      const near = b.distanceToPoint(c.position), size = b.max.x - b.min.x;
+      const near = Math.min(b.distanceToPoint(c.position), this.bed.distanceToPoint(c.position)), size = b.max.x - b.min.x;
       c.near = Math.max(0.08, near * 0.4);
       c.far = near + size + 2500;
       c.updateProjectionMatrix();

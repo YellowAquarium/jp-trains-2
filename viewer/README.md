@@ -83,6 +83,7 @@ In the repo's Settings, under Pages: set Source to "Deploy from a branch", Branc
 |---|---|
 | `index.html`, `style.css`, `app.js` | The page: list, search, switches and the row of cars |
 | `stage.js` | The 3D part: train, doors, wireframe, track, light, shadows and camera |
+| `ends.js` | The ends of the track: buffer stops and the bed of stones |
 | `controls.js` | Moving, turning and zooming with the mouse, the fingers or the keys |
 | `formation.js` | Couples the cars up from `formation.json`: order, direction, gaps and lengths |
 | `formations.json` | The real trains of the liveries that differ from the set in the models folder, see above |
@@ -95,4 +96,4 @@ In the repo's Settings, under Pages: set Source to "Deploy from a branch", Branc
 | `lib/dotgothic16/` | The licence of [DotGothic16](https://github.com/fontworks-fonts/DotGothic16) (SIL Open Font License), the font that the Japanese letters of the lights come from. The capitals and digits were drawn for this page. |
 | `lib/three/` | A copy of the parts of [three.js](https://threejs.org) 0.188.0 that the page uses, unchanged, with its MIT licence, so the page needs no other site |
 
-The track under each train has the train's own gauge. The rubber-tyred, monorail and maglev placeholders stand on a plain guideway. Track, light and shadows belong to the page only, in both modes; apart from the liveries, the models are shown as they are in their files.
+The track under each train has the train's own gauge. The rubber-tyred, monorail and maglev placeholders stand on a plain guideway. Both ends of the track have a buffer stop, 14 m clear of the train: on rails it is the second of the four usual Japanese types, built up from old rails and common in sidings and depots, with the black and white sign for the end of the line. Track, light and shadows belong to the page only, in both modes; apart from the liveries, the models are shown as they are in their files.
