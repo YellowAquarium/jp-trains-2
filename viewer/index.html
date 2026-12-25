@@ -14,25 +14,25 @@
   document.documentElement.dataset.mode = look === 'light' ? 'light' : 'dark';
 })();
 </script>
-<link rel="stylesheet" href="style.css?v=ae349697">
-<script type="importmap">{"imports": {"three": "./lib/three/three.module.js", "./board.js": "./board.js?v=2d2a59dd", "./controls.js": "./controls.js?v=4fba0467", "./dots.js": "./dots.js?v=70cb887a", "./formation.js": "./formation.js?v=37594d07", "./signs.js": "./signs.js?v=47c5c702", "./stage.js": "./stage.js?v=dfcf204a"}}</script>
-<script type="module" src="app.js?v=5b3f6590"></script>
+<link rel="stylesheet" href="style.css?v=3cb2ba08">
+<script type="importmap">{"imports": {"three": "./lib/three/three.module.js", "./board.js": "./board.js?v=2d2a59dd", "./controls.js": "./controls.js?v=4fba0467", "./dots.js": "./dots.js?v=70cb887a", "./formation.js": "./formation.js?v=37594d07", "./icons.js": "./icons.js?v=624d5848", "./signs.js": "./signs.js?v=47c5c702", "./stage.js": "./stage.js?v=dfcf204a"}}</script>
+<script type="module" src="app.js?v=8494b19b"></script>
 </head>
 <body>
 <aside class="list" id="list" aria-label="Trains">
   <header>
     <p class="brand">Japanese Trains 2</p>
     <button class="plain close" id="close" type="button">Close</button>
-    <label class="search"><span class="hidden">Search trains</span><input id="search" type="search" placeholder="Search trains" autocomplete="off" spellcheck="false"></label>
+    <label class="search" data-pict="ask"><span class="hidden">Search trains</span><input id="search" type="search" placeholder="Search trains" autocomplete="off" spellcheck="false"></label>
     <div class="switch small" id="kinds" role="group" aria-label="Which models to list">
       <button type="button" data-kind="" aria-pressed="true">All</button>
       <button type="button" data-kind="detailed" aria-pressed="false">Detailed</button>
       <button type="button" data-kind="placeholder" aria-pressed="false">Placeholders</button>
     </div>
   </header>
+  <p class="none notice" id="none" hidden></p>
   <div class="trains" id="trains"></div>
-  <p class="none" id="none" hidden>No train matches that search.</p>
-  <footer><a href="https://github.com/YellowAquarium/jp-trains-2">Models and source on GitHub</a></footer>
+  <footer><a data-pict="locker" href="https://github.com/YellowAquarium/jp-trains-2">Models and source on GitHub</a></footer>
 </aside>
 
 <main class="stage">
@@ -63,10 +63,10 @@
     </div>
     <div class="tools">
       <div class="switch" id="views" role="group" aria-label="View">
-        <button type="button" data-view="car" aria-pressed="false">Single car</button>
-        <button type="button" data-view="consist" aria-pressed="true">Consist</button>
+        <button type="button" data-view="car" data-pict="car" aria-pressed="false">Single car</button>
+        <button type="button" data-view="consist" data-pict="set" aria-pressed="true">Consist</button>
       </div>
-      <button class="plain" id="reset" type="button">Reset view</button>
+      <button class="plain" id="reset" type="button" data-pict="meet"><span class="word">Reset view</span></button>
       <button class="plain mode" id="mode" type="button" aria-label="Dark mode">
         <svg class="moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="butt" stroke-linejoin="miter" aria-hidden="true"><path d="M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5z"/></svg>
         <svg class="sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="butt" stroke-linejoin="miter" aria-hidden="true"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.5v2.2M12 19.3v2.2M2.5 12h2.2M19.3 12h2.2M5.3 5.3l1.5 1.5M17.2 17.2l1.5 1.5M5.3 18.7l1.5-1.5M17.2 6.8l1.5-1.5"/></svg>
@@ -74,7 +74,7 @@
     </div>
     <div class="liveries" id="liveries" role="group" aria-label="Livery" hidden></div>
   </div>
-  <p class="message" id="message" role="status" hidden></p>
+  <p class="message notice" id="message" role="status" hidden></p>
   <p class="hidden" id="status" role="status"></p>
   <div class="foot">
     <p class="car" id="car"></p>

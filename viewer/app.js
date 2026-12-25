@@ -7,6 +7,7 @@
 import { layOut } from './formation.js';
 import { Stage } from './stage.js';
 import { Board } from './board.js';
+import { pictogram, staff, signsOf } from './icons.js';
 import { strip, rows, announcement, heading, coloursOf } from './signs.js';
 
 const FIRST = 'e231-1000'; // the train on show when the address names none
@@ -29,9 +30,15 @@ function make(tag, props = {}, ...children) {
   return e;
 }
 
-function say(text) {
+/** The staff sign in the middle of the picture, with a line in Japanese and one in English. */
+function say(text, jp = '') {
   $('message').hidden = !text;
-  $('message').textContent = text || '';
+  if (text) notice($('message'), jp, text);
+}
+
+function notice(box, jp, text) {
+  box.innerHTML = staff;
+  box.append(make('b', { lang: 'ja', textContent: jp }), make('span', { textContent: text }));
 }
 
 const plural = (n, word) => `${n} ${word}${n === 1 ? '' : 's'}`;
@@ -71,7 +78,8 @@ function drawList() {
 }
 
 /** Fills a block with colours, one above the other. */
-function colour(block, colours = []) {
+function colour(block, colours = [], behind = false) {
+  if (behind) { block.style.background = colours.length > 1 ? `linear-gradient(${colours.map((c, i) => `${c} ${(100 * i) / colours.length}% ${(100 * (i + 1)) / colours.length}%`).join(', ')})` : colours[0] ?? ''; return; }
   block.replaceChildren(...colours.map((c) => { const e = make('i'); e.style.background = c; return e; }));
 }
 
@@ -139,6 +147,7 @@ async function open() {
     now.livery = livery;
     drawLiveries();
     lights();
+    for (const p of $('cars').querySelectorAll('.plate')) colour(p, coloursOf(train, livery), true);
     stage.paint(livery?.colours ?? null);
     return;
   }
@@ -162,7 +171,7 @@ async function open() {
       if (!answer.ok) throw new Error(answer.status);
       set = layOut(await answer.json());
     } catch {
-      if (open.turn === turn) { stage.clear(); say(`${train.name} could not be loaded. Check the connection and pick it again.`); }
+      if (open.turn === turn) { stage.clear(); say(`${train.name} could not be loaded. Check the connection and pick it again.`, 'ただいま車両を表示できません'); }
       return;
     }
     if (open.turn !== turn) return;
@@ -258,8 +267,12 @@ function drawCars() {
   const plain = train.kind === 'placeholder';
   $('cars').replaceChildren(...row.map((c, i) => {
     const [number, name, note] = nameOf(train, c.file);
-    const b = make('button', { type: 'button', title: note }, make('b', { textContent: plain ? `Car ${view === 'consist' ? i + 1 : ''}`.trim() : number || 'Spare' }));
-    if (!plain) b.append(make('span', { textContent: name }));
+    const plate = make('i', { className: 'plate' }, make('b', { textContent: plain ? (view === 'consist' ? i + 1 : 1) : number || '予備' }));
+    colour(plate, coloursOf(train, now.livery), true);
+    const about = make('span', { className: 'what' }, make('span', { textContent: plain ? 'Car' : name }));
+    const signs = plain ? '' : signsOf(train, [number, name, note]);
+    if (signs) about.append(Object.assign(make('span', { className: 'signs' }), { innerHTML: signs }));
+    const b = make('button', { type: 'button', title: note }, plate, about);
     b.setAttribute('aria-pressed', String(view === 'car' && i === now.car));
     b.addEventListener('click', () => pick(i));
     return b;
@@ -327,6 +340,8 @@ function swapMode() {
 // ---------------------------------------------------------------- start
 
 async function start() {
+  for (const e of document.querySelectorAll('[data-pict]')) e.insertAdjacentHTML('afterbegin', pictogram(e.dataset.pict));
+  notice($('none'), '該当する車両はありません', 'No train matches that search.');
   $('mode').addEventListener('click', swapMode);
   try {
     stage = new Stage($('canvas'));
@@ -334,8 +349,8 @@ async function start() {
   } catch {
     // The list and the names still work, with an empty stage
     const no = 'This browser could not start 3D graphics (WebGL 2), which the viewer needs.';
-    stage = { setMode() {}, resize() {}, frame() {}, clear() {}, paint() {}, home() {}, visit() {}, show: async () => { setTimeout(say, 0, no); return true; } };
-    say(no);
+    stage = { setMode() {}, resize() {}, frame() {}, clear() {}, paint() {}, home() {}, visit() {}, show: async () => { setTimeout(say, 0, no, '3D表示をご利用になれません'); return true; } };
+    say(no, '3D表示をご利用になれません');
   }
   const size = () => stage.resize($('canvas').clientWidth, $('canvas').clientHeight, devicePixelRatio);
   new ResizeObserver(size).observe($('canvas'));
@@ -368,7 +383,7 @@ async function start() {
     lines = liveries.lines;
     for (const t of trains) { t.liveries = liveries.trains[t.id] ?? []; t.lines ??= liveries.others[t.id]; }
   } catch {
-    say('The list of trains could not be loaded. Check the connection and reload the page.');
+    say('The list of trains could not be loaded. Check the connection and reload the page.', 'ただいま車両一覧を表示できません');
     return;
   }
   drawList();

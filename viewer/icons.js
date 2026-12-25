@@ -1,0 +1,54 @@
+// Pictograms in the manner of Japanese station signs, drawn for this page: black, or the usual colours, on a white square. 24 units each way.
+const RING = "M12 3.6a8.4 8.4 0 1 0 0 16.8a8.4 8.4 0 1 0 0 -16.8z";
+const INK = '#16181a';
+// The train and the member of staff keep the proportions of the public pictogram for station staff, 1600 units each way
+const TRAIN = `<path fill="${INK}" fill-rule="evenodd" d="M1083 166H1277A56 56 0 0 1 1333 222V412Q1333 462 1309 510L1271 517L1339 602H1290L1250 552H1109L1069 602H1020L1089 517L1050 510Q1026 462 1026 412V222A57 56 0 0 1 1083 166zM1112 187Q1104 187 1104 195V214Q1104 222 1112 222H1247Q1255 222 1255 214V195Q1255 187 1247 187zM1076 252Q1057 252 1057 271V357Q1057 376 1076 376H1283Q1302 376 1302 357V271Q1302 252 1283 252zM1095 421a25 25 0 1 0 0 50a25 25 0 1 0 0 -50zM1264 421a25 25 0 1 0 0 50a25 25 0 1 0 0 -50z"/>`;
+const SHAPES = {
+  // a train from the front
+  car: `<g transform="translate(-35.660 -3.500) scale(.0404)">${TRAIN}</g>`,
+  // three coupled cars from the side
+  set: `<path fill="${INK}" fill-rule="evenodd" d="M2.6 14.6V11.4Q3 8.6 5.2 8.4H8.2V14.6zM4 11.4H5.2V9.6Q4.3 9.9 4 11.4zM6 9.6V11.4H7.3V9.6zM9 8.4H15V14.6H9zM10 9.6V11.4H11.5V9.6zM12.5 9.6V11.4H14V9.6zM15.8 8.4H18.8Q21 8.6 21.4 11.4V14.6H15.8zM16.7 9.6V11.4H18V9.6zM18.8 9.6V11.4H20Q19.7 9.9 18.8 9.6z"/><path fill="${INK}" d="M2.6 17.4H21.4V18.5H2.6zM4.2 15.1h1.5v1.5h-1.5zM6.2 15.1h1.5v1.5h-1.5zM9.6 15.1h1.5v1.5h-1.5zM12.9 15.1h1.5v1.5h-1.5zM16.3 15.1h1.5v1.5h-1.5zM18.3 15.1h1.5v1.5h-1.5z"/>`,
+  // a meeting point: four arrows to one spot
+  meet: `<circle cx="12" cy="12" r="2.2" fill="${INK}"/><path fill="${INK}" d="M12 8.6L9.2 5.6H11V3H13V5.6H14.8zM12 15.4L14.8 18.4H13V21H11V18.4H9.2zM8.6 12L5.6 14.8V13H3V11H5.6V9.2zM15.4 12L18.4 9.2V11H21V13H18.4V14.8z"/>`,
+  // information
+  ask: `<path fill="none" stroke="${INK}" stroke-width="1.7" d="${RING}"/><path fill="none" stroke="${INK}" stroke-width="2.1" d="M9.2 10Q9.2 7.4 12 7.4T14.8 9.8Q14.8 11.3 13.2 12.1Q12 12.8 12 14.2"/><circle cx="12" cy="16.6" r="1.3" fill="${INK}"/>`,
+  // lockers: a key over a bag
+  locker: `<path fill="${INK}" fill-rule="evenodd" d="M8 3.2a2.1 2.1 0 1 0 2 2.8H15.6V7.6H17V6H18V4.6H10A2.1 2.1 0 0 0 8 3.2zM8 4.4a.9 .9 0 1 1 0 1.8a.9 .9 0 1 1 0 -1.8zM4 9H20V20.8H4zM5.5 10.4V19.4H18.5V10.4z"/><path fill="${INK}" fill-rule="evenodd" d="M10 13V11.6H14V13H17V18.2H7V13zM11 12.5V13H13V12.5z"/>`,
+  // a big seat, for a Green Car
+  green: `<path fill="#ffffff" d="M7.6 4.2Q9.6 3.6 10.2 5.4L12 12.4H16.6Q18 12.4 18 13.8T16.6 15.2H11Q9.6 15.2 9.2 13.8L6.6 6Q6.2 4.7 7.6 4.2zM11.6 9.2H16V10.6H12zM8.6 16.4H17V17.8H8.6zM11.6 17.8H14V20H16V21H9.6V20H11.6z"/>`,
+  // a woman and a man with a wall between them
+  toilet: `<path fill="${INK}" d="M11.5 3.6h1v16.8h-1z"/><circle cx="6.8" cy="5.4" r="1.75" fill="#e0457b"/><path fill="#e0457b" d="M5.4 7.7H8.2L10.2 13L9.2 13.4L8.1 11L9.4 15.6H8.3V20.4H7.1V15.6H6.5V20.4H5.3V15.6H4.2L5.5 11L4.4 13.4L3.4 13z"/><circle cx="17.2" cy="5.4" r="1.75" fill="#1c7fc4"/><path fill="#1c7fc4" d="M15 7.7H19.4Q20.4 7.7 20.4 8.8V13.6H19.3V9.6H19V20.4H17.6V14.4H16.8V20.4H15.4V9.6H15.1V13.6H14V8.8Q14 7.7 15 7.7z"/>`,
+  // a person in a wheelchair
+  chair: `<circle cx="10" cy="4.8" r="1.8" fill="#1c57b0"/><path fill="none" stroke="#1c57b0" stroke-width="1.9" stroke-linejoin="round" d="M10.2 7.4V13.4H15.2L17.4 18.4H19.6M10.4 10H14.8"/><path fill="none" stroke="#1c57b0" stroke-width="1.7" d="M8.2 11.2A4.7 4.7 0 1 0 14.6 16.8"/>`,
+};
+
+/** One pictogram as markup. With a label it speaks for itself; without, it only decorates the words beside it. */
+export const pictogram = (name, label = '') => `<svg class="pict ${name}" viewBox="0 0 24 24" ${label ? `role="img" aria-label="${label}"` : 'aria-hidden="true"'}>${label ? `<title>${label}</title>` : ''}${SHAPES[name]}</svg>`;
+
+/** Station staff with a train, over a few words in Japanese. */
+export const staff = `<svg class="staff" viewBox="320 156 1030 980" aria-hidden="true"><g fill="${INK}">
+  <path d="M589 296L857 334L838 387H632z"/>
+  <path d="M632 412H838V469A98.500 98.500 0 0 1 641 469V461H591z"/>
+  <path d="M675 601L739.500 711L804 601Q855 606 905 620A124 124 0 0 1 995 748L962 1127H569V796L502 863A66 66 0 0 1 390 834L329 607H417L465 725L531 640Q537 631 547 628Q610 608 675 601z"/></g>${TRAIN}</svg>`;
+
+/**
+ * What a car has, by the number it carries. Toilets as on the models; wheelchair spaces as the Wikipedia articles of the series give them.
+ * Trains and cars that could not be confirmed have none here, so a car without a sign says nothing.
+ */
+export const HAS = {
+  '209-1000': { chair: [2, 9] }, '209-2100': { toilet: [2] },
+  'e131-0': { toilet: [2] }, 'e131-200': { toilet: [3] }, 'e131-600': { toilet: [3] }, 'e131-800': { toilet: [4] },
+  e217: { toilet: ['増1', 11, 5, 1] }, 'e231-500': { chair: [1, 11] }, 'e231-1000': { toilet: [1, 5, 10, 11], chair: [1, 10, 11, 15] },
+  'e233-0': { toilet: [6] }, 'e233-2000': { chair: [2, 9] }, 'e233-3000': { toilet: [1, 5, 6, 10, 11], chair: [1, 10, 11, 15] }, 'e233-5000': { chair: [1, 10] }, 'e233-6000': { chair: [1, 8] },
+  'e233-7000': { chair: [1, 10] }, 'e233-8000': { chair: [1, 6] }, 'e233-8500': { chair: [1] },
+  'e235-1000': { toilet: ['増1', 1, 5, 6], chair: [1, 2, 3, 6, 7, 8, 9, 10, 11] }, e531: { toilet: [1, 5, 10, 11], chair: [1, 10, 11, 15] },
+  n700s: { toilet: [3, 5, 7, 9, 11, 13, 15], chair: [11] },
+  '223-0': { toilet: [4] }, '223-1000': { toilet: [1] }, '223-2000': { toilet: [1, 12] }, '223-2500': { toilet: [4] }, '223-5000': { toilet: [2] }, '223-5500': { toilet: [2] },
+};
+const LABELS = { green: 'Green Car', toilet: 'Toilet', chair: 'Wheelchair space' };
+
+export function signsOf(train, [number, name, note]) {
+  const has = ['toilet', 'chair'].filter((k) => HAS[train.id]?.[k]?.some((n) => String(n) === number));
+  if (/^(Sa|Ku|Mo|KuMo)Ro /.test(name) || /\bGreen\b/.test(note)) has.unshift('green');
+  return has.map((k) => pictogram(k, LABELS[k])).join('');
+}
