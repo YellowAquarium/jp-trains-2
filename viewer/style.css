@@ -205,6 +205,12 @@ a { color: var(--link); text-decoration: underline; text-decoration-color: var(-
 .leaflet h2 b { font-size: 16px; font-weight: 700; }
 .leaflet p { padding: 10px 14px 0; }
 .leaflet .vision { font-size: 16px; font-weight: 600; line-height: 1.4; }
+.leaflet:focus { outline: none; } /* takes the focus only so that a click inside does not close it */
+.changes { margin: 12px 14px 0; border-top: 1px solid var(--line); padding-top: 10px; }
+.changes summary { width: fit-content; font-weight: 600; cursor: pointer; }
+.changes h3 { margin: 10px 0 0; color: var(--soft); font-size: 12px; font-weight: 600; }
+.changes ul { margin: 4px 0 0; padding: 0 0 0 16px; font-size: 13px; }
+.changes li { margin-top: 4px; }
 .leaflet .visits { color: var(--soft); font-size: 12px; }
 .guide::after { content: ""; position: absolute; top: 40px; left: 0; width: 40px; height: 6px; } /* so that the pointer does not leave on its way down */
 .search input { padding-left: 42px; }

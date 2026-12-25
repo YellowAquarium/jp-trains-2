@@ -18,7 +18,7 @@
 // The viewer has moved: links to the old address go to the same train at the new one
 if (location.hostname === 'yellowaquarium.github.io') location.replace('https://jptrains-viewer.pages.dev/' + location.hash);
 </script>
-<link rel="stylesheet" href="style.css?v=1dce9ec5">
+<link rel="stylesheet" href="style.css?v=4c549e1c">
 <script type="importmap">{"imports": {"three": "./lib/three/three.module.js?v=39285d39", "./board.js": "./board.js?v=2d2a59dd", "./controls.js": "./controls.js?v=6126c9e7", "./dots.js": "./dots.js?v=70cb887a", "./ends.js": "./ends.js?v=243e6e58", "./formation.js": "./formation.js?v=35b25d74", "./icons.js": "./icons.js?v=3952aa5e", "./lib/three/loaders/GLTFLoader.js": "./lib/three/loaders/GLTFLoader.js?v=717f7027", "./lib/three/three.core.js": "./lib/three/three.core.js?v=d1b39908", "./lib/three/three.module.js": "./lib/three/three.module.js?v=39285d39", "./lib/three/utils/BufferGeometryUtils.js": "./lib/three/utils/BufferGeometryUtils.js?v=fd5a27dc", "./lib/three/utils/SkeletonUtils.js": "./lib/three/utils/SkeletonUtils.js?v=b1632a70", "./signs.js": "./signs.js?v=47c5c702", "./stage.js": "./stage.js?v=ccf2f457"}}</script>
 <script type="module" src="app.js?v=0cf49d11"></script>
 </head>
@@ -30,13 +30,34 @@ if (location.hostname === 'yellowaquarium.github.io') location.replace('https://
     <div class="search">
       <div class="guide" id="guide">
         <button id="ask" type="button" data-pict="ask" aria-label="About this site" aria-expanded="false" aria-controls="note"></button>
-        <div class="leaflet" id="note" hidden>
+        <div class="leaflet" id="note" tabindex="-1" hidden>
           <h2><b lang="ja">ご案内</b> About this site</h2>
           <p class="vision">YellowAquarium's vision is for this to be the model train set of your dreams, scaled up to the whole world.</p>
           <p>The look is inspired by the model trains of Tomix and Kato.</p>
           <p>Japanese Trains 2 is a collection of low-poly 3D models of real Japanese trains, made for Subway Builder. Turn each one round here, as a single car or a whole consist.</p>
           <p><span id="built">Some</span> sets are detailed so far. The rest are plain placeholders at true size until they're built.</p>
           <p>Made by YellowAquarium and community contributors. A fan project, not connected to any railway or model company.</p>
+          <details class="changes">
+            <summary>Changes to the site</summary>
+            <h3><time datetime="2026-12-25">25 December 2026</time></h3>
+            <ul>
+              <li>The viewer has its own address, jptrains-viewer.pages.dev. Links to the old one still open the same train.</li>
+              <li>Lighter: the first visit loads less than a third of what it did.</li>
+              <li>A small count of the visits at the end of this note.</li>
+              <li>Buffer stops at both ends of a longer track.</li>
+              <li>W, A, S, D, Q and E move the camera, C swaps to first person and Space works the doors.</li>
+              <li>A higher opening view.</li>
+              <li>No more flickering stripes on the fronts of long trains.</li>
+              <li>A refresh always shows the newest trains.</li>
+              <li>Wireframe, beside the colours of every train.</li>
+              <li>Each livery has the number of cars that its own line runs.</li>
+              <li>Pictograms, car numbers on the colours of the livery, and this note.</li>
+              <li>A station sign with a departure board, the arrival announcement and a platform clock.</li>
+              <li>The scroll bars are E231-1000 trains.</li>
+              <li>Real liveries, with a choice where a train wore several, and search by railway line in English or Japanese.</li>
+              <li>The first version: every train as a single car or a whole consist, in light and dark.</li>
+            </ul>
+          </details>
           <p class="visits" id="visits" hidden></p>
         </div>
       </div>
