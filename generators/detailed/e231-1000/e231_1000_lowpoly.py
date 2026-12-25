@@ -217,13 +217,14 @@ UPPER = [(5.80, 7.50), (7.70, 9.42), (9.61, 11.34), (11.53, 13.25), (13.44, 14.2
 LOWER = UPPER[:4]                                  # on this side; the other side has the short fifth window below too
 UPZ, LOWZ, ENDZ = (2.665, 3.475), (0.99, 1.83), (1.88, 2.84)            # window heights: upper deck, lower deck, car ends
 MIDSTRIPES = [(1.945, 2.375, "sgreen"), (2.375, 2.55, "orange")]        # between the decks
+GREEN_BODY = {}                                     # what a set changes in the body: foot_top and middle, see double_deck.py
 GREEN_PLATES = [2.99, 16.97, (17.98, 0.60)]                             # speaker plates and the gap for the destination display, on one side; the other side is the same turned round
 
 def build_green(left_w, right_w, toilet_left=False, boxes=(), aerial_x=0.36):
     """Built with the car 1 end at x = 0, then turned end for end so that it faces the way the models
     run (x = 0 towards car 15). left_w, right_w: end section windows (x0, x1[, z0, z1]) at each end."""
     M = Mesh(); dA, dB = DOORS_G; ends = [(w[0], w[1], *(w[2:4] if len(w) > 2 else ENDZ)) for w in list(left_w) + list(right_w)]
-    B = DD.Body(HALF, DOORS_G, DOOR_G, bands_end=[*BANDS, *TOP], bands_mid=MIDSTRIPES, windows_end=ends, windows_mid={s: [(*w, *UPZ) for w in UPPER] + [(*w, *LOWZ) for w in (LOWER if s < 0 else UPPER)] for s in (-1, 1)}, plates={-1: GREEN_PLATES, 1: [(CARLEN - p[0], p[1]) if isinstance(p, tuple) else CARLEN - p for p in GREEN_PLATES]}, plate_band=(TOP[0][0], TOP[-1][1]), ends=(END0, END1))
+    B = DD.Body(HALF, DOORS_G, DOOR_G, bands_end=[*BANDS, *TOP], bands_mid=MIDSTRIPES, windows_end=ends, windows_mid={s: [(*w, *UPZ) for w in UPPER] + [(*w, *LOWZ) for w in (LOWER if s < 0 else UPPER)] for s in (-1, 1)}, plates={-1: GREEN_PLATES, 1: [(CARLEN - p[0], p[1]) if isinstance(p, tuple) else CARLEN - p for p in GREEN_PLATES]}, plate_band=(TOP[0][0], TOP[-1][1]), ends=(END0, END1), **GREEN_BODY)
     B.sides(M); B.under(M); B.roof(M); B.dampers(M); B.end_boxes(M)
     for s in (-1, 1):
         for d in DOORS_G:

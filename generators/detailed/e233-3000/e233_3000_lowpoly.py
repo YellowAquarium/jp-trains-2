@@ -19,7 +19,8 @@ T = E.E233(B, [TOP], B, UNDER)
 P1, P0 = 17.21, 2.79
 
 # Green cars
-G.BANDS = G.STRIPES = B; G.TOP = [TOP]; G.MIDSTRIPES = [(1.95, 2.345, "sgreen"), (2.345, 2.545, "orange")]; G.GREEN_DISPLAY = (3.040, 3.195)
+G.BANDS = G.STRIPES = B; G.TOP = [(2.995, 3.160, "sgreen")]; G.MIDSTRIPES = [(1.95, 2.345, "sgreen"), (2.345, 2.545, "orange")]; G.GREEN_DISPLAY = (2.970, 3.130); G.ENDZ = (1.935, 2.84)
+G.GREEN_BODY = dict(foot_top=.83, middle=[(1.400, .83), (1.435, 1.06), (1.460, 1.30), (1.475, 1.55)]); MAT["foot"] = dict(c=(116, 120, 126), metal=0.0, rough=0.5)      # flatter side between the doors, with a darker foot under it
 def cut(tris, z):
     """triangles split at height z, so that each lies above or below it"""
     out = []
@@ -48,6 +49,6 @@ cab = lambda lights, semi, wc=0: (lambda: T.cab(lights, semi=semi, toilet=wc))
 # built with car 15 leading and turned round by run(); (file name, builder, turned round, gap in front)
 FORMATION = [("car15_kuha_e233_3500", cab("tail", True), False), ("car14_saha_e233_3000", lambda: T.mid("T", semi=True), False), ("car13_moha_e233_3600", M(P1, P0), False), ("car12_moha_e232_3600", Mp(), False), ("car11_kuha_e232_3500", cab("off", False, -1), True),
              ("car10_kuha_e233_3000", cab("off", True, -1), False, 0.5), ("car09_moha_e233_3200", M(P1, semi=True), False), ("car08_moha_e232_3000", Mp(), False), ("car07_moha_e233_3400", M(P1), False), ("car06_moha_e232_3800", Mp(wc=-1), False),
-             ("car05_saro_e233_3000", lambda: green(G.END_2, G.FAR_3, True, [(.45, 1.35, .17, "equip"), (18.55, 19.25, .23, "equip2")], 19.64), False), ("car04_saro_e232_3000", lambda: green(G.END_3, G.FAR_2S, False, [(18.55, 19.25, .23, "equip2")], .36), False),
+             ("car05_saro_e233_3000", lambda: green(G.END_2, G.FAR_3, True, [(.45, 1.35, .17, "equip"), (18.55, 19.25, .23, "equip2")], 19.53), False), ("car04_saro_e232_3000", lambda: green(G.END_3, G.FAR_2S, False, [(18.55, 19.25, .23, "equip2")], .47), False),
              ("car03_moha_e233_3000", M(P1, P0), False), ("car02_moha_e232_3400", Mp(True), False), ("car01_kuha_e232_3000", cab("head", True, -1), True)]
 if __name__ == "__main__": E.run(FORMATION)

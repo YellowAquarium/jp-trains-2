@@ -20,8 +20,8 @@ Car 1 leads with its headlamps on and car 15 is at the rear with its tail lamps 
 | 1 | `car01_kuha_e232_3000` | KuHa E232-3000 | cab, headlamps lit, toilet, wheelchair space | 9,448 |
 | 2 | `car02_moha_e232_3400` | MoHa E232-3400 |  | 6,904 |
 | 3 | `car03_moha_e233_3000` | MoHa E233-3000 | pantograph, and a spare folded down | 6,794 |
-| 4 | `car04_saro_e232_3000` | SaRo E232-3000 | Green car, double deck | 9,760 |
-| 5 | `car05_saro_e233_3000` | SaRo E233-3000 | Green car, double deck, toilet | 9,572 |
+| 4 | `car04_saro_e232_3000` | SaRo E232-3000 | Green car, double deck | 9,922 |
+| 5 | `car05_saro_e233_3000` | SaRo E233-3000 | Green car, double deck, toilet | 9,742 |
 | 6 | `car06_moha_e232_3800` | MoHa E232-3800 | toilet | 6,333 |
 | 7 | `car07_moha_e233_3400` | MoHa E233-3400 | pantograph | 6,502 |
 | 8 | `car08_moha_e232_3000` | MoHa E232-3000 |  | 6,442 |
@@ -32,7 +32,7 @@ Car 1 leads with its headlamps on and car 15 is at the rear with its tail lamps 
 | 13 | `car13_moha_e233_3600` | MoHa E233-3600 | pantograph, and a spare folded down | 6,806 |
 | 14 | `car14_saha_e233_3000` | SaHa E233-3000 |  | 6,858 |
 | 15 | `car15_kuha_e233_3500` | KuHa E233-3500 | cab, tail lamps lit, wheelchair space | 9,594 |
-| | Total | | | 117,132 |
+| | Total | | | 117,464 |
 
 ## Cab
 
@@ -61,7 +61,8 @@ Cars 4 and 5 are double-deck Green cars, rebuilt with the same body as those of 
 
 - One single door a side at each end, and the stripes cross these doors too.
 - Five windows on the upper deck, which curve in with the side, and four or five on the lower deck.
-- Orange (2.345 to 2.545 m) over green (1.95 to 2.345 m) between the decks.
+- Orange (2.345 to 2.545 m) over green (1.95 to 2.345 m) between the decks. The green along the top of the ends runs from 2.995 to 3.16 m, 5 cm lower than on the other cars.
+- The side is flatter between the doors than at the ends, with a darker foot below 0.83 m.
 - Car 5 has the toilet, at the car 1 end. Car 4 has the crew room.
 
 ## Doors
