@@ -14,9 +14,9 @@
   document.documentElement.dataset.mode = look === 'light' ? 'light' : 'dark';
 })();
 </script>
-<link rel="stylesheet" href="style.css?v=bdce94cd">
-<script type="importmap">{"imports": {"three": "./lib/three/three.module.js?v=39285d39", "./board.js": "./board.js?v=2d2a59dd", "./controls.js": "./controls.js?v=6126c9e7", "./dots.js": "./dots.js?v=70cb887a", "./ends.js": "./ends.js?v=243e6e58", "./formation.js": "./formation.js?v=35b25d74", "./icons.js": "./icons.js?v=3952aa5e", "./lib/three/loaders/GLTFLoader.js": "./lib/three/loaders/GLTFLoader.js?v=717f7027", "./lib/three/three.core.js": "./lib/three/three.core.js?v=d1b39908", "./lib/three/three.module.js": "./lib/three/three.module.js?v=39285d39", "./lib/three/utils/BufferGeometryUtils.js": "./lib/three/utils/BufferGeometryUtils.js?v=fd5a27dc", "./lib/three/utils/SkeletonUtils.js": "./lib/three/utils/SkeletonUtils.js?v=b1632a70", "./signs.js": "./signs.js?v=47c5c702", "./stage.js": "./stage.js?v=22386bee"}}</script>
-<script type="module" src="app.js?v=d9ca643a"></script>
+<link rel="stylesheet" href="style.css?v=1dce9ec5">
+<script type="importmap">{"imports": {"three": "./lib/three/three.module.js?v=39285d39", "./board.js": "./board.js?v=2d2a59dd", "./controls.js": "./controls.js?v=6126c9e7", "./dots.js": "./dots.js?v=70cb887a", "./ends.js": "./ends.js?v=243e6e58", "./formation.js": "./formation.js?v=35b25d74", "./icons.js": "./icons.js?v=3952aa5e", "./lib/three/loaders/GLTFLoader.js": "./lib/three/loaders/GLTFLoader.js?v=717f7027", "./lib/three/three.core.js": "./lib/three/three.core.js?v=d1b39908", "./lib/three/three.module.js": "./lib/three/three.module.js?v=39285d39", "./lib/three/utils/BufferGeometryUtils.js": "./lib/three/utils/BufferGeometryUtils.js?v=fd5a27dc", "./lib/three/utils/SkeletonUtils.js": "./lib/three/utils/SkeletonUtils.js?v=b1632a70", "./signs.js": "./signs.js?v=47c5c702", "./stage.js": "./stage.js?v=ccf2f457"}}</script>
+<script type="module" src="app.js?v=0cf49d11"></script>
 </head>
 <body>
 <aside class="list" id="list" aria-label="Trains">
@@ -33,6 +33,7 @@
           <p>Japanese Trains 2 is a collection of low-poly 3D models of real Japanese trains, made for Subway Builder. Turn each one round here, as a single car or a whole consist.</p>
           <p><span id="built">Some</span> sets are detailed so far. The rest are plain placeholders at true size until they're built.</p>
           <p>Made by YellowAquarium and community contributors. A fan project, not connected to any railway or model company.</p>
+          <p class="visits" id="visits" hidden></p>
         </div>
       </div>
       <label class="hidden" for="search">Search trains</label><input id="search" type="search" placeholder="Search trains" autocomplete="off" spellcheck="false">

@@ -42,6 +42,18 @@ const OPENING = 2, CLOSING = 2.5; // seconds, as in the cars' own clips
 const TURN = 6; // how quickly doors that are called back slow down and turn, each second
 const AT = new Vector3();
 
+/**
+ * The contents of a car's file. The site has the cars packed with gzip under the same names (see build_site.py), and the repo has them plain:
+ * the first two bytes tell which it is. Asks each time whether a car has changed; one that has not still comes from the browser's cache.
+ */
+async function unpack(url) {
+  const answer = await fetch(url, { cache: 'no-cache' });
+  if (!answer.ok) throw new Error(`${url}: ${answer.status}`);
+  const data = await answer.arrayBuffer(), [a, b] = new Uint8Array(data);
+  if (a !== 0x1f || b !== 0x8b) return data;
+  return new Response(new Blob([data]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer();
+}
+
 // ---------------------------------------------------------------- liveries
 
 /**
@@ -213,7 +225,7 @@ export class Stage {
     });
 
     this.pencil = new LineBasicMaterial({ color: 0x8d979b });
-    this.loader = new GLTFLoader().setCache('no-cache'); // asks each time whether a car has changed; one that has not still comes from the browser's cache
+    this.loader = new GLTFLoader();
     this.files = new Map(); // url: promise of the loaded car, for the set on show
     this.train = null;
     this.places = [];
@@ -321,7 +333,8 @@ export class Stage {
 
   load(url) {
     if (!this.files.has(url)) {
-      const fetched = this.loader.loadAsync(url).catch(() => this.loader.loadAsync(url)); // a dropped connection gets a second go
+      const read = async () => this.loader.parseAsync(await unpack(url), '');
+      const fetched = read().catch(read); // a dropped connection gets a second go
       const p = fetched.then((g) => {
         g.scene.traverse((o) => {
           if (!o.isMesh) return;

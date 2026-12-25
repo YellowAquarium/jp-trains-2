@@ -4,7 +4,7 @@ A web page that shows every model in this repo in 3D: one car at a time, or coup
 
 - **Trains:** the list on the left has every detailed set and every placeholder, with a search box. It finds names, lines, cities and the mod's own names and ids. Placeholders are marked as placeholders.
 - **Station sign:** the name of the train stands on a sign like those over the platforms: the railway line and a block in the colours of the livery, then rows of lights with the type of service, the number of cars and the length, in Japanese and English in turn. While a train loads, the announcement of JR East for an arriving train runs across: "まもなく、4番線に、蘇我行きがまいります。危ないですから、黄色い線までお下がりください。" The destination is an end of the train's own line; the track number is made up. For visitors whose device asks for less movement, nothing runs or changes. A platform clock at the end of the board shows the time of your own device; where there is no room for it, the time stands in the lights.
-- **About:** the question mark in the search box opens a note about the site, under the mouse, with the keyboard or on a tap. It counts the detailed sets by itself.
+- **About:** the question mark in the search box opens a note about the site, under the mouse, with the keyboard or on a tap. It counts the detailed sets by itself. Its last line is a small count of the visits, in all and this month, on the public site only.
 - **Pictograms:** the buttons carry framed signs like those on a station map, and messages come with the station staff sign. Each car has its number on a white plate over the colours of the livery. Small signs mark Green Cars, toilets and wheelchair spaces, only where a model, its notes or the Wikipedia article of the series confirms them: a car without a sign may still have one.
 - **Single car or consist:** the switch at the top. A consist opens with car 1 at the front, whichever way round `formation.json` lists it. The opening view fits the first five cars or so beside the station sign, a little above the middle.
 - **Cars:** the row at the bottom. In a consist, a car's button moves the view along to it; in the single car view, it shows that car.
@@ -57,7 +57,7 @@ The number painted on a car stays as it is in its file. Orders and types come fr
 | Change | What to do |
 |---|---|
 | New .glb files or a new `formation.json` in a set that is already listed | Nothing, unless the set is in `formations.json`: then check its entry there. The page reads the files straight from `models/`. |
-| A set or placeholder added, renamed or taken away, or a README's car table changed | Run `python viewer/build_list.py` and commit `viewer/trains.json`. |
+| A set or placeholder added, renamed or taken away, or a README's car table changed | Run `python viewer/build_list.py` and commit `viewer/trains.json`. The public site has only the trains listed there. |
 | A new Japanese name in `signs.js` or `liveries.json` | Run `python viewer/make_dots.py` with the path of the DotGothic16 font file, then `stamp.py`. It needs Pillow. |
 | `style.css` or a `.js` file of the viewer changed | Run `python viewer/stamp.py` and commit `viewer/index.html`. |
 
@@ -77,6 +77,19 @@ Then open http://localhost:8000/viewer/
 
 In the repo's Settings, under Pages: set Source to "Deploy from a branch", Branch to `main` and the folder to `/ (root)`, then Save. The empty `.nojekyll` file in the main folder tells GitHub to serve the files as they are, and `index.html` there leads to this folder.
 
+## Packing the public site
+
+`python viewer/build_site.py` writes the folder `site/`, which is not part of the repo. It holds only what the page loads: the page itself, the cars and `formation.json` of every train in `trains.json`, and the licences. READMEs, generators, showcase pictures and sets that `trains.json` does not list stay off the site.
+
+- **Cars:** packed with gzip, to about a fifth of their size, and unpacked in the browser. Nothing is lost: the script unpacks every car again and compares it with the original. The files in the repo stay plain, and the page reads both kinds.
+- **Scripts of the page:** without their comments.
+- **Page:** in the main folder of the site, so its address has no `viewer/` in it. Addresses with `viewer/` lead there too.
+- **Missing files:** the script stops with an error, so that a broken site is not published.
+
+It needs only Python 3, and [Cloudflare Pages](https://developers.cloudflare.com/pages/) runs it at every push. To try the packed site: `python -m http.server --directory site`, then open http://localhost:8000/
+
+**Visits:** `functions/visits.js` in the main folder of the repo keeps the count at the end of the note about the site. It stores one number for each day in a small database (Cloudflare D1), and nothing about who came: no cookies, no addresses. A page that is reloaded in the same tab counts once. Where there is no database, as on your own computer, the line stays hidden.
+
 ## Files
 
 | File | What it does |
@@ -92,6 +105,7 @@ In the repo's Settings, under Pages: set Source to "Deploy from a branch", Branc
 | `signs.js`, `board.js` | The station sign: its words, with one end of each railway line, and its lights |
 | `dots.js` | The letters of the lights, written by `make_dots.py` |
 | `trains.json` | The list of trains, written by `build_list.py` |
+| `build_site.py` | Packs the public site, see above |
 | `stamp.py` | Gives changed page files a new address, so that browsers fetch them at once |
 | `lib/dotgothic16/` | The licence of [DotGothic16](https://github.com/fontworks-fonts/DotGothic16) (SIL Open Font License), the font that the Japanese letters of the lights come from. The capitals and digits were drawn for this page. |
 | `lib/three/` | A copy of the parts of [three.js](https://threejs.org) 0.188.0 that the page uses, unchanged, with its MIT licence, so the page needs no other site |

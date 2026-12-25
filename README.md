@@ -23,7 +23,8 @@ The status of every model, and who is working on it, is tracked in the [model st
 | `generators/detailed/` | The Python generators for the detailed sets (with the shared `lowpoly_kit.py`), and `texkit/`, the texture kit, which draws the picture on the sets that have one. |
 | `generators/placeholders/` | `placeholder_builder.py`, which builds every placeholder from the mod's train data, and `quickview.py`, a small side and front view renderer used for checking. |
 | `showcase/` | Renders of the detailed sets lined up in a depot, and the renderer that made them. |
-| `viewer/` | The web page that shows the models in 3D, and `build_list.py`, which writes its list of trains. |
+| `viewer/` | The web page that shows the models in 3D, `build_list.py`, which writes its list of trains, and `build_site.py`, which packs the public site. |
+| `functions/` | The visit counter of the public site. |
 
 ### Detailed sets and the mod entries they stand for
 

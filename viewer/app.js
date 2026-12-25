@@ -12,7 +12,7 @@ import { strip, rows, announcement, heading, coloursOf } from './signs.js';
 
 const FIRST = 'e231-1000'; // the train on show when the address names none
 const $ = (id) => document.getElementById(id);
-const root = new URL('../', import.meta.url);
+const root = new URL('../', import.meta.url); // the main folder of the repo; on the site the page itself is in the main folder, and this stays there
 const narrow = matchMedia('(max-width: 820px)');
 const still = matchMedia('(prefers-reduced-motion: reduce)');
 
@@ -423,6 +423,21 @@ function aboutNote() {
   addEventListener('keydown', (e) => { if (e.key === 'Escape' && !$('note').hidden) { show(false); e.stopImmediatePropagation(); } }, true);
 }
 
+/** The count at the end of the note: visits in all and this month, kept by functions/visits.js. Without an answer the line stays hidden. */
+async function visits() {
+  let counted = null; // one visit for each tab, however often the page is reloaded in it
+  try { counted = sessionStorage.getItem('counted'); } catch { /* storage switched off */ }
+  try {
+    const answer = await fetch(new URL('visits', root), { method: counted ? 'GET' : 'POST', cache: 'no-store' });
+    if (!answer.ok) return;
+    const { total, month } = await answer.json(), say = (n) => n.toLocaleString('en-GB');
+    if (!(total > 0 && month >= 0)) return;
+    $('visits').textContent = `${say(total)} ${total === 1 ? 'visit' : 'visits'}, ${say(month)} this month`;
+    $('visits').hidden = false;
+    sessionStorage.setItem('counted', 'yes');
+  } catch { /* the viewer does without */ }
+}
+
 async function start() {
   for (const e of document.querySelectorAll('[data-pict]')) e.insertAdjacentHTML('afterbegin', pictogram(e.dataset.pict));
   notice($('none'), '該当する車両はありません', 'No train matches that search.');
@@ -485,6 +500,7 @@ async function start() {
   addEventListener('keydown', (e) => { if (e.key === 'Escape' && $('list').classList.contains('shown')) showList(false); });
   addEventListener('hashchange', open);
   requestAnimationFrame(stage.frame);
+  visits(); // by itself: nothing waits for it
   await open();
 }
 
