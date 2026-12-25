@@ -71,13 +71,17 @@ for ch, shape in LATIN.items():
     out[ch] = "".join("%02x" % int(x.replace("#", "1").replace(".", "0") + "0", 2) for x in r + ["......."])
 
 text = open(os.path.join(HERE, "signs.js"), encoding="utf-8").read() + "".join(n for names in json.load(open(os.path.join(HERE, "liveries.json"), encoding="utf-8"))["lines"].values() for n in names)
+# Characters that the font does not have, put together from the left 6 dots of one and the right 10 of another
+MADE = {"仮": "住阪"}
 font = ImageFont.truetype(sys.argv[1], 16)
-for ch in sorted({c for c in text if ord(c) > 0x2fff or c == "・"}):
+for ch in sorted({c for c in text if ord(c) > 0x2fff or c == "・"} | {p for parts in MADE.values() for p in parts}):
     im = Image.new("L", (20, 24))
     ImageDraw.Draw(im).text((0, 0), ch, fill=255, font=font)
     box = im.point(lambda v: 255 * (v > 127)).getbbox()
     assert box and box[0] >= 0 and box[2] <= 16 and box[1] >= 5 and box[3] <= 21, (ch, box)
     out[ch] = "".join("%04x" % sum((im.getpixel((x, y)) > 127) << (15 - x) for x in range(16)) for y in range(5, 21))
+for ch, (left, right) in MADE.items():
+    out[ch] = "".join("%04x" % (int(out[left][i:i + 4], 16) & 0xfc00 | int(out[right][i:i + 4], 16) & 0x03ff) for i in range(0, 64, 4))
 with open(os.path.join(HERE, "dots.js"), "w", encoding="utf-8", newline="\n") as f:
     f.write("// Written by make_dots.py: 16 rows of dots for each character, as hex digits, 8 or 16 dots wide.\n")
     f.write("// The Japanese ones come from DotGothic16, under the SIL Open Font License, see lib/dotgothic16/OFL.txt\n")
