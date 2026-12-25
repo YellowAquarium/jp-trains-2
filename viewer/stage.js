@@ -217,7 +217,7 @@ export class Stage {
     });
 
     this.pencil = new LineBasicMaterial({ color: 0x8d979b });
-    this.loader = new GLTFLoader();
+    this.loader = new GLTFLoader().setCache('no-cache'); // asks each time whether a car has changed; one that has not still comes from the browser's cache
     this.files = new Map(); // url: promise of the loaded car, for the set on show
     this.train = null;
     this.places = [];

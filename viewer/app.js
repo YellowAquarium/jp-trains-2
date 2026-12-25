@@ -197,7 +197,7 @@ async function open() {
     now = { train: null };
     let formation, set;
     try {
-      const answer = await fetch(new URL(`${train.path}/formation.json`, root));
+      const answer = await fetch(new URL(`${train.path}/formation.json`, root), { cache: 'no-cache' });
       if (!answer.ok) throw new Error(answer.status);
       formation = await answer.json();
       set = layOut(formation, real);
