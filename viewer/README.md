@@ -14,6 +14,13 @@ A web page that shows every model in this repo in 3D: one car at a time, or coup
   - Right button and drag: turn round the train.
   - Wheel: zoom towards the cursor. With Shift held it is three times as fast.
   - Middle button: back to the opening view, like the Reset view button.
+- **Keyboard:** the keys move the camera itself, for as long as they are held.
+  - W, A, S and D: forwards (the way the camera looks), left, back and right.
+  - Q and E: straight down and straight up from the ground, however the camera is tilted.
+  - Shift: three times as fast.
+  - The speed goes by the distance from the train, from 3 metres a second close up to 30 far away. The camera stops just above the baseboard, and a few train lengths out.
+  - The keys go by their place on the keyboard, so they lie together on other layouts too. They do nothing while you type in the search box, and shortcuts such as Ctrl + S stay with the browser.
+  - They work during a drag as well. When the train is out of the picture, or the camera looks along a long one from close by, a right drag turns the camera on the spot. The Reset view button always brings it back.
 - **Touch:** one finger turns, two fingers move and zoom.
 - **Liveries:** the models in this repo have grey stripes; the page paints them in the colours of the real trains. A train that wore several liveries has a button for each under its name, and the grey of the files comes after them.
 - **Search:** by name, series, city or railway line, in English or Japanese ("tokaido", "Tōkaidō" and "東海道" find the same trains). When the line belongs to one livery of a train, the train opens in that livery.
@@ -74,7 +81,7 @@ In the repo's Settings, under Pages: set Source to "Deploy from a branch", Branc
 |---|---|
 | `index.html`, `style.css`, `app.js` | The page: list, search, switches and the row of cars |
 | `stage.js` | The 3D part: train, wireframe, track, light, shadows and camera |
-| `controls.js` | Moving, turning and zooming with the mouse or the fingers |
+| `controls.js` | Moving, turning and zooming with the mouse, the fingers or the keys |
 | `formation.js` | Couples the cars up from `formation.json`: order, direction, gaps and lengths |
 | `formations.json` | The real trains of the liveries that differ from the set in the models folder, see above |
 | `liveries.json` | The liveries, their colours and the names of the railway lines, see below |

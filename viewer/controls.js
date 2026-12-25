@@ -1,4 +1,4 @@
-// Moving the view with the mouse or the fingers. Everything follows the pointer directly: no smoothing, no drift after letting go.
+// Moving the view with the mouse, the fingers or the keys. Everything follows directly: no smoothing, no drift after letting go.
 //
 //   left button, drag        move: the spot that was taken hold of stays under the cursor
 //   right button, drag       turn round the train
@@ -6,12 +6,21 @@
 //   wheel                    zoom towards the cursor; three times as fast with Shift
 //   one finger               turn
 //   two fingers              move and zoom: the spot between the fingers stays between them
+//   W, A, S, D               move the camera forwards (the way it looks), left, back and right
+//   Q, E                     straight down and straight up from the ground, however the camera is tilted; three times as fast with Shift, like W, A, S, D
 import { Plane, Quaternion, Raycaster, Spherical, Vector2, Vector3, Matrix4 } from 'three';
 
 const CLOSEST = 0.9; // metres between the camera and what it looks at
 const STEP = 0.95; // what one notch of the wheel leaves of the distance
-const FAST = 3; // Shift: as many notches at once
+const FAST = 3; // Shift: as many notches at once, and as many times the speed of the keys
+const LOWEST = 0.25; // metres between the camera and the baseboard
+const PACE = { share: 0.5, least: 3, most: 30 }; // the keys, each second: half the way to the train, in metres within these two
+// The keys by where they sit, so that they lie together on any keyboard: [forwards, right, up]
+const KEYS = { KeyW: [1, 0, 0], KeyS: [-1, 0, 0], KeyD: [0, 1, 0], KeyA: [0, -1, 0], KeyE: [0, 0, 1], KeyQ: [0, 0, -1] };
 const UP = new Vector3(0, 1, 0);
+
+/** Whether letters typed there are text. */
+const typing = (el) => !!el?.matches?.('input, textarea, select, [contenteditable]');
 
 export class Controls {
   /**
@@ -24,6 +33,9 @@ export class Controls {
     this.fingers = new Map();
     this.drag = null;
     this.ray = new Raycaster();
+    this.held = new Set(); // the keys that are down
+    this.fast = false;
+    this.clock = 0; // up to when the keys have been followed
     canvas.addEventListener('pointerdown', (e) => this.#down(e));
     canvas.addEventListener('pointermove', (e) => this.#move(e));
     for (const t of ['pointerup', 'pointercancel', 'lostpointercapture']) canvas.addEventListener(t, (e) => this.#up(e));
@@ -34,6 +46,12 @@ export class Controls {
     canvas.addEventListener('contextmenu', (e) => e.preventDefault());
     // Letting go of a turn outside the 3D view must not open the menu there either
     document.addEventListener('contextmenu', (e) => { if (performance.now() - (this.turned ?? -1e9) < 400) e.preventDefault(); }, true);
+    addEventListener('keydown', (e) => this.#press(e));
+    addEventListener('keyup', (e) => this.#release(e));
+    // A key let go in another window or while typing is never reported here
+    addEventListener('blur', () => this.#letGo());
+    document.addEventListener('visibilitychange', () => { if (document.hidden) this.#letGo(); });
+    document.addEventListener('focusin', (e) => { if (typing(e.target)) this.#letGo(); });
   }
 
   // -------------------------------------------------------------- where the pointer is
@@ -50,7 +68,7 @@ export class Controls {
     camera.updateMatrixWorld();
     ray.setFromCamera(this.#place(p), camera);
     const hit = ray.intersectObjects(this.scene().solid, true)[0];
-    return hit ? hit.point.clone() : this.#onSheet(p, this.#centre());
+    return hit ? hit.point.clone() : this.#onSheet(p, this.#ahead());
   }
 
   /** Where the line through the pointer meets the sheet that faces the camera and runs through a point. */
@@ -69,6 +87,23 @@ export class Controls {
     const w = new Vector3(-o.x, y - o.y, -o.z), slope = d.x, bend = 1 - slope * slope;
     const x = bend < 1e-6 ? box.min.x : (slope * w.dot(d) - w.x) / bend;
     return new Vector3(Math.min(box.max.x, Math.max(box.min.x, x)), y, 0);
+  }
+
+  /** Where a point lies in the picture, from -1 to 1 each way; null behind the camera. */
+  #seen(point) {
+    const { camera } = this;
+    camera.updateMatrixWorld();
+    const v = point.clone().applyMatrix4(camera.matrixWorldInverse);
+    if (v.z > -0.5) return null;
+    const h = Math.tan((camera.fov * Math.PI) / 360) * -v.z;
+    return { x: v.x / (h * camera.aspect), y: v.y / h, w: h * camera.aspect, h };
+  }
+
+  /** A point in front of the camera, about as far away as the train. The keys can take the camera past the train, which is then behind it. */
+  #ahead() {
+    const centre = this.#centre(), eye = this.camera.position;
+    if (this.#seen(centre)) return centre;
+    return eye.clone().addScaledVector(this.camera.getWorldDirection(new Vector3()), Math.max(5, this.scene().box.distanceToPoint(eye)));
   }
 
   /**
@@ -98,8 +133,9 @@ export class Controls {
 
   /** Moves the view so that spot lies under the pointer, without changing direction or distance. */
   #carry(spot, p) {
+    const before = this.#seen(this.#centre());
     this.#shift(spot.clone().sub(this.#onSheet(p, spot)));
-    this.#stayNear();
+    this.#stayNear(before);
   }
 
   /** Turns the view by angles, round a point that keeps its place in the picture. */
@@ -113,7 +149,7 @@ export class Controls {
     for (const phi of [Math.min(Math.PI / 2, Math.max(0.03, from.phi - down)), from.phi]) {
       const by = facing(phi, theta).multiply(before);
       const eye = camera.position.clone().sub(centre).applyQuaternion(by).add(centre);
-      if (eye.y < ground + 0.25 && eye.y < camera.position.y) continue; // not below the baseboard: then only sideways
+      if (eye.y < ground + LOWEST && eye.y < camera.position.y) continue; // not below the baseboard: then only sideways
       camera.position.copy(eye);
       this.target.sub(centre).applyQuaternion(by).add(centre);
       camera.quaternion.copy(facing(phi, theta));
@@ -127,23 +163,84 @@ export class Controls {
     const away = eye.distanceTo(spot);
     if (left < 1) left = Math.min(1, Math.max(left, CLOSEST / away));
     const to = eye.clone().sub(spot).multiplyScalar(left).add(spot);
-    if (left > 1 && box.distanceToPoint(to) > farthest) return;
-    if (to.y < ground + 0.25) return;
+    const far = box.distanceToPoint(to);
+    if (far > farthest && far > box.distanceToPoint(eye)) return;
+    if (to.y < ground + LOWEST) return;
     eye.copy(to);
     this.target.sub(spot).multiplyScalar(left).add(spot);
   }
 
-  /** The train cannot be dragged out of the picture altogether. */
-  #stayNear() {
-    const { box, ground } = this.scene(), { camera } = this;
-    camera.updateMatrixWorld();
-    const c = this.#centre(), v = c.clone().applyMatrix4(camera.matrixWorldInverse);
-    if (v.z < 0) {
-      const h = Math.tan((camera.fov * Math.PI) / 360) * -v.z, w = h * camera.aspect;
-      const x = v.x - Math.min(w * 0.96, Math.max(-w * 0.96, v.x)), y = v.y - Math.min(h * 0.92, Math.max(-h * 0.92, v.y));
-      if (x || y) this.#shift(new Vector3(x, y, 0).applyQuaternion(camera.quaternion));
+  /**
+   * The train cannot be dragged out of the picture altogether. Where the keys had already moved it out, it can stay as far out as it
+   * was before the drag: `before` says where that was.
+   */
+  #stayNear(before) {
+    const { ground } = this.scene(), { camera } = this, now = this.#seen(this.#centre());
+    if (now && before) {
+      const x = Math.max(0.96, Math.abs(before.x)), y = Math.max(0.92, Math.abs(before.y));
+      const over = new Vector3((now.x - Math.min(x, Math.max(-x, now.x))) * now.w, (now.y - Math.min(y, Math.max(-y, now.y))) * now.h, 0);
+      if (over.x || over.y) this.#shift(over.applyQuaternion(camera.quaternion));
     }
-    if (camera.position.y < ground + 0.25) this.#shift(new Vector3(0, ground + 0.25 - camera.position.y, 0));
+    if (camera.position.y < ground + LOWEST) this.#shift(new Vector3(0, ground + LOWEST - camera.position.y, 0));
+  }
+
+  // -------------------------------------------------------------- keys
+
+  #press(e) {
+    if (e.ctrlKey || e.altKey || e.metaKey) { this.#letGo(); return; } // a shortcut of the browser. On a Mac, keys let go during one are not reported
+    this.#follow(performance.now());
+    this.fast = e.shiftKey;
+    if (!KEYS[e.code] || e.defaultPrevented || typing(e.target) || !this.scene().box) return;
+    e.preventDefault(); // some browsers start a search in the page
+    if (e.repeat) return;
+    this.onStart();
+    this.held.add(e.code);
+  }
+
+  #release(e) {
+    this.#follow(performance.now());
+    this.fast = e.shiftKey;
+    this.held.delete(e.code);
+  }
+
+  #letGo() {
+    this.held.clear();
+    this.fast = false;
+  }
+
+  /** Called for each picture. still: something else is moving the camera just now, so the keys wait. */
+  step(now, still) {
+    if (still) this.clock = Math.max(this.clock, now);
+    else this.#follow(now);
+  }
+
+  /** Moves the camera for the time since the last call. It goes by the clock, so the speed is the same at any number of pictures a second. */
+  #follow(now) {
+    const time = Math.min(0.25, (now - this.clock) / 1000);
+    if (time <= 0) return;
+    this.clock = now;
+    const { box, ground, farthest } = this.scene(), { camera } = this, eye = camera.position;
+    const way = [0, 0, 0];
+    for (const k of this.held) KEYS[k].forEach((v, i) => { way[i] += v; });
+    const keys = Math.hypot(...way);
+    if (!keys || !box) return;
+    const pace = Math.min(PACE.most, Math.max(PACE.least, PACE.share * box.distanceToPoint(eye))) * (this.fast ? FAST : 1);
+    const from = eye.clone();
+    const axes = [camera.getWorldDirection(new Vector3()), new Vector3(1, 0, 0).applyQuaternion(camera.quaternion), UP];
+    axes.forEach((axis, i) => {
+      if (!way[i]) return;
+      const to = eye.clone().addScaledVector(axis, (way[i] * pace * time) / keys);
+      if (to.y < ground + LOWEST) to.y = Math.max(ground + LOWEST, Math.min(eye.y, to.y)); // along the baseboard, not through it
+      const far = box.distanceToPoint(to);
+      if (far > farthest && far > box.distanceToPoint(eye)) return;
+      this.#shift(to.sub(eye));
+    });
+    const by = eye.clone().sub(from);
+    if (!by.lengthSq()) return;
+    // A drag goes on from the new place
+    if (this.drag?.spot) this.drag.spot.add(by);
+    else if (this.drag) Object.assign(this.drag, this.#pivot());
+    this.onChange();
   }
 
   // -------------------------------------------------------------- pointers
@@ -170,8 +267,18 @@ export class Controls {
   }
 
   #grip(p) {
-    const centre = this.#centre();
-    return { centre, angle: this.#gearing(centre), x: p.clientX, y: p.clientY };
+    return { ...this.#pivot(), x: p.clientX, y: p.clientY };
+  }
+
+  /**
+   * What the view turns round, and how fast: the train, or the camera itself while the train is out of the picture, to look round for it.
+   * Also the camera when it stands close beside a long train and looks along it: a turn round the far end would throw it a long way.
+   */
+  #pivot() {
+    const centre = this.#centre(), seen = this.#seen(centre), eye = this.camera.position;
+    const inside = seen && Math.abs(seen.x) <= 1 && Math.abs(seen.y) <= 1;
+    const near = eye.distanceTo(centre) <= Math.max(40, 4 * this.scene().box.distanceToPoint(eye));
+    return { centre: inside && near ? centre : eye.clone(), angle: this.#gearing(centre) };
   }
 
   /** The fingers changed: take hold afresh with those that are down. */
@@ -235,8 +342,9 @@ export class Controls {
     if (e.ctrlKey) notches *= 10; // two fingers on a touchpad arrive as a wheel with Ctrl
     if (e.shiftKey) notches *= FAST;
     this.onStart();
+    const before = this.#seen(this.#centre());
     this.#zoom(this.#spot(e), STEP ** -notches);
-    this.#stayNear();
+    this.#stayNear(before);
     this.onChange();
   }
 }

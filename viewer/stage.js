@@ -572,6 +572,7 @@ export class Stage {
 
   frame(now = 0) {
     requestAnimationFrame(this.frame);
+    this.controls.step(now, !!this.flight);
     if (this.flight) this.#fly(now);
     if (!this.dirty) return;
     this.dirty = false;
