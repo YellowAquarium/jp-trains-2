@@ -1,1 +1,92 @@
-[{"file": "car15_kuha_e233_3500", "flip": false, "gap": 0.0}, {"file": "car14_saha_e233_3000", "flip": false, "gap": 0.0}, {"file": "car13_moha_e233_3600", "flip": false, "gap": 0.0}, {"file": "car12_moha_e232_3600", "flip": false, "gap": 0.0}, {"file": "car11_kuha_e232_3500", "flip": true, "gap": 0.0}, {"file": "car10_kuha_e233_3000", "flip": false, "gap": 0.72}, {"file": "car09_moha_e233_3200", "flip": false, "gap": 0.0}, {"file": "car08_moha_e232_3000", "flip": false, "gap": 0.0}, {"file": "car07_moha_e233_3400", "flip": false, "gap": 0.0}, {"file": "car06_moha_e232_3800", "flip": false, "gap": 0.0}, {"file": "car05_saro_e233_3000", "flip": false, "gap": 0.0}, {"file": "car04_saro_e232_3000", "flip": false, "gap": 0.0}, {"file": "car03_moha_e233_3000", "flip": false, "gap": 0.0}, {"file": "car02_moha_e232_3400", "flip": false, "gap": 0.0}, {"file": "car01_kuha_e232_3000", "flip": true, "gap": 0.0}]
+[
+ {
+  "file": "car01_kuha_e232_3000",
+  "flip": false,
+  "gap": 0.0,
+  "length": 19.75
+ },
+ {
+  "file": "car02_moha_e232_3400",
+  "flip": true,
+  "gap": 0.0,
+  "length": 20.0
+ },
+ {
+  "file": "car03_moha_e233_3000",
+  "flip": true,
+  "gap": 0.0,
+  "length": 20.0
+ },
+ {
+  "file": "car04_saro_e232_3000",
+  "flip": true,
+  "gap": 0.0,
+  "length": 20.0
+ },
+ {
+  "file": "car05_saro_e233_3000",
+  "flip": true,
+  "gap": 0.0,
+  "length": 20.0
+ },
+ {
+  "file": "car06_moha_e232_3800",
+  "flip": true,
+  "gap": 0.0,
+  "length": 20.0
+ },
+ {
+  "file": "car07_moha_e233_3400",
+  "flip": true,
+  "gap": 0.0,
+  "length": 20.0
+ },
+ {
+  "file": "car08_moha_e232_3000",
+  "flip": true,
+  "gap": 0.0,
+  "length": 20.0
+ },
+ {
+  "file": "car09_moha_e233_3200",
+  "flip": true,
+  "gap": 0.0,
+  "length": 20.0
+ },
+ {
+  "file": "car10_kuha_e233_3000",
+  "flip": true,
+  "gap": 0.0,
+  "length": 19.75
+ },
+ {
+  "file": "car11_kuha_e232_3500",
+  "flip": false,
+  "gap": 0.5,
+  "length": 19.75
+ },
+ {
+  "file": "car12_moha_e232_3600",
+  "flip": true,
+  "gap": 0.0,
+  "length": 20.0
+ },
+ {
+  "file": "car13_moha_e233_3600",
+  "flip": true,
+  "gap": 0.0,
+  "length": 20.0
+ },
+ {
+  "file": "car14_saha_e233_3000",
+  "flip": true,
+  "gap": 0.0,
+  "length": 20.0
+ },
+ {
+  "file": "car15_kuha_e233_3500",
+  "flip": true,
+  "gap": 0.0,
+  "length": 19.75
+ }
+]

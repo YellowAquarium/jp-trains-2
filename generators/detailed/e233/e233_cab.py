@@ -65,13 +65,13 @@ TAIL = [[(s * .785 + .040 * np.cos(a), 3.320 + .040 * np.sin(a)) for a in np.lin
 def screen(z0=2.392, z1=3.135, d=.022):
     k = [(glass(z) - d, z) for z in (z0, 2.58, 2.78, 2.96, z1)]; return Polygon([(-y, z) for y, z in k[::-1]] + k)
 SCREEN = screen()
-def front(M, lights, bands, number=NUMBER, dest=DEST):
-    """bands: [(z0, z1, material)] the stripes under the black panel; number, dest: outlines of the two displays"""
+def front(M, lights, bands, number=NUMBER, dest=DEST, pillar="white"):
+    """bands: [(z0, z1, material)] the stripes under the black panel; number, dest: outlines of the two displays; pillar: colour of the corner posts beside the stripes"""
     F = C.outline.difference(Polygon([(NOTCH[0][0], ZB - 1), *NOTCH[1:-1], (NOTCH[-1][0], ZB - 1)])); disp = [Polygon(number), Polygon(dest)]
     C.paint(M, [("black", F), ("lowface", sbox(-9, 0, 9, BAND[0]))] + [(m, sbox(-9, a, 9, b)) for a, b, m in bands] + [("cabgl", SCREEN)] + [("led_o", q) for q in disp]
             + [("tail" if lights == "tail" else "tailoff", q) for q in TAIL] + [("head" if lights == "head" else "headoff", q) for q in HEAD], F)
     for q in disp: C.lay(M, "black", q.buffer(.02, join_style="mitre"), .03)
-    C.cheeks(M, lambda a, b, roof: "cap" if roof else "lowface" if b <= BAND[0] + 1e-6 else "white")
+    C.cheeks(M, lambda a, b, roof: "cap" if roof else "lowface" if b <= BAND[0] + 1e-6 else pillar if b <= BAND[1] + 1e-6 else "white")
     C.under(M, NOTCH); nose(M, "lowface")
     w = lambda u, z: P(-u, z, -.022)                                               # wipers (u to the viewer's right)
     for (a, b), (c, d), t in (((-.778, 2.307), (-.225, 2.320), .022), ((-.41, 2.305), (.16, 2.070), .026), ((-.157, 2.298), (.39, 2.312), .022), ((.21, 2.305), (.783, 2.070), .026), ((.89, 2.075), (1.205, 2.640), .026), ((1.200, 2.500), (1.245, 2.900), .024)): M.bar("dark", w(a, b), w(c, d), t, .014)

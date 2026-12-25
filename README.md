@@ -171,7 +171,7 @@ The models here are base models: liveries are coloured on afterwards, so a train
 - 255: it runs in one livery only (Boso View Express), so it keeps its colours.
 - Placeholders: plain white, so nothing to strip.
 
-The preview renders and the full colour models stay outside this repo. `generators/detailed/base_livery.py` turns the full colour E233-3000 cars from the generators into these base models; sets with a drawn picture write their base cars themselves; the name of each set's folder picks its greys.
+The preview renders and the full colour models stay outside this repo. `generators/detailed/base_livery.py` turns full colour cars from the generators that have no drawn picture into base models; sets with a drawn picture write their base cars themselves; the name of each set's folder picks its greys.
 
 ## Changes to the detailed sets
 

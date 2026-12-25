@@ -2,7 +2,7 @@
 (E531, E233, E235). Load the body first (body.load), then
     T = commuter.Train(win=(1.96, 2.95), bands=[(1.42, 1.82, "blue")], cant=[(3.137, 3.297, "blue")], door_top=3.05, leaf_win=(1.965, 2.95), leaf_r=0.10)"""
 import numpy as np
-import lowpoly_kit as L
+import lowpoly_kit as L, parts
 from lowpoly_kit import A, rect, rrect, HALF, FLAT, LIN, DI, END0, END1, YB, ZB, side_strip, uncut
 import e231_1000_lowpoly as G
 WALLTOP = max(z for y, z in HALF if abs(y - FLAT) < 1e-9)          # top of the upright side wall
@@ -84,5 +84,5 @@ class Train:
                 a2, b2 = max(a, x0) + 0.10, min(b, x1) - 0.10
                 if b2 - a2 < 0.6 or (toilet and a > doors[-1]): continue
                 G.seats(M, k, a2, b2, doors, semi, any(abs(a - (d + 0.70)) < 0.1 for d in doors) and any(abs(b - (d - 0.70)) < 0.1 for d in doors))
-        if toilet: M.box("toilet", doors[-1] + 0.88, x1 - 0.12, *sorted((toilet * 1.30, toilet * 0.05)), L.FLOOR, 3.0)
+        if toilet: parts.toilet(M, toilet, doors[-1] + 0.88, x1 - 0.02, L.FLOOR)
 MATS = {"rail": dict(c=(222, 225, 228), metal=0.3, rough=0.3)}

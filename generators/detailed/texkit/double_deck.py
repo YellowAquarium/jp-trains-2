@@ -27,23 +27,27 @@ def rounded(x0, x1, z0, z1, r=0.13, seg=3):
 
 class Body:
     def __init__(s, half, doors, door_half, bogies=(3.1, 16.9), ends=(0.15, 19.85), jamb=0.05, bands_end=(), bands_mid=(), windows_end=(), windows_mid=(), plates=(), plate_w=0.24, plate_band=(2.99, 3.18),
-                 lower=LOWER, shoulder=SHOULDER, crown=CROWN, arch=ARCH, foot_top=0.38, roof_mid=(3.70, 16.28), wall="stain", roof="roof", door_top=3.10):
+                 lower=LOWER, shoulder=SHOULDER, crown=CROWN, arch=ARCH, foot_top=0.38, roof_mid=(3.70, 16.28), wall="stain", roof="roof", door_top=3.10, middle=None):
         """half: the ordinary car's side from its lower edge up, [(y, z), ...], up to the first point of the shoulder.
-        bands: [(z0, z1, material)], stripes as part of the wall's own surface. windows: [(x0, x1, z0, z1)], windows_mid also as {-1: [...], 1: [...]}: look at both sides, they often differ. plates: x of the plates that interrupt the band plate_band, plate_w wide, or (x, width); {-1: [...], 1: [...]} when the two sides differ.
-        door_top: the set's door function draws the doorways up to this height; the wall above it is drawn here."""
-        s.half = [p for p in half if p[1] < shoulder[0][1] - 1e-6]; s.sec = [p for p in lower if p[1] < s.half[0][1] - 1e-6] + s.half + list(shoulder); s.zb = s.half[0][1]; s.yb = s.half[0][0]
+        bands: [(z0, z1, material)], stripes as part of the wall's own surface. windows: [(x0, x1, z0, z1)], also as {-1: [...], 1: [...]}: look at both sides, they often differ. plates: x of the plates that interrupt the band plate_band, plate_w wide, or (x, width); {-1: [...], 1: [...]} when the two sides differ.
+        door_top: the set's door function draws the doorways up to this height; the wall above it is drawn here.
+        middle: the lower side between the doorways, [(y, z), ...] from the lower deck up to where it meets half again, when it is flatter than at the car's ends."""
+        s.half = [p for p in half if p[1] < shoulder[0][1] - 1e-6]; s.sec = [p for p in lower if p[1] < s.half[0][1] - 1e-6] + s.half + list(shoulder); s.zb = s.half[0][1]; s.yb = s.half[0][0]; s.mz = ()
+        if middle:                                             # both sides get the same levels, so that they can meet point for point
+            y_, z_ = np.array(s.sec).T; my, mz = np.array([p for p in lower if p[1] < middle[0][1] - 1e-6] + list(middle) + [p for p in s.sec if p[1] > middle[-1][1] + 1e-6]).T; al = sorted({round(float(v), 5) for v in [*z_, *mz]}); s.sec = [(float(np.interp(v, z_, y_)), v) for v in al]; s.Ym = np.interp(al, mz, my); s.mz = (s.zb, middle[-1][1])
         s.Y, s.Z = np.array(s.sec).T; s.crown, s.ends, s.bogies, s.wall, s.roofm = list(crown), ends, bogies, wall, roof; s.door_top = door_top
-        s.ways = [(d - door_half - jamb, d + door_half + jamb) for d in doors]; s.a, s.b = s.ways[0][1], s.ways[1][0]; s.bands_end, s.bands_mid = list(bands_end), list(bands_mid); s.we, s.wm = list(windows_end), {k: list(windows_mid[k] if isinstance(windows_mid, dict) else windows_mid) for k in (-1, 1)}
+        s.ways = [(d - door_half - jamb, d + door_half + jamb) for d in doors]; s.a, s.b = s.ways[0][1], s.ways[1][0]; s.bands_end, s.bands_mid = list(bands_end), list(bands_mid); s.we, s.wm = {k: list(windows_end[k] if isinstance(windows_end, dict) else windows_end) for k in (-1, 1)}, {k: list(windows_mid[k] if isinstance(windows_mid, dict) else windows_mid) for k in (-1, 1)}
         s.pb, s.foot_top, s.mid = plate_band, foot_top, roof_mid; s.plates = {k: [p if isinstance(p, tuple) else (p, plate_w) for p in (plates[k] if isinstance(plates, dict) else plates)] for k in (-1, 1)}
         s.arch = [[(x - 3.1 + bogies[0], z) for x, z in arch], [(bogies[1] + 3.1 - x, z) for x, z in arch]]
         s.cut = [float(np.interp(x if g > 0 else -x, [g * p[0] for p in P], [p[1] for p in P])) for x, P, g in ((s.a, s.arch[0], 1), (s.b, s.arch[1], -1))]        # heights where the cut-outs pass the doorways' edges
         t = np.diff(np.array(s.sec), axis=0); t /= np.linalg.norm(t, axis=1)[:, None]; n = np.c_[t[:, 1], -t[:, 0]]; m = np.r_[n[:1], (n[:-1] + n[1:]) / 2, n[-1:]]; s.N = m / np.linalg.norm(m, axis=1)[:, None]
+        if s.mz: t = np.diff(np.c_[s.Ym, s.Z], axis=0); t /= np.linalg.norm(t, axis=1)[:, None]; n = np.c_[t[:, 1], -t[:, 0]]; m = np.r_[n[:1], (n[:-1] + n[1:]) / 2, n[-1:]]; s.Nm = m / np.linalg.norm(m, axis=1)[:, None]
         s.prof = [(-y, z) for y, z in s.up()] + [(0.0, s.sec[-1][1] + 0.03)] + [(y, z) for y, z in s.up()[::-1]]
     def up(s): return [(y, z) for y, z in s.sec if z >= s.zb - 1e-6]
     def ends_half(s): return s.up() + [(0.0, s.sec[-1][1] + 0.03)]                       # section of the car ends, for roof parts: parts.ac_unit(M, x0, x1, B.ends_half(), ...)
     def crown_half(s): return s.up()[:-1] + s.crown
     def pt(s, x, z, side, inset=0.0):
-        y = np.interp(z, s.Z, s.Y); ny, nz = np.interp(z, s.Z, s.N[:, 0]), np.interp(z, s.Z, s.N[:, 1]); return A(x, side * (y - inset * ny), z - inset * nz)
+        Y, N = (s.Ym, s.Nm) if s.mz and s.a - 1e-6 <= x <= s.b + 1e-6 else (s.Y, s.N); y = np.interp(z, s.Z, Y); ny, nz = np.interp(z, s.Z, N[:, 0]), np.interp(z, s.Z, N[:, 1]); return A(x, side * (y - inset * ny), z - inset * nz)
 
     # ---- a curved wall in level strips, so that every line across it follows the curve and nothing has to be cut from flat pieces
     @staticmethod
@@ -85,10 +89,14 @@ class Body:
         for side in (-1, 1):
             hm = [s.window(M, side, w) for w in s.wm[side]]; s.strips(M, band(s.bands_mid), side, s.a, s.b, s.zb, top, hm, extra=edge(s.bands_mid))
             for (x0, x1), (w0, w1) in (((s.ends[0], s.ways[0][0]), s.ways[0]), ((s.ways[1][1], s.ends[1]), s.ways[1])):
-                W = [w for w in s.we if x0 < (w[0] + w[1]) / 2 < x1]; he = [s.window(M, side, w, r=0.11) for w in W]; zc = s.pb[0]; s.strips(M, band(s.bands_end), side, x0, x1, s.zb, zc, he, extra=edge(s.bands_end))
+                W = [w for w in s.we[side] if x0 < (w[0] + w[1]) / 2 < x1]; he = [s.window(M, side, w, r=0.11) for w in W]; zc = s.pb[0]; s.strips(M, band(s.bands_end), side, x0, x1, s.zb, zc, he, extra=edge(s.bands_end))
                 cut = sorted(p for p in s.plates[side] if x0 < p[0] < x1); X = [x0] + [v for p, w in cut for v in (p - w / 2, p + w / 2)] + [x1]
                 for i, (u, v) in enumerate(zip(X, X[1:])): s.strips(M, band(bare if i % 2 else s.bands_end), side, u, v, zc, top, extra=edge(s.bands_end))
                 s.strips(M, band(s.bands_end), side, w0, w1, s.door_top, top, extra=edge(s.bands_end))                              # over the doorway
+            if s.mz:                                           # closes the small step beside the doorways
+                zs = [z for z in s.Z if s.mz[0] - 1e-6 <= z <= s.mz[1] + 1e-6]; f = lambda x, z: A(x, side * float(np.interp(z, s.Z, s.Y)), z)
+                for x, g in ((s.a, 1), (s.b, -1)):
+                    for z0, z1 in zip(zs, zs[1:]): M.quad(s.wall, f(x, z0), s.pt(x, z0, side), s.pt(x, z1, side), f(x, z1))
             # the deep part between the bogies: outer pieces under the doorways, then the middle
             La, Ra = s.arch; za, zb = s.cut; m = lambda z: "foot" if z < s.foot_top else s.wall
             s.strips(M, m, side, [p for p in La if p[1] > za + 1e-6][::-1] + [(s.a, za)], s.a, za, s.zb, extra=(s.foot_top,)); s.strips(M, m, side, s.b, [p for p in Ra if p[1] > zb + 1e-6][::-1] + [(s.b, zb)], zb, s.zb, extra=(s.foot_top,))
