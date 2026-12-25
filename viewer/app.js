@@ -348,7 +348,7 @@ async function start() {
     setMode(page.dataset.mode === 'dark' ? 'dark' : 'light');
   } catch {
     // The list and the names still work, with an empty stage
-    const no = 'This browser could not start 3D graphics (WebGL 2), which the viewer needs.';
+    const no = 'This browser could not start 3D graphics (WebGL 2), which the viewer needs.';
     stage = { setMode() {}, resize() {}, frame() {}, clear() {}, paint() {}, home() {}, visit() {}, show: async () => { setTimeout(say, 0, no, '3D表示をご利用になれません'); return true; } };
     say(no, '3D表示をご利用になれません');
   }

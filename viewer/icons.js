@@ -23,7 +23,7 @@ const SHAPES = {
 };
 
 /** One pictogram as markup. With a label it speaks for itself; without, it only decorates the words beside it. */
-export const pictogram = (name, label = '') => `<svg class="pict ${name}" viewBox="0 0 24 24" ${label ? `role="img" aria-label="${label}"` : 'aria-hidden="true"'}>${label ? `<title>${label}</title>` : ''}${SHAPES[name]}</svg>`;
+export const pictogram = (name, label = '') => `<svg class="pict pict-${name}" viewBox="0 0 24 24" ${label ? `role="img" aria-label="${label}"` : 'aria-hidden="true"'}>${label ? `<title>${label}</title>` : ''}${SHAPES[name]}</svg>`;
 
 /** Station staff with a train, over a few words in Japanese. */
 export const staff = `<svg class="staff" viewBox="320 156 1030 980" aria-hidden="true"><g fill="${INK}">
