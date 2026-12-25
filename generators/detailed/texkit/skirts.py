@@ -46,35 +46,79 @@ def skirt(M, mat, outline, x0=0.14, x1=0.26, back=0.90, taper=0.92, t=0.035, rea
         return (p[0] + t, p[1] - (np.sign(p[1]) * 0.7 * t if edge else 0), p[2])
     _plate(M, mat, faces, inner)
 
-def curved_skirt(M, mat, tab=(0.52, 0.79, 0.74), dip=0.565, shelf=0.55, wing=0.42, bottom=0.09, flat=0.90, corner=(0.24, 1.35), back=0.66, rear=(0.335, 0.36), t=0.035, r=0.075, n=8):
-    """Tall plate, flat across the middle, that curves back round both ends and is turned under along its lower corners (E231-500).
+def _corner(flat, corner, power):
+    """plan of a rounded corner: at u, from 0 (front) to 90 degrees (side), x, y, outward direction and 0"""
+    (xc, yc), b, e = corner, corner[1] - flat, 2 / power
+    def at(u):
+        x, y = xc * (1 - np.cos(u) ** e if u < np.pi / 2 - 1e-9 else 1), flat + b * np.sin(u) ** e; g = np.array([-max(1 - x / xc, 0) ** (power - 1) / xc, ((y - flat) / b) ** (power - 1) / b]); return (float(x), float(y), *(g / np.hypot(*g)), 0.0)
+    return at
+
+def _hull(yc, tuck, bottom):
+    """half width of the skirt's sides at a height: upright, a soft bend, then sloping in"""
+    yl, zk, rk = tuck; k = (yc - yl) / (zk - bottom)
+    return lambda z: yc if z >= zk + rk else yl + k * (z - bottom) if z <= zk - rk else yc - k * (zk + rk - z) ** 2 / (4 * rk)
+
+def curved_normals(T, x0=0.0, bottom=0.09, flat=0.96, corner=(0.24, 1.35), power=1.4, tuck=(1.115, 0.337, 0.055), t=0.035, fade=(30, 55)):
+    """Corner directions for the triangles T of a curved_skirt that starts at x0, taken from its smooth surface. The line between the rounded corner and the
+    sloping side is crisp at the bottom and fades out towards the top, between the two angles of `fade`. Not a number on the sheet's edges."""
+    (xc, yc), hull = corner, _hull(corner[1], tuck, bottom); S = np.array([_corner(flat, corner, power)(u)[:4] for u in np.linspace(0, np.pi / 2, 1500)]); grid = np.linspace(bottom, tuck[1] + tuck[2], 800); hz = np.array([hull(z) for z in grid])
+    ZC = np.interp(S[:, 1], hz, grid); out = np.full(T.shape, np.nan); I = S[:, :2] - S[:, 2:] * t
+    def slope(z): d = (hull(z + 0.004) - hull(z - 0.004)) / 0.008; return np.array([0.0, 1.0, -d]) / np.hypot(1.0, d)
+    def at(p, low):
+        d = [np.hypot(*(Q - p[:2]).T) for Q in (S[:, :2], I)]; q = min(d, key=lambda v: v.min()); k = int(q.argmin()); w = np.array([S[k, 2], S[k, 3], 0.0]) if p[1] > flat - 0.01 and p[0] < xc + 1e-3 else np.array([-1.0, 0, 0]) if p[0] < xc else np.array([0, 1.0, 0])
+        if p[0] >= xc - 1e-3: return slope(p[2])
+        if q[k] < 0.003 and abs(p[2] - ZC[k]) < 0.003 and p[1] > tuck[0] - t:
+            b = slope(ZC[k]); f = np.clip((fade[1] - np.degrees(np.arccos(np.clip(w @ b, -1, 1)))) / (fade[1] - fade[0]), 0, 1); f = 0.5 * f * f * (3 - 2 * f); w = (1 - f) * (b if low else w) + f * (w if low else b); return w / np.linalg.norm(w)
+        return slope(p[2]) if low else w
+    for i, q in enumerate(T):
+        P = q - (x0, 0, 0); m = np.array([1.0, np.sign(P[:, 1].mean()) or 1.0, 1.0]); P = P * m; n = np.cross(P[1] - P[0], P[2] - P[0]); n = n / (np.linalg.norm(n) + 1e-12); c = P.mean(0)
+        if P[:, 1].max() < tuck[0] - 2 * t and abs(n[0]) < 0.8: continue                               # the edges of the raised pieces
+        for low in (abs(n[2]) > 0.15, abs(n[2]) <= 0.15):
+            g = np.array([at(p, low) for p in P])
+            if np.all(np.abs(g @ n) > 0.80): out[i] = g * m; break
+    return out
+
+def curved_skirt(M, mat, tab=(0.52, 0.79, 0.74), dip=0.565, shelf=0.55, wing=0.42, bottom=0.09, flat=0.96, corner=(0.24, 1.35), power=1.4, back=0.666, tuck=(1.115, 0.337, 0.055), heel=0.50, t=0.035, r=0.075, n=12):
+    """Tall plate, flat across the middle, that curves back round both ends. Its sides curve in under the car all the way down to the lower edge
+    of the front plate (E231-500).
     tab: (inner y, outer y, top) of the raised piece on each side of the coupler; dip: top of the plate between them; shelf: top outside
-    them; wing: top of the sides, behind the step; flat: half width of the flat part; corner: (x, y) where the side begins; back: rear end;
-    rear: height of the lower edge and of the bend above it at the rear end; r: radius of the rounded inside corners."""
+    them; wing: top of the sides, behind the step; flat: half width of the flat part; corner: (x, y) where the side begins; power: how
+    full the corner is in plan (2: an ellipse, less: flatter); back: rear end;
+    tuck: (y of the side's lower edge, height at which the side starts to turn in, half height of the bend there); heel: rear end of the
+    lower edge, from where the rear end curves up to `back`; r: radius of the rounded inside corners."""
     import shapely
     from shapely.geometry import Polygon
     a, b, zt = tab; arc = lambda cy, cz, r, p, q, k=4: [(cy + r * np.cos(u), cz + r * np.sin(u)) for u in np.radians(np.linspace(p, q, k + 1))]
     P = [(0, bottom), (flat, bottom), (flat, shelf)] + arc(b + r, shelf + r, r, 270, 180) + [(b, zt), (a, zt)] + arc(a - 0.03, dip + 0.03, 0.03, 0, -90, 2) + [(0, dip)]
-    xc, yc = corner; F, I = [], {}; key = lambda p: tuple(np.round(p, 5))
+    xc, yc = corner; yl, zk, rk = tuck; F, I = [], {}; key = lambda p: tuple(np.round(p, 5))
     def put(q, w):
         F.append(q)
         for p, v in zip(q, w): I.setdefault(key(p), v)
     for g in shapely.constrained_delaunay_triangles(Polygon(P)).geoms:
         q = list(g.exterior.coords)[:3]; q = q if (q[1][0] - q[0][0]) * (q[2][1] - q[0][1]) > (q[1][1] - q[0][1]) * (q[2][0] - q[0][0]) else q[::-1]
         put([(0.0, y, z) for y, z in q], [(t, y, z) for y, z in q])
-    # stations round the corner and along the side: x, y, outward normal, share of the corner (0 to 1), share of the side (0 to 1)
-    L = [(xc * (1 - np.cos(u)), flat + (yc - flat) * np.sin(u), *(np.array([-np.cos(u) / xc, np.sin(u) / (yc - flat)]) / np.hypot(np.cos(u) / xc, np.sin(u) / (yc - flat))), u / (np.pi / 2), 0.0) for u in np.linspace(0, np.pi / 2, n + 1)]
+    hull = _hull(yc, tuck, bottom)
+    rear = lambda z: heel + (back - heel) * np.sin(np.pi / 2 * np.clip((z - bottom) / (zk - 0.03 - bottom), 0, 1)) ** 0.9
+    # stations round the corner and along the side: x, y, outward normal, share of the side (0 to 1)
+    station = _corner(flat, corner, power)
+    L = [station(u) for u in np.linspace(0, np.pi / 2, n + 1)]
     step = [xc + 0.02 + d for d in (0.0, 0.004, 0.018, 0.040, 0.070)]; ztop = [shelf, wing + 0.055, wing + 0.028, wing + 0.008, wing]
-    L += [(x, yc, 0.0, 1.0, 1.0, (x - xc) / (back - xc)) for x in [*step, (step[-1] + back) / 2, back]]; top = [shelf] * (n + 1) + ztop + [wing, wing]
+    L += [(x, yc, 0.0, 1.0, (x - step[-1]) / (back - step[-1])) for x in [*step, *np.linspace(step[-1], back, 5)[1:]]]; top = [shelf] * (n + 1) + ztop + [wing] * 4
+    grid = np.linspace(bottom, zk + rk, 400); H = (0, 0.12, 0.24, 0.38, 0.60, 0.80, 1)                 # rows below the line where the side starts to turn in, so that line is an edge of the sheet
     def row(q, zt):
-        x, y, nx, ny, c, s = q; mid = bottom + 0.10 * c ** 2; zb = mid + (rear[0] - mid) * s if s else mid; zf = bottom + (rear[1] - bottom - 0.02) * c + 0.02 * s; d = 0.13 * c - 0.03 * s; h = zf - zb
-        R = [(0.0, zt), (0.0, zf), (0.10 * d, zf - 0.28 * h), (0.38 * d, zf - 0.62 * h), (d, zb)]
-        return [(x - nx * e, y - ny * e, z) for e, z in R], [(x - nx * (e + t) if c < 0.999 else x - (0.0 if s < 0.999 else 0.0), y - ny * (e + t), z + (0.35 * t if k == 4 and c > 0.05 else 0)) for k, (e, z) in enumerate(R)]
+        x, y, nx, ny, s = q; R, B = [], []; zc = float(np.interp(y, [hull(z) for z in grid], grid))
+        for z in [zt] + [zc + (bottom - zc) * h for h in H]:
+            w = min(y, hull(z)); e = x if x <= step[-1] else step[-1] + s * (rear(z) - step[-1]); dz = (hull(z + 0.004) - hull(z - 0.004)) / 0.008 if w < y - 1e-9 or y > yc - 1e-9 else 0.0        # the plate's thickness is taken square to its face
+            v = np.array((nx, ny, 0.0)) if w >= y - 1e-9 and dz < 1e-6 else np.array((0.0, 1.0, -dz)) / np.hypot(1.0, dz); p = np.array((e, w, z)); R.append(tuple(p)); u = p - v * t; B.append((float(u[0]), float(u[1]), float(max(u[2], bottom))))
+        return R, B
     G = [row(q, z) for q, z in zip(L, top)]
     for (A0, B0), (A1, B1) in zip(G, G[1:]):
-        for k in range(4):
-            q = [A0[k], A0[k + 1], A1[k + 1], A1[k]]; w = [B0[k], B0[k + 1], B1[k + 1], B1[k]]; o = [i for i in range(4) if key(q[i]) != key(q[i - 1])]
-            if len(o) > 2: put([q[i] for i in o], [w[i] for i in o])
+        for i in range(len(H)):
+            q = [A0[i], A0[i + 1], A1[i + 1], A1[i]]; w = [B0[i], B0[i + 1], B1[i + 1], B1[i]]; o = [j for j in range(4) if key(q[j]) != key(q[j - 1])]
+            if len(o) == 3: put([q[j] for j in o], [w[j] for j in o])
+            elif len(o) == 4:                                          # split along the diagonal that lies further out, since the sheet bulges outwards; the same on both sides
+                v = np.cross(np.subtract(q[2], q[0]), np.subtract(q[3], q[1])); v = v * (1 if v[1] >= 0 else -1); d = (np.add(q[0], q[2]) - np.add(q[1], q[3])) @ v
+                for c in ((0, 1, 2), (0, 2, 3)) if d >= 0 else ((0, 1, 3), (1, 2, 3)): put([q[j] for j in c], [w[j] for j in c])
     for s in (1, -1):
         m = lambda p: (p[0], s * p[1], p[2]); _plate(M, mat, [[m(p) for p in (q if s < 0 else q[::-1])] for q in F], lambda p: m(I[key(m(p))]))
 

@@ -38,7 +38,7 @@ Car 1 leads; car 11 is turned round (`"flip": true`).
 - White shell shared with the other E231 sets: one smooth, even rim round the front opening that runs into the sides and the roof. The grey of the roof starts where the green top band starts.
 - The black glazing and the green panel under it lie in one opening with rounded lower corners: glass down to 1.84 m, green from 1.84 to 1.475 m. The train number display (left) and the destination display (middle) are along the top, the set number is in white at the lower left.
 - Two separate lamp units (1.17 to 1.40 m) in a thin pale frame, with a round inner top corner: headlight in the long outer pane, tail lamp in the short inner pane.
-- The skirt is one rounded white sheet, 3.5 cm thick: a tall plate that runs on under the coupler (top at 0.57 m), an upright tab on each side of the coupler (0.74 m), and ends that curve round and back, with rounded lower corners. The space behind it is open, with only the coupler, its frame and the dark skirt brackets in it.
+- The skirt is one rounded white sheet, 3.5 cm thick: a tall plate that runs on under the coupler (top at 0.57 m), an upright tab on each side of the coupler (0.74 m), and rounded corners that run back into short sides. The sides curve in under the car all the way down, from an upright top edge to the lower edge of the front plate, and their rear ends are rounded. The space behind it is open, with only the coupler, its frame and the dark skirt brackets in it.
 - No JR mark, as on the other sets.
 
 ## Livery (full colour cars)

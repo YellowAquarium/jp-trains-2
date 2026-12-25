@@ -4,7 +4,7 @@ IN_DIR holds the cars from e231_500_set_lowpoly.py. Writes OUT_DIR/full, OUT_DIR
 import sys, os
 sys.path[:0] = [os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", d) for d in ("texkit", "e231-commuter")]
 import e231_500_set_lowpoly as D
-import commuter_textures as T
+import commuter_textures as T, skirts
 from commuter_textures import K, S, INTER, SS, grow, np, Image, ImageDraw
 
 # numbers of set 501 as an 11-car Yamanote Line set, 2nd-train.net
@@ -37,4 +37,10 @@ WHITE = (236, 238, 240)
 SPEC = K.Spec(livery={"green": K.GREY1}, cars={f: car(i + 1) for i, f in enumerate(NAMES)}, nose=("shell",), shoulder_from=3.19, base={"shell": WHITE}, fac={"shell": (250, 251, 252)},
               face=face, face_box=(-1.45, 1.45, 0.90, 3.50), taper=lambda x: T.taper(np.asarray(x, float) - D.SET.front_x), bars=lambda w, h: (0.36,) if w > 1.7 else ())
 SPEC.soft = ("white",)      # the skirt is one rounded sheet
+def surface(car):
+    """Corner directions of the skirt, taken from its smooth surface instead of the flat faces"""
+    out = np.full(car.T.shape, np.nan); k = (car.M == "white") & (car.T[..., 0].max(1) < 2)
+    if k.any(): out[k] = skirts.curved_normals(car.T[k], D.SET.front_x)
+    return out
+SPEC.surface = surface
 if __name__ == "__main__": S.run(SPEC, sys.argv)
