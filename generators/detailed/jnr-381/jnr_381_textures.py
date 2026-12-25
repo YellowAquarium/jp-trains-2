@@ -153,7 +153,7 @@ def assign(car, lay, info, log):
         if not cover[i]: R[i] = (None, None, "glass_inner" if m == "glass" else m); continue
         if cab and X[i].max() <= D.X_JOIN + 1e-4 and hi <= D.SH + 1e-5:
             t = np.array([nose_t(*v) for v in T[i]])
-            if np.isfinite(t).all() and abs(n[i] @ NS.normal(np.array([t.mean()]), np.array([Z[i].mean()]))[0]) > .8: R[i] = (ch("nose", lambda: nose(gang)), np.c_[t, Z[i]], "cream"); continue
+            if np.isfinite(t).all() and abs(n[i] * (1, sd, 1) @ NS.normal(np.array([t.mean()]), np.array([Z[i].mean()]))[0]) > .8: R[i] = (ch("nose", lambda: nose(gang)), np.c_[t, Z[i]], "cream"); continue
         if abs(n[i, 0]) > .99 and abs(x - (x1 if x > 10 else x0)) < 1e-3 and (not cab or x > 10): R[i] = (ch("end", end), np.c_[Y[i] * (1 if x > 10 else -1), Z[i]], "cream"); continue
         if abs(n[i, 1]) > .5 and hi < D.SH + 1e-4 and X[i].min() > (D.X_JOIN if cab else 0) - 1e-4 and m != "reveal":
             off = Wd[i] - np.abs(Y[i])
