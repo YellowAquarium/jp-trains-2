@@ -160,7 +160,8 @@ const urlOf = (train, file) => new URL(`${train.path}/${encodeURIComponent(file)
 const edge = () => {
   const h = $('canvas').clientHeight || 1, top = Math.max(100, $('top').offsetTop + $('top').offsetHeight + 16);
   const words = $('canvas').getBoundingClientRect().bottom - $('car').getBoundingClientRect().top; // the lines over the cars take more rows in a small window
-  return [top / h, 0.05, (narrow.matches ? 240 : Math.max(130, words)) / h, 0.05];
+  const bottom = narrow.matches ? 240 : Math.max(130, words), room = Math.min(1, (0.65 * h) / (top + bottom)); // a low window keeps a third of its height for the train
+  return [(room * top) / h, 0.05, (room * bottom) / h, 0.05];
 };
 
 /** Where the station sign and the colours under it end, from the left, and what the buttons beside them take at the top, as shares of the picture. */
@@ -477,7 +478,7 @@ async function start() {
   $('cars').addEventListener('wheel', wheelCars, { passive: false });
   stage.onReset = reset;
   stage.onDoors = () => stage.swing(undefined, !still.matches);
-  stage.onMode = (firstPerson) => { $('turns').textContent = firstPerson ? 'looks round in first person (C to turn round the train)' : 'turns round the train (C for first person)'; };
+  stage.onMode = (firstPerson) => { $('turns').textContent = firstPerson ? 'turns in first person (C: round the train)' : 'turns round the train (C: first person)'; };
   $('open').addEventListener('click', () => showList(true));
   $('close').addEventListener('click', () => showList(false));
   aboutNote();
