@@ -25,7 +25,7 @@ def _angles():
     lo = sorted({*np.linspace(0, 90, 9)[1:-1], float(np.degrees(np.arccos((FOOT + LO[1] - Z_FOOT) / (LO[1] - BAND))))}); cz = TOP - UP[1]
     up = sorted({*np.linspace(0, 90, 11)[1:-1], *(float(np.degrees(np.arcsin((z - cz) / (UP[1] - BAND)))) for z in BAR)})
     thin = lambda q, keep: [a for i, a in enumerate(q) if a in keep or all(abs(a - b) > 3.2 for b in keep)]
-    keep = [lo_ for lo_ in lo if abs(lo_ - np.degrees(np.arccos((FOOT + LO[1] - Z_FOOT) / (LO[1] - BAND)))) < 1e-6]; lo = thin(lo, keep); k2 = [float(np.degrees(np.arcsin((z - cz) / (UP[1] - BAND)))) for z in BAR]; up = thin(up, k2)
+    keep = [lo_ for lo_ in lo if abs(lo_ - np.degrees(np.arccos((FOOT + LO[1] - Z_FOOT) / (LO[1] - BAND)))) < 1e-6]; lo = thin(lo, keep); k2 = [float(np.degrees(np.arcsin((z - cz) / (UP[1] - BAND)))) for z in BAR] + [float(np.degrees(np.arcsin((z - cz) / UP[1]))) for z in (3.372, 3.400, 3.426)]; up = thin(sorted({*up, *k2}), k2)      # and where the body's edge turns from side to roof
     return lo, up
 LOW, UPP = _angles()
 def outline(d=0.0):
@@ -36,19 +36,18 @@ def outline(d=0.0):
 N = len(outline()); FLATLOW = 5; SIDE0 = FLATLOW + len(LOW); SIDE1 = SIDE0 + 3                  # columns: foot, lower corner, side, upper corner, top
 
 def _rear():
-    """where each column meets the body: under the foot, round the lower corner, up the side and over the roof, there 7 cm above it"""
+    """where each column meets the body: under the foot, round the lower corner, up the side and over the top, which stays level to its
+    rear edge and ends there in line with the sides, 7 cm above the roof"""
     O = outline(); yl = O[FLATLOW - 1][0]; R = [(.150, y, ZB) for y, _ in O[:FLATLOW - 1]]; yb = wall(ZB); n = len(LOW); R.append((.156, yl, ZB))
     for i in range(1, n + 1):                                # half of the corner lies in the foot's edge, half on the side
         t = i / 4
         if t <= 1: a = t * np.pi / 2; R.append((XW - (XW - .156) * np.cos(a) ** 1.0, yl + (yb - yl) * np.sin(a), ZB))
         else: z = ZB + (O[SIDE0][1] - ZB) * ((i - 4) / (n - 3)) ** 1.15; R.append((XW, wall(z), z))
     R += [(XW, wall(z), z) for _, z in O[SIDE0:SIDE1 + 1]]
-    S = [p for p in HALF if p[1] >= 3.2]; lift = lambda y: (TOP - ROOF) * float(np.clip((1.43 - y) / .33, 0, 1)) ** .8
-    top = [(HALF[7][0], O[SIDE1][1])] + S; dense = [(a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t) for a, b in zip(top, top[1:]) for t in np.linspace(0, 1, 40, endpoint=False)] + [top[-1]]
-    L = np.array([(y, z + lift(y)) for y, z in dense]); c = np.array((.62, 2.90)); ang = np.arctan2(L[:, 1] - c[1], L[:, 0] - c[0])
+    # the top runs straight back with the outline that it has at the front, and meets the body's corner in one line
+    cy, cz = HALF[7]; k = min((i for i in range(SIDE1 + 1, N - 4) if O[i][1] > cz + .04), key=lambda i: (cy - O[i][0]) / (O[i][1] - cz)); ty, tz = O[k]
     for y, z in O[SIDE1 + 1:]:
-        if y > .75: a = np.arctan2(z - c[1], y - c[0]); R.append((XW, float(np.interp(a, ang, L[:, 0])), float(np.interp(a, ang, L[:, 1]))))
-        else: R.append((XW, y, float(np.interp(-y, -L[:, 0], L[:, 1]))))
+        e = max(y, cy if z <= cz else cy + (ty - cy) * (z - cz) / (tz - cz) if z < tz else y, float(np.interp(z, [b for _, b in HALF[7:]], [a for a, _ in HALF[7:]])) if z < 3.45 else y); R.append((XW, e, z))
     return R
 REAR = _rear()
 lean = lambda z: .014 * float(np.clip((z - 2.2) / 1.2, 0, 1))      # the front leans back a touch towards the top
@@ -86,12 +85,12 @@ def _rim(M, mat):
         ts = (0, .25, .5, .75, 1) if FLATLOW - 2 < i < SIDE0 + 1 else (0, 1)
         for a, b in zip(ts, ts[1:]): q(mat, at(i, a), at(i, b), at(i + 1, b), at(i + 1, a))
     c = cut(2); q("dark", c, back[2], A(XW - .02, NOTCH, ZB), A(XW - .02, NOTCH, NOTCH_TOP))
-    # the lip's rear edge: a short step down to the roof
+    # the top's rear edge: a wall of the same colour straight down to the roof
     r = lambda y: float(np.interp(-y, [-a for a, _ in HALF[7:]], [b for _, b in HALF[7:]]))
     for i in range(SIDE1, N - 1):
         a, b = REAR[i], REAR[i + 1]
-        if max(a[2] - r(a[1]), b[2] - r(b[1])) > .002: u, v = ((XW + min(.055, .9 * (k[2] - r(k[1]))), k[1], r(k[1]) - .010) if k[2] - r(k[1]) > .002 else k for k in (a, b)); q("roof", A(*a), A(*u), A(*v), A(*b))
-    for (y0, z0), (y1, z1) in zip(HALF[:8], HALF[1:8]): q("dark", A(XW + .002, y0 - .0006, z0), A(XW + .002, y0 - .030, z0), A(XW + .002, y1 - .030, z1), A(XW + .002, y1 - .0006, z1))      # closes the joint to the body
+        if max(a[2] - r(a[1]), b[2] - r(b[1])) > .002: q(mat, A(*a), A(XW, a[1], min(a[2], r(a[1]) - .008)), A(XW, b[1], min(b[2], r(b[1]) - .008)), A(*b))
+    for (y0, z0), (y1, z1) in zip(HALF[:9], HALF[1:9]): q("dark", A(XW + .002, y0 - .0006, z0), A(XW + .002, y0 - .030, z0), A(XW + .002, y1 - .030, z1), A(XW + .002, y1 - .0006, z1))      # closes the joint to the body
     # sheet that closes the cab underneath
     foot = [(x, y) for x, y, z in REAR if abs(z - ZB) < 1e-9 and y >= NOTCH - 1e-9]
     for s in (1, -1): M.holes("dark", [(XW - .02, s * NOTCH)] + [(x, s * y) for x, y in foot] + [(XW, s * foot[-1][1]), (XW, s * NOTCH)], [], lambda x, y: A(x, y, ZB))

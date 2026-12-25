@@ -33,7 +33,7 @@ Set 31 has since moved to the Chuo-Sobu Line in yellow, with 10 cars. For that s
 
 ## Cab
 
-- **Frame:** one rounded rim round the whole front, 8 cm wide, with true curves at all four corners. Its top is a flat lip that stands 7 cm over the roof, its sides run back 0.38 m to the stainless body and its foot slopes back under the car.
+- **Frame:** one rounded rim round the whole front, 8 cm wide, with true curves at all four corners. Its top is flat and stands 7 cm over the roof, its back edge is one straight upright line 0.38 m behind the front, and its foot slopes back under the car.
 - **Front panel:** black and flat, 4.5 cm behind the rim, with a pale bar between the destination display and the windscreen. The lamps are square units, headlamp above and tail lamp below.
 - **Dots:** 16 rows of squares that grow until they meet like a chess board and then turn into gaps that shrink. They are cut into the panel, so no layer lies on another and they take the livery's colour.
 - **Below:** a hollow between the panel and the rim, an opening for the coupler, and a skirt made as one bent plate with a notch. The space behind the skirt is open.
