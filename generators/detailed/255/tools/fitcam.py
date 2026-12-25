@@ -1,5 +1,5 @@
-"""Fit a pinhole camera to point pairs (build xyz -> photo px), then render the car from it over the photo.
-usage: xvfb-run -a python3 fitcam.py RENDER_DIR CAR.glb PHOTO OUT.png PAIRS.json [scale]"""
+"""Fit a pinhole camera to point pairs (build xyz -> image px), then render the car from it.
+usage: xvfb-run -a python3 fitcam.py RENDER_DIR CAR.glb IMAGE OUT.png PAIRS.json [scale]"""
 import sys, json, math; sys.path.insert(0, sys.argv[1])
 import numpy as np, render as R
 from PIL import Image, ImageFilter

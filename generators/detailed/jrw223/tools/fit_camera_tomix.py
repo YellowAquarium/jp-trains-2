@@ -1,4 +1,4 @@
-"""Fits a pinhole camera to the Tomix POINT 2 drawing (578 x 400 px) from cab landmarks: through door, display,
+"""Fits a pinhole camera to a three-quarter cab view (578 x 400 px) from cab landmarks: through door, display,
 windscreen corners, crew door and the first side door. usage: python3 fit_camera_tomix.py CAM_OUT.json"""
 import numpy as np, cv2, json, sys
 W,H=578,400

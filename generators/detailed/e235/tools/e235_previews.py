@@ -1,4 +1,4 @@
-"""Preview renders and photo comparisons for the E235 sets.  usage: e235_previews.py 0|1000 GLBDIR OUTDIR"""
+"""Preview renders for the E235 sets.  usage: e235_previews.py 0|1000 GLBDIR OUTDIR"""
 import sys, os, json; sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import render as R
 from PIL import Image, ImageDraw, ImageFont
@@ -36,7 +36,7 @@ n = len(man)
 save(R.three_quarter(parts, W=2600, H=700, eye=(-40.0, 12.0, 95.0), tgt=(x / 2 - 30, 1.5, 0.0), fov=32, camlight=0.4),
      f"Full {n}-car set, {nice(lead)} leading", "set_full.png")
 save(R.three_quarter(parts, W=1800, H=900, eye=(-14.0, 3.0, -9.0), tgt=(20.0, 2.0, 0.0), fov=30, camlight=0.4), f"{set_name}, front of the set", "set_front.png")
-# photo comparison
+# side by side
 if key == "0":
     ph = Image.open(f"{REFS}/e235_0_shibuya23.png").convert('RGB'); cap = "Photo of E235-0 set 23 at Shibuya, Yamanote green (left) and the model in Chuo-Sobu yellow from a similar viewpoint (right)"
     eye, tgt, fov = (-10.5, 1.8, -3.6), (10.0, 2.0, 1.2), 25

@@ -7,8 +7,6 @@ cars 20,500 mm, body width 2,946 mm (2,976 mm at the widest on the cab cars), ro
 floor 1,140 mm, single-leaf sliding doors 935 mm wide (two a side on ordinary cars, one on the Green car), 860 mm wheels,
 2,100 mm bogie wheelbase. Unit formation from the Tokyo end: 1 KuHa E258, 2 MoHa E258, 3 MoHa E259 (one PS33D
 pantograph), 4 MoHa E258-500, 5 MoHa E259-500 (two, one a spare), 6 KuRo E259 (Green car, Narita Airport end).
-Side layout, heights, the nose profile and the front were traced from the user's elevation drawing of the six cars
-(44.83 px per metre up, 45.95 px per metre along) and its enlarged cab view (90.3 px per metre).
 
 Units are metres. Built Z up. Cab cars: the face at x = 0 on the centre line, body to x = 21.0, rear coupler to 21.25, front
 coupler head 0.25 ahead of the face. Intermediate cars: x = 0 to 20.5 coupler to coupler, body 0.25 to 20.25.
@@ -25,7 +23,7 @@ MAT.update({
     "white":   dict(c=(242, 243, 240), metal=0.0, rough=0.42),
     "red":     dict(c=(208, 28, 44), metal=0.0, rough=0.42),      # N'EX red on the roof shoulders
     "band":    dict(c=(26, 26, 28), metal=0.1, rough=0.35),       # black window band
-    "roof":    dict(c=(132, 127, 121), metal=0.15, rough=0.7),    # grey roof top, as in the photo from above
+    "roof":    dict(c=(132, 127, 121), metal=0.15, rough=0.7),    # grey roof top
     "cap":     dict(c=(48, 52, 58), metal=0.3, rough=0.3),        # dark cab top, as on the current black-nose N'EX
     "nosep":   dict(c=(40, 43, 50), metal=0.15, rough=0.4),       # dark panel down the nose (the gangway door)
     "glass":   dict(c=(46, 64, 58), metal=0.2, rough=0.05, alpha=0.45),
@@ -58,7 +56,7 @@ PROF = loop(HALF)
 FLAT, ZF0, ZF1 = 1.473, 1.15, 3.08
 HZ = [z for _, z in HALF[:4]]; HY = [y for y, _ in HALF[:4]]
 def pchip(x, xs, ys):
-    """Monotone cubic interpolation (Fritsch and Carlson): passes through every measured point like a straight-line
+    """Monotone cubic interpolation (Fritsch and Carlson): passes through every point given like a straight-line
     interpolation, but without a kink at each point, so the surfaces lofted from these curves stay smooth."""
     xs = np.asarray(xs, float); ys = np.asarray(ys, float)
     if x <= xs[0]: return float(ys[0])
@@ -267,7 +265,7 @@ def xf(z): return pchip(z, [p[0] for p in XF], [p[1] for p in XF])
 XR = [(3.46, 4.36), (3.655, 4.36), (3.70, 4.24), (3.76, 4.02), (3.82, 3.81), (3.87, 3.59), (3.91, 3.38), (3.95, 3.16),
       (3.99, 2.85), (4.04, 2.50), (4.055, 2.20)]
 def xclose(z): return 4.36 if z <= 3.46 else pchip(z, [p[0] for p in XR], [p[1] for p in XR])
-DN = 1.56        # how far the corners turn back, at full width (plan view); measured off your three-quarter photo:
+DN = 1.56        # how far the corners turn back, at full width (plan view)
 PN = 3.2         # the lamps sit 0.15 to 0.42 m behind the edge of the black panel. Shape of the turn: x = xf + DN (u / W)^PN
 XLOW = 2.38      # the lower nose (below the shoulder) ends here, where the side wall with the crew door starts
 # columns across the face, as fractions of the half width: the panel edge (0.67 m), the lamp (0.83 to 1.05 m)
@@ -311,7 +309,7 @@ def row(z, W, D, xc):
     return left + right + [(x, W) for x in st] + [(xc, W), (xc, -W)] + [(x, -W) for x in reversed(st)]
 
 WIN_TOP = 3.82
-# The line where the dark cab top and side windows meet the white side: one smooth curve, as in your photo, from the foot
+# The line where the dark cab top and side windows meet the white side: one smooth curve, from the foot
 # of the windscreen pillar (x 0.3 m, 3.18 m up) sweeping up and back to the end of the cab (x 4.36 m), where it meets the
 # top of the white side of the car behind at 3.56 m. All of the raised cab top above it is dark.
 ZB0, ZB1, XB0, XB1, KB = 3.18, 3.56, 0.3, 4.36, 1.3
@@ -334,7 +332,7 @@ def nose_paint(x, y, z, lights, xcorner):
         return "white"
     ge = gl_edge(z)
     if z < 3.94 and on_face and u < ge: return "cabgl"
-    if z < 3.94 and on_face and u < ge + 0.13: return "cap"     # dark corner pillar (your photo)
+    if z < 3.94 and on_face and u < ge + 0.13: return "cap"     # dark corner pillar
     # dark cab top above the window tops; below it the side window down to the one smooth curve; white under that.
     # Both edges run along the mesh (a row, and the column and station that follow the curve), so they are clean lines
     if z >= WIN_TOP - 1e-6: return "cap"
@@ -478,7 +476,7 @@ def cab_car(kind, lights):
     return M, door_leaves(doors)
 
 # ---------------- N'EX branding and headlights, laid on the body (decals.py) ----------------
-# Sizes and places from your three-quarter photo and the enlarged cab drawing. Front view: +y is on the viewer's left.
+# Front view: +y is on the viewer's left.
 NEX_CAP, NEX_Y0, NEX_Z0 = 0.43, 0.19, 1.27      # nose lettering: reads upwards, glyph tops towards +y
 PLANE = dict(nose_y=-0.02, z=2.58, length=0.66)  # aircraft on the other half of the panel, nose towards the lettering
 SIDE_LOGO = dict(z0=3.17, cap_big=0.24, cap_small=0.095, x0=2.40, x1=5.08)
@@ -526,7 +524,7 @@ def branding(M, lights, checks=None):
     side_hits = []
     for sy in (1, -1):
         for shapes, s0 in parts:
-            if sy < 0:   # drawing side: reads from the nose backwards
+            if sy < 0:   # this side reads from the nose backwards
                 to_side = lambda U, s0=s0: np.c_[sl["x0"] + s0 + U[:, 0], np.full(len(U), -4.0), sl["z0"] + U[:, 1]]
             else:
                 to_side = lambda U, s0=s0: np.c_[sl["x1"] - s0 - U[:, 0], np.full(len(U), 4.0), sl["z0"] + U[:, 1]]

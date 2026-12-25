@@ -1,4 +1,4 @@
-"""Head-on render of a cab car at 200 px per metre, for the front photo overlay.
+"""Head-on render of a cab car at 200 px per metre.
 usage: xvfb-run -a python3 e233_6000_front_render.py CAR.glb OUT.png"""
 import sys, os; sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__)))); sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import render as R

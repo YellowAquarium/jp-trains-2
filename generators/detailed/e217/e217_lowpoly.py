@@ -16,9 +16,9 @@ S, K = G.S, G.K
 MAT.update({"blue": dict(c=(16, 72, 196), metal=0.0, rough=0.42), "cream": dict(c=(240, 228, 196), metal=0.0, rough=0.45)})      # Yokosuka blue and cream, as on the E235-1000
 G.BANDS = G.STRIPES = C.STR
 G.TOP = TOP = [(3.01, 3.09, "cream"), (3.09, 3.18, "blue")]
-G.MIDSTRIPES = [(1.945, 2.16, "blue"), (2.16, 2.51, "cream"), (2.51, 2.585, "blue")]      # Green cars, between the decks (photo of a SaRo E216, camera fitted)
+G.MIDSTRIPES = [(1.945, 2.16, "blue"), (2.16, 2.51, "cream"), (2.51, 2.585, "blue")]      # Green cars, between the decks
 CREW, CH, CJ, XP, D = G.CREW, G.CREW_HALF, G.CREW_JAMB, G.XP, G.CAB_DOORS
-UNIT = {"cab": (8.70, 12.04), "mid": (7.96, 11.30)}      # model side photo; side drawing of the related MoHa 209-2100
+UNIT = {"cab": (8.70, 12.04), "mid": (7.96, 11.30)}      # as on the related MoHa 209-2100
 P = 16.60
 
 def split(x0, x1, k):
@@ -32,7 +32,7 @@ def soft(corners, n=3):
         h = np.arccos(np.clip(a @ b, -1, 1)) / 2; d = r / np.tan(h); c = p + (a + b) / np.hypot(*(a + b)) * r / np.sin(h); u, v = p + a * d - c, p + b * d - c; w = np.pi - 2 * h
         out += [tuple(c + (u * np.sin((1 - t) * w) + v * np.sin(t * w)) / np.sin(w)) for t in np.linspace(0, 1, n + 1)]
     return out
-CABWIN = soft([(0.565, 2.40, .07), (1.295, 2.40, .075), (1.295, 2.985, .075), (0.665, 2.985, .09)])      # its front edge slants (side photo: 0.57 to 1.30 m, 2.40 to 2.99 m)
+CABWIN = soft([(0.565, 2.40, .07), (1.295, 2.40, .075), (1.295, 2.985, .075), (0.665, 2.985, .09)])      # its front edge slants (0.57 to 1.30 m, 2.40 to 2.99 m)
 
 def cab_side(M, s, a, b):
     """side wall between cheek and crew door, with the cab window; the stripes above start at the cap's joint"""
@@ -69,7 +69,7 @@ def cab_car(lights, semi, toilet):
     for m, t in F.t.items(): M.t[m] += t
     return M
 
-# boxes under the floor: cab cars from the model side photo, the others from the E231's side drawing
+# boxes under the floor
 UNDER = {**G.UNDER, "Tc": [(6.77, 7.21, .32, "equip2"), (7.36, 9.55, .27, "equip"), (9.86, 11.70, .25, "equip"), (12.04, 13.65, .38, "equip2")]}
 def underfloor(M, ctype, motored): G.underfloor(M, UNDER[ctype], .6, motored)
 

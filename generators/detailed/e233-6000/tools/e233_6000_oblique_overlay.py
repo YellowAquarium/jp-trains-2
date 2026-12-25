@@ -1,12 +1,12 @@
-"""Lays car 8 and car 7 over the three-quarter Commons photo of H028 with the fitted camera.
-usage: xvfb-run -a python3 e233_6000_oblique_overlay.py SET_DIR refs/h028_oblique.png e233_6000_photo_camera.json OUT.png"""
+"""Three-quarter view check of cars 8 and 7 with the fitted camera.
+usage: xvfb-run -a python3 e233_6000_oblique_overlay.py SET_DIR IMAGE.png e233_6000_photo_camera.json OUT.png"""
 import sys, os, json, math; sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import numpy as np, render as R
 from PIL import Image, ImageFilter
 D, PH, CJ, OUT = sys.argv[1:5]
 c = json.load(open(CJ)); f = c["f"]; Rm = np.array(c["R"]); t = np.array(c["t"]); cx, cy = c["cx"], c["cy"]
 ph = Image.open(PH).convert("RGB")
-# the photo sits in a 1220 px wide band centred in the 1440 px screenshot, so crop it so the principal point is centred
+# the view sits in a 1220 px wide band centred in a 1440 px wide image, so crop it so the principal point is centred
 w0 = 1220; x0 = int(cx - w0 / 2); h0 = ph.height
 ph = ph.crop((x0, 0, x0 + w0, h0)); S = 2; W, H = w0 * S, h0 * S
 form = json.load(open(f"{D}/formation.json"))

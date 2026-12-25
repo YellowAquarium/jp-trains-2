@@ -1,8 +1,8 @@
-"""Lays the K.Y. Chung (Nanyue Express) E233-0 side drawing over the model side-on at true scale.
+"""Side view check of cars 1 to 7 at true scale.
 Scale 45.5 px per metre (body 19.7 m long = 896 px); each row's body starts (x = 0.15 m) at column 52.5 and its
-rail (wheel bottoms) is at the row given below. The Green cars are drawn about 2% longer (918 px), so on their rows
-the drawing is scaled to the 19.7 m body: 46.6 px per metre, centred on column 512. The drawing shows cars 1 to 7 with car 1's cab at the right.
-usage: xvfb-run -a python3 e233_0_overlay_side.py GLBDIR DRAWING OUTDIR"""
+rail (wheel bottoms) is at the row given below. The Green cars' rows have their own scale: 46.6 px per metre, centred
+on column 512. Car 1's cab is at the right.
+usage: xvfb-run -a python3 e233_0_overlay_side.py GLBDIR IMAGE OUTDIR"""
 import sys, os; sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import render as R
 from PIL import Image

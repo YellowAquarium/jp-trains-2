@@ -1,6 +1,5 @@
-"""true overlay: render CAR(s) from a fitted camera and lay the reference over it semi-transparently.
-usage: xvfb-run -a python3 overlay_photo.py RENDER_DIR CAM.json PHOTO OUT.png ALPHA CAR.glb[@dx][:flip] ...
-Writes OUT.png: left = render with the photo's edges in red, right = 50/50 blend."""
+"""View check: renders CAR(s) from a fitted camera.
+usage: xvfb-run -a python3 overlay_photo.py RENDER_DIR CAM.json IMAGE OUT.png ALPHA CAR.glb[@dx][:flip] ..."""
 import sys, json; sys.path.insert(0, sys.argv[1])
 import render as R, numpy as np
 from PIL import Image, ImageFilter

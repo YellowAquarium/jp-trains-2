@@ -41,7 +41,7 @@ def _side(M, c, s, doors, wins, plates):
     for (a, b), w in sorted(wins.items()): G.side_panel(M, s, a, b, w, plates=plates)
     (c.extras or G.side_extras)(M, s)
 
-# Underfloor boxes measured on a side drawing of an E231-0 (measures only): (x0, x1, lower edge, material) or (x0, x1, "tank")
+# Underfloor boxes, as on the E231-0: (x0, x1, lower edge, material) or (x0, x1, "tank")
 UNDER = {
     "Tc": [(6.90, 8.00, "tank"), (8.83, 9.50, 0.24, "equip2"), (9.86, 12.84, 0.24, "equip")],
     "M":  [(5.99, 7.90, 0.25, "equip"), (7.98, 8.72, "tank"), (9.12, 9.97, 0.16, "equip2"), (9.97, 11.68, 0.20, "equip"), (11.68, 12.87, 0.20, "equip2"), (12.87, 14.73, 0.36, "equip")],

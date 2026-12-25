@@ -1,5 +1,5 @@
-"""Lay the user's orange trace (drawn on the photo panel of keikyu-1000_cab_side_vs_024.png) on the photo and the model.
-usage: python3 trace_user.py USER_MARKED.png O024.png PHOTO.png OUT.png"""
+"""Draws a coloured guide line over the three-quarter view of the cab.
+usage: python3 trace_user.py MARKED.png RENDER.png IMAGE.png OUT.png"""
 import sys, numpy as np
 from PIL import Image, ImageDraw
 UP, OV, PH, OUT = sys.argv[1:5]
@@ -7,7 +7,7 @@ x0, x1, y0, y1 = 440, 700, 20, 720
 up = Image.open(UP).convert("RGB"); A = np.asarray(up).astype(int)
 sc = up.size[1] / (2 * (y1 - y0) + 40)
 m = (A[:, :, 0] > 220) & (A[:, :, 1] > 120) & (A[:, :, 1] < 200) & (A[:, :, 2] < 80)
-m[int((y1 - y0 + 20) * sc):, :] = False                     # only the line drawn on the photo
+m[int((y1 - y0 + 20) * sc):, :] = False                     # only the coloured line
 mask = Image.fromarray((m * 255).astype(np.uint8)).resize((round(up.size[0] / sc), round(up.size[1] / sc)))
 mask = mask.crop((0, 20, x1 - x0, 20 + y1 - y0)).point(lambda v: 255 if v > 90 else 0)
 ph = Image.open(PH).convert("RGB").crop((x0, y0, x1, y1)); im = Image.open(OV)

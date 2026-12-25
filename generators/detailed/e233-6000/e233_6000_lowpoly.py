@@ -1,7 +1,7 @@
 """JR East E233-6000 (Yokohama Line), simplified low poly, 8-car set -> one .glb per car plus formation.json.
 
 Built from the E233-3000 generator (wide body, doors, windows, interior, bogies, roof gear and door system), with the
-Yokohama Line livery and the cab front details read off photos of the real cars:
+Yokohama Line livery and cab front:
   - yellow-green over deep green below the windows and a yellow-green band above them, on every car and door leaf,
   - on the cab front, a two-tone band (yellow-green over deep green) under the black glazed area, taller than on the
     E233-1000, with a plain black strip above it where the real cars carry the line name,
@@ -15,18 +15,18 @@ from e233_3000_lowpoly import (xf, NOSE, R0H, R2H, hw, panel_w, BLK, hb, WS, XFZ
 from lowpoly_kit import MAT, Mesh, A, rect, clipz, loft, pw, loop, write_glb, panto as kit_panto
 
 MAT.update({
-    "ygreen": dict(c=(150, 205, 80), metal=0.0, rough=0.45),    # Yokohama Line yellow-green, sampled from photos
-    "sgreen": dict(c=(0, 136, 96), metal=0.0, rough=0.45),      # deep green under it, sampled from photos
+    "ygreen": dict(c=(150, 205, 80), metal=0.0, rough=0.45),    # Yokohama Line yellow-green
+    "sgreen": dict(c=(0, 136, 96), metal=0.0, rough=0.45),      # deep green under it
     "dispgrey": dict(c=(70, 76, 78), metal=0.1, rough=0.3),     # grey glazed panel round the destination display
 })
-# side stripes, measured on your flat side view of car 4 (E233-6013) laid over the model at true scale:
+# side stripes:
 # deep green 1.49 to 1.60 m and yellow-green 1.60 to 1.81 m below the windows, and a yellow-green band 3.05 to 3.19 m
 # above them, carried across the door leaves as on the E233-3000
 B.STRIPES = [(1.49, 1.60, "sgreen"), (1.60, 1.81, "ygreen")]
 B.TOP = [(3.05, 3.19, "ygreen")]
 B.BANDS = B.STRIPES + B.TOP
 
-# cab front, measured on a head-on photo of H013 laid over the E233-1000 cab at 120 px per metre
+# cab front
 FB, FT = 1.58, 1.83            # front band: deep green 1.44 to FB, yellow-green FB to FT
 HEAD_U, HEAD_Z, HEAD_R = 0.97, 3.37, 0.075
 
@@ -65,17 +65,17 @@ def build_cab(M, lights):
     behind = lambda u, v: P(u, v, D + 0.03)     # behind the glass, in front of the backing
     front = lambda u, v: P(u, v, D - 0.006)     # just in front of the glass
     ang = np.linspace(0, 2 * np.pi, 12, endpoint=False)
-    # the E233 standard display (20 December), the same on every set as in your depot line-up photo; the grey panel and
+    # the E233 standard display (20 December), the same on every set; the grey panel and
     # the square red lamps beside it (a rapid service sign) are left off
     M.fan("black", [P(u, v, D - 0.004) for u, v in rect(-B.DEST_FRAME[0], B.DEST_FRAME[0], B.DEST_FRAME[1], B.DEST_FRAME[2])])
     M.fan("led_o", [P(u, v, D - 0.008) for u, v in rect(-B.DEST[0], B.DEST[0], B.DEST[1], B.DEST[2])])
     for sg in (-1, 1):
-        # round headlight near each upper corner of the black band, square red tail lamp inboard of it (tail photo, H017)
+        # round headlight near each upper corner of the black band, square red tail lamp inboard of it
         M.fan("head" if lights == "head" else "headoff", [front(sg * HEAD_U + HEAD_R * np.cos(t), HEAD_Z + HEAD_R * np.sin(t)) for t in ang])
         M.fan("tail" if lights == "tail" else "tailoff", [front(sg * B.TAIL_U + 0.04 * np.cos(t), 3.32 + 0.04 * np.sin(t)) for t in ang[::2]])
     # small display on the lower panel (left as you face the car); y = -(distance right of centre as you face it)
     M.fan("lcd", [behind(-u, v) for u, v in rect(-1.14, -0.68, 2.18, 2.34)])
-    # windscreen wipers, read off the front view (u = metres right of centre as you face the car)
+    # windscreen wipers (u = metres right of centre as you face the car)
     e = D - 0.015
     for (u0, v0), (u1, v1) in (((-0.78, 2.35), (-0.10, 2.35)), ((-0.05, 2.35), (0.58, 2.35)),
                                ((-0.47, 2.35), (0.23, 2.08)), ((0.03, 2.35), (0.84, 2.08)), ((0.88, 2.08), (1.23, 2.97))):
@@ -109,7 +109,7 @@ def build_cab(M, lights):
 
 B.build_cab = build_cab        # the cab cars built by the E233-3000 generator now get this front
 
-# pantographs, measured on your side view of car 4 (E233-6013): frames centred 2.70 m from each end of the car. The main
+# pantographs: frames centred 2.70 m from each end of the car. The main
 # one stands at the front (Hachioji) end of the car; car 4's spare at the other end is folded down (English Wikipedia: one
 # of car 4's two is a spare). Each has its knee towards the nearer car end, as on the E233-5000.
 PANTO, SPARE = 2.70, 17.30
@@ -126,7 +126,7 @@ B.panto = panto_e233_6000
 
 def wimax_antennas(M):
     """Two short white antennas on the roof centre line near the gangway end of the KuHa E232 (car 1), for the on-board
-    information system (Japanese Wikipedia: E233-5000 and later; positions read off your photo of the model set)."""
+    information system (Japanese Wikipedia: E233-5000 and later)."""
     top = 3.65
     for x in (15.6, 16.6):
         M.box("white", x - 0.05, x + 0.05, -0.05, 0.05, top - 0.02, top + 0.16)

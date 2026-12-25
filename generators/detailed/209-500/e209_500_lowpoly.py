@@ -1,6 +1,5 @@
 """JR East 209-500 (Keiyo Line, 10 cars), simplified low poly, on the E231 family's commuter cars (../e231-commuter).
-Heights of the front measured on a photo of a Keiyo set at the platform (camera fitted), checked on a front drawing.
-Car order, pantograph cars (3 and 8, at the end away from the cab) and roof ventilators follow a photo of a 10-car Keiyo model set.
+Pantographs on cars 3 and 8, at the end away from the cab.
 usage: python e209_500_lowpoly.py OUTDIR"""
 import sys, os
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "e231-commuter"))

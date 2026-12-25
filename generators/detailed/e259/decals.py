@@ -60,7 +60,7 @@ def nex_letters(cap, w=0.24):
     k = cap; S = []
     S += [poly((0, 0), (w, 0), (w, 1), (0, 1)), poly((0.92 - w, 0), (0.92, 0), (0.92, 1), (0.92 - w, 1)),
           poly((0, 1), (w + 0.03, 1), (0.92, 0), (0.92 - w - 0.03, 0))]                                 # N
-    # apostrophe: a right angle triangle in the gap between N and E, measured off your close-up. The right angle is at the
+    # apostrophe: a right angle triangle in the gap between N and E. The right angle is at the
     # cap line on the N side; one leg runs along the cap line towards the E, the other runs down towards the baseline,
     # both about a fifth of the letter height
     S += [poly((0.97, 1.0), (1.18, 1.0), (0.97, 0.79))]

@@ -3,14 +3,13 @@
 usage: python e231_1000_lowpoly.py OUTDIR
 
 Built from the E231-500 / E231-0 generators (same wide body, doors, windows and detail level) and the E233-3000
-generator (double-deck Green cars, semi cross seating). From the user's side drawing (K.Y. Chung, Nanyue Express):
-- doors, windows, underfloor boxes and the Green cars' raised roof are measured from the drawing, car type by car type;
+generator (double-deck Green cars, semi cross seating):
+- doors, windows, underfloor boxes and the Green cars' raised roof are set car type by car type;
 - Shonan stripes: green 1.40 to 1.60 m with orange 1.60 to 1.73 m above it, below the windows; a green band
   2.99 to 3.18 m above the windows; the crew door leaf is green; the passenger door leaves are plain;
-- cab front: e231_shell.py, from photos of the real train: thin even rim, smooth dome, headlights in the top corners of
+- cab front: e231_shell.py: thin even rim, smooth dome, headlights in the top corners of
   the glazed area and only the tail lamps in the black lamp band under the stripe.
-The drawing shows the cars with car 1 (Numazu / Ito end) on the left; in the models x = 0 is the front (Tokyo / Ueno
-end, car 15 leading), so the drawing is mirrored when it is read across onto the Green cars and the pantograph cars.
+In the models x = 0 is the front (Tokyo / Ueno end, car 15 leading); car 1 is at the Numazu / Ito end.
 """
 import sys, os, json
 import numpy as np
@@ -25,11 +24,11 @@ from lowpoly_kit import (MAT, Mesh, A, rect, rrect, WIN_R, clipz, loop, HALF, PR
 
 MAT.update(S.MATS); MAT.update(K.MATS); MAT.update(DD.MATS)
 MAT.update({
-    "orange": dict(c=(245, 150, 38), metal=0.0, rough=0.45),   # Shonan orange (as the E233-3000, sampled from a photo)
+    "orange": dict(c=(245, 150, 38), metal=0.0, rough=0.45),   # Shonan orange
     "sgreen": dict(c=(22, 168, 90), metal=0.0, rough=0.45),    # Shonan green
     "gseat":  dict(c=(70, 78, 92), metal=0.0, rough=0.85),
     "toilet": dict(c=(222, 222, 216), metal=0.0, rough=0.5),
-    "cabgl":  dict(c=(14, 22, 30), metal=0.3, rough=0.05, alpha=0.80),   # dark cab glazing, as in the photos
+    "cabgl":  dict(c=(14, 22, 30), metal=0.3, rough=0.05, alpha=0.80),   # dark cab glazing
     "headoff": dict(c=(214, 218, 222), metal=0.3, rough=0.2),            # HID lamp lens, unlit
 })
 
@@ -38,7 +37,7 @@ STRIPES = [(1.40, 1.60, "sgreen"), (1.60, 1.73, "orange")]
 TOP = [(2.99, 3.18, "sgreen")]
 BANDS = STRIPES
 
-PLATE = 0.24           # the green band above the windows stops either side of each speaker plate (drawing)
+PLATE = 0.24           # the green band above the windows stops either side of each speaker plate
 def cantrail(M, s, a, b, plates=()):
     y = s * FLAT; cut = sorted(p for p in plates if a < p < b)
     for z0, z1, m in TOP:
@@ -94,7 +93,7 @@ def interior(M, x0, doors, wins, cab, semi=False, toilet=False):
             if b2 - a2 < 0.6: continue
             between = any(abs(a - (d + 0.70)) < 0.1 for d in doors) and any(abs(b - (d - 0.70)) < 0.1 for d in doors)
             seats(M, s, a2, b2, doors, semi, between)
-    if toilet:   # universal design toilet at the rear end, on the left side (the side the drawing shows)
+    if toilet:   # universal design toilet at the rear end, on the left side
         M.box("toilet", 18.32, END1 - 0.05, -1.30, -0.05, FLOOR, 3.0)   # kept inside the lower tumblehome
 
 # ---------- cab front: the family's shell (e231_shell.py) with the E231-1000 lamp and display layout ----------
@@ -123,11 +122,11 @@ def build_cab(M, lights):
         M.fan("tail" if lights == "tail" else "tailoff", [A(xf(v) + 0.03, u, v) for u, v in t])
     # the skirt, its brackets and the coupler; the space between skirt and body stays open
     S.skirt(M); S.coupler(M); S.brackets(M)
-LAMP = (0.93, 3.215, 0.050)     # headlights: distance from the middle, height, radius (camera-fitted photo)
+LAMP = (0.93, 3.215, 0.050)     # headlights: distance from the middle, height, radius
 
 # ---------- cars ----------
 CREW = 1.78; CREW_HALF = 0.30; CREW_JAMB = 0.05
-CAB_DOORS = [3.83, 7.49, 12.47, 17.44]      # drawing, checked against a side photo of a real car
+CAB_DOORS = [3.83, 7.49, 12.47, 17.44]
 XP = 2.15            # back wall of the cab
 
 def side_extras(M, s):
@@ -173,13 +172,13 @@ def build_cab_car(lights, semi, toilet):
     M.mapped(lambda p: A(p[0], p[1] * S.taper(p[0]), p[2]))   # the cab end narrows slightly, in one straight taper
     return M
 
-# the plain cars, from the drawing (they are the same from either end)
+# the plain cars (they are the same from either end)
 MID_DOORS = [2.53, 7.51, 12.49, 17.47]
 MID_WINS = {(END0, 1.83): [(0.36, 1.09, None)], (3.23, 6.81): [(3.995, 6.045, 0.38)], (8.21, 11.79): [(8.975, 11.025, 0.38)],
             (13.19, 16.77): [(13.955, 16.005, 0.62)], (18.17, END1): [(18.91, 19.64, None)]}
 MID_PLATES = [5.02, 14.98]; CAB_PLATES = [5.67, 14.97]
 
-# underfloor boxes, read off the drawing (cars 1, 2, 3 and 6) and the side photo (car 15): (x0, x1, bottom height,
+# underfloor boxes: (x0, x1, bottom height,
 # material). "tank" is an air tank. x runs from the car 15 end, or from the cab on a cab car.
 UNDER = {
     "Tc15": [(7.07, 7.71, 0.24, "equip2"), (8.62, 9.58, "tank"), (9.82, 12.85, 0.24, "equip")],
@@ -211,17 +210,17 @@ def build_mid(ctype, pantos=(), semi=False):
     for px in pantos: panto(M, px, head_dx=-0.42)
     return M
 
-# ---------- Green car (SaRo, double deck): body from the texture kit's double_deck.py, laid out from the user's drawing and photos ----------
+# ---------- Green car (SaRo, double deck): body from the texture kit's double_deck.py ----------
 DOORS_G = (4.19, 15.80); DOOR_G = 0.43            # middle of the doorways and half their width
 GREEN_DISPLAY = (2.988, 3.10)                       # side destination display, in the upper band
 UPPER = [(5.80, 7.50), (7.70, 9.42), (9.61, 11.34), (11.53, 13.25), (13.44, 14.20)]
-LOWER = UPPER[:4]                                  # on the side the drawing shows; the other side has the short fifth window below too (photos)
+LOWER = UPPER[:4]                                  # on this side; the other side has the short fifth window below too
 UPZ, LOWZ, ENDZ = (2.665, 3.475), (0.99, 1.83), (1.88, 2.84)            # window heights: upper deck, lower deck, car ends
 MIDSTRIPES = [(1.945, 2.375, "sgreen"), (2.375, 2.55, "orange")]        # between the decks
-GREEN_PLATES = [2.99, 16.97, (17.98, 0.60)]                             # speaker plates and the gap for the destination display, on the side the drawing shows; the other side is the same turned round
+GREEN_PLATES = [2.99, 16.97, (17.98, 0.60)]                             # speaker plates and the gap for the destination display, on one side; the other side is the same turned round
 
 def build_green(left_w, right_w, toilet_left=False, boxes=(), aerial_x=0.36):
-    """Built as the drawing shows it (car 1 end at x = 0), then turned end for end so that it faces the way the models
+    """Built with the car 1 end at x = 0, then turned end for end so that it faces the way the models
     run (x = 0 towards car 15). left_w, right_w: end section windows (x0, x1[, z0, z1]) at each end."""
     M = Mesh(); dA, dB = DOORS_G; ends = [(w[0], w[1], *(w[2:4] if len(w) > 2 else ENDZ)) for w in list(left_w) + list(right_w)]
     B = DD.Body(HALF, DOORS_G, DOOR_G, bands_end=[*BANDS, *TOP], bands_mid=MIDSTRIPES, windows_end=ends, windows_mid={s: [(*w, *UPZ) for w in UPPER] + [(*w, *LOWZ) for w in (LOWER if s < 0 else UPPER)] for s in (-1, 1)}, plates={-1: GREEN_PLATES, 1: [(CARLEN - p[0], p[1]) if isinstance(p, tuple) else CARLEN - p for p in GREEN_PLATES]}, plate_band=(TOP[0][0], TOP[-1][1]), ends=(END0, END1))
@@ -229,7 +228,7 @@ def build_green(left_w, right_w, toilet_left=False, boxes=(), aerial_x=0.36):
     for s in (-1, 1):
         for d in DOORS_G:
             door(M, s, d, half=DOOR_G, single=True, slide=1 if d < 10 else -1, leaf_win=(1.93, 2.84), wins=[(d - 0.205, d + 0.205)], win_r=0.165, top_bands=[(a, min(b, 3.10), m) for a, b, m in TOP if a < 3.09])      # the leaf slides towards the middle of the car
-        # destination display in the top band of the end section, next to the far door (drawing)
+        # destination display in the top band of the end section, next to the far door
         g = lambda u: u if s < 0 else CARLEN - u; yd = s * (FLAT + 0.006); (z0, z1), D = GREEN_DISPLAY, list(rect(*sorted((g(17.765), g(18.195))), GREEN_DISPLAY[0] + 0.024, GREEN_DISPLAY[1] - 0.024))
         if z1 > 3.1001: ya, yb = (B.pt(0, z, 1)[1] + 0.018 for z in (z0, z1)); f = lambda u, v, s=s: A(u, s * float(np.interp(v, (z0, z1), (ya, yb))), v)      # on the curve of the shoulder
         else: f = lambda u, v, yd=yd: A(u, yd, v)
@@ -248,7 +247,7 @@ def build_green(left_w, right_w, toilet_left=False, boxes=(), aerial_x=0.36):
         for s in (-1, 1):
             H = [DD.rounded(*w, r=0.11) for w in ends if xa_ < w[0] < xb_] + [rect(d - DOOR_G, d + DOOR_G, FLOOR + 0.01, 2.95) for d in DOORS_G if xa_ < d < xb_]
             M.holes("lining", [(xa_, FLOOR), (xb_, FLOOR), (xb_, 2.98), (xa_, 2.98)], H, lambda u, v, y=s * LIN: A(u, y, v))
-    tx = (END0 + 0.05, 1.35)        # toilet and washroom at the left end (drawing: no window there)
+    tx = (END0 + 0.05, 1.35)        # toilet and washroom at the left end
     for s in (-1, 1):
         x_first = (tx[1] + 0.15) if toilet_left else END0 + 0.9
         rows = [(x, LF) for x in np.arange(a + 0.95, b - 1.2, 0.97)] + [(x, UF) for x in np.arange(a + 0.95, b - 1.2, 0.97)] + [(x, FLOOR) for x in list(np.arange(x_first, dA - 1.2, 0.97)) + list(np.arange(dB + 0.75, END1 - 0.5, 0.97))]
@@ -264,13 +263,13 @@ def build_green(left_w, right_w, toilet_left=False, boxes=(), aerial_x=0.36):
     M.mapped(lambda p: A(CARLEN - p[0], -p[1], p[2]))     # turn end for end: car 15 end at x = 0
     return M
 
-# end section windows read off the drawing (x from the car 1 end)
+# end section windows (x from the car 1 end)
 END_3 = [(0.665, 1.515), (1.605, 2.455), (2.55, 3.40)]
 END_2 = [(1.605, 2.455), (2.55, 3.40)]
 FAR_3 = [(16.59, 17.44), (17.53, 18.385), (18.47, 19.325)]
 FAR_2S = [(16.59, 17.44), (17.53, 18.385), (18.955, 19.575, 1.90, 2.58)]   # small window: conductor's room
 
-# Model pantographs sit near the car 1 end of the motor car, as in the drawing (x = 17.26 m from the car 15 end).
+# Model pantographs sit near the car 1 end of the motor car (x = 17.26 m from the car 15 end).
 P = 17.26
 # front to rear (car 15 leading). Cars 11 to 15 are the 5-car S set, cars 1 to 10 the 10-car K set; car 11's cab
 # meets car 10's cab. flip: the car is turned round (cab at the rear end).

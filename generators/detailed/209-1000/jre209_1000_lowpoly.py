@@ -21,7 +21,7 @@ G.BAND = ((1.22, 1.57, "chuo"),)
 G.PLATES = {True: (), False: ()}
 for W in (G.CAB_WINS, G.MID_WINS):
     for k, v in W.items(): W[k] = [(a, b, None) for a, b, _ in v]
-# from the front drawing: top edge 0.69, a cut in the middle, lower corners cut off
+# skirt: top edge 0.69, a cut in the middle, lower corners cut off
 G.SKIRT = [(-1.19, 0.12), (1.19, 0.12), (1.33, 0.29), (1.33, 0.69), (0.73, 0.69), (0.61, 0.54), (0.61, 0.47), (-0.61, 0.47),
            (-0.61, 0.54), (-0.73, 0.69), (-1.33, 0.69), (-1.33, 0.29)]
 
@@ -35,7 +35,7 @@ G.radio_plate = lambda M: None
 _cab = G.build_cab
 def build_cab(M, lights):
     _cab(M, lights)
-    M.box("dark", 0.06, 0.20, 0.88, 1.06, 0.66, 0.80)            # small box under the face, gangway door side (drawing)
+    M.box("dark", 0.06, 0.20, 0.88, 1.06, 0.66, 0.80)            # small box under the face, gangway door side
     M.bar("dark", (0.13, 0.97, 0.80), (0.13, 0.97, 0.90), 0.05, 0.05)
 G.build_cab = build_cab
 

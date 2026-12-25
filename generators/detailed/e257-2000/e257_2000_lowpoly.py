@@ -2,9 +2,8 @@
 Same style as the earlier JP Trains low poly sets (flat colour panels, see-through windows, a basic lit interior, blocky
 running gear), and every passenger door leaf is its own node that can be opened (door_glb.py).
 
-Layout, heights, the blue swoosh on the end cars, the window band, door positions and both cab fronts were measured off
-the K.Y. Chung (Nanyue Express) drawing the user sent (45.9 px per metre both ways; the body comes out 2.94 m wide, the
-real 2,946 mm). Formation (Japanese Wikipedia, E257系 2000番台), car 1 at the Izukyu-Shimoda end:
+Positions along the cars are given in pixels at 45.9 px per metre; the body comes out 2.94 m wide, the real 2,946 mm.
+Formation (Japanese Wikipedia, E257系 2000番台), car 1 at the Izukyu-Shimoda end:
 1 KuHa E256-2000 (streamlined cab), 2 MoHa E256-2100, 3 MoHa E257-2100, 4 SaRo E257-2000 (Green car), 5 SaHa E257-2000,
 6 MoHa E257-3000, 7 MoHa E256-2000, 8 MoHa E257-2000, 9 KuHa E257-2100 (cab with the gangway door).
 
@@ -21,7 +20,7 @@ from door_glb import write_car
 
 MAT.update({
     "white":   dict(c=(240, 241, 238), metal=0.0, rough=0.42),
-    "blue":    dict(c=(0, 122, 176), metal=0.0, rough=0.40),       # Odoriko blue, sampled off the drawing
+    "blue":    dict(c=(0, 122, 176), metal=0.0, rough=0.40),       # Odoriko blue
     "band":    dict(c=(24, 24, 26), metal=0.1, rough=0.35),        # black window band
     "roof":    dict(c=(206, 208, 208), metal=0.1, rough=0.6),      # light grey roof top
     "nosep":   dict(c=(26, 27, 30), metal=0.15, rough=0.4),        # black cab face
@@ -66,10 +65,10 @@ WTOP = 2.98                        # top of the inside wall
 CEIL = [(LIN, WTOP), (1.20, 3.14), (0.80, 3.24), (0.0, 3.28)]
 XSECT = [(-LIN, FLOOR)] + [(LIN, FLOOR)] + CEIL + [(-y, z) for y, z in reversed(CEIL[:-1])]
 GW = 0.45
-PX = 45.9                          # drawing pixels per metre
+PX = 45.9                          # pixels per metre
 
 def pchip(x, xs, ys):
-    """Monotone cubic interpolation through the measured points (no kinks at the points)."""
+    """Monotone cubic interpolation through the points given (no kinks at the points)."""
     xs = np.asarray(xs, float); ys = np.asarray(ys, float)
     if x <= xs[0]: return float(ys[0])
     if x >= xs[-1]: return float(ys[-1])
@@ -273,7 +272,7 @@ def panto(M, px, raised, turned=False):
     for m, L in T.t.items(): M.t[m] += L
 
 def windows_px(starts, width_px, x_of):
-    """Windows from drawing pixel starts and width; x_of maps a pixel to the car's x."""
+    """Windows from pixel starts and width; x_of maps a pixel to the car's x."""
     out = []
     for p in starts:
         a, b = sorted((x_of(p), x_of(p + width_px)))
@@ -285,7 +284,7 @@ def mid_paints(x0, x1):
             ("blue", unary_union([sbox(x0, Z_W1, x1, Z_B1), sbox(x0, Z_K1, x1, Z_B2)]))]
 
 # ---------------- the cab ----------------
-# Side view of the nose on the centre line (height, set-back from the face), off the drawing.
+# Side view of the nose on the centre line (height, set-back from the face).
 XF = {"sl": [(0.92, 0.14), (1.00, 0.11), (1.07, 0.07), (1.11, 0.02), (1.30, 0.0), (1.75, 0.0), (2.20, 0.04), (2.42, 0.09),
              (2.70, 0.17), (3.00, 0.28), (3.30, 0.41), (3.50, 0.52), (3.60, 0.61), (3.645, 0.76), (3.675, 0.95), (3.70, 1.20)],
       "gw": [(0.92, 0.15), (1.00, 0.12), (1.07, 0.08), (1.15, 0.04), (1.25, 0.03), (2.30, 0.05), (3.30, 0.09), (3.45, 0.18),
@@ -294,7 +293,7 @@ DPLAN = {"sl": (0.45, 0.55), "gw": (0.42, 0.62)}    # plan view: how far the cor
 NFLAT, NCORN = 11, 20                                # columns on the flat front and round each corner
 def plan(D, W, t0):
     """Plan view of one half of the face, centre line out: a flat front to t0 of the half width, then an elliptical
-    corner that turns back by D and meets the side wall square on (photos: a flat face with rounded corners)."""
+    corner that turns back by D and meets the side wall square on."""
     a = (1 - t0) * W
     pts = [(0.0, t * t0 * W) for t in np.linspace(0, 1, NFLAT)]
     pts += [(D * (1 - np.cos(th)), t0 * W + a * np.sin(th)) for th in np.linspace(0, np.pi / 2, NCORN + 1)[1:]]
@@ -303,7 +302,7 @@ def plan_dx(D, W, t0, u):
     """Set-back of the face at half width u, on the curve of plan()."""
     a = (1 - t0) * W; s = (min(u, W) - t0 * W) / a
     return 0.0 if s <= 0 else D * (1 - np.sqrt(max(0.0, 1 - s * s)))
-# Height of the raised cab top along the car (x, height), off the drawing; it meets the body roof at 2.90 m.
+# Height of the raised cab top along the car (x, height); it meets the body roof at 2.90 m.
 HT = [(1.55, 3.70), (1.80, 3.675), (2.07, 3.64), (2.33, 3.575), (2.59, 3.51), (2.90, 3.46)]
 XHUMP = 2.90
 XLOW = 1.70          # the lower nose ends here; the side wall with the crew door starts
@@ -333,15 +332,15 @@ def wsec(z, x):
 FDZ = {"sl": 0.0, "gw": -0.08}          # the gangway car's face sits a little lower than the streamlined car's
 def uK(kind, z):
     """Half width of the black lower face (front view): one S-curve from the windscreen stripe down the corner, then
-    sweeping in to the inner top of the headlight and straight down below it (NA-13 photo, measured)."""
+    sweeping in to the inner top of the headlight and straight down below it."""
     return pchip(z - FDZ[kind], [1.20, 1.48, 1.56, 1.64, 1.73, 1.82, 1.92, 2.03, 2.15, 2.32],
                  [0.79, 0.79, 0.83, 0.89, 0.97, 1.09, 1.21, 1.30, 1.355, 1.363])
 def Wf(z): return oy(z) if z <= 3.0 else wsec(z, 0.0)
 def ub(z):
-    """Half width of the black upper face: a white strip about 0.11 m wide is left round the outline (photos)."""
+    """Half width of the black upper face: a white strip about 0.11 m wide is left round the outline."""
     return min(1.375, Wf(z) - 0.11)
 def gl(z): return min(1.30, ub(z) - 0.05)         # windscreen glass half width
-# headlight housing (u, z), car's left: a slanted shape whose pointed inner end sits on the border (NA-13 photo)
+# headlight housing (u, z), car's left: a slanted shape whose pointed inner end sits on the border
 HOUSE = [(0.92, 1.53), (1.35, 1.575), (1.345, 1.81), (1.03, 1.77)]
 def _inset(P, d):
     """Polygon P (anticlockwise) moved in by d."""
@@ -495,7 +494,7 @@ def lamp_details(M, kind, lights):
                 p, n, t1, t2 = surf(kind, u, led_z(kind, u, row), s)
                 c = p + n * 0.006
                 M.fan(m, [c + 0.022 * (np.cos(a) * t1 + np.sin(a) * t2) for a in np.linspace(0, 2 * np.pi, 13)[:-1]])
-    if kind == "sl":           # destination display on the lower face, a plain dark panel in a frame (NA-13 photo)
+    if kind == "sl":           # destination display on the lower face, a plain dark panel in a frame
         for m, d, (u0, z0, z1) in (("dark", 0.004, (0.615, 1.49, 1.98)), ("display", 0.008, (0.585, 1.52, 1.95))):
             zs = np.linspace(z0, z1, 9)
             for za, zb in zip(zs, zs[1:]):
@@ -617,7 +616,7 @@ def cab_car(kind, lights):
     M.box("coupler", CAB_BODY, CAB_LEN, -0.12, 0.12, 0.70, 0.86)
     return M, door_leaves(doors)
 
-# intermediate cars: door, windows and roof items per type, from the drawing (pixel 283 is the left end of the body)
+# intermediate cars: door, windows and roof items per type (pixel 283 is the left end of the body)
 def xm(p): return 0.25 + (p - 283) / PX
 MIDS = {
     "moha_e256": dict(doors=[(xm(394.5), -1)], wins=[(485 + 87 * k, 71) for k in range(8)], disp=(xm(490), xm(520)),

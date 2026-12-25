@@ -2,10 +2,8 @@
 Same style as the earlier JP Trains low poly sets (flat colour panels, see-through windows, a basic lit interior, blocky
 running gear), and every passenger door leaf is its own node that can be opened (door_glb.py).
 
-Body section, the gangway cab shape and the side layout come from the E257-2000 builder (the same K.Y. Chung (Nanyue
-Express) drawing style at 45.9 px per metre); doors, windows, the window band and blue, the yellow cab ends, the side
-displays, the yellow squares and the roof gear were measured off the K.Y. Chung E257-500 drawing the user sent, and the
-cab face off its front view. Formation (English Wikipedia, E257 series), car 1 first: 1 KuHa E256-500, 2 MoHa
+Body section, the gangway cab shape and the side layout come from the E257-2000 builder, with
+positions along the cars in pixels at 45.9 px per metre. Formation (English Wikipedia, E257 series), car 1 first: 1 KuHa E256-500, 2 MoHa
 E257-1500 (pantograph), 3 MoHa E256-500, 4 MoHa E257-500 (pantograph), 5 KuHa E257-500. Both ends have the gangway cab.
 
 Units are metres, built Z up. Cab cars: the face at x = 0 on the centre line, body to x = 20.43, rear coupler to 20.68.
@@ -20,8 +18,8 @@ from door_glb import write_car
 
 MAT.update({
     "white":   dict(c=(240, 241, 238), metal=0.0, rough=0.42),
-    "blue":    dict(c=(40, 81, 173), metal=0.0, rough=0.40),       # Boso blue below the windows, sampled off the drawing
-    "yellow":  dict(c=(248, 207, 39), metal=0.0, rough=0.40),      # Boso yellow on the cab ends, sampled off the drawing
+    "blue":    dict(c=(40, 81, 173), metal=0.0, rough=0.40),       # Boso blue below the windows
+    "yellow":  dict(c=(248, 207, 39), metal=0.0, rough=0.40),      # Boso yellow on the cab ends
     "band":    dict(c=(24, 24, 26), metal=0.1, rough=0.35),        # dark window band
     "roof":    dict(c=(206, 208, 208), metal=0.1, rough=0.6),      # light grey roof top
     "nosep":   dict(c=(34, 35, 38), metal=0.15, rough=0.4),        # dark frames on the cab face
@@ -68,10 +66,10 @@ WTOP = 2.98                        # top of the inside wall
 CEIL = [(LIN, WTOP), (1.20, 3.14), (0.80, 3.24), (0.0, 3.28)]
 XSECT = [(-LIN, FLOOR)] + [(LIN, FLOOR)] + CEIL + [(-y, z) for y, z in reversed(CEIL[:-1])]
 GW = 0.45
-PX = 45.9                          # drawing pixels per metre
+PX = 45.9                          # pixels per metre
 
 def pchip(x, xs, ys):
-    """Monotone cubic interpolation through the measured points (no kinks at the points)."""
+    """Monotone cubic interpolation through the points given (no kinks at the points)."""
     xs = np.asarray(xs, float); ys = np.asarray(ys, float)
     if x <= xs[0]: return float(ys[0])
     if x >= xs[-1]: return float(ys[-1])
@@ -269,7 +267,7 @@ def panto(M, px, raised, turned=False):
     for m, L in T.t.items(): M.t[m] += L
 
 def windows_px(starts, width_px, x_of):
-    """Windows from drawing pixel starts and width; x_of maps a pixel to the car's x."""
+    """Windows from pixel starts and width; x_of maps a pixel to the car's x."""
     out = []
     for p in starts:
         a, b = sorted((x_of(p), x_of(p + width_px)))
@@ -294,8 +292,8 @@ def band_paints(a, b, logos=()):
 
 # ---------------- the cab ----------------
 # Both ends of the E257-500 have the gangway cab. The nose shape (side profile on the centre line, plan view, raised
-# cab top) is the E257 gangway cab of the E257-2000 builder, which the user's E257-500 drawing matches to within one or
-# two drawing pixels (checked by overlay). The face is repainted to the Boso scheme read off the drawing's front view.
+# cab top) is the E257 gangway cab of the E257-2000 builder. The face is
+# repainted to the Boso scheme.
 XF = [(0.92, 0.15), (1.00, 0.12), (1.07, 0.08), (1.15, 0.04), (1.25, 0.03), (2.30, 0.05), (3.30, 0.09), (3.45, 0.18),
       (3.55, 0.28), (3.62, 0.42), (3.66, 0.62), (3.685, 0.85), (3.70, 1.20)]
 D0, T0 = 0.42, 0.62                    # plan view: how far the corners turn back, and where the flat front ends
@@ -312,7 +310,7 @@ HT = [(1.55, 3.70), (1.80, 3.675), (2.07, 3.64), (2.33, 3.575), (2.59, 3.51), (2
 XHUMP = 2.90
 XLOW = 1.70
 CABSEC = [(1.473, 3.00), (1.47, 3.14), (1.435, 3.21), (1.385, 3.27), (1.335, 3.32), (1.29, 3.36), (1.26, 3.40), (1.22, 3.47), (1.15, 3.53),
-          (1.06, 3.57), (0.95, 3.60), (0.80, 3.64), (0.62, 3.665), (0.42, 3.69), (0.0, 3.70)]   # cab section, off the drawing's front view
+          (1.06, 3.57), (0.95, 3.60), (0.80, 3.64), (0.62, 3.665), (0.42, 3.69), (0.0, 3.70)]   # cab section
 def _norm(sec, top):
     return [(z - 3.0) / (top - 3.0) for _, z in sec], [y for y, _ in sec]
 VC, YC = _norm(CABSEC, 3.70)
@@ -341,7 +339,7 @@ def oy_roof(z):
 def xf(z): return pchip(z, [p[0] for p in XF], [p[1] for p in XF])
 def Wf(z): return oy(z) if z <= 3.0 else wsec(z, 0.0)
 
-# ---- face layout (front view of the drawing, u = half width, z = height) ----
+# ---- face layout ----
 XYEL = 0.565                            # the yellow on the cab sides ends on this vertical line (side view)
 Z_LB0, Z_LB1 = 1.01, 1.14               # yellow band under the face
 Z_GW0, Z_GW1 = 1.14, 3.23               # gangway frame
@@ -505,12 +503,12 @@ def build_cab(M, lights):
     for u0, u1 in ((0.62, 1.15), (-1.15, -0.62)):
         M.bar("dark", (xf(zw) + plan_dx(D0, Wf(zw), T0, abs(u0)) - 0.012, u0, zw),
               (xf(zw + 0.02) + plan_dx(D0, Wf(zw), T0, abs(u1)) - 0.012, u1, zw + 0.03), 0.025, 0.012)
-    # raised gangway frame: stands about 0.08 m proud of the face (side view of the drawing)
+    # raised gangway frame: stands about 0.08 m proud of the face
     for u in (-0.42, 0.42):
         M.bar("nosep", (xf(Z_GW0) - 0.04, u, Z_GW0), (xf(Z_GW1) - 0.04, u, Z_GW1), 0.12, 0.08)
     for zb in (Z_GW0 + 0.04, Z_GW1 - 0.04):
         M.bar("nosep", (xf(zb) - 0.04, -0.48, zb), (xf(zb) - 0.04, 0.48, zb), 0.08, 0.08)
-    # skirt: rows of a plan that turns back at the corners; yellow and black blocks as on the drawing's front view,
+    # skirt: rows of a plan that turns back at the corners; yellow and black blocks,
     # and a yellow wedge on the side that ends on a slanted line (side view)
     sk = [(0.14, 1.02, 0.05), (0.25, 1.12, 0.06), (0.40, 1.22, 0.07), (0.55, 1.28, 0.08), (0.70, 1.32, 0.09), (0.92, 1.34, 0.12)]
     zs = sorted(set([z for z, _, _ in sk] + [0.27, 0.45, 0.66, 0.80]))
@@ -547,7 +545,7 @@ CAB_BODY, MID_LEN = 20.43, 20.5
 CAB_LEN = CAB_BODY + 0.25
 
 def cab_car(end, lights):
-    """end 'front' (car 1, cab on the left of the drawing, face at px 263) or 'rear' (car 5, cab on the right, face at
+    """end 'front' (car 1, cab on the left, face at px 263) or 'rear' (car 5, cab on the right, face at
     px 1222). Both are the gangway cab. Face at x = 0, x along the car away from the face."""
     M = Mesh()
     build_cab(M, lights)
@@ -580,7 +578,7 @@ def cab_car(end, lights):
     M.box("coupler", CAB_BODY, CAB_LEN, -0.12, 0.12, 0.70, 0.86)
     return M, door_leaves(doors)
 
-# intermediate cars, from the drawing (pixel 283 is the left end of each body, 45.9 px per metre)
+# intermediate cars (pixel 283 is the left end of each body, 45.9 px per metre)
 def xm(p): return 0.25 + (p - 283) / PX
 MIDS = {
     # car 2, MoHa E257-1500: door near one end, a narrow window, a blank panel, then seven windows; pantograph
@@ -619,7 +617,7 @@ def mid_car(kind):
         M.box("roof", T["panto"] + 0.9, x1 - 0.2, 0.30, 0.36, ZTOP - 0.01, ZTOP + 0.05, faces="top")   # cable run to the end
     return M, door_leaves(doors)
 
-FORMATION = [   # front to rear as on the drawing (Wikipedia order): car 1 leads
+FORMATION = [   # front to rear (Wikipedia order): car 1 leads
     ("car01_kuha_e256_500", lambda: cab_car("front", "head"), False, 0.0, CAB_LEN, "KuHa E256-500 (Tc'), gangway cab leading, headlamps on"),
     ("car02_moha_e257_1500", lambda: mid_car("moha_e257_1500"), False, 0.0, MID_LEN, "MoHa E257-1500 (M), pantograph"),
     ("car03_moha_e256_500", lambda: mid_car("moha_e256_500"), False, 0.0, MID_LEN, "MoHa E256-500 (M')"),

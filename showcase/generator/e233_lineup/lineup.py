@@ -1,4 +1,4 @@
-"""E233 depot line-up: six E233 cab cars nose-out on berths 26 to 31, recreated from the reference photo.
+"""E233 depot line-up: six E233 cab cars nose-out on berths 26 to 31.
 usage: python3 lineup.py MODELS_DIR OUT.png [W H SS] [camera json]
 MODELS_DIR holds one folder per set (formation.json + car GLBs), as in each set's lowpoly_glb zip."""
 import sys, os, json, math
@@ -14,7 +14,7 @@ OUT = sys.argv[2]
 W, H, SS = (int(v) for v in (sys.argv[3:6] if len(sys.argv) > 5 else (1920, 1280, 3)))
 CAM = json.loads(sys.argv[6]) if len(sys.argv) > 6 else {}
 
-# left (nearest) to right, as in the photo
+# left (nearest) to right
 SETS = ["e233-8000", "e233-7000", "e233-6000", "e233-5000", "e233-3000", "e233-0"]
 SP = CAM.get("spacing", 4.4)                     # track centres
 STAG = CAM.get("stagger", [0, 0, 0, 0, 0, 0])    # nose set-back of each set along the track
@@ -152,8 +152,8 @@ def build():
         parts += S.move(tp, dx=STAG[k], dz=k * SP)
     ztr = [k * SP for k in range(-4, 10)]
     gx = CAM.get("gantry_x", 27.7)
-    # fitted to the photo: the board gantry stands well behind the noses, so from this angle board 26
-    # lines up over the nearest set although it sits two tracks further over
+    # the board gantry stands well behind the noses, so from this angle board 26
+    # stands over the nearest set although it sits two tracks further over
     b0 = CAM.get("board_track0", 2)
     parts += scenery(ztr, gx, [(k, (k + b0) * SP) for k in range(7)])
     return parts

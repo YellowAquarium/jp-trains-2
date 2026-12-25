@@ -1,8 +1,6 @@
 """Cab shell of the E231 suburban and commuter family: a thin rim of even width round the black glass, one soft curve at the
 top corners, and a smooth domed roof behind the rim. Shared shape; lamps, displays and stripes belong to each set.
 
-Measured from the user's photo of an E231-1000 (set U523, camera fitted) and checked on two model railway photos.
-
 In a set's build_cab(M, ...):
     import e231_shell as S
     S.shell(M, stripes)                 # rim, corners, dome, front plate with the openings for the glass and the lamp band
@@ -21,7 +19,7 @@ GLASS_IN = 0.018             # the glass sits this far behind the front plate
 RIM = 0.058                  # width of the rim round the glass
 LIP = 0.035                  # radius of the rim's rounded front edge
 RIM_BACK = 0.135             # at the top, the roof colour starts this far behind the front edge
-SEAM = {0: 1.0, 1: 0.985, 2: 0.90, 3: 0.77, 4: 0.62, 5: 0.47, 6: 0.37}      # round the corner that line runs back to XN: share of the way, for each point of TOP from the side up (photo)
+SEAM = {0: 1.0, 1: 0.985, 2: 0.90, 3: 0.77, 4: 0.62, 5: 0.47, 6: 0.37}      # round the corner that line runs back to XN: share of the way, for each point of TOP from the side up
 KINKS = (1.06, 1.82)         # heights where the front bends
 def xf(z): return (1.06 - z) * 0.50 if z < 1.06 else 0.0 if z < 1.82 else (z - 1.82) * 0.085
 def taper(x): return 0.95 + 0.05 * float(np.clip(x / 1.43, 0, 1))
@@ -142,7 +140,7 @@ def coupler(M, z=0.855, x0=-0.06, box=True):
 
 def brackets(M, top=0.585, foot=0.40, post="white"):
     """What carries the skirt: on each side a slim inner post behind the front plate and an outer one at the end of the wing, both up to the frame.
-    The outer one is painted like the skirt (photos of S-20, U523 and four models)."""
+    The outer one is painted like the skirt."""
     for s in (-1, 1):
         M.box("dark", 0.31, 0.43, s * 0.76, s * 0.84, foot, 0.945); M.box("dark", 0.09, 0.31, s * 0.76, s * 0.84, foot, foot + 0.08)
         M.box(post, 0.78, 0.89, s * 1.25, s * 1.335, 0.39, 0.90); M.box(post, 0.75, 0.92, s * 1.22, s * 1.345, 0.88, 0.95)

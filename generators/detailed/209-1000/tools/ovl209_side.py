@@ -1,13 +1,12 @@
-"""Side overlays of the 209-1000 cars on the user's side view of a 10-car 209-0 model set (the "general reference":
-same narrow body and the same door and window layout). Placed by the body ends (0.15 and 19.85 m) and the door
-sills (1.08 m).   usage: xvfb-run -a python3 ovl209_side.py SET_DIR REF.png OUT.png"""
+"""Side view check of the 209-1000 cars, placed by the body ends (0.15 and 19.85 m) and the door sills (1.08 m).
+usage: xvfb-run -a python3 ovl209_side.py SET_DIR IMAGE.png OUT.png"""
 import sys, os; sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import render as R
 from PIL import Image, ImageDraw, ImageFont
 D, REF, OUT = sys.argv[1:4]
 ref = Image.open(REF).convert("RGB")
 f = ImageFont.truetype("/usr/share/fonts/opentype/inter/Inter-Regular.otf", 20)
-# (label, file, x of body front end, x of body rear end, y of the door sills) in the reference
+# (label, file, x of body front end, x of body rear end, y of the door sills)
 rows = [("car 1 (cab)", "car01_kuha_209_1000", 51.0, 490.0, 92.0),
         ("car 2 (MoHa 209-1000)", "car02_moha_209_1000", 56.0, 495.0, 217.5)]
 W = 1600; Hm = int(W * 4.6 / 20.4); out = []

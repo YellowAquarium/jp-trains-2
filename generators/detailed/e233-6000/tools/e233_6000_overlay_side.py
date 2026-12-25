@@ -1,6 +1,6 @@
-"""Lays a flat side view over the model's side at true scale.
-usage: xvfb-run -a python3 ov_side.py CAR.glb REF.png X0PX X1PX BOTTOMPX OUT.png [flip]
-X0PX, X1PX: ref columns of the body ends (END0, END1); BOTTOMPX: ref row of the body side bottom (1.05 m)."""
+"""Side view check at true scale.
+usage: xvfb-run -a python3 ov_side.py CAR.glb IMAGE.png X0PX X1PX BOTTOMPX OUT.png [flip]
+X0PX, X1PX: columns of the body ends (END0, END1); BOTTOMPX: row of the body side bottom (1.05 m)."""
 import sys, os; sys.path.insert(0, os.path.dirname(os.path.abspath(__file__))); sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 import render as R, lowpoly_kit as K
 from PIL import Image

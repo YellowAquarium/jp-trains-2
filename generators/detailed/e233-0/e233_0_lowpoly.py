@@ -2,13 +2,13 @@
 -> one .glb per car plus formation.json.
 
 Built on the E233-3000 generator (same wide body, doors, windows, cab shell, interior, Green cars, bogies and roof
-gear), with the Chuo Line livery and front read off photos:
+gear), with the Chuo Line livery and front:
   - one orange vermilion band below the windows and one above them on every car and across the door leaves,
   - on the cab front the orange is only on the corner pillars (continuing the side band round the corner); the
     band across the middle of the face is silver, with no stripe on the black glazed panel,
   - a wide front destination display between the headlights (train type and destination together), and no train
     number display on the lower panel,
-  - Green cars (SaRo E233-0 and SaRo E232-0, cars 4 and 5) laid out from the drawing: double doors, big deck windows,
+  - Green cars (SaRo E233-0 and SaRo E232-0, cars 4 and 5): double doors, big deck windows,
     a band below the windows at each end and one wide band between the two decks.
 usage: python e233_0_lowpoly.py OUTDIR [car prefix ...]"""
 import sys, os, json
@@ -17,7 +17,7 @@ import e233_3000_lowpoly as B
 import lowpoly_kit as K
 from lowpoly_kit import MAT, A, bogie, rect, rrect, clipz, loft, pw, loop, write_glb, side_strip, FLAT, END0, END1
 
-ORANGE = dict(c=(240, 110, 40), metal=0.0, rough=0.45)   # Chuo Line orange vermilion, from the photos
+ORANGE = dict(c=(240, 110, 40), metal=0.0, rough=0.45)   # Chuo Line orange vermilion
 MAT["orange"] = dict(ORANGE); MAT["sgreen"] = dict(ORANGE)
 
 # ---------- side stripes (one colour; kept on the two materials the E233-3000 uses for its two stripes) ----------
@@ -76,10 +76,10 @@ def build_cab(M, lights):
         M.fan("head" if lights == "head" else "headoff", [front(sg * HEAD_U + 0.07 * np.cos(t), 3.32 + 0.07 * np.sin(t)) for t in ang])
         M.fan("tail" if lights == "tail" else "tailoff", [front(sg * TAIL_U + 0.04 * np.cos(t), 3.32 + 0.04 * np.sin(t)) for t in ang[::2]])
     # wide destination display between the headlights (train type and destination in one display, as on the 201 series)
-    # the E233 standard display (20 December), the same on every set as in your depot line-up photo
+    # the E233 standard display (20 December), the same on every set
     M.fan("black", [P(u, v, D - 0.004) for u, v in rect(-B.DEST_FRAME[0], B.DEST_FRAME[0], B.DEST_FRAME[1], B.DEST_FRAME[2])])
     M.fan("led_o", [P(u, v, D - 0.008) for u, v in rect(-B.DEST[0], B.DEST[0], B.DEST[1], B.DEST[2])])
-    # windscreen wipers, read off the front view (u = metres right of centre as you face the car)
+    # windscreen wipers (u = metres right of centre as you face the car)
     e = D - 0.015
     for (a0, b0), (a1, b1) in (((-0.78, 2.35), (-0.10, 2.35)), ((-0.05, 2.35), (0.58, 2.35)),
                                ((-0.47, 2.35), (0.23, 2.08)), ((0.03, 2.35), (0.84, 2.08)), ((0.88, 2.08), (1.23, 2.97))):
@@ -110,10 +110,10 @@ def build_cab(M, lights):
 B.build_cab = build_cab
 
 # ---------- Green cars (SaRo E233-0 and SaRo E232-0) ----------
-# Laid out from your K.Y. Chung drawing (cars 4 and 5), which differs from the E233-3000 Green car: double doors, a
+# Cars 4 and 5, which differ from the E233-3000 Green car: double doors, a
 # taller flat side up to 3.62 m, five big upper deck windows, four big lower windows and a short fifth, and the side
-# destination display in the top band of the end section. The drawing's Green car body is about 2% longer than the
-# other cars; its lengths are scaled to the 19.7 m body used here so the car still fits the 20 m car spacing.
+# destination display in the top band of the end section. The body is 19.7 m long,
+# so the car fits the 20 m car spacing.
 from lowpoly_kit import Mesh, LIN, FLOOR, WIN_R, CARLEN, end_wall, bogie
 GH = [(1.475, 3.62), (1.44, 3.78), (1.32, 3.93), (1.05, 4.04), (0.55, 4.10), (0.0, 4.12)]
 GTOP = [(-y, z) for y, z in GH] + [(y, z) for y, z in reversed(GH[:-1])]
@@ -152,7 +152,7 @@ def build_green(kind="saro_e232", toilet=False):
             M.ring_wall("reveal", [f(u, v) for u, v in h], [A(u, s * LIN, v) for u, v in h]); M.fan("glass", [A(u, s * (FLAT - 0.03), v) for u, v in h])
         yo = s * (FLAT + 0.005)
         M.quad("orange", A(a, yo, GBAND[0]), A(b, yo, GBAND[0]), A(b, yo, GBAND[1]), A(a, yo, GBAND[1]))
-        # dark grey skirt along the lowered part, below the lower deck windows (drawing and photo)
+        # dark grey skirt along the lowered part, below the lower deck windows
         e = 0.35 * (1.05 - 0.85) / (1.05 - 0.49)
         M.fan("dark", [A(XL0 + e, yo, 0.85), A(XL1 - e, yo, 0.85), A(XL1 - 0.35, yo, 0.49), A(XL0 + 0.35, yo, 0.49)])
         x0, x1 = GDISP; yd = s * (FLAT + 0.008)
@@ -192,7 +192,7 @@ def build_green(kind="saro_e232", toilet=False):
     for fl, zc in ((LF, UF - 0.14), (UF, 3.95)):
         for s in (-1, 1):
             M.quad("lightstrip", A(XL0 + 0.6, s * 0.3, zc - 0.01), A(XL1 - 0.6, s * 0.3, zc - 0.01), A(XL1 - 0.6, s * 0.45, zc - 0.01), A(XL0 + 0.6, s * 0.45, zc - 0.01))
-    if toilet:   # the end with no windows on the drawing (car 4): toilet room
+    if toilet:   # the end with no windows (car 4): toilet room
         M.box("toilet", END0 + 0.05, DA - 0.75, -(LIN - 0.08), LIN * 0.2, FLOOR, 1.30)
         M.box("toilet", END0 + 0.05, DA - 0.75, -LIN, LIN * 0.2, 1.30, 3.2)
     M.box("black", 0.6, XL0, -1.18, 1.18, 0.98, 1.05); M.box("black", XL1, 19.6, -1.18, 1.18, 0.98, 1.05)
@@ -228,15 +228,14 @@ def interior(M, x0, doors, wins, cab, semi=False, toilet=False):
 B.interior = interior
 
 # ---------- underfloor ----------
-# Equipment boxes between the bogies read off your drawing (tools/e233_0_underfloor_from_drawing.py), as (x0, x1,
-# bottom height), x = 0 at the car's front end in the model. The drawing shows cars 1, 2, 3, 6 and 7; the cars it does
-# not show take the layout of a drawn car of the same type: car 12 like car 1, cars 8 and 11 like car 3, car 10 like
+# Equipment boxes between the bogies, as (x0, x1, bottom height), x = 0 at the car's front end in the model. Cars 1, 2, 3, 6 and 7 have their
+# own layout; the others take that of a car of the same type: car 12 like car 1, cars 8 and 11 like car 3, car 10 like
 # car 7 and car 9 like car 6. The Green cars keep their own underframe.
 UNDER = json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "tools", "e233_0_underfloor.json")))
 UNDER.update(car12=UNDER["car01"], car11=UNDER["car03"], car08=UNDER["car03"], car10=UNDER["car07"], car09=UNDER["car06"])
 
 def under_from(car):
-    """Stands in for the kit's under(): the black underframe slab, the boxes read off the drawing, and the bogies."""
+    """Stands in for the kit's under(): the black underframe slab, the boxes, and the bogies."""
     def under(M, ctype, x0=0.4):
         for b0, b1 in ((x0, 1.0), (1.0, 19.6)): M.box("black", b0, b1, -1.18, 1.18, 0.98, 1.05)
         for i, (a, b, z) in enumerate(UNDER[car]):
@@ -252,10 +251,10 @@ def car(name, fn):
     return build
 
 # ---------- formation ----------
-# pantographs read off your drawing (car 2 has one near each end, car 7 one at the Takao end): 2.75 m and 17.25 m
+# pantographs (car 2 has one near each end, car 7 one at the Takao end): 2.75 m and 17.25 m
 PAN0, PAN1 = 2.75, 17.25
 # front to rear: car 12 (Takao end) to car 1 (Tokyo end). 12-car T set after the Green cars were added (cars 4 and 5),
-# from the Wikipedia formation tables and your drawing (cars 1 to 7). Pantographs: two on MoHa E233 (the second carried
+# from the Wikipedia formation tables. Pantographs: two on MoHa E233 (the second carried
 # folded, as the spare), one each on MoHa E233-200 and E233-400. Toilets: car 4 (SaRo E233) and car 6 (SaHa E233-500); see the README.
 FORMATION = [
     ("car12_kuha_e232_0", lambda: B.build_cab_car("head", False, False), False),

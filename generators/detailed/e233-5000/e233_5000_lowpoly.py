@@ -6,14 +6,14 @@ import numpy as np
 import e233_3000_lowpoly as B
 from lowpoly_kit import MAT, write_glb, bogie, panto as kit_panto
 
-# Underfloor equipment read off the K.Y. Chung side drawing (tools/e233_5000_underfloor_from_drawing.py): boxes between
-# the bogies as (x0, x1, bottom height), x = 0 at the car's Soga end. The drawing shows cars 10, 9, 8, 6 and 5; cars not
-# drawn reuse the layout of a drawn car of the same type (3 like 9, 2 and 4 like 8, 7 like 6, 1 like 10).
+# Underfloor equipment: boxes between
+# the bogies as (x0, x1, bottom height), x = 0 at the car's Soga end. Cars 10, 9, 8, 6 and 5 have their own layout; the
+# others reuse that of a car of the same type (3 like 9, 2 and 4 like 8, 7 like 6, 1 like 10).
 UNDER = json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "tools", "e233_5000_underfloor.json")))
 UNDER.update(car03=UNDER["car09"], car02=UNDER["car08"], car04=UNDER["car08"], car07=UNDER["car06"], car01=UNDER["car10"])
 
 def under_from(car):
-    """Stands in for the kit's under(): the black underframe slab, the boxes read off the drawing, and the bogies."""
+    """Stands in for the kit's under(): the black underframe slab, the boxes, and the bogies."""
     def under(M, ctype, x0=0.4):
         for b0, b1 in ((x0, 1.0), (1.0, 19.6)): M.box("black", b0, b1, -1.18, 1.18, 0.98, 1.05)
         for i, (a, b, z) in enumerate(UNDER[car]):
@@ -28,13 +28,13 @@ def car(name, fn):
         return fn()
     return build
 
-RED = dict(c=(201, 36, 47), metal=0.0, rough=0.45)   # Keiyo red, as on the K.Y. Chung drawing (the Keiyo Line colour)
+RED = dict(c=(201, 36, 47), metal=0.0, rough=0.45)   # Keiyo red (the Keiyo Line colour)
 MAT["sgreen"] = dict(RED); MAT["orange"] = dict(RED)  # one colour on the two stripe materials, as on the E233-1000
 
 # Formation of the 10-car fixed sets (Japanese Wikipedia): car 1 at the Tokyo end, car 10 at the Soga end.
 # Pantographs on each MoHa E233; car 5 also carries a spare, folded down, at the Soga end (the end nearer car 10).
 # Cars are listed front (car 10, Soga end) to rear; x = 0 is the end nearer the front, so the Soga end of each car.
-# Positions measured on the drawing: the main pantograph's frame is centred 2.65 m from the Tokyo end, the spare's 2.65 m
+# Positions: the main pantograph's frame is centred 2.65 m from the Tokyo end, the spare's 2.65 m
 # from the Soga end, each with its knee towards the nearer car end (the spare is a mirror image of the main one).
 PANTO, SPARE = 17.35, 2.65
 

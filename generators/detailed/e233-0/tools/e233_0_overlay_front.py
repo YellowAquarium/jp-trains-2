@@ -1,6 +1,6 @@
-"""Lays the head-on photo (refs/front_T35.jpg, Commons, 特快青梅, CC BY-SA 4.0) over car 12 head-on at true scale.
+"""Front view check of car 12, head-on at true scale.
 Scale from the two headlights (1.84 m apart): 190.8 px per metre, centre column 1047.2, headlights (3.32 m) at row 140.
-usage: xvfb-run -a python3 e233_0_overlay_front.py GLBDIR PHOTO OUT.png"""
+usage: xvfb-run -a python3 e233_0_overlay_front.py GLBDIR IMAGE OUT.png"""
 import sys, os; sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import render as R
 from PIL import Image

@@ -2,8 +2,7 @@
 
 Takes finished car .glb files (made with lowpoly_kit.py) and gives each car one picture that carries the fine detail:
 window rubbers and pane bars, door outlines, door buttons, car number, hatches, roof ribs, air conditioner mesh, bogie
-and underfloor detail. The look is that of a clean model railway car. Everything is drawn here in code; no photo or
-drawing is ever copied in.
+and underfloor detail. The look is that of a clean model railway car. Everything is drawn here in code.
 
 The kit reads the car's layout (doors, windows, stripes, roof, air conditioners, underfloor boxes) from the model
 itself. A set only supplies what the model can't tell: see Spec below and HOWTO.md.
@@ -68,7 +67,7 @@ class Spec:
     shoulder_from   height on the curve above the side wall from which the roof colour starts (None: bare metal up to the gutter)
     density     pixels per metre on the sides
     Per car: number ("15"), type_no ("E231-8048"), plates (x of speaker plates in the band above the windows, or {-1: (...), 1: (...)} when the two sides differ), hatches (x),
-    marks [(kind, x, z, size)], buttons (door buttons: 1 on the rear side of each doorway, -1 on the front side, "outer" away from the middle of the car, 0 none), ac (options for the air conditioner drawing), density (this car only), ribs_from (m of smooth roof before the ribs start, on cab cars), edge_strip (False when the raised strip along the roof edge is modelled, see parts.shoulder_strip), tall (double-deck cars built with double_deck.py: height of the edge of the grey roof, 3.525), type_at ((x, z) of the car type and number, at the left end as you look at either side), plus anything `face` wants."""
+    marks [(kind, x, z, size)], buttons (door buttons: 1 on the rear side of each doorway, -1 on the front side, "outer" away from the middle of the car, 0 none), ac (options for the drawn air conditioner), density (this car only), ribs_from (m of smooth roof before the ribs start, on cab cars), edge_strip (False when the raised strip along the roof edge is modelled, see parts.shoulder_strip), tall (double-deck cars built with double_deck.py: height of the edge of the grey roof, 3.525), type_at ((x, z) of the car type and number, at the left end as you look at either side), plus anything `face` wants."""
     def __init__(s, livery, cars, **k):
         s.livery, s.cars = livery, cars
         s.body, s.leaves, s.nose, s.displays = ("stain",), ("leaf", "dleaf", "leafs"), ("white",), ("led_o", "led_w", "led", "lcd", "dest", "disp")

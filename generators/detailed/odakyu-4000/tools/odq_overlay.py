@@ -1,9 +1,8 @@
-"""Overlay the Odakyu 4000 reference drawing (K.Y.Chung) on the model at true scale.
-Drawing scale 45.8 px per metre in every view. Car 10 side view: rail at row 282, foremost point of the face at column 956,
-cab facing right (so it shows the car's right-hand side; the model is turned round 180 degrees to show the same side).
+"""Front and side view checks of the Odakyu 4000 at true scale.
+Scale 45.8 px per metre in every view. Car 10 side view: rail at row 282, foremost point of the face at column 956,
+cab facing right (the car's right-hand side; the model is turned round 180 degrees to show the same side).
 Car 9 side view: rail at row 557, body 0.25 m to 19.75 m at columns 54 to 947, low x on the left.
-Front view: centre line at column 1090.5, rail at row 282.
-The reference is enlarged S times for display; the match figure is worked out at that size."""
+Front view: centre line at column 1090.5, rail at row 282."""
 import sys, os; sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import numpy as np
 import render as R

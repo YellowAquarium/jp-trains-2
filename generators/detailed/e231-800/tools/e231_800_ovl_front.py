@@ -10,9 +10,9 @@ def pair(ref_box, ref_file, zlo, zhi, W=600):
     r = Image.open(f"{REFS}/{ref_file}").convert("RGB").crop(ref_box).resize((W, H), Image.LANCZOS)
     return r, m, Image.blend(r, m, 0.5)
 rows = []
-# fan drawing (front shape only): body edges x 833..1543, skirt bottom y 1020; AC top y 50
+# body edges x 833..1543, skirt bottom y 1020; AC top y 50
 rows.append(("front drawing (shape only, its livery is fictional)", pair((833, 50, 1543, 1020), "e231-800_ref1.png", 0.12, 3.98)))
-# photo: body x 47..213 (2.80 m), skirt bottom y 255; slight angle, so the right side is a little off
+# body x 47..213 (2.80 m), skirt bottom y 255
 rows.append(("front photo", pair((47, 32, 213, 255), "e231-800_ref4.png", 0.12, 3.88)))
 W = 1800; H = sum(r[1][0].height + 40 for r in rows)
 sh = Image.new("RGB", (W, H), "white"); d = ImageDraw.Draw(sh); y = 0

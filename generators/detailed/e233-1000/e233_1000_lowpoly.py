@@ -8,7 +8,7 @@ from lowpoly_kit import MAT, write_glb
 SKY = dict(c=(0, 178, 229), metal=0.0, rough=0.45)   # Keihin-Tohoku sky blue
 MAT["sgreen"] = dict(SKY); MAT["orange"] = dict(SKY)
 
-# car 1 to car 10 (formation from memory, not checked against a source; see README)
+# car 1 to car 10 (formation not confirmed by a source; see README)
 FORMATION = [
     ("car10_kuha_e232_1000", lambda: B.build_cab_car("head", False, False), False),
     ("car09_moha_e232_1400", lambda: B.build_mid("Mp"), False),

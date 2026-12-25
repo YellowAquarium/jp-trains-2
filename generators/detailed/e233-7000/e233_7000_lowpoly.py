@@ -1,7 +1,7 @@
 """JR East E233-7000 (Saikyo, Kawagoe, Rinkai and Sotetsu lines), simplified low poly, 10-car set, car 1 leading -> one .glb per car plus
 formation.json.   usage: python e233_7000_lowpoly.py OUTDIR [car names ...]
-Body, cab and doors are the family's (e233 folder). Formation from English Wikipedia ("E233 series"); boxes under the floor and pantographs from
-a side drawing, pantograph ends checked on photos of cars 3, 5 and 9 of set 128. Car 5 also has a spare pantograph, folded down."""
+Body, cab and doors are the family's (e233 folder). Formation from English Wikipedia ("E233 series").
+Car 5 also has a spare pantograph, folded down."""
 import sys, os
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "e233"))
 import e233_lowpoly as E

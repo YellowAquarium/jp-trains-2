@@ -1,5 +1,5 @@
-"""Your three-quarter photo beside the cab before and after the remodel, all from the photo's viewpoint (camera fitted
-to the photo). Usage: python3 e259_before_after.py <previous glb dir> <new glb dir> <out png> [label before] [label after]"""
+"""The cab before and after the remodel, from one three-quarter viewpoint.
+Usage: python3 e259_before_after.py <previous glb dir> <new glb dir> <out png> [label before] [label after]"""
 import json, os, sys; sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from PIL import Image, ImageDraw, ImageFont
 import render as R

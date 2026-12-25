@@ -1,4 +1,4 @@
-"""Fits the camera of the three-quarter Commons photo of H028 (refs/h028_oblique.png) by solvePnP on 12 points
+"""Fits the camera of a three-quarter view by solvePnP on 12 points
 (headlights, front band corners and the side stripes at both ends of car 8), searching the focal length."""
 import numpy as np, cv2, json, sys, os
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))

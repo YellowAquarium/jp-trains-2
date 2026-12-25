@@ -40,7 +40,7 @@ def face(c, car):
 import e231_shell as shell
 c_shell = (196, 200, 206)      # the cab shell is painted the silver of the sides; only the skirt is white
 taper = lambda x: 0.95 + 0.05 * np.clip(np.asarray(x, float) / 1.43, 0, 1)
-# car types and numbers: sets S-20 (cars 11 to 15, the set in the first cab photo) and K-21, from the 4gousya.net list
+# car types and numbers: sets S-20 (cars 11 to 15) and K-21, from the 4gousya.net list
 TYPES = {15: "E231-8048", 14: "E231-3048", 13: "E231-1089", 12: "E230-1089", 11: "E230-6048", 10: "E231-8521", 9: "E231-3521", 8: "E230-1521",
          7: "E231-1080", 6: "E231-1081", 5: "E231-1062", 4: "E230-1062", 3: "E231-1562", 2: "E230-3562", 1: "E230-8062"}
 def car(n):

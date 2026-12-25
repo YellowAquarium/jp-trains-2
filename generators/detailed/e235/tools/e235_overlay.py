@@ -1,10 +1,8 @@
-"""Lay the E235 models over the references at true scale and work out how well they match.
-side:  line scan photo of a Yamanote E235 by Dllu (Wikimedia Commons, CC BY-SA 4.0), 1920 px wide copy. Rail at row 258,
-       42.8 px per metre in height, 43.5 px per metre along the car (cab face of KuHa E234-9 at column 1832, its rear end
-       at column 980.7 = 19.57 m). In a line scan the background is the same all along each row, so the train is every
-       pixel that differs from that row's background (taken from the empty columns right of the face).
-front: close-up of the face of Yokosuka set J-10 by MaedaAkihiko (CC BY-SA 4.0), 286 px per metre, centre line at
-       column 445, rail at row 1112 (coupler centre 0.88 m above rail at row 860).
+"""Front and side view checks of the E235 models at true scale.
+side:  rail at row 258, 42.8 px per metre in height, 43.5 px per metre along the car (cab face at column 1832, its rear
+       end at column 980.7 = 19.57 m). The train is every pixel that differs from its row's background (taken from the
+       empty columns right of the face).
+front: 286 px per metre, centre line at column 445, rail at row 1112 (coupler centre 0.88 m above rail at row 860).
 Two figures: outline = shared area / combined area of the two silhouettes (body above 0.97 m, and everything);
 openings = the same for the windows and doors only (where they are, how big they are)."""
 import sys, os; sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
@@ -73,7 +71,7 @@ def run(glb, view, out, title, x0, x1, c0=1832.0, y0=-0.05, y1=4.30, S=1.0):
     parts, _ = R.load_glb(glb)
     if view == 'side':
         a, m, op = ref_side(); sx, sz, rail = 43.5, 42.8, 258.0; kind = 'side'
-        parts = turn(parts); colof = lambda x: c0 + x * sx          # render x = -model x, face to the right as in the scan
+        parts = turn(parts); colof = lambda x: c0 + x * sx          # render x = -model x, face to the right
     else:
         a, m, op = ref_front(); sx = sz = 286.0; rail = 1112.0; kind = 'front'; colof = lambda x: 445.0 + x * sx
     W = int(round((x1 - x0) * sx * S)); H = int(round((y1 - y0) * sz * S))

@@ -1,8 +1,8 @@
-"""Masks for the Odakyu 4000 reference drawing (rail.kychung.com style, blue background)."""
+"""Masks for the view checks of the Odakyu 4000 (blue background)."""
 import numpy as np
 from PIL import Image, ImageFilter
 import os
-DRAW = os.environ.get('ODQ_DRAWING', '/mnt/user-data/uploads/c1a639be-image.png')   # the K.Y.Chung drawing
+DRAW = os.environ.get('ODQ_DRAWING', '/mnt/user-data/uploads/c1a639be-image.png')
 def load(): return np.array(Image.open(DRAW).convert('RGB')).astype(int)
 def bgmask(a):
     r, g, b = a[..., 0], a[..., 1], a[..., 2]

@@ -1,5 +1,5 @@
 """What the pictures of the E231 family's commuter cars share: the drawn front (one-piece black glazing in a painted shell).
-face(...) returns the drawing function for one set; its measures come from that set's own photos."""
+face(...) returns the drawing function for one set; the sizes belong to that set."""
 import sys, os
 sys.path[:0] = [os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", d) for d in ("texkit", "e231-1000")]
 import numpy as np

@@ -3,14 +3,14 @@ formation.json.   usage: python e131_800_lowpoly.py OUTDIR
 
 Built with the shared low poly kit, like the 209-2100 and E233 sets, with:
 - the wide E131 body (2.95 m): the lower body curving in to the sill, straight sides, and a full, rounded roof
-  shoulder (front view of the E131-0 drawing and of the E131-800 model set);
+  shoulder;
 - the E131-800 cab front, which has no gangway door: a white frame round a black panel, a three part windscreen
   (two pillars, a slightly larger centre pane with the destination display at its top), headlights in the top
   outer corners of the side panes, the Senseki dot pattern in two blues on the lower black panel, a white band below
   it, and a dark skirt (snowplough) under the coupler; the cab corners are one rounded edge all the way round, as on
   the E233 sets;
-- doors, windows and the side view from the E131-0 drawing, which has the same body layout as the E131-800 model
-  set: a crew door, then four double doors a side; the door windows have rounded corners (E131-800 only);
+- doors and windows: the same body layout as
+the E131-0: a crew door, then four double doors a side; the door windows have rounded corners (E131-800 only);
 - the Senseki livery: a blue line over sky blue under the windows (broken at the doors), sky blue over a blue line
   along the top of the side;
 - formation N1 from the Ishinomaki end: KuMoHa E131-801, SaHa E131-801, MoHa E130-801, KuHa E130-801; one single
@@ -40,21 +40,21 @@ HALF131 = _smooth_arc([(1.27, SILL), (1.36, 1.10), (1.43, 1.32), (1.475, 1.55), 
 K.HALF[:] = HALF131
 K.PROF[:] = K.loop(HALF131)
 K.HZ = np.array([z for _, z in HALF131[:4]]); K.HY = np.array([y for y, _ in HALF131[:4]])
-K.DOOR_R = 0.11       # the E131-800's door windows have well rounded corners (model set description)
+K.DOOR_R = 0.11       # the E131-800's door windows have well rounded corners
 
 from lowpoly_kit import (MAT, Mesh, A, rect, rrect, WIN_R, clipz, loop, loft, pw, FLOOR, FLAT, LIN, END0, END1, panel,
                          door, end_wall, lining, shell_interior, screen, under, roof_gear, panto, write_glb, side_strip)
 PROF = K.PROF
 
 MAT.update({
-    "sky":     dict(c=(18, 150, 214), metal=0.0, rough=0.45),   # Senseki sky blue (photos)
-    "navy":    dict(c=(72, 70, 160), metal=0.0, rough=0.45),    # Senseki blue line, a purple blue (photos)
-    "dotsky":  dict(c=(28, 170, 230), metal=0.0, rough=0.40),   # light blue dots on the cab front (head-on photo)
+    "sky":     dict(c=(18, 150, 214), metal=0.0, rough=0.45),   # Senseki sky blue
+    "navy":    dict(c=(72, 70, 160), metal=0.0, rough=0.45),    # Senseki blue line, a purple blue
+    "dotsky":  dict(c=(28, 170, 230), metal=0.0, rough=0.40),   # light blue dots on the cab front
     "dotblue": dict(c=(22, 92, 168), metal=0.0, rough=0.40),    # darker blue dots
     "cabgl":   dict(c=(12, 18, 26), metal=0.3, rough=0.05, alpha=0.74),
     "headoff": dict(c=(226, 228, 228), metal=0.3, rough=0.2),
     "coupler": dict(c=(112, 112, 114), metal=0.5, rough=0.45),
-    "skirt":   dict(c=(38, 40, 44), metal=0.2, rough=0.5),      # dark grey skirt (photos)
+    "skirt":   dict(c=(38, 40, 44), metal=0.2, rough=0.5),      # dark grey skirt
     "lcd":     dict(c=(34, 40, 44), metal=0.1, rough=0.3),
     "idplate": dict(c=(200, 204, 206), metal=0.0, rough=0.4),  # ATACS ID display (light, with dark figures)
     "seat":    dict(c=(40, 58, 120), metal=0.0, rough=0.85),    # dark blue cushions (press release)
@@ -62,10 +62,10 @@ MAT.update({
     "toilet":  dict(c=(222, 222, 216), metal=0.0, rough=0.5),
 })
 
-WIN = (1.87, 2.87)                                  # side window bottom and top (E131-0 drawing)
-BANDS = [(1.39, 1.63, "sky"), (1.63, 1.75, "navy")]  # under the windows: blue line over sky blue (photos, drawing heights)
+WIN = (1.87, 2.87)                                  # side window bottom and top
+BANDS = [(1.39, 1.63, "sky"), (1.63, 1.75, "navy")]  # under the windows: blue line over sky blue
 TOP = [(3.00, 3.08, "navy"), (3.08, 3.18, "sky")]    # along the top of the side: sky blue over a blue line
-DISP = (9.55, 10.25, 3.00, 3.18)                     # side destination display, in the top band (drawing)
+DISP = (9.55, 10.25, 3.00, 3.18)                     # side destination display, in the top band
 
 def hy(z): return float(np.interp(z, [p[1] for p in HALF131], [p[0] for p in HALF131]))
 
@@ -95,9 +95,8 @@ def sill(M, s, a, b):
     side_strip(M, "stain", s, a, b, SILL, 1.05)
 
 # ---------- cab front ----------
-# u = metres right of the centre line as you face the front, so y = -u. Heights and widths read off the model set's
-# head-on view (ref3) and the head-on photo (ref6), with the E131-0 drawing's front view for the outline.
-# xf(z): how far the face sits back from its foremost point (side views of the model set): upright below the
+# u = metres right of the centre line as you face the front, so y = -u.
+# xf(z): how far the face sits back from its foremost point: upright below the
 # windscreen, the windscreen leaning back, the frame curving back into the roof at the top
 XFZ = [(SILL, 0.025), (1.00, 0.005), (1.15, 0.0), (1.90, 0.0), (2.40, 0.03), (2.90, 0.075), (3.25, 0.13), (3.45, 0.18),
        (3.54, 0.22), (3.60, 0.27), (3.625, 0.31)]
@@ -135,11 +134,11 @@ def hg(z):
     return max(0.0, hb(z + FR) - FR if z + FR <= BZ1 else 0.0)
 SEE = 3.05            # above this the panes have a black header behind them (lamps, displays); below it you see the cab
 D = 0.03              # how far the black panel is set back from the white frame
-PU, PW = 0.48, 0.035  # windscreen pillars: centre line and half width (ref3, ref6); the centre pane is the widest
+PU, PW = 0.48, 0.035  # windscreen pillars: centre line and half width; the centre pane is the widest
 HEAD = (1.13, 3.24, 0.065)     # headlight: u, height, radius (top outer corner of each side pane)
 TAILL = (0.91, 3.27, 0.045)    # tail lamp just inboard of it
 DEST = (0.32, 3.24, 3.49)      # destination display at the top of the centre pane (half width, bottom, top)
-# Senseki dot pattern (ref6): four rows of dots on a staggered grid, half pitch DH across; each row lists the grid
+# Senseki dot pattern: four rows of dots on a staggered grid, half pitch DH across; each row lists the grid
 # columns k (u = k * DH) of its light blue and darker blue dots. Mirror symmetric.
 DH, DR = 0.074, 0.036
 def _sym(ks): return sorted(set(ks + [-k for k in ks]))
@@ -230,7 +229,7 @@ def build_cab(M, lights):
         u, z, r = TAILL
         M.fan("tail" if lights == "tail" else "tailoff", [P(sg * u + r * np.cos(t), z + r * np.sin(t), D - 0.006) for t in ang[::2]])
     # destination display at the top of the centre pane, behind the glass; train number (left pane) and ATACS ID
-    # display (right pane) at the bottom of the side panes, behind the glass (ref6)
+    # display (right pane) at the bottom of the side panes, behind the glass
     # (drawn on the inside face of the glass, so the glazing tint does not dull them)
     # (each split at the heights where the face bends, so it follows the leaning glass instead of cutting behind it)
     def panel_on_face(m, u0, u1, z0, z1, e):
@@ -240,7 +239,7 @@ def build_cab(M, lights):
     panel_on_face("led_o", -DEST[0], DEST[0], DEST[1], DEST[2], D - 0.003)
     panel_on_face("led_o", -1.24, -1.04, 1.98, 2.10, D - 0.003)
     panel_on_face("idplate", 0.84, 1.18, 1.96, 2.07, D - 0.003)
-    # wipers parked across the side panes (ref3, ref6)
+    # wipers parked across the side panes
     e = D - 0.015
     for (u0, v0), (u1, v1) in (((-1.00, 1.97), (-0.52, 2.46)), ((0.98, 1.97), (0.52, 2.40))):
         M.bar("dark", P(u0, v0, e), P(u1, v1, e), 0.03, 0.015)
@@ -259,7 +258,7 @@ def build_cab(M, lights):
         M.box("dark", -0.10, 0.05, sg * 0.20, sg * 0.26, 0.64, 0.80)
         M.box("dark", 0.05, 0.30, sg * 0.55, sg * 0.80, 0.66, 0.86)
         M.box("dark", 0.05, 0.30, sg * 0.95, sg * 1.15, 0.66, 0.86)
-    # dark skirt (snowplough): full width with a straight top (model set head-on), chamfered lower corners, the lower
+    # dark skirt (snowplough): full width with a straight top, chamfered lower corners, the lower
     # part reaching forward
     sk = [(-1.18, 0.17), (1.18, 0.17), (1.30, 0.30), (1.30, 0.62), (-1.30, 0.62), (-1.30, 0.30)]
     fx = pw([(0.17, 0.02), (0.30, 0.04), (0.62, 0.14)])
@@ -282,7 +281,7 @@ def cab_interior(M, XP):
 # ---------- roof ----------
 def roof(M, cab, pan_x=None, atacs=False):
     roof_gear(M, cab, ac=(8.55, 12.65) if cab else (7.95, 12.05), vents=(), antenna=(1.25, 1.65))
-    if atacs:     # ATACS aerial on the KuHa E130 roof (model set description); a low dome, position not checked
+    if atacs:     # ATACS aerial on the KuHa E130 roof; a low dome, position not checked
         M.box("equip2", 2.35, 2.85, -0.22, 0.22, 3.60, 3.66, faces="top")
         M.prism("equip2", "z", 2.60, 0.0, 0.14, 3.66, 3.72, n=8)
     if pan_x is not None:
@@ -297,7 +296,7 @@ def bench(M, s, a, b):
     M.box("seatback", a, b, s * (LIN - 0.10), s * (LIN - 0.01), 1.62, 2.06, faces="top")
 
 # ---------- whole car ----------
-# cab cars, read off the E131-0 drawing's KuHa E130 and KuMoHa E131 (same layout on the E131-800 model set):
+# cab cars, KuHa E130 and KuMoHa E131:
 # cab side window, crew door, four double doors; a small window between the first two doors, wide windows split by an
 # upright about a third of the way along, and a small window at the far end
 CAB_DOORS = [3.74, 7.41, 12.43, 17.43]
@@ -356,8 +355,8 @@ def build_car(kind, ctype, pan_x=None, lights="head", frac=0.36, toilet=False, a
 #   car 1 KuHa E130-801 (ATACS aerial), car 2 MoHa E130-801 (pantograph), car 3 SaHa E131-801,
 #   car 4 KuMoHa E131-801 (pantograph, toilet), turned round so its cab faces Ishinomaki.
 # One pantograph each on the MoHa E130 and the KuMoHa E131 (ameblo model review; 4gousya.net); the KuMoHa's sits at its
-# inner end as on the E131-0 drawing (17.35 m from the cab); the MoHa's end is assumed (the car 3 end).
-# The wide windows' upright sits about a third of the way along from the car 1 end of each car (drawing), so on the
+# inner end (17.35 m from the cab); the MoHa's end is assumed (the car 3 end).
+# The wide windows' upright sits about a third of the way along from the car 1 end of each car, so on the
 # turned round KuMoHa it is two thirds along from its cab.
 PAN = 17.35
 CARS = [

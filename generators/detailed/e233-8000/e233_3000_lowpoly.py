@@ -8,15 +8,15 @@ from lowpoly_kit import (MAT, Mesh, A, rect, rrect, WIN_R, clipz, loft, pw, loop
                          roof_gear, panto, bogie, write_glb)
 
 MAT.update({
-    "orange": dict(c=(245, 150, 38), metal=0.0, rough=0.45),   # Shonan orange, sampled from your photo
-    "sgreen": dict(c=(22, 168, 90), metal=0.0, rough=0.45),    # Shonan green, sampled from your photo
+    "orange": dict(c=(245, 150, 38), metal=0.0, rough=0.45),   # Shonan orange
+    "sgreen": dict(c=(22, 168, 90), metal=0.0, rough=0.45),    # Shonan green
     "gseat":  dict(c=(70, 78, 92), metal=0.0, rough=0.85),
     "toilet": dict(c=(222, 222, 216), metal=0.0, rough=0.5),
     "cap":     dict(c=(208, 210, 212), metal=0.1, rough=0.5),
     "lowface": dict(c=(186, 190, 196), metal=0.45, rough=0.40),   # stainless bumper below the stripes
     "lcd":     dict(c=(34, 40, 44), metal=0.1, rough=0.3),
     "coupler": dict(c=(112, 112, 114), metal=0.5, rough=0.45),
-    "cabgl":   dict(c=(10, 20, 28), metal=0.3, rough=0.05, alpha=0.84),     # near black cab glazing, as in your photo
+    "cabgl":   dict(c=(10, 20, 28), metal=0.3, rough=0.05, alpha=0.84),     # near black cab glazing
     "headoff": dict(c=(232, 236, 238), metal=0.3, rough=0.2),     # white headlamp lens
 })
 WIN = (2.00, 2.92)
@@ -73,21 +73,21 @@ def interior(M, x0, doors, wins, cab, semi=False, toilet=False):
     if toilet:
         M.box("toilet", 18.0, END1 - 0.05, -LIN, -0.05, FLOOR, 3.0)
 
-# ---------- cab front, traced at true scale from the reference drawing (side and front views) ----------
-# xf(z): how far the face sits back from its foremost point, read off the side view
+# ---------- cab front ----------
+# xf(z): how far the face sits back from its foremost point
 XFZ = [(1.05, 0.07), (1.24, 0.07), (1.30, 0.04), (1.43, 0.02), (1.55, 0.01), (1.61, 0.0), (2.04, 0.0), (2.35, 0.03), (2.65, 0.07),
        (2.96, 0.13), (3.27, 0.20), (3.45, 0.25), (3.51, 0.28), (3.58, 0.31), (3.66, 0.40), (3.69, 0.44)]
 def xf(z): return float(np.interp(z, [p[0] for p in XFZ], [p[1] for p in XFZ]))
 NOSE = 0.50
-# half widths of the face (R0), of the ring part way round the corner (R1) and of the body (R2), read off the front view
+# half widths of the face (R0), of the ring part way round the corner (R1) and of the body (R2)
 R2H = [(1.38, 1.05), (1.42, 1.30), (1.475, 1.55), (1.475, 1.61), (1.475, 2.04), (1.475, 2.35), (1.475, 2.65), (1.475, 2.96)] + HALF[3:]
-# Rounded cab corners (20 December, from your photo of the top corner): the face's outer edge (R0) is the body section
+# Rounded cab corners: the face's outer edge (R0) is the body section
 # (R2) moved inwards by ROUND everywhere, so the face never sticks out past the body, and the corner between them is one
 # rounded edge, swept the same way all the way round from the bottom of the pillar, over the top corner, to the roof.
 ROUND = 0.07      # how far the flat face stops short of the body side; also the size of the rounded edge
 ROUND_TOP = (0.05, 0.04, 0.04, 0.05, 0.05)   # the same over the top corner (body points at 3.28, 3.41, 3.53, 3.625 and the roof
                                              # centre): smaller there, so the glazing still holds the headlights high in its top
-                                             # corners, where the E233-6000 photo puts them
+                                             # corners, as on the E233-6000
 SIDE = 0.08       # how far back along the side the rounding ends (the rest of the nose side is straight)
 NSEG = 6          # flat facets across the rounded edge
 def pillar(z):    # least width of the flat white pillar (cap at the top) round the glazed area: 10 cm down the sides, 6 cm at the top
@@ -103,7 +103,7 @@ def _offset_in(pts, ds):
         out.append((max(0.0, round(float(q[0]), 5)), round(float(q[1]), 5)))
     out[-1] = (0.0, out[-1][1])
     return out
-# the bottom two points (the bumper end of the pillar) are as traced; from 1.55 m up the face is the body section moved in
+# the bottom two points (the bumper end of the pillar) keep their own places; from 1.55 m up the face is the body section moved in
 # by ROUND (ROUND_TOP over the top corner)
 R0H = [(1.36, 1.05), (1.40, 1.30)] + _offset_in(R2H[1:], [ROUND] * (len(R2H) - 1 - len(ROUND_TOP)) + list(ROUND_TOP))[1:]
 def hw(H, z): return float(np.interp(z, [p[1] for p in H], [p[0] for p in H]))
@@ -112,12 +112,12 @@ def panel_w(z): return 1.17 + (min(z, 3.30) - 1.80) * 0.10
 BLK = [(3.30, 1.32), (3.38, 1.29), (3.45, 1.20), (3.50, 0.85), (3.52, 0.0)]
 def hb(z):
     h = panel_w(z) if z <= 3.30 else float(np.interp(z, [p[0] for p in BLK], [p[1] for p in BLK]))
-    return max(0.0, min(h, hw(R0H, z) - pillar(z)))    # keeps a white pillar (cap at the top) round the glazing, as in your photo
+    return max(0.0, min(h, hw(R0H, z) - pillar(z)))    # keeps a white pillar (cap at the top) round the glazing
 WS = (2.45, 3.05)      # see-through windscreen band; above it the lamps and the destination display, below it the dark lower panel
 
 # front destination display (half width, bottom, top of the lit panel; half width, bottom, top of its black frame)
-# and the tail lamp offset from the centre line. One display for every E233 set (20 December): your depot line-up
-# photo shows them all the same size; the size is the one measured on the E233-7000 photo (1.34 m lit, 1.42 m framed).
+# and the tail lamp offset from the centre line. One display for every E233 set (20 December):
+# 1.34 m lit, 1.42 m framed.
 # The tail lamps sit just outboard of the frame, as on the E233-7000.
 DEST = (0.67, 3.13, 3.39)
 DEST_FRAME = (0.71, 3.10, 3.42)
@@ -213,12 +213,12 @@ def build_cab(M, lights):
         ang = np.linspace(0, 2 * np.pi, 10, endpoint=False)
         M.fan("head" if lights == "head" else "headoff", [front(sg * 0.92 + 0.07 * np.cos(t), 3.32 + 0.07 * np.sin(t)) for t in ang])
         M.fan("tail" if lights == "tail" else "tailoff", [front(sg * TAIL_U + 0.04 * np.cos(t), 3.32 + 0.04 * np.sin(t)) for t in ang[::2]])
-    # destination display: top centre of the black band, between the headlights, at their height (your photo)
+    # destination display: top centre of the black band, between the headlights, at their height
     M.fan("black", [P(u, v, D - 0.004) for u, v in rect(-DEST_FRAME[0], DEST_FRAME[0], DEST_FRAME[1], DEST_FRAME[2])])
     M.fan("led_o", [P(u, v, D - 0.008) for u, v in rect(-DEST[0], DEST[0], DEST[1], DEST[2])])
     # small display on the lower panel (left as you face the car); y = -(distance right of centre as you face it)
     M.fan("lcd", [behind(-u, v) for u, v in rect(-1.14, -0.68, 2.18, 2.34)])
-    # windscreen wipers, read off the front view (u = metres right of centre as you face the car)
+    # windscreen wipers (u = metres right of centre as you face the car)
     e = D - 0.015
     for (u0, v0), (u1, v1) in (((-0.78, 2.35), (-0.10, 2.35)), ((-0.05, 2.35), (0.58, 2.35)),
                                ((-0.47, 2.35), (0.23, 2.08)), ((0.03, 2.35), (0.84, 2.08)), ((0.88, 2.08), (1.23, 2.97))):

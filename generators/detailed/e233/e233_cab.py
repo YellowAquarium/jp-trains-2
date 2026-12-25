@@ -1,6 +1,6 @@
 """The E233's cab (every sub-class but the -2000): one smooth surface from the glass round into the side walls, a black panel up to the roof
 under a cap that curves back into it, white pillars that widen towards the foot, and a thin nose low on the front that fades out before the corners.
-Shape measured with one camera fit over the fronts of five sets (a depot photo of six fronts and a head-on photo), good to about 2 cm."""
+The shape is good to about 2 cm."""
 import numpy as np
 import shapely
 from shapely.geometry import Polygon, box as sbox

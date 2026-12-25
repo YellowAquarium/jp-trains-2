@@ -1,12 +1,12 @@
-"""Overlays of the model on the user's references: side drawing (cab car, pantograph car, middle car) and the front
-drawing and front photo.  usage: xvfb-run -a python3 ovl.py SET_DIR REFS_DIR OUT_PREFIX"""
+"""Front and side view checks: cab car, pantograph car, middle car and the front.
+usage: xvfb-run -a python3 ovl.py SET_DIR IMAGE_DIR OUT_PREFIX"""
 import sys, os; sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import render as R
 from PIL import Image, ImageDraw, ImageFont
 D, REFS, OUT = sys.argv[1:4]
 f = ImageFont.truetype("/usr/share/fonts/opentype/inter/Inter-Regular.otf", 22)
 ref = Image.open(f"{REFS}/kq1000_ref1_kychung_drawing.png").convert("RGB")
-K = 45.7                      # px per m in the side drawing
+K = 45.7                      # px per m, side view
 X0, X1, Z0, Z1 = -0.3, 18.3, -0.1, 4.7
 rows = [("car 1 (M2uc, cab)", "car01_deha_m2uc", 284), ("car 2 (M1u, pantographs)", "car02_deha_m1u", 559),
         ("car 3 (Tu)", "car03_saha_tu", 784)]
@@ -21,7 +21,7 @@ for lab, r, m, bl in out:
     d.text((8, y + 5), f"{lab}: side drawing / model / 50% overlay", fill=(20, 20, 20), font=f); y += 34
     for im in (r, m, bl): sh.paste(im, (0, y)); y += H
 sh.save(f"{OUT}_overlay_side.png")
-# front: drawing (45.5 px/m across, 45.7 px/m up, centre x 111.3, rail y 284) and the front photo of set 801
+# front: 45.5 px/m across, 45.7 px/m up, centre x 111.3, rail y 284
 c = R.load_glb(f"{D}/car01_deha_m2uc.glb")[0]
 U0, U1, V0, V1 = -1.75, 1.75, -0.1, 4.1
 FW = 600; FH = int(FW * (V1 - V0) / (U1 - U0))

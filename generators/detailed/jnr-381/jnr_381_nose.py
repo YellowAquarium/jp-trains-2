@@ -1,6 +1,5 @@
 """The JNR 381 cab front as one smooth surface: a plan curve that runs from the middle of the face round the corner into the side, drawn in at the
-foot, and a shoulder that rolls from the face and the sides up to the foot of the windscreen. Read off three photos of 100-type cabs, with a camera
-fitted to each: the plan at four heights, the side section, the lamps, the windscreen and the cab roof.
+foot, and a shoulder that rolls from the face and the sides up to the foot of the windscreen.
 Places on the surface are (t, v): t in metres round the plan from the middle of the face, v the height; above SH the shoulder runs from v = SH to VF."""
 import numpy as np
 from scipy.interpolate import PchipInterpolator as Q, CubicSpline

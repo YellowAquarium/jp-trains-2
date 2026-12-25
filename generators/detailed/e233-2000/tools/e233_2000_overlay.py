@@ -1,9 +1,9 @@
-"""Lays the reference drawings over the model at true scale.
-usage: xvfb-run -a python3 e233_2000_overlay.py GLBDIR REFDIR OUTDIR
-  front_dest_boards.png (left drawing): centre column 415, 245.5 px per metre, top of the emerald band (1.82 m) at row 570
-  kychung_side_front.png: 45.64 px per metre (door spacing 4.82 m). Car 10 face at column 957.5, rail at row 282;
+"""Front and side view checks at true scale.
+usage: xvfb-run -a python3 e233_2000_overlay.py GLBDIR IMAGE_DIR OUTDIR
+  large front view: centre column 415, 245.5 px per metre, top of the emerald band (1.82 m) at row 570
+  side views: 45.64 px per metre (door spacing 4.82 m). Car 10 face at column 957.5, rail at row 282;
   car 9 centre at column 500.5, rail at row 557; small front view centred on column 1091, rail at row 282.
-  The side drawing shows the right-hand side with the front at the right, so the car is turned round to match."""
+  The right-hand side is shown with the front at the right, so the car is turned round to match."""
 import sys, os; sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import render as R
 from PIL import Image, ImageDraw
@@ -13,13 +13,13 @@ def blend(im, ref, box, name, a=0.5):
     Image.blend(im.convert("RGB"), crop, a).save(f"{OUT}/{name}")
 cab = R.load_glb(f"{D}/car10_kuha_e233_2000.glb")[0]
 mid = R.load_glb(f"{D}/car09_moha_e233_2400.glb")[0]
-# front, big drawing
+# front, large view
 k = 245.5; fx0, fx1, fz0, fz1 = -1.65, 1.65, 0.0, 3.75
 fr = R.ortho_view(cab, "front", int((fx1 - fx0) * k), int((fz1 - fz0) * k), fx0, fx1, fz0, fz1, camlight=0.4)
 # ortho front view looks along +X from -X: image right is glTF -Z = build +y = left as you face... check by u
 ref = Image.open(f"{REF}/front_dest_boards.png").convert("RGB")
 blend(fr, ref, (415 + fx0 * k, 570 - (fz1 - 1.82) * k, 415 + fx1 * k, 570 - (fz0 - 1.82) * k), "overlay_front_drawing.png")
-# front, small view in the K.Y. Chung drawing
+# front, small view
 kc = 45.64; S = 6
 fr2 = R.ortho_view(cab, "front", int((fx1 - fx0) * kc * S), int((fz1 - fz0) * kc * S), fx0, fx1, fz0, fz1, camlight=0.4)
 ky = Image.open(f"{REF}/kychung_side_front.png").convert("RGB")

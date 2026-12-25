@@ -1,7 +1,5 @@
-"""Front and side overlays of the E131-800 against the references, at true scale.
-usage: xvfb-run -a python3 e131_800_ovl.py SET_DIR REFS_DIR DRAWING.png OUT_PREFIX
-  REFS_DIR: the E131-800 references (ref3 model set front and side, ref6 head-on photo)
-  DRAWING:  the E131-0 side and front drawing (same body; the front differs, so only its outline is compared)"""
+"""Front and side view checks of the E131-800 at true scale.
+usage: xvfb-run -a python3 e131_800_ovl.py SET_DIR IMAGE_DIR IMAGE.png OUT_PREFIX"""
 import sys, os; sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import render as R
 from PIL import Image, ImageDraw, ImageFont
@@ -14,7 +12,7 @@ def front_model(path, W, H, zlo, zhi):
     return R.ortho_view(c, "front", W, H, -1.75, 1.75, zlo, zhi, camlight=0.4).convert("RGB")
 
 def front_ref(img, xl, xr, ytop, ysill, W, H, zlo, zhi):
-    """crop a head-on reference so its body edges (xl, xr: 2.95 m) and its roof top and sill line up with the model"""
+    """crop a head-on image to its body edges (xl, xr: 2.95 m), its roof top and its sill"""
     kx = (xr - xl) / (2 * HALFW); kz = (ysill - ytop) / (TOP - SILL)
     xc = (xl + xr) / 2
     box = (xc - 1.75 * kx, ytop - (zhi - TOP) * kz, xc + 1.75 * kx, ysill + (SILL - zlo) * kz)
@@ -33,7 +31,7 @@ for lab, img, (xl, xr, yt, ys) in rows:
     sh.paste(r, (0, y)); sh.paste(m, (W, y)); sh.paste(Image.blend(r, m, 0.5), (2 * W, y)); y += H
 sh.save(f"{OUT}_overlay_front.png")
 
-# side: the E131-0 drawing's KuHa E130 (cab at left) and KuMoHa E131 (cab at right), body layout as the E131-800
+# side: KuHa E130 (cab at left) and KuMoHa E131 (cab at right), body layout as the E131-800
 drw = Image.open(DRW).convert("RGB")
 W2 = 1600; H2 = int(W2 * 4.6 / 20)
 srows = [("KuHa E130 (car 1) on the drawing's KuHa E130-0, cab at left", "car01_kuha_e130_800", False, (247.7, 1142.7, 246.7)),

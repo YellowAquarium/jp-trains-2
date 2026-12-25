@@ -2,9 +2,6 @@
 Same style as the earlier JP Trains low poly sets (flat colour panels, see-through windows, a basic lit interior, blocky
 running gear), and every passenger door leaf is its own node that can be opened (door_glb.py).
 
-Built from the user's reference photos: the side-on photo of the car 9 cab end (heights, nose profile, cab side
-windows, crew door, passenger door, yellow panel and logo), scaled at 205 px per metre from the 2.1 m bogie wheelbase,
-and the front three-quarter photos for the cab face (black panel, windscreen, dark hood, lamp band, ledge and skirt).
 Formation and car lengths from English Wikipedia (255 series): car 1 KuHa 254, 2 MoHa 254 (pantograph), 3 MoHa 255,
 4 SaRo 255 (Green), 5 SaHa 254, 6 SaHa 255, 7 MoHa 254, 8 MoHa 255 (pantograph), 9 KuHa 255; end cars 21.0 m, others
 20.5 m, 2,946 mm wide. Car 9 has two doors a side, the others one (pixiv encyclopedia, 255系).
@@ -21,8 +18,8 @@ from door_glb import write_car
 
 MAT.update({
     "white":   dict(c=(240, 241, 238), metal=0.0, rough=0.42),
-    "blue":    dict(c=(40, 72, 180), metal=0.0, rough=0.38),       # Boso View blue, sampled off the photos
-    "yellow":  dict(c=(242, 190, 50), metal=0.0, rough=0.40),      # door panel yellow, sampled off the photos
+    "blue":    dict(c=(40, 72, 180), metal=0.0, rough=0.38),       # Boso View blue
+    "yellow":  dict(c=(242, 190, 50), metal=0.0, rough=0.40),      # door panel yellow
     "line":    dict(c=(50, 54, 58), metal=0.1, rough=0.45),        # dark grey line between the white and the blue
     "roofg":   dict(c=(176, 178, 180), metal=0.1, rough=0.7),      # grey walkway strip along the roof top
     "nosep":   dict(c=(28, 29, 33), metal=0.15, rough=0.35),       # black front panel and window frames
@@ -31,7 +28,7 @@ MAT.update({
     "textw":   dict(c=(236, 238, 240), metal=0.0, rough=0.5),      # white lettering
     "textb":   dict(c=(60, 96, 190), metal=0.0, rough=0.5),        # blue waves of the VIEW mark
     "textd":   dict(c=(70, 72, 76), metal=0.0, rough=0.5),         # car number
-    "glass":   dict(c=(30, 40, 42), metal=0.2, rough=0.05, alpha=0.70),     # the 255 windows read dark on the photos
+    "glass":   dict(c=(30, 40, 42), metal=0.2, rough=0.05, alpha=0.70),     # the 255 windows read dark
     "cabgl":   dict(c=(36, 44, 50), metal=0.3, rough=0.05, alpha=0.86),
     "skirtb":  dict(c=(26, 26, 29), metal=0.1, rough=0.6),
     "coupler": dict(c=(70, 72, 76), metal=0.5, rough=0.45),
@@ -45,7 +42,7 @@ MAT.update({
     "ceiling": dict(c=(246, 245, 240), metal=0.0, rough=0.7),
     "antenna": dict(c=(226, 228, 230), metal=0.3, rough=0.4),
     "lampring": dict(c=(150, 154, 160), metal=0.7, rough=0.25),
-    "tailoff": dict(c=(72, 54, 54), metal=0.4, rough=0.25),        # unlit tail lamps read smoky, not red, on the photos
+    "tailoff": dict(c=(72, 54, 54), metal=0.4, rough=0.25),        # unlit tail lamps read smoky, not red
 })
 
 _tri = Mesh.tri
@@ -81,7 +78,7 @@ XSECT = [(-LIN, FLOOR)] + [(LIN, FLOOR)] + CEIL + [(-y, z) for y, z in reversed(
 GW = 0.45
 
 def pchip(x, xs, ys):
-    """Monotone cubic interpolation through the measured points (no kinks at the points)."""
+    """Monotone cubic interpolation through the points given (no kinks at the points)."""
     xs = np.asarray(xs, float); ys = np.asarray(ys, float)
     if x <= xs[0]: return float(ys[0])
     if x >= xs[-1]: return float(ys[-1])
@@ -371,7 +368,7 @@ def lozenge_panto(M, px, raised=True):
     M.bar("panto", (px, -0.30, zt), (px, 0.30, zt + 0.05), 0.04, 0.04)
 
 # ---------------- the cab ----------------
-# Side profile of the nose on the centre line, off the side-on photo (x back from the nose tip): nearly upright and
+# Side profile of the nose on the centre line (x back from the nose tip): nearly upright and
 # slightly raked face, then a big rounded roll over the top into the roof.
 XF = [(0.92, 0.05), (1.05, 0.02), (1.20, 0.004), (1.35, 0.0), (1.55, 0.01), (1.85, 0.045), (2.20, 0.08), (2.60, 0.115),
       (3.00, 0.15), (3.14, 0.17), (3.24, 0.20), (3.33, 0.255), (3.41, 0.34), (3.46, 0.43), (3.50, 0.55),
@@ -641,7 +638,7 @@ def cab_car(number, lights, two_doors):
 
 def text_items_mirrored_logos(logos):
     """On the +y side each item (number, VIEW, wave) is mirrored about its own centre, so it reads left to right from
-    that side and the number still sits next to its door, as on the photos of both sides."""
+    that side and the number still sits next to its door."""
     from shapely import affinity
     out = []
     for m, g in logos:

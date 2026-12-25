@@ -22,12 +22,12 @@ G.CREW = CREW = 0.98
 G.CAB_DOORS, G.MID_DOORS = [2.80, 7.62, 12.44, 17.26], [2.77, 7.59, 12.41, 17.23]
 def wins(doors, cab):
     w = {(CREW + 0.35, doors[0] - 0.70): []} if cab else {(END0, doors[0] - 0.70): [(0.71, 1.35, None)]}
-    for i, (a, b) in enumerate(zip(doors, doors[1:])): c = (a + b) / 2; w[(a + 0.70, b - 0.70)] = [(c - 0.98, c + 0.98, None) if i == 1 else N.split_window(c - 0.98, c + 0.98, 0.5, -1)]      # the middle one is a single pane (photo)
+    for i, (a, b) in enumerate(zip(doors, doors[1:])): c = (a + b) / 2; w[(a + 0.70, b - 0.70)] = [(c - 0.98, c + 0.98, None) if i == 1 else N.split_window(c - 0.98, c + 0.98, 0.5, -1)]      # the middle one is a single pane
     w[(doors[-1] + 0.70, END1)] = [(18.65, 19.29, None)]; return w
 G.CAB_WINS, G.MID_WINS = wins(G.CAB_DOORS, True), wins(G.MID_DOORS, False)
 SKIRT = [(-1.18, 0.07), (1.18, 0.07), (1.285, 0.17), (1.285, 0.29), (-1.285, 0.29), (-1.285, 0.17)]
 def under_front(M):
-    """steel plate, its ends running back at a slant, on an inner and an outer pair of posts (front photo)"""
+    """steel plate, its ends running back at a slant, on an inner and an outer pair of posts"""
     T.coupler(M, z=0.80, x0=-0.06, box=False); T.skirt(M, "skirt", SKIRT, x0=0.08, x1=0.34, back=0.40, taper=0.705, t=0.02)
     for s in (-1, 1):
         M.box("skirt", 0.115, 0.195, s * 0.78, s * 0.86, 0.13, 0.93); M.box("skirt", 0.33, 0.39, s * 1.18, s * 1.245, 0.18, 0.93)

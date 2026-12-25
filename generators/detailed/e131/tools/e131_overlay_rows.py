@@ -1,6 +1,6 @@
-"""Side overlays of E131 cars against a side drawing at a given scale.
-usage: xvfb-run -a python3 e131_overlay_rows.py SET_DIR DRAWING.png OUT.png PX_PER_M CAR:X0PX:RAILY:FLIP[:LABEL] ...
-X0PX is where model x = 0 lies in the drawing; FLIP 1 when the drawing shows the car turned round (cab at right)."""
+"""Side view checks of E131 cars at a given scale.
+usage: xvfb-run -a python3 e131_overlay_rows.py SET_DIR IMAGE.png OUT.png PX_PER_M CAR:X0PX:RAILY:FLIP[:LABEL] ...
+X0PX is where model x = 0 lies in the image; FLIP 1 when the car is turned round there (cab at right)."""
 import sys, os; sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import render as R
 from PIL import Image, ImageDraw, ImageFont, ImageOps

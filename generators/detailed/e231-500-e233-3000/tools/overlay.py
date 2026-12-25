@@ -1,4 +1,4 @@
-"""True-scale overlay check: earlier detailed model (red outline) over the new low poly model (shaded, blue outline).
+"""True-scale check: earlier detailed model (red outline) against the new low poly model (shaded, blue outline).
 Side view looks at the car's +Z side (glTF), front view looks along +X at the x=0 end."""
 import sys; sys.path.insert(0, '/home/user/tools')
 import numpy as np

@@ -3,9 +3,6 @@
   python e235_lowpoly.py 0    OUTDIR   -> E235-0, 10-car set Mitsu B31 (ex Tou 31) in Chuo-Sobu Line canary yellow
   python e235_lowpoly.py 1000 OUTDIR   -> E235-1000, 11-car base set + 4-car add-on set in Yokosuka Line blue and cream
 
-Measured from: the line scan photo of a Yamanote E235 by Dllu (Wikimedia Commons, CC BY-SA 4.0; about 43.5 px per metre,
-rail at row 258 of the 1920 px copy), the front close-up of set J-10 by MaedaAkihiko (CC BY-SA 4.0; about 286 px per metre),
-the Shibuya photo of set 23 by S5A-0043 (CC BY 4.0) and the Green car still by minto choco (CC BY 3.0).
 Body figures from Wikipedia: width 2,950 mm, height 3,620 mm, floor 1,130 mm, cab car body 19,570 mm,
 intermediate car body 19,500 mm, Green car body 20,000 mm (20,500 mm over the couplers).
 
@@ -42,7 +39,7 @@ MAT.update({
     "cabgl":   dict(c=(12, 20, 26), metal=0.3, rough=0.05, alpha=0.84),
     "fblack":  dict(c=(22, 24, 27), metal=0.1, rough=0.35),     # black areas of the face
     "fgrey":   dict(c=(70, 74, 80), metal=0.2, rough=0.45),     # divider above the windscreen
-    "skirt":   dict(c=(66, 72, 84), metal=0.15, rough=0.6),     # dark grey skirt, sampled from the J-10 photo
+    "skirt":   dict(c=(66, 72, 84), metal=0.15, rough=0.6),     # dark grey skirt
     "coupler": dict(c=(120, 120, 122), metal=0.5, rough=0.45),
     "headoff": dict(c=(232, 236, 238), metal=0.3, rough=0.2),
     "dest":    dict(c=(120, 150, 140), emissive=1.2),          # destination display
@@ -210,7 +207,7 @@ def interior(M, x0, x1, doors, wins, gang0=True, toilet_at=None):
         M.box("toilet", t0, t1, -LIN, -0.05, FLOOR, 3.0)
 
 def under(M, ctype, x0, x1, bcs, dx=0.0):
-    """Underfloor equipment as plain boxes and tanks (layout read off the line scan, simplified)."""
+    """Underfloor equipment as plain boxes and tanks."""
     M.box("black", x0, x1, -1.18, 1.18, ZB - 0.07, ZB)
     def eq(a, b, z0, m="equip", yw=1.16): M.box(m, a + dx, b + dx, -yw, yw, z0, ZB - 0.07)
     def tank(a, b, zc=0.66, r=0.16):
@@ -226,7 +223,7 @@ def under(M, ctype, x0, x1, bcs, dx=0.0):
     for bc in bcs: bogie(M, bc, ctype in ("M", "Mp"))
 
 def ac_unit(M, xc, z=3.50, L=4.06):
-    """E235 roof air conditioner: about 4.1 m long, top at about 4.08 m (line scan), fan grilles on top, louvres on the sides."""
+    """E235 roof air conditioner: about 4.1 m long, top at about 4.08 m, fan grilles on top, louvres on the sides."""
     a0, a1 = xc - L / 2, xc + L / 2
     b = [A(a0, -1.06, z), A(a1, -1.06, z), A(a1, 1.06, z), A(a0, 1.06, z)]
     t = [A(a0 + 0.10, -0.96, 4.08), A(a1 - 0.10, -0.96, 4.08), A(a1 - 0.10, 0.96, 4.08), A(a0 + 0.10, 0.96, 4.08)]
@@ -242,7 +239,7 @@ def roof(M, xc, cab=False, pantos=(), ends=(0.25, 19.75)):
     ac_unit(M, xc)
     for xv in (ends[0] + 2.4, ends[1] - 2.4):
         M.box("roof", xv - 0.40, xv + 0.40, -0.35, 0.35, 3.60, 3.68, faces="top")
-    if cab:     # train radio antenna near the cab, a second small antenna further back (line scan)
+    if cab:     # train radio antenna near the cab, a second small antenna further back
         M.box("dark", 1.00, 1.30, -0.16, 0.16, 3.61, 3.65, faces="top")
         M.bar("dark", (1.15, 0.0, 3.65), (1.15, 0.0, 3.95), 0.05, 0.04)
         M.box("dark", 4.20, 4.45, -0.12, 0.12, 3.61, 3.75, faces="top")
@@ -251,11 +248,11 @@ def roof(M, xc, cab=False, pantos=(), ends=(0.25, 19.75)):
 # ---------------- cab front ----------------
 NOSE = 0.39       # the frame colour wraps round the corner and back to here, where the plain stainless side starts
 def xf(z): return float(np.interp(z, [0.97, 1.38, 2.20, 3.20, 3.70], [0.03, 0.0, 0.0, 0.03, 0.03]))   # upright above the windscreen
-LIPX = 0.44      # the top of the frame is a flat lip, proud of the roof, running back to here (line scan: 0.44 m)
+LIPX = 0.44      # the top of the frame is a flat lip, proud of the roof, running back to here (0.44 m)
 LIPZ = 3.45      # outline points of the face above this height form the lip
 # outline of the face (R0), of the corner (R1) and of the body where the wrap ends (R2), as half widths
 R0H = [(1.18, 0.97), (1.33, 1.01), (1.42, 1.12), (1.46, 1.32), (1.46, 2.20), (1.46, 3.29), (1.406, 3.49), (1.26, 3.636),
-       (1.06, 3.69), (0.55, 3.70), (0.0, 3.70)]   # the frame stands a little proud of the roof, as in the line scan
+       (1.06, 3.69), (0.55, 3.70), (0.0, 3.70)]   # the frame stands a little proud of the roof
 R2H = [(1.30, 0.97), (1.36, 1.03), (1.43, 1.20), (1.475, 1.45), (1.475, 2.20), (1.475, 3.10), (1.43, 3.28), (1.30, 3.40),
        (1.00, 3.51), (0.55, 3.595), (0.0, 3.62)]
 FT, FB = 0.12, 1.38           # frame width at the sides; bottom of the recessed inner panel (frame colour below it)
@@ -326,7 +323,7 @@ def build_cab(M, lights):
         M.fan("tail" if lights == "tail" else "tailoff", [fr(uu, vv) for uu, vv in rect(sg * 1.07 - 0.03, sg * 1.07 + 0.03, 3.36, 3.44)])
     M.fan("lcd", [fr(uu, vv) for uu, vv in rect(-0.70, 0.70, 3.29, 3.53)])
     M.fan("dest", [F(REC - 0.008)(uu, vv) for uu, vv in rect(-0.62, 0.62, 3.33, 3.49)])
-    # wipers, read off the J-10 photo (u = metres right of centre as you face the car; y = -u)
+    # wipers (u = metres right of centre as you face the car; y = -u)
     e = REC - 0.012
     for (u0, v0), (u1, v1) in (((-0.61, 2.24), (0.25, 2.05)), ((-0.09, 2.27), (0.86, 2.05)), ((0.96, 2.05), (1.28, 2.71))):
         M.bar("dark", F(e)(-u0, v0), F(e)(-u1, v1), 0.03, 0.015)
@@ -356,7 +353,7 @@ def cab_interior(M, XP):
 # ---------------- cars ----------------
 CAB_BODY, MID_E0, MID_E1 = 19.57, 0.25, 19.75
 CAB_LEN, MID_LEN, GRN_LEN = 19.82, 20.0, 20.5
-# door centres: from the line scan (cab car measured from the face, intermediate car symmetric about the middle)
+# door centres (cab car from the face, intermediate car symmetric about the middle)
 D_CAB = [3.72, 7.37, 12.31, 17.25]
 CREW = (1.78, 0.29)
 D_MID = [2.59, 7.53, 12.47, 17.41]

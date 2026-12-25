@@ -8,15 +8,15 @@ from lowpoly_kit import (MAT, Mesh, A, rect, rrect, WIN_R, clipz, loft, pw, loop
                          roof_gear, panto, bogie, write_glb)
 
 MAT.update({
-    "orange": dict(c=(245, 150, 38), metal=0.0, rough=0.45),   # Shonan orange, sampled from your photo
-    "sgreen": dict(c=(22, 168, 90), metal=0.0, rough=0.45),    # Shonan green, sampled from your photo
+    "orange": dict(c=(245, 150, 38), metal=0.0, rough=0.45),   # Shonan orange
+    "sgreen": dict(c=(22, 168, 90), metal=0.0, rough=0.45),    # Shonan green
     "gseat":  dict(c=(70, 78, 92), metal=0.0, rough=0.85),
     "toilet": dict(c=(222, 222, 216), metal=0.0, rough=0.5),
     "cap":     dict(c=(208, 210, 212), metal=0.1, rough=0.5),
     "lowface": dict(c=(186, 190, 196), metal=0.45, rough=0.40),   # stainless bumper below the stripes
     "lcd":     dict(c=(34, 40, 44), metal=0.1, rough=0.3),
     "coupler": dict(c=(112, 112, 114), metal=0.5, rough=0.45),
-    "cabgl":   dict(c=(10, 20, 28), metal=0.3, rough=0.05, alpha=0.84),     # near black cab glazing, as in your photo
+    "cabgl":   dict(c=(10, 20, 28), metal=0.3, rough=0.05, alpha=0.84),     # near black cab glazing
     "headoff": dict(c=(232, 236, 238), metal=0.3, rough=0.2),     # white headlamp lens
 })
 WIN = (2.00, 2.92)
@@ -73,13 +73,13 @@ def interior(M, x0, doors, wins, cab, semi=False, toilet=False):
     if toilet:
         M.box("toilet", 18.0, END1 - 0.05, -LIN, -0.05, FLOOR, 3.0)
 
-# ---------- cab front, traced at true scale from the reference drawing (side and front views) ----------
-# xf(z): how far the face sits back from its foremost point, read off the side view
+# ---------- cab front ----------
+# xf(z): how far the face sits back from its foremost point
 XFZ = [(1.05, 0.07), (1.24, 0.07), (1.30, 0.04), (1.43, 0.02), (1.55, 0.01), (1.61, 0.0), (2.04, 0.0), (2.35, 0.03), (2.65, 0.07),
        (2.96, 0.13), (3.27, 0.20), (3.45, 0.25), (3.51, 0.28), (3.58, 0.31), (3.66, 0.40), (3.69, 0.44)]
 def xf(z): return float(np.interp(z, [p[0] for p in XFZ], [p[1] for p in XFZ]))
 NOSE = 0.50
-# half widths of the face (R0), of the ring part way round the corner (R1) and of the body (R2), read off the front view
+# half widths of the face (R0), of the ring part way round the corner (R1) and of the body (R2)
 R0H = [(1.36, 1.05), (1.40, 1.30), (1.445, 1.55), (1.45, 1.61), (1.45, 2.04), (1.45, 2.35), (1.45, 2.65), (1.45, 2.96),
        (1.45, 3.20), (1.42, 3.36), (1.30, 3.46), (1.10, 3.53), (0.55, 3.58), (0.0, 3.59)]
 R1H = [(1.375, 1.05), (1.415, 1.30), (1.465, 1.55), (1.465, 1.61), (1.465, 2.04), (1.465, 2.35), (1.465, 2.65), (1.465, 2.96),
@@ -140,12 +140,12 @@ def build_cab(M, lights):
         ang = np.linspace(0, 2 * np.pi, 10, endpoint=False)
         M.fan("head" if lights == "head" else "headoff", [front(sg * 0.92 + 0.07 * np.cos(t), 3.32 + 0.07 * np.sin(t)) for t in ang])
         M.fan("tail" if lights == "tail" else "tailoff", [front(sg * 0.75 + 0.04 * np.cos(t), 3.32 + 0.04 * np.sin(t)) for t in ang[::2]])
-    # destination display: top centre of the black band, between the headlights, at their height (your photo)
+    # destination display: top centre of the black band, between the headlights, at their height
     M.fan("black", [P(u, v, D - 0.004) for u, v in rect(-0.50, 0.50, 3.22, 3.42)])
     M.fan("led_o", [P(u, v, D - 0.008) for u, v in rect(-0.45, 0.45, 3.245, 3.395)])
     # small display on the lower panel (left as you face the car); y = -(distance right of centre as you face it)
     M.fan("lcd", [behind(-u, v) for u, v in rect(-1.14, -0.68, 2.18, 2.34)])
-    # windscreen wipers, read off the front view (u = metres right of centre as you face the car)
+    # windscreen wipers (u = metres right of centre as you face the car)
     e = D - 0.015
     for (u0, v0), (u1, v1) in (((-0.78, 2.35), (-0.10, 2.35)), ((-0.05, 2.35), (0.58, 2.35)),
                                ((-0.47, 2.35), (0.23, 2.08)), ((0.03, 2.35), (0.84, 2.08)), ((0.88, 2.08), (1.23, 2.97))):

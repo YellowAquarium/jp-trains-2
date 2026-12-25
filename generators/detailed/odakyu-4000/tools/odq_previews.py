@@ -1,4 +1,4 @@
-"""Preview renders and the photo comparison for the Odakyu 4000 set."""
+"""Preview renders for the Odakyu 4000 set."""
 import sys, os, json; sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import numpy as np
 import render as R
@@ -21,7 +21,7 @@ man = json.load(open(f"{O}/formation.json")); parts = []; x = 0.0
 for e in man:
     parts += R.place(car(e["file"]), dx=x, flip=e["flip"], carlen=e["length"]); x += e["length"] + e["gap"]
 save(label(R.three_quarter(parts, W=2400, H=700, eye=(-30.0, 9.0, 70.0), tgt=(60.0, 1.5, 0.0), fov=30, camlight=0.4), "Full 10-car set, car 10 leading"), "set_full.png")
-# photo comparison: photo of 4053 next to a render from a similar viewpoint
+# side by side
 ph = Image.open(os.environ.get('ODQ_PHOTO', '/mnt/user-data/uploads/ceb0a304-image.png')).convert('RGB').resize((1200, 801))
 rr = R.three_quarter(c10 + R.place(c09, dx=20.15), W=1200, H=801, eye=(-10.5, 2.0, -4.3), tgt=(9.0, 1.9, 1.6), fov=34, camlight=0.4)
 cmp = Image.new('RGB', (2420, 861), 'white'); cmp.paste(ph, (0, 60)); cmp.paste(rr, (1220, 60))

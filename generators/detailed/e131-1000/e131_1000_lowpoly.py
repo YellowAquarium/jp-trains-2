@@ -9,7 +9,7 @@ Built with the shared low poly kit, with the E131-1000's own parts:
   (with its window) and the destination display over it, a sky blue band across the bottom either side of the black
   middle column, the yellow and brown dot pattern under each windscreen, head and tail lamps behind the top of each
   windscreen, and a dark grey skirt with a dip in the middle under the coupler;
-- doors and windows measured off side photos of set T1 (railfile.jp): cab cars a crew door at 1.70 m, then doorways
+- doors and windows: cab cars a crew door at 1.70 m, then doorways
   at 3.74, 7.48, 12.39 and 17.29 m (the long full width cab makes the first door pitch short); the MoHa doorways at
   2.71, 7.58, 12.43 and 17.30 m; wide windows with a split pane between the doors, a small window in the short bay
   behind the cab and at each car end;
@@ -58,7 +58,7 @@ FLAT, LIN, PROF = K.FLAT, K.LIN, K.PROF
 ZB = 0.92                                  # bottom of the body sides (level with the bottom of the face)
 
 MAT.update({
-    "tblue":   dict(c=(30, 156, 222), metal=0.0, rough=0.45),    # sky blue (sea): bands and the cab frame (photos)
+    "tblue":   dict(c=(30, 156, 222), metal=0.0, rough=0.45),    # sky blue (sea): bands and the cab frame
     "tyellow": dict(c=(243, 192, 26), metal=0.0, rough=0.45),    # yellow (Tsurumi line since the 101 series)
     "tdot":    dict(c=(246, 198, 28), metal=0.0, rough=0.45),    # yellow dots on the front
     "tbrown":  dict(c=(160, 42, 50), metal=0.0, rough=0.45),     # brown dots (old electric cars), reads red brown
@@ -334,7 +334,7 @@ def side_display(M, s):
     M.fan("led_o", [A(u, y + s * 0.001, v) for u, v in rect(SDISP[0] + 0.04, SDISP[1] - 0.04, 3.08, 3.20)])
 
 def panto_ps33(M, px, raised=True):
-    """PS33H single arm pantograph (side photos): a long low base frame on four insulators, the lower arm hinged
+    """PS33H single arm pantograph: a long low base frame on four insulators, the lower arm hinged
     near the middle of the frame, the knee towards +x and the upper arm reaching back so the pan sits over the -x
     half of the frame."""
     zr = 3.625
@@ -375,7 +375,7 @@ def ac_unit(M, a0, a1, z=3.50):
 CREW, CREW_H = 1.70, 0.29
 CAB_DOORS = [3.74, 7.48, 12.39, 17.29]
 MID_DOORS = [2.71, 7.58, 12.43, 17.30]
-MUL = 0.32                                   # split of the wide windows, from the x = 0 end (photos)
+MUL = 0.32                                   # split of the wide windows, from the x = 0 end
 CAB_WINS = {
     (CREW + CREW_H + 0.05, CAB_DOORS[0] - 0.70): [],
     (CAB_DOORS[0] + 0.70, CAB_DOORS[1] - 0.70): [(5.22, 5.98, None)],

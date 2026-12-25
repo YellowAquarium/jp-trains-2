@@ -1,4 +1,4 @@
-"""Overlay the user's E233 reference drawing (e233_reference.png) on the model at true scale.
+"""Cab view check of the E233 at true scale.
 Scale: 130 px per metre (body width 2.95 m = 383 px in the front view); rail level at pixel row 556,
 taken from the coupler centre (0.88 m above rail, row 442) in both views."""
 import sys; sys.path.insert(0, '/home/user/tools')
@@ -27,7 +27,7 @@ def crop_ref(kind, x0, x1):
         left = FRONT_CX + x0 * PPM
         c = Image.new('RGB', (W, H), (179, 156, 107)); c.paste(im.crop((int(left), int(top), int(left) + W, int(top) + H)), (0, 0))
         return c
-    # side: model x grows into the car; in the drawing that is leftwards, so mirror the drawing
+    # side: model x grows into the car, which is leftwards in the image, so mirror the image
     left = SIDE_X0 - x1 * PPM
     c = Image.new('RGB', (W, H), (179, 156, 107))
     L = int(round(left)); src = im.crop((max(L, 0), int(top), L + W, int(top) + H))

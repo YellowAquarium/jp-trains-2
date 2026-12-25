@@ -2,8 +2,8 @@
 usage: python jnr_381_lowpoly.py OUT_DIR    writes the cars and formation.json; jnr_381_textures.py then draws the pictures.
 
 Figures: car 21,300 mm over couplers, body 20,800 mm, width 2,900 mm, body roof 3,385 mm, cab roof 3,880 mm, wheelbase 2,300 mm, wheels 860 mm,
-one 700 mm sliding door per side, air conditioning under the floor. Doors, windows, displays and the section of the side were measured on photos of
-KuMoHa 381-507, MoHa 380-66, MoHa 381-71 and SaHa 381-231; the cab surface is in jnr_381_nose.py.
+one 700 mm sliding door per side, air conditioning under the floor.
+The cab surface is in jnr_381_nose.py.
 Units are metres, built Z-up. Cab cars: foremost point of the face at x = 0, body to x = 20.80. Intermediate cars: x = 0 to 21.30 coupler to
 coupler, body 0.25 to 21.05, with the door near the low end."""
 import sys, json, os

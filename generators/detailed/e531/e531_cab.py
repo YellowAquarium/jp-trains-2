@@ -1,6 +1,5 @@
 """The E531's cab: a flat front with a slightly curved black panel, a white frame that rounds softly into the side walls and the roof,
-blue corners on the white band and a stainless foot. Measured on the user's references: the side view of KuHa E531-5 (profile), the
-front drawing and the head-on photo of set K425 (panel, windscreen, lamps, band, skirt)."""
+blue corners on the white band and a stainless foot."""
 import numpy as np
 from shapely.geometry import Polygon, box as sbox
 import shapely

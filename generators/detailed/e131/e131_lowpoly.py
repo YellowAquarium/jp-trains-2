@@ -2,8 +2,8 @@
 E131-600 (Utsunomiya and Nikko lines) and E131-200 (Chuo, Shinonoi and Shinetsu lines round Nagano) sets.
 One .glb per car plus formation.json.   usage: python e131_lowpoly.py OUTDIR VARIANT   (VARIANT: 0, 500, 600 or 200)
 
-All four use the same body and cab, built from the user's K.Y. Chung drawing of the E131-0 (side views of both cars
-and the front view) with the shared low poly kit:
+All four use the same body and cab, built
+with the shared low poly kit:
 - the wide (2.95 m) stainless body of the E233 family, with a smooth roof curve from the top of the side to the crest;
 - the E131 cab: a white frame round a black panel set back 3.5 cm, with rounded corners; the white frame carries on
   round the cab corner as one rounded edge (as on the E233 sets) onto the side; in the black panel two windscreens
@@ -36,8 +36,8 @@ def _smooth_arc(half, i0=3, sub=3):
             out.append((round(float(q[0]), 5), round(float(q[1]), 5)))
     out.append(tuple(half[-1]))
     return out
-# 2.95 m over the body, 3.62 m to the roof (Wikipedia); the roof curve read off the drawing's front view
-# the side carries on below the floor line to a sill at 0.92 m (drawing)
+# 2.95 m over the body, 3.62 m to the roof (Wikipedia)
+# the side carries on below the floor line to a sill at 0.92 m
 HALF131 = _smooth_arc([(1.405, 0.92), (1.43, 1.05), (1.462, 1.30), (1.475, 1.55), (1.475, 3.10), (1.468, 3.22), (1.44, 3.32),
                        (1.36, 3.42), (1.12, 3.51), (0.70, 3.585), (0.35, 3.612), (0.0, 3.62)], i0=5, sub=2)
 SILL = 0.92
@@ -86,17 +86,17 @@ VARIANTS = {
                       ("kuha_e130_600", "kuha", dict(toilet=True))]),
     "200": dict(name="E131-200", thin=(104, 124, 214), thick=(34, 192, 188), dot1=(240, 242, 240), dot2=(34, 192, 188),
                 dots="pyramid", seat=(40, 112, 176),
-                # 3-car sets (4gousya, user's drawing): car 1 KuMoHa E131-200, MoHa E131-200 (no pantograph in the
-                # drawing), KuHa E130-200 (toilet, and a flat roof box beside the air conditioning unit in the drawing)
+                # 3-car sets: car 1 KuMoHa E131-200, MoHa E131-200
+                # (no pantograph), KuHa E130-200
                 cars=[("kumoha_e131_200", "kumoha", dict(pantos=[(17.2, True)])),
                       ("moha_e131_200", "mid", dict(pantos=[], ctype="M")),
                       ("kuha_e130_200", "kuha", dict(toilet=True, roofbox=True))]),
 }
 
-WIN = (1.90, 2.88)                                   # side window bottom and top (drawing)
+WIN = (1.90, 2.88)                                   # side window bottom and top
 CABWIN = (2.12, 2.74)                                # cab side window
-BANDS = [(1.41, 1.645, "e131_thick"), (1.645, 1.755, "e131_thin")]  # under the windows (drawing)
-TOP = [(3.005, 3.10, "e131_thin"), (3.10, 3.19, "e131_thick")]      # along the top of the side (drawing)
+BANDS = [(1.41, 1.645, "e131_thick"), (1.645, 1.755, "e131_thin")]  # under the windows
+TOP = [(3.005, 3.10, "e131_thin"), (3.10, 3.19, "e131_thick")]      # along the top of the side
 
 def hy(z): return float(np.interp(z, [p[1] for p in HALF131], [p[0] for p in HALF131]))
 
@@ -118,10 +118,10 @@ def side_display(M, s, disp):
 
 # ---------- cab front ----------
 # u = metres right of the centre line as you face the front, so y = -u. The face is upright up to 3.20 m, then leans
-# back into the roof (side view of the drawing).
+# back into the roof.
 XFZ = [(1.05, 0.0), (3.20, 0.0), (3.38, 0.035), (3.48, 0.07), (3.55, 0.11), (3.59, 0.16), (3.62, 0.24)]
 def xf(z): return float(np.interp(z, [p[0] for p in XFZ], [p[1] for p in XFZ]))
-NOSE = 0.32          # where the white rounded corner meets the stainless side (drawing: 0.32 m)
+NOSE = 0.32          # where the white rounded corner meets the stainless side (0.32 m)
 R2H = list(HALF131)
 ROUND, ROUND_TOP, SIDE, NSEG = 0.06, 0.045, 0.08, 6
 def _offset_in(pts, ds):
@@ -138,7 +138,7 @@ def _offset_in(pts, ds):
 R0H = [(R2H[0][0] - ROUND, R2H[0][1])] + _offset_in(R2H, [ROUND if z <= 3.30 else ROUND_TOP for _, z in R2H])[1:]
 def hw(H, z): return float(np.interp(z, [p[1] for p in H], [p[0] for p in H]))
 
-# black panel (front view of the drawing): half width 1.345 m, from 1.16 to 3.50 m, top corners 0.30 m
+# black panel: half width 1.345 m, from 1.16 to 3.50 m, top corners 0.30 m
 BW, BZ0, BZ1, BRB, BRT = 1.345, 1.16, 3.50, 0.05, 0.30
 def hb(z):
     if z < BZ0 - 1e-9 or z > BZ1 + 1e-9: return 0.0
@@ -195,7 +195,7 @@ def dot_layout(kind):
     """(u, z, colour 1 or 2) of the dots on the left half of the front (u < 0); the right half is the mirror image"""
     out = []
     if kind == "diagonal":
-        # E131-0 drawing and the E131-600 photos: 4 rows, 0.135 m apart across and 0.085 m apart down, every other
+        # E131-0 and E131-600: 4 rows, 0.135 m apart across and 0.085 m apart down, every other
         # row offset by half a step; colour 1 along the top row and the diagonal towards the door, colour 2 inside
         U = [-1.171, -1.037, -0.898, -0.764]; H = 0.0685
         rows = [(1.66, [(u, 1) for u in U]),
@@ -204,7 +204,7 @@ def dot_layout(kind):
                 (1.405, [(u + H, 2) for u in U] + [(-0.556, 1)])]
         for z, L in rows: out += [(u, z, c) for u, c in L]
     else:
-        # E131-500 photo and E131-200 drawing: a pyramid of 15 dots, colour 1 on the top two rows, colour 2 below
+        # E131-500 and E131-200: a pyramid of 15 dots, colour 1 on the top two rows, colour 2 below
         cu, du, dz = -0.885, 0.165, 0.08
         for k in range(5):
             z = 1.30 + (4 - k) * dz
@@ -269,7 +269,7 @@ def build_cab(M, lights, dots):
     for u in (-DOOR_U, DOOR_U):   # reveal between the panel and the leaf
         M.quad("black", P(u, BZ0, D), P(u, DOOR_TOP, D), P(u, DOOR_TOP, e_leaf), P(u, BZ0, e_leaf))
     M.quad("black", P(-DOOR_U, DOOR_TOP, D), P(DOOR_U, DOOR_TOP, D), P(DOOR_U, DOOR_TOP, e_leaf), P(-DOOR_U, DOOR_TOP, e_leaf))
-    M.box("frame", e_leaf - 0.05, e_leaf - 0.002, 0.24, 0.29, 1.79, 1.83)      # handle (u -0.27, drawing)
+    M.box("frame", e_leaf - 0.05, e_leaf - 0.002, 0.24, 0.29, 1.79, 1.83)      # handle (u -0.27)
     rf = 0.10; ri = 0.06
     fr = ([(-FRAME_U, BZ0)] + arc_pts(-FRAME_U + rf, FRAME_TOP - rf, rf, np.pi, np.pi / 2, 5)
           + arc_pts(FRAME_U - rf, FRAME_TOP - rf, rf, np.pi / 2, 0, 5) + [(FRAME_U, BZ0), (DOOR_U, BZ0)]
@@ -277,10 +277,10 @@ def build_cab(M, lights, dots):
           + [(-DOOR_U, BZ0)])
     M.holes("frame", fr, [], lambda u, v: P(u, v, D - 0.012))
     # the door's inner top corners: black fillers behind the rounded frame
-    # destination display above the door (drawing: 0.58 m by 0.21 m)
+    # destination display above the door (0.58 m by 0.21 m)
     M.fan("black", [P(u, v, D - 0.004) for u, v in rect(-0.35, 0.35, 3.17, 3.48)])
     M.fan("lcd", [P(u, v, D - 0.007) for u, v in rect(-0.29, 0.29, 3.25, 3.45)])
-    # headlights and the three small tail lamps behind the dark top of the windscreens (drawing, photos)
+    # headlights and the three small tail lamps behind the dark top of the windscreens
     for sg in (-1, 1):
         disc(M, "head" if lights == "head" else "headoff", P, sg * 1.08, 3.22, 0.065, D + 0.05)
         for du, dz in ((-0.14, 3.26), (-0.17, 3.205), (-0.11, 3.205)):
@@ -289,7 +289,7 @@ def build_cab(M, lights, dots):
     for u, z, c in dot_layout(dots):
         for sg in (-1, 1):
             disc(M, "e131_dot1" if c == 1 else "e131_dot2", P, sg * u, z, 0.036 if dots == "diagonal" else 0.042, D - 0.003, n=10)
-    # wipers parked from a pivot under each windscreen up towards the door (drawing)
+    # wipers parked from a pivot under each windscreen up towards the door
     for sg in (-1, 1):
         M.bar("dark", P(sg * 0.97, 1.82, D - 0.012), P(sg * 0.53, 2.33, D - 0.012), 0.03, 0.015)
     # under the front: dark frame, coupler, electric coupler box, hoses
@@ -302,7 +302,7 @@ def build_cab(M, lights, dots):
         M.box("dark", -0.12, 0.05, sg * 0.20, sg * 0.26, 0.72, 0.86)
         M.box("equip2", 0.10, 0.30, sg * 0.60, sg * 0.80, 0.76, SILL)
     # black skirt: a block either side, sloping back towards the bottom with chamfered outer corners, joined across
-    # the top behind the coupler (drawing, photo)
+    # the top behind the coupler
     fx = pw([(0.16, 0.20), (0.45, 0.03), (0.73, 0.03)])
     for sg in (-1, 1):
         sk = [(0.55, 0.73), (1.31, 0.73), (1.31, 0.38), (1.06, 0.16), (0.62, 0.16), (0.55, 0.26)]
@@ -325,16 +325,16 @@ def cab_interior(M, XP=2.12):
 
 # ---------- roof ----------
 def roof(M, cab, pantos, roofbox=False, ac=(8.54, 12.67)):
-    # air conditioning unit (drawings: 8.5 to 12.7 m from the x = 0 end on every car) on a low base
+    # air conditioning unit (8.5 to 12.7 m from the x = 0 end on every car) on a low base
     M.box("ac", ac[0] + 0.05, ac[1] - 0.05, -1.0, 1.0, 3.50, 3.61, faces="top")
     roof_gear(M, False, ac=ac, vents=(), z=3.60)
-    if cab:    # aerials and the horn cover on the front of the roof (drawing)
+    if cab:    # aerials and the horn cover on the front of the roof
         M.prism("equip2", "z", 0.70, 0.0, 0.09, 3.56, 3.70, n=8)
         M.prism("equip2", "z", 0.70, 0.0, 0.14, 3.70, 3.74, n=8)
         for xa, hgt in ((1.10, 0.30), (6.15, 0.24), (7.76, 0.30)):
             M.prism("equip2", "z", xa, 0.0, 0.03, 3.60, 3.60 + hgt, n=6)
             M.prism("equip2", "z", xa, 0.0, 0.07, 3.60, 3.65, n=6)
-    if roofbox:    # flat roof box beside the air conditioning unit (E131-200 KuHa drawing)
+    if roofbox:    # flat roof box beside the air conditioning unit
         M.box("ac", 12.85, 17.05, -0.95, 0.95, 3.55, 3.78, faces="top")
         for xg in np.arange(13.05, 16.9, 0.48):
             M.quad("grille", A(xg, -0.955, 3.60), A(xg + 0.30, -0.955, 3.60), A(xg + 0.30, -0.955, 3.74), A(xg, -0.955, 3.74))
@@ -345,8 +345,8 @@ def roof(M, cab, pantos, roofbox=False, ac=(8.54, 12.67)):
 
 # ---------- whole car ----------
 CREW = 1.70
-CAB_DOORS = [3.71, 7.32, 12.26, 17.20]          # drawing, measured from the front of the cab
-MID_DOORS = [2.66, 7.55, 12.45, 17.34]          # E131-200 middle car drawing (symmetric)
+CAB_DOORS = [3.71, 7.32, 12.26, 17.20]          # from the front of the cab
+MID_DOORS = [2.66, 7.55, 12.45, 17.34]          # E131-200 middle car (symmetric)
 LARGE = 0.37                                    # the bar in the large windows, as a fraction from the low x end
 
 def car_windows(kind, toilet):

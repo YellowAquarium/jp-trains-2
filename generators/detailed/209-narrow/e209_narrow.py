@@ -19,7 +19,7 @@ G.XN = XN = 0.36                                      # where the white shell en
 G.PLATES = {True: (), False: ()}
 SEAM = 0.0                                            # width of the black joint behind the white shell (0: none)
 
-# measured on the front picture of the 209-2100 and a front photo of the 209-3000, which agree within 2 cm
+# the same for the 209-2100 and the 209-3000, within 2 cm
 def _panel(hw=1.265, z0=1.25, r=0.20, off=0.128):
     a = np.linspace(0, np.pi / 2, 6)[:-1]; low = [(hw - r + r * np.sin(t), z0 + r - r * np.cos(t)) for t in a]
     up = [p for p in G.section(G.SM, off, 1.0) if p[1] > 1.9]; return loop([(min(y, hw), z) for y, z in low + [(hw, z0 + r)] + up])
@@ -132,7 +132,7 @@ def split_window(x0, x1, k, side):
     """a window with its pane bar at k of its width; 2, 4 or 6 mm of extra width tell the picture where to draw the bar"""
     w = np.floor((x1 - x0) * 100 + 1e-6) / 100 + {1: 0.002, 2: 0.004, 1.5: 0.006}[round(k * 3, 1)]; c = (x0 + x1) / 2; return (c - w / 2, c + w / 2, k, side)
 
-# ---------- under the floor: from the side drawing of the MoHa 209-2100 and a side view of a model KuHa 209-2100; MoHa 208: as on the E231-0 ----------
+# ---------- under the floor; MoHa 208: as on the E231-0 ----------
 UNDER = {"Tc": [(5.40, 6.85, 0.42, "equip2"), (6.85, 7.85, 0.40, "equip"), (8.10, 10.60, 0.38, "equip"), (11.77, 12.77, 0.34, "equip2"), (13.10, 14.55, 0.45, "equip")],
          "M":  [(5.45, 6.00, "tank"), (6.60, 7.34, 0.32, "equip2"), (8.26, 11.01, 0.37, "equip"), (12.73, 14.44, 0.31, "equip2")],
          "Mp": [(5.46, 7.38, 0.30, "equip"), (7.45, 8.15, "tank"), (8.47, 9.95, 0.30, "equip2"), (10.55, 12.09, 0.32, "equip"), (12.09, 13.49, 0.32, "equip2")]}
@@ -147,7 +147,7 @@ def under(M, ctype, x0=0.4):
 G.under = under
 
 # ---------- roof ----------
-UNIT = (8.70, 12.03)                                  # side drawing of the MoHa 209-2100, and the same on every car of the model sets
+UNIT = (8.70, 12.03)                                  # the same on every car
 G.ac_unit = lambda M, x0, x1, half, **k: P.ac_unit(M, *UNIT, half, width=1.05, case=0.17, height=0.37)
 AERIALS = dict(thick=(1.35, 0.64), thin=(1.35, -0.55))
 G.post_aerials = lambda M, half, **k: P.post_aerials(M, half, **AERIALS)
@@ -176,7 +176,7 @@ def lozenge(M, px, *_, **__):
     for e in (-0.115, 0.115):
         for s in (-1, 1): M.bar("dark", (px + e, s * 0.62, 4.805), (px + e, s * 0.86, 4.69), 0.04, 0.03)
     for s in (-1, 1): M.bar("panto", (px - 0.12, s * 0.23, 4.78), (px + 0.12, s * 0.23, 4.78), 0.04, 0.04)
-    z = P.foot(H8, 0.60)                              # box and cable beside the pantograph, towards the car end (drawing)
+    z = P.foot(H8, 0.60)                              # box and cable beside the pantograph, towards the car end
     M.box("aerial", 1.05, 1.70, 0.24, 0.52, 3.68, 3.86); [M.box("aerial", x - 0.04, x + 0.04, 0.28, 0.48, z, 3.68) for x in (1.17, 1.58)]
     M.bar("dark", (0.45, 0.38, P.roof_curve(H8)(0.38) + 0.02), (px - 0.55, 0.38, P.roof_curve(H8)(0.38) + 0.02), 0.05, 0.05)
 G.panto = lozenge

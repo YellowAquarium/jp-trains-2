@@ -1,6 +1,6 @@
-"""Front overlays: cars 1 and 9 head-on at the drawing's scale (45.9 px/m), blended with the two small front views on
-the K.Y. Chung drawing (streamlined front at the top left, rail at y 279; gangway front at the bottom right, rail at
-y 1454). usage: xvfb-run -a python3 e257_2000_overlay_front.py GLBDIR DRAWING OUT.png"""
+"""Front view checks: cars 1 and 9 head-on at 45.9 px/m (streamlined front at the top left, rail at y 279; gangway
+front at the bottom right, rail at y 1454).
+usage: xvfb-run -a python3 e257_2000_overlay_front.py GLBDIR IMAGE OUT.png"""
 import sys, os; sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import numpy as np, render as R
 from PIL import Image, ImageDraw

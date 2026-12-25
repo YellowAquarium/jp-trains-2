@@ -1,7 +1,7 @@
-"""Reads the underfloor equipment outline of each car off the K.Y. Chung E233-5000 side drawing (see e233_5000_overlay.py
-for the scale) and prints it as box spans in car coordinates: (x0, x1, bottom height in m), x = 0 at the car's front
-(Soga) end. Only the boxes between the bogies are read; the bogies come from the kit.
-usage: python3 e233_5000_underfloor_from_drawing.py DRAWING.png"""
+"""Prints the outline of each car's underfloor equipment as box spans in car coordinates (scale as in
+e233_5000_overlay.py): (x0, x1, bottom height in m), x = 0 at the car's front
+(Soga) end. Only the boxes between the bogies; the bogies come from the kit.
+usage: python3 e233_5000_underfloor_from_drawing.py IMAGE.png"""
 import sys, json, numpy as np
 from PIL import Image
 a = np.asarray(Image.open(sys.argv[1]).convert("RGB")).astype(int)

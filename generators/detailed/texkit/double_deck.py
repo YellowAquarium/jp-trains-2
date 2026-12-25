@@ -1,8 +1,7 @@
 """Body of a JR East double-deck Green car: one side wall from the foot to the shoulder along the whole car, glass that curves with it,
 a wheel cut-out at each bogie, the raised roof over the middle and low roofs at the ends for the air conditioners.
 
-Measured on an E231-1000 Green car: heights and lengths from a side drawing, the curve of the shoulder from a large side photo with the
-camera fitted, checked on three model railway photos. Other sets give their own numbers where their photos differ.
+The default numbers are those of the E231-1000's Green cars. Other sets give their own where they differ.
 
 In a set's generator:
     import double_deck as DD

@@ -6,7 +6,7 @@ import numpy as np
 import e231_500_lowpoly as B
 from lowpoly_kit import MAT, write_glb, side_strip, DI
 
-MAT["green"] = dict(c=(18, 150, 140), metal=0.0, rough=0.5)    # Joban teal (photo at Ueno, side drawing)
+MAT["green"] = dict(c=(18, 150, 140), metal=0.0, rough=0.5)    # Joban teal
 MAT["ygreen"] = dict(c=(80, 190, 50), metal=0.0, rough=0.5)    # thin yellow-green line under the teal
 B.BANDS[:] = [(1.45, 1.52, "ygreen"), (1.52, 1.75, "green")]
 B.TOP[:] = [(2.98, 3.16, "green")]
@@ -15,12 +15,12 @@ def cantrail(M, s, a, b):
     y = s * (B.FLAT + 0.005)
     M.quad("green", B.A(a, y, 2.98), B.A(b, y, 2.98), B.A(b, y, 3.16), B.A(a, y, 3.16))
 B.cantrail = cantrail
-# the cab end of the side: the band runs from the front round onto the side and across the crew door (photo)
+# the cab end of the side: the band runs from the front round onto the side and across the crew door
 _panel, _door = B.panel, B.door
 def panel(M, s, a, b, windows, win_z, mat="stain", bands=()):
     if mat == "white" and not bands: bands = B.BANDS
     return _panel(M, s, a, b, windows, win_z, mat=mat, bands=bands)
-CREW_BANDS = [(1.45, 1.52, "ygreen"), (1.52, 1.86, "green")]   # crew door teal below its window (drawing)
+CREW_BANDS = [(1.45, 1.52, "ygreen"), (1.52, 1.86, "green")]   # crew door teal below its window
 def door(M, s, d, **kw):
     if not kw.get("single"):
         return _door(M, s, d, **kw)
@@ -38,8 +38,7 @@ def door(M, s, d, **kw):
 B.panel, B.door = panel, door
 
 # ---------- suburban (E231-0 / -1000) cab front ----------
-# Heights read off the user's photo of a Joban set at Ueno, scaled to the 0.93 to 3.46 m face; widths from the
-# Bandai box art (head-on). Same face shell as the E231-500 (xf profile, R0H/R1H/R2H), new layout on it:
+# Heights scaled to the 0.93 to 3.46 m face. Same face shell as the E231-500 (xf profile, R0H/R1H/R2H), new layout on it:
 # a big black glazed area with rounded corners, a white gap, the teal band with the yellow-green line under it,
 # a white strip, a full-width black lamp band with the tail (outer) and head (inner) lamps at each end,
 # then a white lower panel with a dark grille line, the coupler and the skirt.

@@ -1,5 +1,5 @@
-"""Lays cars 1 to 3 over the NA-13 three-quarter photo, using the camera fitted by e257_2000_fit_photo_camera.py.
-usage: xvfb-run -a python3 e257_2000_oblique_overlay.py GLBDIR PHOTO CAMJSON OUT.png"""
+"""Three-quarter view check of cars 1 to 3, using the camera fitted by e257_2000_fit_photo_camera.py.
+usage: xvfb-run -a python3 e257_2000_oblique_overlay.py GLBDIR IMAGE CAMJSON OUT.png"""
 import sys, os, json, math; sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import numpy as np, render as R
 from PIL import Image, ImageFilter

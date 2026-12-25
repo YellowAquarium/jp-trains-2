@@ -1,6 +1,5 @@
 """JR East E231-500 (Yamanote Line, 11 cars), simplified low poly, on the E231 family's commuter cars (../e231-commuter), with its own front:
-the green panel under the glass lies in the same opening, two separate lamp units, tabbed skirt. Measured on photos of three model sets
-(cameras fitted): the front stands 0.30 m behind x = 0, as the doors are at the same places as on the other sets.
+the green panel under the glass lies in the same opening, two separate lamp units, tabbed skirt. The front stands 0.30 m behind x = 0, as the doors are at the same places as on the other sets.
 usage: python e231_500_set_lowpoly.py OUTDIR"""
 import sys, os
 import numpy as np

@@ -6,7 +6,7 @@ Built with the shared low poly kit, like the other E231 sets, with these differe
 - flat cab front in the 209-1000 style with an emergency gangway door on the co-driver's side (the viewer's left),
   a black upper panel with the door window and the wide windscreen, the Tozai blue band with the lamp housings
   set into it, a silver lower lip and a skirt with a dip in the middle;
-- doors and windows measured off the user's side view of a model set: doors at 2.50, 7.50, 12.50 and 17.50 m on
+- doors and windows: doors at 2.50, 7.50, 12.50 and 17.50 m on
   the middle cars; a crew door, then doorways at 2.92, 7.45, 12.50 and 17.50 m on the cab cars;
 - livery: a thin blue line over a sky blue band under the windows, a sky blue band over the windows;
 - no roof vents; one arched air conditioning unit per car, off the middle of the roof as on the real cars; a pantograph
@@ -39,7 +39,7 @@ MAT.update(MATS)
 MAT.update({
     "shell": dict(c=(196, 200, 205), metal=0.45, rough=0.40),  # cab front, bare metal like the sides
     "plate": dict(c=(178, 181, 186), metal=0.2, rough=0.6),
-    "sky":   dict(c=(64, 170, 222), metal=0.0, rough=0.45),    # Tozai sky blue (photos, brightened from shade)
+    "sky":   dict(c=(64, 170, 222), metal=0.0, rough=0.45),    # Tozai sky blue
     "navy":  dict(c=(30, 70, 150), metal=0.0, rough=0.45),     # blue line
     "cabgl": dict(c=(14, 22, 30), metal=0.3, rough=0.05, alpha=0.70),
     "headoff": dict(c=(214, 218, 222), metal=0.3, rough=0.2),
@@ -50,7 +50,7 @@ BANDS = [(1.38, 1.62, "sky"), (1.62, 1.70, "navy")]
 TOP = [(3.02, 3.18, "sky")]
 
 def crew_door(M, s, x):
-    """Crew door: the whole leaf is sky blue from the band's lower edge up, round its window (photos)."""
+    """Crew door: the whole leaf is sky blue from the band's lower edge up, round its window."""
     door(M, s, x, half=0.30, jamb=0.06, single=True, leaf_win=(2.05, 2.83), opens=False); cantrail(M, s, x - 0.36, x + 0.36)
     y = s * (FLAT - K.DI + 0.003); w = rrect(x - 0.19, x + 0.19, 2.05, 2.83, K.DOOR_R)
     M.quad("sky", A(x - 0.30, y, 1.38), A(x + 0.30, y, 1.38), A(x + 0.30, y, 1.55), A(x - 0.30, y, 1.55))
@@ -83,7 +83,7 @@ def xf(z):
 
 # The shell: a flat face inside an even rim that turns smoothly into the sides and the roof. OUT is the body section with extra
 # points on its straight pieces, so the last ring meets the body without a gap; The rings run from the face back to the body (see build_cab).
-# SM: the cab cap, fuller at the shoulders than the roof behind it, so it stands a little proud there (front photo).
+# SM: the cab cap, fuller at the shoulders than the roof behind it, so it stands a little proud there.
 CAP = [(1.40, 3.10), (1.398, 3.20), (1.380, 3.295), (1.335, 3.385), (1.255, 3.455), (1.13, 3.508), (0.95, 3.552), (0.72, 3.594), (0.40, 3.638), (0.0, 3.655)]
 def _shoulder(n=13):
     """The body section above the straight side, and the cap, with the same number of points."""
@@ -183,7 +183,7 @@ def build_cab(M, lights):
     for u in DOOR_U:
         for za, zb in ((DOOR_Z0, 1.62), (1.62, 1.735)): M.fan("dark", [sx(uu, vv) for uu, vv in rect(u - 0.005, u + 0.005, za, zb)])
     M.fan("dark", [sx(uu, vv) for uu, vv in rect(DOOR_U[0] - 0.005, DOOR_U[1] + 0.005, DOOR_Z0 - 0.010, DOOR_Z0)])
-    # the door's inner edge carries on up the black panel, between the door window and the windscreen (photo)
+    # the door's inner edge carries on up the black panel, between the door window and the windscreen
     M.fan("equip", [sx(uu, vv) for uu, vv in rect(DOOR_U[0] - 0.005, DOOR_U[0] + 0.005, 1.77, 3.49)])
     # lamp housings: set in, framed, tail lamp on the outside, headlight on the inside
     lit = lights == "head"

@@ -1,7 +1,7 @@
-"""Lays the K.Y. Chung side drawing (cars 1 to 5) over the model at true scale, one row per car.
-Scale: the mid car bodies (53 to 948 px on the drawing) = 0.15 to 19.85 m, 45.43 px per metre. Height: the middle of
-the side windows on the drawing = the middle of the model's windows (2.46 m); the drawing's windows are a little taller. The drawing shows car 1 with its cab on the right, so car 1 is turned round.
-usage: xvfb-run -a python3 e233_8000_overlay_side.py RENDER_DIR GLBDIR DRAWING OUTPREFIX"""
+"""Side view check of cars 1 to 5 at true scale, one row per car.
+Scale: the mid car bodies (53 to 948 px) = 0.15 to 19.85 m, 45.43 px per metre. Height: from the middle of the side
+windows (2.46 m). Car 1 has its cab on the right, so it is turned round.
+usage: xvfb-run -a python3 e233_8000_overlay_side.py RENDER_DIR GLBDIR IMAGE OUTPREFIX"""
 import sys; sys.path.insert(0, sys.argv[1])
 import render as R
 from PIL import Image, ImageDraw, ImageFilter, ImageFont
@@ -19,7 +19,7 @@ for name, flip, y0 in ROWS:
     rail = y0 + 22.5 + 2.46 * PXM
     parts = R.place(R.load_glb(f"{D}/{name}.glb")[0], flip=flip)
     model = R.ortho_view(parts, "side", W, H, -0.3, 20.3, ZLO, ZHI, camlight=0.3)
-    # crop the drawing to the same window
+    # crop to the same window
     l = X0 + (-0.3) * PXM; r = X0 + 20.3 * PXM; t = rail - ZHI * PXM; b = rail - ZLO * PXM
     d = dr.crop((int(round(l)), int(round(t)), int(round(r)), int(round(b)))).resize((W, H), Image.LANCZOS)
     blend = Image.blend(d, model, 0.5)

@@ -1,6 +1,6 @@
-"""Overlay a model view on a reference picture at true scale.
-usage: xvfb-run -a python3 overlay223.py RENDER_DIR CAR.glb front|side PHOTO OUT.png PXPERM CX_PX RAIL_PX [FLIP] [MIRROR]
-front: CX_PX = picture x of the car centre line; side: CX_PX = picture x of model x = 0 (front coupler face).
+"""Front or side view check at true scale.
+usage: xvfb-run -a python3 overlay223.py RENDER_DIR CAR.glb front|side IMAGE OUT.png PXPERM CX_PX RAIL_PX [FLIP] [MIRROR]
+front: CX_PX = image x of the car centre line; side: CX_PX = image x of model x = 0 (front coupler face).
 The model is drawn as a red outline of its silhouette plus a 45% see-through copy."""
 import sys; sys.path.insert(0, sys.argv[1])
 import render as R, numpy as np

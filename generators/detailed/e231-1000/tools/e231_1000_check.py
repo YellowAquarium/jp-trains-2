@@ -1,4 +1,4 @@
-"""Check renders for the E231-1000 against the user's side drawing.  usage: xvfb-run -a python3 e231_1000_check.py GLBDIR DRAWING OUTDIR"""
+"""Check renders for the E231-1000.  usage: xvfb-run -a python3 e231_1000_check.py GLBDIR IMAGE OUTDIR"""
 import sys, os, json; sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import render as R
 from PIL import Image, ImageOps

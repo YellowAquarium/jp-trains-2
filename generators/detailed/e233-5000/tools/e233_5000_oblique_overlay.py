@@ -1,7 +1,6 @@
-"""Lays the front cars over a three-quarter photo, using a camera fitted to the photo (e233_5000_fit_photo_camera.py).
-Left: photo and model blended half and half. Right: the model's outline (red) drawn on the photo.
-usage: xvfb-run -a python3 e233_5000_oblique_overlay.py GLBDIR PHOTO CAMJSON OUT.png x0,y0,x1,y1 [NCARS]
-The photo's train is on a curve, so only the front car lines up; NCARS (default 1) sets how many cars are drawn."""
+"""Three-quarter view check of the front cars, with a fitted camera (e233_5000_fit_photo_camera.py).
+usage: xvfb-run -a python3 e233_5000_oblique_overlay.py GLBDIR IMAGE CAMJSON OUT.png x0,y0,x1,y1 [NCARS]
+NCARS (default 1) sets how many cars are drawn."""
 import sys, os, json, math; sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import numpy as np, render as R
 from PIL import Image, ImageFilter

@@ -1,7 +1,6 @@
 """The E217's cab: one smooth surface, curved in plan, upright up to the waist and leaning back above it, with a crisp edge down
 each side, soft cheeks into the side walls and a silver cap that runs back over the roof.
-Measured on the user's photos: a side view of set Y-47 (profile, cheek, side window, cap, skirt) and a front view of set R-37
-(panel, windows, lamps, stripes, skirt). x is the distance behind the front, y to the driver's left, z up; all in final measures."""
+x is the distance behind the front, y to the driver's left, z up; all in final sizes."""
 import sys, os
 HERE = os.path.dirname(os.path.abspath(__file__)); sys.path[:0] = [os.path.join(HERE, "..", d) for d in ("e231-1000", "texkit")]
 import numpy as np

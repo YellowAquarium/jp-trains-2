@@ -1,5 +1,5 @@
-"""Side overlay: car 1 (or 9) at true scale over the side-on photo of the cab end (205 px per metre, nose tip at px 98,
-rail top at px 1085). usage: xvfb-run -a python3 overlay_side.py RENDER_DIR CAR.glb PHOTO OUT.png"""
+"""Side view check: car 1 (or 9) at a fixed scale (205 px per metre, nose tip at px 98, rail top at px 1085).
+usage: xvfb-run -a python3 overlay_side.py RENDER_DIR CAR.glb IMAGE OUT.png"""
 import sys; sys.path.insert(0, sys.argv[1])
 import numpy as np, render as R
 from PIL import Image, ImageFilter, ImageChops

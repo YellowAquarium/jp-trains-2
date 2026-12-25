@@ -1,5 +1,5 @@
-"""The set 301 photo beside a perspective render of the front three cars from about the same viewpoint.
-usage: xvfb-run -a python3 photo301.py SET_DIR REFS_DIR OUT.png [eye_x eye_y eye_z tgt_x tgt_y tgt_z fov]"""
+"""Perspective render of the front three cars.
+usage: xvfb-run -a python3 photo301.py SET_DIR IMAGE_DIR OUT.png [eye_x eye_y eye_z tgt_x tgt_y tgt_z fov]"""
 import sys, os, json; sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import render as R
 from PIL import Image, ImageDraw, ImageFont

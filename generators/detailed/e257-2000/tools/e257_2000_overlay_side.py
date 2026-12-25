@@ -1,6 +1,6 @@
 import sys, os; sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-"""Side overlays: each car rendered in orthographic side view at the drawing's scale (45.9 px/m), blended with its row of
-the K.Y. Chung drawing. usage: xvfb-run -a python3 e257_2000_overlay_side.py GLBDIR DRAWING OUT.png"""
+"""Side view check of each car at 45.9 px/m, one row per car.
+usage: xvfb-run -a python3 e257_2000_overlay_side.py GLBDIR IMAGE OUT.png"""
 import sys, json
 import numpy as np
 from PIL import Image, ImageDraw
@@ -8,7 +8,7 @@ import render as R
 D, REF, OUT = sys.argv[1:4]
 PX, S = 45.9, 2
 ref = Image.open(REF).convert("RGB")
-# (file, drawing rail y, drawing px of model x = 0, model x of the left crop edge, flip)
+# (file, rail y, px of model x = 0, model x of the left crop edge, flip)
 ROWS = [("car01_kuha_e256_2000", 279, 263, False, "car 1 (row 1)"),
         ("car02_moha_e256_2100", 504, 283 - 0.25 * PX, False, "car 2 (row 2)"),
         ("car03_moha_e257_2100", 779, 283 - 0.25 * PX, False, "car 3 (row 3)"),
@@ -19,7 +19,7 @@ panels = []
 for f, rail, x0px, flip, label in ROWS:
     parts = R.load_glb(f"{D}/{f}.glb")[0]
     L = 20.68 if "kuha" in f else 20.5
-    if flip:     # nose at the right: model x = 0 at drawing px 1222, so the flipped car's x = L at px 1222
+    if flip:     # nose at the right: model x = 0 at px 1222, so the flipped car's x = L at px 1222
         parts = R.place(parts, flip=True, carlen=L); x0px = 1222 - L * PX
     xa, xb, ya, yb = -0.6, L + 0.6, -0.1, 4.1
     W, H = int((xb - xa) * PX * S), int((yb - ya) * PX * S)

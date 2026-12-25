@@ -1,6 +1,6 @@
-"""Lays the model over the three-quarter photo, using a camera fitted to the photo by solvePnP on 10 points
-(headlights, emerald band corners, bumper corners and the stripe at the rear end of car 10; mean error 1.2 px).
-usage: xvfb-run -a python3 e233_2000_oblique_overlay.py GLBDIR PHOTO CAMJSON OUT.png"""
+"""Three-quarter view check, with a camera fitted by solvePnP on 10 points (headlights, emerald band corners,
+bumper corners and the stripe at the rear end of car 10; mean error 1.2 px).
+usage: xvfb-run -a python3 e233_2000_oblique_overlay.py GLBDIR IMAGE CAMJSON OUT.png"""
 import sys, os, json, math; sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import numpy as np, render as R
 from PIL import Image, ImageChops, ImageFilter, ImageDraw
@@ -24,7 +24,7 @@ crop = (40 * S, 70 * S, 330 * S, 370 * S)
 a, b = blend.crop(crop), outl.crop(crop)
 sheet = Image.new("RGB", (a.width * 2 + 20, a.height), "white"); sheet.paste(a, (0, 0)); sheet.paste(b, (a.width + 20, 0))
 sheet.save(OUT); print("fov", round(fov, 2), "eye", eye.round(2))
-# close-up of the lower front: photo, model and the model's outline on the photo, one above the other
+# close-up of the lower front, three pictures one above the other
 cr = (70 * S, 265 * S, 300 * S, 360 * S)
 a, b, cc = big.crop(cr), model.crop(cr), outl.crop(cr)
 sh = Image.new("RGB", (a.width, a.height * 3 + 20), "white")

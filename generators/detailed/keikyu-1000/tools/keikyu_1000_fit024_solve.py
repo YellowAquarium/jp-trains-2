@@ -1,7 +1,7 @@
-"""Solve the camera of the 024 photo from known points (model metres, glTF axes: x along, y up, z = -y_model)."""
+"""Solve the camera of a three-quarter view from known points (model metres, glTF axes: x along, y up, z = -y_model)."""
 import numpy as np, cv2, json, sys
 def G(x, y, z): return (x, z, -y)          # model (x along, y left, z up) -> glTF
-pts = [  # (model point), (photo px)
+pts = [  # (model point), (image px)
     (G(0.561, 1.015, 3.115), (635, 120)),     # left headlight
     (G(0.561, -1.015, 3.115), (1005, 150)),   # right headlight
     (G(0.356, 0.85, 1.275), (707.5, 562.5)),  # left lower lamp

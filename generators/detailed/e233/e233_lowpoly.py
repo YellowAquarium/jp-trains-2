@@ -1,11 +1,10 @@
 """JR East E233 family, simplified low poly: body, doors and cars that every sub-class shares (the cab is in e233_cab.py). The sub-classes' own folders
-hold their liveries, formations and pictures. Body section and cab from one camera fit over photos of five sets, doors and windows from side
-views; shared parts from the texture kit (soft_cab.py, commuter.py, parts.py, skirts.py, double_deck.py) and the E231-1000's folder."""
+hold their liveries, formations and pictures. Shared parts from the texture kit (soft_cab.py, commuter.py, parts.py, skirts.py, double_deck.py) and the E231-1000's folder."""
 import sys, json, os
 import numpy as np
 HERE = os.path.dirname(os.path.abspath(__file__)); E231 = os.path.join(HERE, "..", "e231-1000"); sys.path[:0] = [HERE, E231, os.path.join(HERE, "..", "texkit")]
 import body
-LOW = [(1.355, .94), (1.389, 1.08), (1.410, 1.178), (1.434, 1.30), (1.461, 1.433), (1.4710, 1.495), (1.475, 1.55)]          # the side curves in towards the foot: read off the end of car 5 on a side photo
+LOW = [(1.355, .94), (1.389, 1.08), (1.410, 1.178), (1.434, 1.30), (1.461, 1.433), (1.4710, 1.495), (1.475, 1.55)]          # the side curves in towards the foot
 HALF = LOW + [(1.475, 3.25), (1.451, 3.34), (1.402, 3.413), (1.32, 3.466), (1.20, 3.504), (1.0, 3.556), (.70, 3.607), (.35, 3.641), (0.0, 3.653)]
 L = body.load(os.path.join(E231, "lowpoly_kit.py"), HALF=HALF, PTOP=3.03, FLOOR=1.13, END0=0.25, END1=19.75, WIN_R=0.13); L.HZ, L.HY = np.array([z for _, z in HALF[:8]]), np.array([y for y, _ in HALF[:8]])
 import e231_1000_lowpoly as G
@@ -65,7 +64,7 @@ def pantograph(M, x, raised=True):
     M.prism("insul", "z", X(1.22), -.62, .075, r(.70) - .03, r(.62) + .34, n=8); M.prism("panto", "z", X(1.22), -.62, .050, r(.62) + .34, r(.62) + .40, n=8)
     M.box("panto", min(X(.82), e), max(X(.82), e), .60, .66, r(.66) - .02, r(.60) + .05)
 
-# air conditioner: outline of its end read off the H013 head-on photo, top 3.95 m
+# air conditioner: outline of its end, top 3.95 m
 AC_END = [(1.068, -.093), (1.04, -.063), (.990, -.005), (.89, .059), (.77, .127), (.64, .182), (.50, .231), (.33, .270), (.16, .292), (0., .298)]
 def ac(M, x0, x1): K.ac_unit(M, x0, x1, HALF, width=1.085, lean=.03, profile=AC_END)
 def tidy(M):

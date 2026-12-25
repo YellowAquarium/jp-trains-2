@@ -1,5 +1,5 @@
 """pinhole + radial distortion (k1) fit. usage: fit_camera.py W H OUT.json < points (X Y Z u v); prints per-point residuals.
-Writes the camera and k1; the overlay tool undistorts the photo with k1 before blending."""
+Writes the camera and k1."""
 import numpy as np, cv2, json, sys, os
 W, H = int(sys.argv[1]), int(sys.argv[2])
 rows = [list(map(float, l.split()[:5])) for l in sys.stdin if l.strip() and not l.startswith('#')]

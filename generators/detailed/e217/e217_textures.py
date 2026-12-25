@@ -55,7 +55,7 @@ def face(c, car):
     d.line(P + P[:2], fill=(92, 96, 103, 255), width=px(.016), joint="curve")
     c.im.paste(g, (0, 0), m); c.text(-1.13, 2.53, car["set"], .075, INTER % "Bold", (226, 230, 234), "lm")
 
-TYPES = dict(zip("p4 p3 p2 p1 11 10 09 08 07 06 05 04 03 02 01".split(), "E217-2026 E217-2052 E216-2052 E216-2007 E217-46 E217-46 E217-46 E216-1046 E217-2091 E217-2092 E217-46 E216-46 E217-2091 E216-2091 E216-2067".split()))      # one basic and one add-on set, KATO formation chart
+TYPES = dict(zip("p4 p3 p2 p1 11 10 09 08 07 06 05 04 03 02 01".split(), "E217-2026 E217-2052 E216-2052 E216-2007 E217-46 E217-46 E217-46 E216-1046 E217-2091 E217-2092 E217-46 E216-46 E217-2091 E216-2091 E216-2067".split()))      # one basic and one add-on set
 def car(f):
     n = f[3:5] if f[3] != "_" else f[4:6]; add = n[0] == "p"; no = ("増" + n[1]) if add else str(int(n))
     d = dict(number=no, type_no=TYPES[n], set="Y-126" if add else "Y-46", buttons=0, ac=dict(mesh_end="front"), type_x=10.0)

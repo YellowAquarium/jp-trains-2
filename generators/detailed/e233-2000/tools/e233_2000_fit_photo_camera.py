@@ -1,6 +1,6 @@
-"""Fits the camera of the three-quarter photo (refs/photo_three_quarter.png) by solvePnP, searching the focal length."""
+"""Fits the camera of a three-quarter view by solvePnP, searching the focal length."""
 import numpy as np, cv2, json, os
-pts = [  # render coords (x back, height, u right-as-you-face) -> photo px
+pts = [  # render coords (x back, height, u right-as-you-face) -> image px
  ((-0.006,1.645,-0.905),(110.0,241.7)), ((-0.006,1.645,0.905),(242.7,242.7)),
  ((0.0,1.82,-1.30),(85,230.7)), ((0.0,1.82,1.30),(269.3,231.7)),
  ((0.005,1.47,-1.30),(85,255)), ((0.005,1.47,1.30),(269.3,256)),

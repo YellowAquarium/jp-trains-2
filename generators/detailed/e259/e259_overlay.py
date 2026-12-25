@@ -1,13 +1,12 @@
-"""Lay the E259 models over the user's reference drawing at true scale and work out how well they match.
-Reference: side elevation and front view by K.Y.Chung (Nanyue Express, CC BY-NC-ND 4.0), as sent by the user.
-  sides: 1300 x 1550 px, 44.83 px per metre up, 45.95 px per metre along. Top car KuRo E259, face at column 237, rail at
+"""Front and side view checks of the E259 models at true scale.
+  sides: 44.83 px per metre up, 45.95 px per metre along. Top car KuRo E259, face at column 237, rail at
          row 278.5; second car MoHa E259-500, coupler face at column 275, rail 554; bottom car KuHa E258 (face to the right),
          rail 1504.5.
-  cab:   enlarged cab, 1112 x 442 px, 90.3 px per metre up, about 92.55 along, rail at row 402.5; front view centre line
+  cab:   90.3 px per metre up, about 92.55 along, rail at row 402.5; front view centre line
          at column 176 (91.6 px per metre across).
 Figures: outline = shared area / combined area of the two silhouettes (body above 0.97 m, and everything above 0.15 m);
 openings = the same for the dark areas inside the body band (windows, window band, door windows).
-usage: e259_overlay.py GLBDIR OUTDIR REFDIR"""
+usage: e259_overlay.py GLBDIR OUTDIR IMAGE_DIR"""
 import sys, os; sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import numpy as np
 import render as R
@@ -60,7 +59,7 @@ def run(glb, refimg, kind, out, title, x0, x1, c0, rail, sx, sz, flip=False, y0=
     parts, _ = R.load_glb(glb)
     if flip: parts = turn(parts)
     a, m, op = ref(refimg)
-    if crop is not None:          # keep only one car's rows of the reference
+    if crop is not None:          # keep only one car's rows
         keep = np.zeros_like(m); keep[crop[0]:crop[1]] = True; m &= keep; op &= keep
     colof = lambda x: c0 + x * sx
     W = int(round((x1 - x0) * sx * S)); H = int(round((y1 - y0) * sz * S))

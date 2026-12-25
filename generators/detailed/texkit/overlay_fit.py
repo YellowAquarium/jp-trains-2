@@ -1,4 +1,4 @@
-"""Fits a camera to a photo from matched points (car metres to photo pixels) and lays the photo half clear over the model."""
+"""Fits a camera to an image from point pairs and draws the model with it."""
 import sys, os; sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import numpy as np
 from scipy.optimize import least_squares

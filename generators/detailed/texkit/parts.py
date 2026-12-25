@@ -16,7 +16,7 @@ def foot(half, y):
 def ac_unit(M, x0, x1, half, width=1.03, case=0.19, height=0.375, lean=0.05, mat="ac", steps=tuple((a, 1 - a ** 2.2) for a in (0.90, 0.78, 0.64, 0.49, 0.33, 0.165)), profile=None):
     """Air conditioner with an arched lid and a low upright casing along each side, the lower edge following the roof.
     width: half width. case: height of the side casing above the roof edge under it. height: top of the lid above the roof's centre line.
-    profile: [(y, height above the roof's centre line)] from the side up to the middle, for a unit measured on a photo (replaces case, height and steps).
+    profile: [(y, height above the roof's centre line)] from the side up to the middle, for a unit with its own outline (replaces case, height and steps).
     lean: how far the ends lean back towards the top. steps: (share of the width, share of the lid's rise) of the points between casing and top; more points, rounder lid.
     The texture kit then draws the casing's holes, the mesh, the fans and the ribs on the ends (Spec cars: ac=dict(mesh=..., fans=..., mesh_end=...))."""
     r = roof_curve(half); zf, zc, zt = foot(half, width), r(width) + case, r(0) + height

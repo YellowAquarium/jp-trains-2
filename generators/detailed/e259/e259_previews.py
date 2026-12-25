@@ -36,7 +36,7 @@ save(R.three_quarter(d2, eye=(-6.0, 3.0, -11.0), tgt=(4.0, 2.0, 0.0), fov=40, ca
 parts, x = setparts(man)
 save(R.three_quarter(parts, W=2600, H=700, eye=(-25.0, 16.0, -62.0), tgt=(x / 2 - 45, 0.0, 0.0), fov=40, camlight=0.4), "E259 N'EX, full 12-car set (6+6), car 12 leading towards Narita Airport", "set_full.png")
 save(R.three_quarter(parts, W=1800, H=900, eye=(-14.0, 3.0, -9.0), tgt=(20.0, 2.0, 0.0), fov=30, camlight=0.4), "E259 N'EX, front of the set", "set_front.png")
-# photo comparisons (photos sent by the user)
+# side by side
 REF = os.environ.get("E259_REFS", os.path.expanduser("~/e259/refs"))
 two, _ = setparts(man[:2])
 for fn, cap, eye, tgt, fov, out in (
@@ -49,7 +49,7 @@ for fn, cap, eye, tgt, fov, out in (
     rr = R.three_quarter(two, W=W, H=H, eye=eye, tgt=tgt, fov=fov, camlight=0.6)
     cmp = Image.new("RGB", (2 * W + 20, H + 60), "white"); cmp.paste(ph, (0, 60)); cmp.paste(rr, (W + 20, 60))
     ImageDraw.Draw(cmp).text((12, 16), cap, fill=(0, 0, 0), font=F); cmp.save(f"{OUT}/{out}")
-# cab close-up beside the same photo
+# cab close-up
 ph = Image.open(f"{REF}/photo_cab_threequarter.png").convert("RGB"); S = 2; W, H = ph.size
 rr = R.three_quarter(two, W=W * S, H=H * S, eye=(-26.695, 7.516, -13.788), tgt=(28.498, -1.992, 7.544), fov=11.871, camlight=0.6)
 box = (330, 100, 760, 500)

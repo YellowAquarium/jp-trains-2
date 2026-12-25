@@ -13,7 +13,7 @@ from e209_narrow import G, T, MAT, A
 from lowpoly_kit import END0, END1
 
 MAT.update({"byellow": dict(c=(238, 198, 22), metal=0.0, rough=0.45), "bblue": dict(c=(38, 82, 178), metal=0.0, rough=0.45),      # Boso yellow and blue
-            "seat": dict(c=(46, 140, 150), metal=0.0, rough=0.85)})      # teal seats seen through the windows of the model sets
+            "seat": dict(c=(46, 140, 150), metal=0.0, rough=0.85)})      # teal seats, seen through the windows
 G.WIN = (1.91, 2.88)
 G.BANDS[:] = [(1.51, 1.62, "bblue"), (1.62, 1.82, "byellow")]
 G.TOP[:] = [(3.08, 3.21, "byellow"), (3.21, 3.26, "bblue")]

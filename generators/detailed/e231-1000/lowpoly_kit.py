@@ -156,9 +156,9 @@ def loop(half): return [(-y, z) for y, z in half] + [(y, z) for y, z in reversed
 # ---- body cross-section (same as the earlier models) ----
 PTOP = 3.10        # the wall panels and doorways reach up to here; the strip between them and the roof edge is built apart
 HALF = [(1.37, 0.93), (1.42, 1.30), (1.475, 1.55), (1.475, 3.10), (1.435, 3.25),
-        (1.30, 3.365), (1.00, 3.465), (0.55, 3.55), (0.0, 3.575)]     # roof height from four photos of the real train
+        (1.30, 3.365), (1.00, 3.465), (0.55, 3.55), (0.0, 3.575)]     # roof height
 PROF = loop(HALF)
-YB, ZB = HALF[0]      # the side wall ends here, level with the foot of the cab (side photo, drawing, two model railway photos); the sheet that closes the car underneath is at this height
+YB, ZB = HALF[0]      # the side wall ends here, level with the foot of the cab; the sheet that closes the car underneath is at this height
 HZ = np.array([z for _, z in HALF[:4]]); HY = np.array([y for y, _ in HALF[:4]])
 def oy(z): return float(np.interp(z, HZ, HY))
 

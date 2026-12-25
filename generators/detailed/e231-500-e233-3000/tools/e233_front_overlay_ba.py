@@ -1,6 +1,5 @@
-"""Front view of a cab car before and after, each laid half and half over the small front view in the K.Y. Chung
-E233-5000 drawing (same cab; 44.90 px per metre, centre column 1090, rail at row 280).
-usage: xvfb-run -a python3 e233_front_overlay_ba.py DRAWING.png BEFORE.glb AFTER.glb OUT.png"""
+"""Front view of a cab car before and after, side by side at the same scale (44.90 px per metre, centre column 1090,
+rail at row 280). usage: xvfb-run -a python3 e233_front_overlay_ba.py IMAGE.png BEFORE.glb AFTER.glb OUT.png"""
 import sys, os; sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import render as R
 from PIL import Image, ImageDraw, ImageFont

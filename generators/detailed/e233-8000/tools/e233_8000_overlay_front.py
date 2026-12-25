@@ -1,7 +1,6 @@
-"""Head-on photo or drawing laid over the model's front view at true scale. The photo is scaled on the width of the cab face
-at the bands (2.89 m) and placed on the top edge of the yellow band; it was taken almost head-on, slightly from the
-right, so the right edge of the face and the far side show a little.
-usage: xvfb-run -a python3 e233_8000_overlay_front.py RENDER_DIR CAR.glb PICTURE OUT.png FACE_L FACE_R BAND_TOP_ROW [BAND_TOP_Z]"""
+"""Front view check at true scale, scaled on the width of the cab face at the bands (2.89 m) and placed on the top
+edge of the yellow band.
+usage: xvfb-run -a python3 e233_8000_overlay_front.py RENDER_DIR CAR.glb IMAGE OUT.png FACE_L FACE_R BAND_TOP_ROW [BAND_TOP_Z]"""
 import sys; sys.path.insert(0, sys.argv[1])
 import render as R
 from PIL import Image, ImageDraw, ImageFilter, ImageFont

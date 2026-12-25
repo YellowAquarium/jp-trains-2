@@ -1,8 +1,7 @@
 """JR East E531 (Joban Line and Ueno-Tokyo Line), simplified low poly, 15-car set (10-car base set and 5-car add-on set) -> one .glb
 per car plus formation.json.   usage: python e531_lowpoly.py OUTDIR [car names ...]
 
-Own body section (upright side to 3.30 m, roof 3.62 m), cab (e531_cab.py), doors, windows and bands, read off the side view of KuHa
-E531-5; shared parts from the texture kit (soft_cab.py, commuter.py, parts.py, skirts.py, double_deck.py) and the E231-1000's folder."""
+Own body section (upright side to 3.30 m, roof 3.62 m), cab (e531_cab.py), doors, windows and bands; shared parts from the texture kit (soft_cab.py, commuter.py, parts.py, skirts.py, double_deck.py) and the E231-1000's folder."""
 import sys, json, os
 import numpy as np
 HERE = os.path.dirname(os.path.abspath(__file__)); E231 = os.path.join(HERE, "..", "e231-1000"); sys.path[:0] = [E231, os.path.join(HERE, "..", "texkit")]
@@ -15,7 +14,7 @@ from lowpoly_kit import MAT, Mesh, A, rect, rrect, FLAT, DI, END0, END1, YB, ZB,
 MAT.update(commuter.MATS)
 MAT.update({"insul": dict(c=(238, 235, 226), metal=0.0, rough=0.45), "hv": dict(c=(206, 209, 213), metal=0.1, rough=0.5), "blue": dict(c=(4, 88, 168), metal=0.0, rough=0.45), "cabwhite": dict(c=(236, 238, 238), metal=0.05, rough=0.40), "lowface": dict(c=(196, 200, 205), metal=0.45, rough=0.40),
             "tailoff": dict(c=(96, 18, 20), metal=0.3, rough=0.3), "headoff": dict(c=(232, 236, 238), metal=0.3, rough=0.2), "gseat": dict(c=(66, 76, 112), metal=0.0, rough=0.85),
-            # light grey running gear, as on the Kato model of set K403
+            # light grey running gear
             "bogie": dict(c=(146, 148, 152), metal=0.25, rough=0.6), "equip": dict(c=(112, 114, 118), metal=0.25, rough=0.6), "equip2": dict(c=(132, 134, 138), metal=0.25, rough=0.55)})
 UB = (3.137, 3.297)
 T = commuter.Train(win=(1.96, 2.95), bands=[(*C.BLUE, "blue")], cant=[(*UB, "blue")], door_top=3.06, leaf_win=(1.965, 2.95), leaf_r=.10, jamb=.05, roof_from=3.392)
@@ -24,7 +23,7 @@ CREW = 1.745; XP = 2.10
 AC = {"cab": (8.55, 12.65), "mid": (8.72, 12.85)}
 P = 16.1
 def roof_gear(M):
-    """pantograph (its knee towards car 1) and the high voltage gear behind it: arrester, circuit breaker and insulators, read off the side view of the KATO MoHa E531-2003"""
+    """pantograph (its knee towards car 1) and the high voltage gear behind it: arrester, circuit breaker and insulators"""
     T_ = Mesh(); panto(T_, P, head_dx=-.42); T_.mapped(lambda p: A(2 * P - p[0], -p[1], p[2]))
     for m, t in T_.t.items(): M.t[m] += t
     r = K.roof_curve(HALF); z = r(0); post = lambda x, y, h, w=.075, m="insul": M.prism(m, "z", x, y, w, r(abs(y) + w) - .03, z + h, n=8)
@@ -39,7 +38,7 @@ def roof_gear(M):
 def tail_end(M, x):
     end_wall(M, x, 1); K.gangway_frame(M, x, 1)
 def cab_car(lights, semi, toilet):
-    """toilet cars have the last door nearer the middle (KuHa E531-5); the others follow the side drawing"""
+    """toilet cars have the last door nearer the middle (KuHa E531-5)"""
     M = Mesh(); D = [3.71, 7.33, 12.26, 16.82 if toilet else 17.18]; e = D[3]
     W = {(2.115, 3.01): [], (4.41, 6.63): [(5.15, 5.90, None)], (8.03, 11.56): [(8.77, 10.82, None)], (12.96, e - .70): [(13.73, 15.35, None) if toilet else (13.70, 15.74, None)], (e + .70, CE1): [] if toilet else [(18.55, 19.30, None)]}
     for k in (-1, 1):
@@ -54,7 +53,7 @@ def cab_car(lights, semi, toilet):
     K.post_aerials(M, HALF, (1.125, -.58), (.86, .75)); K.post_aerials(M, HALF, (4.13, -.58))
     return M
 
-# boxes under the floor: cab cars from the side view of KuHa E531-5, motor cars from side views of the KATO MoHa E531-2003 and MoHa E530-2003, trailers as before
+# boxes under the floor: cab cars, motor cars and trailers
 UNDER = {"Tc": [(5.80, 6.52, .52, "equip2"), (8.00, 8.88, "tank"), (9.05, 10.05, .42, "equip2"), (10.20, 13.20, .37, "equip"), (13.60, 14.27, .37, "equip2"), (18.45, 19.40, .36, "equip2")],
          "M": [(.55, 1.40, .72, "equip2"), (5.64, 6.59, .32, "equip"), (6.78, 8.59, .34, "equip2"), (8.62, 9.83, .30, "equip"), (10.25, 11.10, "tank"), (11.84, 12.60, .34, "equip2"), (12.76, 14.10, .35, "equip"), (14.35, 15.00, .44, "equip2"), (18.54, 19.16, .35, "equip2")],
          "Mp": [(5.57, 7.38, .32, "equip"), (7.42, 8.46, .32, "equip2"), (9.22, 10.04, .32, "equip"), (10.56, 11.75, "tank"), (12.40, 13.10, .34, "equip"), (13.40, 14.26, .34, "equip2")],
@@ -76,7 +75,7 @@ def mid(ctype, pant=False, semi=False):
     T.roof(M, END0, END1); T.floor_plate(M, END0, END1); tail_end(M, END1); end_wall(M, END0, -1); K.gangway_frame(M, END0, -1)
     T.interior(M, END0 + .02, END1 - .02, DOORS, WINS, False, semi)
     underfloor(M, ctype); K.ac_unit(M, *AC["mid"], HALF, width=1.20, height=.36)
-    K.mushroom(M, 2.27 if pant else 17.65, HALF)        # KATO's formation chart: towards car 1 on the pantograph cars, away from it on the others
+    K.mushroom(M, 2.27 if pant else 17.65, HALF)        # towards car 1 on the pantograph cars, away from it on the others
     if pant: roof_gear(M)
     return M
 

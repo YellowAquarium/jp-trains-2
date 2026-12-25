@@ -1,6 +1,6 @@
-"""Fits the camera of a three-quarter photo by solvePnP, searching the focal length.
+"""Fits the camera of a three-quarter view by solvePnP, searching the focal length.
 usage: python3 e233_5000_fit_photo_camera.py POINTS.json OUT_CAMERA.json
-POINTS.json: {"cx":..,"cy":.., optional "f" (focal length in px, from the photo's EXIF), "pts": [[[x back, height, u right-as-you-face], [photo px x, y]], ...]}"""
+POINTS.json: {"cx":..,"cy":.., optional "f" (focal length in px), "pts": [[[x back, height, u right-as-you-face], [image px x, y]], ...]}"""
 import sys, json, numpy as np, cv2
 d = json.load(open(sys.argv[1])); pts = d["pts"]
 O = np.array([p for p, _ in pts], np.float64); I = np.array([q for _, q in pts], np.float64)

@@ -1,8 +1,7 @@
 """JR East E233-2000 (Joban Line local trains and the Tokyo Metro Chiyoda Line through service), simplified low poly,
 10-car set -> one .glb per car plus formation.json.
 
-Built on the E233-3000 generator (interior, seats, cab desk) and the shared kit, with three changes read off the
-K.Y. Chung drawing and the photos and front drawing you sent:
+Built on the E233-3000 generator (interior, seats, cab desk) and the shared kit, with three changes:
   - the narrow 2,770 mm body for the Chiyoda Line tunnels in place of the wide 2,950 mm body,
   - a new flat cab front with the emergency door on the left as you face it,
   - the door and window layout of the E233-2000 and one emerald stripe below the windows (no stripe above them).
@@ -34,7 +33,7 @@ def smooth_top(before, pts, sub=3):
     return out
 
 # ---------- narrow body: patch the kit before the E233-3000 generator imports it ----------
-# half section, read off the drawing: sides upright from 1.55 m to the cantrail at 3.29 m, roof top 3.68 m above the rail
+# half section: sides upright from 1.55 m to the cantrail at 3.29 m, roof top 3.68 m above the rail
 K.HALF = [(1.33, 1.05), (1.37, 1.25), (1.385, 1.55), (1.385, 3.10), (1.385, 3.29), (1.30, 3.47), (1.10, 3.58),
           (0.60, 3.65), (0.0, 3.68)]
 # the roof curve, rounded with extra points so it doesn't show corners (18 Dec); the points above are kept
@@ -49,7 +48,7 @@ K.CEIL = [(K.LIN, K.LTOP), (1.14, 3.28), (0.80, 3.40), (0.0, 3.45)]
 K.CEIL_LOOP = K.loop(K.CEIL)
 K.XSECT = [(-K.LIN, K.FLOOR), (K.LIN, K.FLOOR), (K.LIN, K.LTOP), (1.14, 3.28), (0.80, 3.40), (0.0, 3.45), (-0.80, 3.40),
            (-1.14, 3.28), (-K.LIN, K.LTOP)]
-K.WIN_R = 0.13            # rounder window corners, as on the drawing
+K.WIN_R = 0.13            # rounder window corners
 K.end_wall.__defaults__ = (K.PROF, "stain")
 K.roof_strip.__defaults__ = ("stain", "roof", K.PROF, 3.27)
 
@@ -59,14 +58,14 @@ from lowpoly_kit import (MAT, Mesh, A, rect, rrect, clipz, loft, pw, loop, END0,
 FLAT, LIN, FLOOR = K.FLAT, K.LIN, K.FLOOR
 
 MAT.update({
-    "emerald": dict(c=(24, 178, 168), metal=0.0, rough=0.45),   # Joban local / Chiyoda emerald, between your two photos
+    "emerald": dict(c=(24, 178, 168), metal=0.0, rough=0.45),   # Joban local / Chiyoda emerald
     "cabgl2":  dict(c=(14, 20, 26), metal=0.3, rough=0.05, alpha=0.74),   # cab glazing: dark, but the cab shows through
     "lcd":     dict(c=(34, 40, 44), metal=0.1, rough=0.3),
 })
 
 WIN = (1.95, 2.89)                    # side windows
 STRIPE = [(1.47, 1.82, "emerald")]    # one stripe below the windows; none above them on this series
-MULL = 0.64                           # the big windows' divider sits 64% of the way from the front end (drawing)
+MULL = 0.64                           # the big windows' divider sits 64% of the way from the front end
 
 def door2000(M, s, d, half=0.65, single=False, opens=True, slide=-1, leaf_win=(1.95, 2.89), wins=None):
     if wins is None:
@@ -74,7 +73,7 @@ def door2000(M, s, d, half=0.65, single=False, opens=True, slide=-1, leaf_win=(1
     door(M, s, d, half=half, single=single, leaf_win=leaf_win, leaf_bands=STRIPE, wins=wins, opens=opens, slide=slide)
 
 def side_extras(M, s):
-    """Side destination display above the middle of the car (drawing: 0.51 m by 0.14 m, centred on the car)."""
+    """Side destination display above the middle of the car (0.51 m by 0.14 m, centred on the car)."""
     y = s * (FLAT + 0.008)
     M.fan("black", [A(u, y, v) for u, v in rrect(9.74, 10.26, 3.04, 3.19, 0.03)])
     M.fan("led_o", [A(u, y + s * 0.003, v) for u, v in rect(9.78, 10.22, 3.065, 3.165)])
@@ -87,7 +86,7 @@ PANES = [(3.47, 6.89, [big(4.23)]), (8.29, 11.71, [big(9.05)]), (13.11, 16.53, [
 # ---------- cab front ----------
 NOSE = 0.55             # body seam behind the face; the side stripe starts here
 B.NOSE = NOSE           # cab ceiling in the E233-3000 cab interior starts here
-# xf(z): how far the face sits back from its foremost point, traced from the side view of car 10
+# xf(z): how far the face sits back from its foremost point
 XFZ = [(1.05, 0.05), (1.14, 0.045), (1.30, 0.04), (1.47, 0.005), (1.82, 0.0), (2.27, 0.0), (2.64, 0.03), (3.00, 0.08),
        (3.20, 0.12), (3.40, 0.18), (3.50, 0.29), (3.60, 0.47), (3.66, 0.53)]
 def xf(z): return float(np.interp(z, [p[0] for p in XFZ], [p[1] for p in XFZ]))
@@ -107,7 +106,7 @@ def hw(H, z): return float(np.interp(z, [p[1] for p in H], [p[0] for p in H]))
 SKT = 0.66   # top of the skirt
 # black panel: 1.24 m half width; the white pillars run straight up beside it until the face outline narrows to
 # 1.24 m (3.42 m), so white meets black on one vertical line.  Above that the black runs up over the front edge to
-# the grey roof, with no white or brow across the top (your photos, 18 Dec)
+# the grey roof, with no white or brow across the top
 PTOP = 3.42
 BLK = [(3.30, 1.24), (3.40, 1.20), (3.46, 1.08), (3.50, 0.70), (3.51, 0.0)]   # only its heights are still used
 def hb(z): return 1.24 if z <= PTOP + 1e-6 else hw(R0H, z)
@@ -181,7 +180,7 @@ def build_cab(M, lights):
                 for c0, c1 in cuts + [(1.24, 1.24)]:
                     if c0 > u + 1e-6: strip("black", (u, u), (c0, c0), za, zb, D)
                     u = max(u, c1)
-        else:   # dark top of the face, under the roof (head-on photo)
+        else:   # dark top of the face, under the roof
             strip("black", (-oa, -ob), (oa, ob), za, zb)
     # small lip where the set-back black panel meets the flush black top
     M.quad("black", P(-hw(R0H, 3.51), 3.51), P(hw(R0H, 3.51), 3.51), P(hw(R0H, 3.51), 3.51, D), P(-hw(R0H, 3.51), 3.51, D))
@@ -210,7 +209,7 @@ def build_cab(M, lights):
     face_rect("led_o", -0.52, 0.53, 3.17, 3.37, D - 0.006)
     for sg in (-1, 1):
         face_rect("tail" if lights == "tail" else "tailoff", sg * 0.62, sg * 0.745, 3.20, 3.34, D - 0.006)
-    # headlight housings in the emerald band, with the lamps in them (front drawing)
+    # headlight housings in the emerald band, with the lamps in them
     for sg in (-1, 1):
         hous = [(1.24, 1.52), (0.67, 1.52), (0.74, 1.79), (1.24, 1.79)]
         M.holes("black", [(sg * u, v) for u, v in hous][::sg], [], lambda u, v: P(u, v, -0.003))
@@ -234,8 +233,8 @@ def build_cab(M, lights):
     M.box("dark", -0.08, 0.40, -0.07, 0.07, 0.83, 0.93, faces="top")
     for sg in (-1, 1): M.box("dark", -0.16, 0.0, sg * 0.20, sg * 0.26, 0.76, 0.90)   # air hoses
     # skirt: a stainless plate (5 cm) leaning forward at the foot, with a V-shaped centre opening and chamfered lower
-    # corners; only its outer edge wraps back along the sides.  Slimmed on 18 Dec from a solid white block after the
-    # overlay on the three-quarter photo (top lowered from 0.70 to 0.66 m).
+    # corners; only its outer edge wraps back along the sides.  Slimmed on 18 Dec from a solid white block
+    # (top lowered from 0.70 to 0.66 m).
     sk = [(0.72, SKT), (0.36, 0.46), (0.35, 0.18), (1.12, 0.18), (1.31, 0.38), (1.31, SKT)]
     fxs = pw([(0.18, -0.06), (0.25, -0.07), (0.46, -0.03), (SKT, 0.08)])
     T = 0.05

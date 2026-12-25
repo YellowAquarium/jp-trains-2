@@ -1,5 +1,5 @@
-"""Front overlays of the 209-1000 cab: the user's front drawing (Chuo Line version) and the depot photo.
-usage: xvfb-run -a python3 ovl209_front.py SET_DIR REFS_DIR OUT.png"""
+"""Front view check of the 209-1000 cab.
+usage: xvfb-run -a python3 ovl209_front.py SET_DIR IMAGE_DIR OUT.png"""
 import sys, os; sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import render as R
 from PIL import Image, ImageDraw, ImageFont

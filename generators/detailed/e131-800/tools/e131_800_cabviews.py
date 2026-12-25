@@ -1,4 +1,4 @@
-"""Cab close-ups of the lead car (three-quarter from the left and right, low angle) for comparing with the photos.
+"""Cab close-ups of the lead car (three-quarter from the left and right, low angle).
 usage: xvfb-run -a python3 e131_800_cabviews.py SET_DIR OUT.png"""
 import sys, os; sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import render as R

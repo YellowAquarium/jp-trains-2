@@ -1,11 +1,11 @@
-"""Keikyu New 1000 (second generation 1000 series), stainless cars with the red film livery (the set 301 photo),
+"""Keikyu New 1000 (second generation 1000 series), stainless cars with the red film livery,
 simplified low poly, 8-car set -> one .glb per car plus formation.json.   usage: python keikyu_1000_lowpoly.py OUTDIR
 
 Built with the shared low poly kit, like the JR sets, with these differences:
 - 18 m cars (body 17.5 m) on 1,435 mm gauge; body 2.80 m wide with straight sides, roof crown 3.60 m above the rail;
 - three double doors a side (1.30 m), 3.345 m from the body end to the first door centre, a 2.325 m window
-  between doors (centre pillar 75 mm) and a 1.455 m window at each car end (Japanese Wikipedia), matching the side drawing;
-- livery from the photo: red film below the windows with a thin white line, bare stainless round the windows,
+  between doors (centre pillar 75 mm) and a 1.455 m window at each car end (Japanese Wikipedia);
+- livery: red film below the windows with a thin white line, bare stainless round the windows,
   a red band above them; the door leaves carry the same bands; on the cab cars a bare stainless panel with
   "KEIKYU" behind the crew door, its front edge slanting back, in place of the small window of the painted cars;
 - cab front leaning back above the white band, a black glazed upper half (gangway door on the viewer's left, wide
@@ -53,7 +53,7 @@ MAT.update({
 
 WIN = (1.88, 2.80)                 # side windows
 LOWER = [(1.55, 1.57, "kqred"), (1.57, 1.66, "kqwhite"), (1.66, 1.76, "kqred")]   # flat bands below the bare stainless
-BARE = (1.76, 3.00)                # bare stainless round the windows; red film above and below (photo)
+BARE = (1.76, 3.00)                # bare stainless round the windows; red film above and below
 DOOR_TOP = 3.00                    # door opening top (1.85 m doors on a 1.15 m floor)
 DOOR_WIN = (1.95, 2.76)
 
@@ -84,7 +84,7 @@ PANEL_EDGE = ((1.72, BARE[0]), (2.06, BARE[1]))     # (x, z) at the bottom and a
 KEIKYU_BOX = (1.98, 2.84, 2.42, 2.69)                 # x0, x1, z0, z1 of the lettering
 
 def cab_panel(M, s, a, b):
-    """Side wall between the crew door and the first passenger door on a cab car (photo of set 301)."""
+    """Side wall between the crew door and the first passenger door on a cab car."""
     side_strip(M, "kqred", s, a, b, 1.05, 1.55)
     f = lambda u, v: A(u, s * FLAT, v)
     for z0, z1, m in LOWER: M.quad(m, f(a, z0), f(b, z0), f(b, z1), f(a, z1))
@@ -148,7 +148,7 @@ def sill(M, xa, xb):
 # ---------- cab front ----------
 KINKS = (1.58, 1.93, 3.20)     # white band bottom, white band top (black starts), black stops wrapping (side still upright)
 def xf(z):
-    """Face position: upright below the ivory band's top, leaning back above it (side drawing)."""
+    """Face position: upright below the ivory band's top, leaning back above it."""
     return 0.30 if z < 1.93 else 0.30 + (z - 1.93) * 0.15
 
 # face outline (R0) and the body section at XN (R2), same point count each. The corner between them is a smooth
@@ -156,7 +156,7 @@ def xf(z):
 # the side and the roof tangent to them (no crease at either edge).
 R0H = [(1.20, 0.90), (1.20, 1.05), (1.20, 1.20), (1.20, 1.55), (1.20, 2.95), (1.17, 3.13), (1.10, 3.26), (0.95, 3.35), (0.50, 3.41), (0.0, 3.42)]
 FACE_U = 1.20     # half width of the front face; beyond it the corner rounds into the side
-BOW, BOW_P = 0.12, 2.2     # the face bows outward in plan: 0.12 m further back at its edges than in the middle (photo of 024)
+BOW, BOW_P = 0.12, 2.2     # the face bows outward in plan: 0.12 m further back at its edges than in the middle
 
 def bow(u):
     return BOW * min(abs(u) / FACE_U, 1.0) ** BOW_P
@@ -191,14 +191,15 @@ def curved_holes(M, m, outer, holes, f, step=0.12):
 R2H = [(1.36, 0.90)] + HALFK
 XN = 0.90
 CORNER_T = tuple(np.linspace(0.0, 1.0, 13))     # rings round the corner, close together so it reads as one smooth radius
-# the back edge of the black glazing (and of the white band below it) as one flowing curve, traced from the photo of 024
+# the back edge of the black glazing (and of the white band below it) as one flowing curve,
 # seen from the side: it bows gently back along the side, sweeps forward at the bottom of the white band, and at the
-# top arcs forward with a large radius over the headlight into the black's top edge. Measured as s, the distance from
+# top arcs forward with a large radius over the headlight into the black's top edge.
+# Given as s, the distance from
 # the centre line across the face and then round the corner.
 WRAP_T_MID = 0.36     # how far round the corner the black's edge reaches at mid height, as a ring parameter
 WHITE_LOW = 0.03     # at its bottom edge the white band ends this far in from the face's edge, so its end sweeps forward
 ARC_ZC = 2.91         # the edge runs straight up the side to here, then arcs forward to meet the face's edge at the
-                      # top of the black (KINKS[2]); its radius follows from that (traced photo of 024)
+                      # top of the black (KINKS[2]); its radius follows from that
 BOW_Z = 2.30          # below this the edge sweeps forward towards the bottom of the white band
 EDGE_ROWS = (2.80, 2.90, 3.00, 3.06)    # extra outline rows so the curved edge maps closely onto the corner
 
@@ -252,12 +253,12 @@ def arc_top(y0, y1, z0, z1, rt, n=6):
     pts.append((y1, z0))
     return pts
 
-# face layout, +y is the viewer's left (the gangway door side), measured off the front drawing and the photos
+# face layout, +y is the viewer's left (the gangway door side)
 BL_Z0 = 1.93           # bottom of the black glazed half (top of the white band)
 BL_SQ = 0.94           # the black's top edge follows the face's top edge, squashed down towards the upright sides
 DOORWIN = dens(rrect(0.54, 1.13, 1.99, 2.80, 0.04))               # window in the gangway door
 SCREEN = dens(rrect(-1.13, 0.41, 1.99, 2.80, 0.05))               # windscreen in front of the driver
-DISPLAY = dens(rect(-0.86, 0.86, 3.03, 3.24))                     # one long display between the headlights (photo of set 301)
+DISPLAY = dens(rect(-0.86, 0.86, 3.03, 3.24))                     # one long display between the headlights
 HEADL = {s: dens(rrect(*sorted((s * 0.92, s * 1.08)), 3.04, 3.19, 0.05)) for s in (-1, 1)}
 LAMP = {s: dens(rrect(*sorted((s * 0.64, s * 1.06)), 1.19, 1.36, 0.08, 3)) for s in (-1, 1)}   # oval express / tail lamps
 DOOR_U = (0.475, 1.16)                                      # gangway door edges
@@ -433,7 +434,7 @@ def build_cab(M, lights):
     M.bar("dark", g(0.62, 2.05), g(1.12, 2.08), 0.03, 0.02)
     # gangway door edges: thin dark seams in the red and the ivory below the black half, a dark line up the black half
     sx = lambda u, v: A(xf(v) + bow(u) - 0.004, u, v)
-    # only the gangway door's inner edge shows, as a fine line down the white band and the red (photos)
+    # only the gangway door's inner edge shows, as a fine line down the white band and the red
     M.fan("seam", [sx(uu, vv) for uu, vv in rect(DOOR_U[0] - 0.0035, DOOR_U[0] + 0.0035, DOOR_Z0, BL_Z0)])
     # run number "301" (viewer's left) and "1000" (viewer's right) in black on the white band; u is the viewer's right, y = -u
     for txt, box in (("1000", LOGO_BOX),):
@@ -446,7 +447,7 @@ def build_cab(M, lights):
         M.fan("headoff" if lit else "tail", [A(xf(v) + bow(u) + 0.035, u, v) for u, v in lp])
     # silver skirt round a dark coupler pocket, the coupler and its lower cover
     # the skirt follows the cab: its front bows back towards the edges like the face, and its outer edges round off
-    # into the sides the same way as the cab corners (photos of 024, 301, 501 and 801)
+    # into the sides the same way as the cab corners
     SX, SB, SR = 0.37, 0.95, 0.10     # front at the middle, back edge, how far the rounded corner reaches out
     sf = lambda u, v: A(SX + bow(u), u, v)
     SK = [(-1.08, 0.20), (1.08, 0.20), (1.20, 0.90), (0.64, 0.90), (0.64, 0.29), (-0.64, 0.29), (-0.64, 0.90), (-1.20, 0.90)]   # sides narrow downwards
@@ -495,7 +496,7 @@ def cab_interior(M, XP=1.62):
     M.box("seat", 1.34, 1.42, -0.85, -0.45, 1.62, 2.35)
 
 # ---------- running gear and roof ----------
-BOGIES = (3.00, 15.00)     # bogie centres 12.0 m apart, wheelbase 2.1 m (side drawing)
+BOGIES = (3.00, 15.00)     # bogie centres 12.0 m apart, wheelbase 2.1 m
 
 def bogie(M, bc, motored):
     """Blocky bogie on 1,435 mm gauge: side frames, bolster, four round wheels, axle boxes."""
@@ -518,7 +519,7 @@ def bogie(M, bc, motored):
         for side in (-1, 1): M.box("dark", bc + side * 0.42, bc + side * 0.88, -0.45, 0.45, 0.32, 0.62)
 
 def under(M, ctype, x0):
-    """Underfloor equipment as plain boxes and tanks, laid out after the side drawing."""
+    """Underfloor equipment as plain boxes and tanks."""
     M.box("black", x0, END1 - 0.15, -1.18, 1.18, 0.86, 0.90, faces="all")
     def eq(a, b, z0, m="equip", yw=1.14): M.box(m, a, b, -yw, yw, z0, 0.86)
     def tank(a, b, zc=0.66, r=0.15):
@@ -549,7 +550,7 @@ def vent(M, a, b):
     M.box("grille", a + 0.06, b - 0.06, -0.30, 0.30, 3.74, 3.745, faces="top")
 
 def antenna_frame(M, a, b, cells=1):
-    """Rectangular train radio antenna frame on the cab roof (side drawing)."""
+    """Rectangular train radio antenna frame on the cab roof."""
     zt = 3.90
     for x in np.linspace(a, b, cells + 1):
         M.bar("dark", (x, 0.0, 3.57), (x, 0.0, zt), 0.04, 0.04)

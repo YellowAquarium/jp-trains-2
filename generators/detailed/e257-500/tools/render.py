@@ -1,4 +1,4 @@
-"""Tiny offscreen GLB renderer (moderngl, run under xvfb-run) for previews and silhouette overlays.
+"""Tiny offscreen GLB renderer (moderngl, run under xvfb-run) for previews and silhouettes.
 Reads the .glb files written by the train generators (non-indexed triangles, POSITION/NORMAL, one mesh)."""
 import json, struct, math
 import numpy as np

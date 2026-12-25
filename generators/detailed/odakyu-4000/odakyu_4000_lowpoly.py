@@ -1,9 +1,8 @@
 """Odakyu 4000 series (second generation, 2007), simplified low poly, 10-car set -> one .glb per car plus formation.json.
-Same style as the approved E233-3000 and E231-500: flat colour panels, see-through windows, basic lit interior,
+Same style as the E233-3000 and E231-500: flat colour panels, see-through windows, basic lit interior,
 blocky running gear, and the character details of the real car.
 
-Traced at true scale from the reference drawing (K.Y.Chung, rail.kychung.com: 45.8 px per metre, rail level at the wheel
-bottoms) and the three photos. Body figures from Japanese Wikipedia: 2,770 mm straight-sided body (built for the Chiyoda
+Body figures from Japanese Wikipedia: 2,770 mm straight-sided body (built for the Chiyoda
 Line), cab car body 19,700 mm, intermediate car body 19,500 mm, door centres 4,820 mm (4,780 mm next to the cab),
 1,890 mm windows between the doors and 700 mm end windows.
 
@@ -19,7 +18,7 @@ MAT.update({
     "stain":   dict(c=(192, 194, 193), metal=0.45, rough=0.45),   # dull finish stainless, no beads
     "leaf":    dict(c=(182, 184, 184), metal=0.45, rough=0.42),
     "roof":    dict(c=(176, 178, 180), metal=0.2, rough=0.7),
-    "iblue":   dict(c=(30, 125, 195), metal=0.0, rough=0.40),    # Odakyu imperial blue (Munsell 2.14PB 4.22/8.48), checked against the photos
+    "iblue":   dict(c=(30, 125, 195), metal=0.0, rough=0.40),    # Odakyu imperial blue (Munsell 2.14PB 4.22/8.48)
     "fblack":  dict(c=(36, 40, 44), metal=0.1, rough=0.35),       # black band on the face
     "skirt":   dict(c=(204, 207, 210), metal=0.1, rough=0.5),     # light grey skirt
     "hlhouse": dict(c=(18, 20, 24), metal=0.2, rough=0.25),       # black headlamp housing set into the blue band
@@ -31,7 +30,7 @@ MAT.update({
 })
 
 # ---------------- body ----------------
-# straight sided 2.77 m body (no tumblehome), small chamfer at the bottom edge, roof read off the drawing's front view
+# straight sided 2.77 m body (no tumblehome), small chamfer at the bottom edge
 HALF = [(1.355, 0.96), (1.385, 0.995), (1.385, 3.24), (1.37, 3.33), (1.33, 3.43), (1.26, 3.52), (1.14, 3.59),
         (0.85, 3.645), (0.45, 3.67), (0.0, 3.675)]
 def smooth_top(before, pts, sub=3):
@@ -223,12 +222,12 @@ def roof_box(M, a, b):
     M.box("roof", a, b, -0.45, 0.45, 3.64, 3.80, faces="top")
 
 def roof_line(M, x0, x1):
-    """Thin roof walkway lines seen along the roof edge in the drawing."""
+    """Thin roof walkway lines along the roof edge."""
     for s in (-1, 1):
         M.quad("equip2", A(x0, s * 1.27, 3.523), A(x1, s * 1.27, 3.523), A(x1, s * 1.20, 3.56), A(x0, s * 1.20, 3.56))
 
 # ---------------- cab front ----------------
-# xf(z): how far the face sits back from its foremost point, read off the side view of the drawing
+# xf(z): how far the face sits back from its foremost point
 XFZ = [(0.96, 0.13), (1.10, 0.085), (1.29, 0.01), (1.55, 0.0), (1.79, 0.03), (3.45, 0.26), (3.52, 0.285), (3.58, 0.33),
        (3.62, 0.37), (3.65, 0.41), (3.68, 0.47)]
 ZC = [z for z, _ in XFZ]
@@ -248,7 +247,7 @@ U45 = float(np.interp(3.45, [z for _, z in R0H], [u for u, _ in R0H]))   # face 
 def X1(z): return xf(z) + 0.14 * (1 - xf(z) / NOSE)
 D = 0.03          # glazing sits this far behind the face
 FW = 1.24         # half width of the coloured face, between the silver corner pillars
-BTOP = 3.40      # top of the black glazed band: the blue cap's lower edge, level across the face (platform photo)
+BTOP = 3.40      # top of the black glazed band: the blue cap's lower edge, level across the face
 BLK = [(-FW, 1.79), (FW, 1.79), (FW, BTOP), (-FW, BTOP)]   # square corners, so every colour meets at a right angle
 
 def F(e=0.0):
@@ -306,7 +305,7 @@ def build_cab(M, lights):
     win_r = rrect(-0.45, 1.17, 2.14, 3.12, 0.04)     # windscreen
     M.holes("fblack", BLK, [win_l, win_r], F(D + 0.05))
     M.fan("lcd", [F(D + 0.04)(u, v) for u, v in rect(-0.42, 0.98, 3.16, 3.36)])
-    # emergency door outline through the blue band, as in the photos
+    # emergency door outline through the blue band
     for poly in (rect(-0.562, -0.548, 1.30, 1.79), rect(-1.222, -1.208, 1.30, 1.79), rect(-1.222, -0.548, 1.300, 1.314)):
         zpoly(M, "black", poly, -0.002)
     # headlamp housings: flat bottom, upright outer side, top sweeping down to a point at the inner end
@@ -432,7 +431,7 @@ def build_mid(kind, panto_at=None):
     return M
 
 # front to rear: car 10 (Tc1, KuHa 4050) leads, car 1 (Tc2, KuHa 4550) at the rear. Pantographs on cars 9, 7 and 3, at the end
-# nearest car 10 (seen on car 9 in your photos; cars 7 and 3 assumed the same way round).
+# nearest car 10 (cars 7 and 3 assumed the same way round).
 FORMATION = [
     ("car10_kuha_4050", lambda: build_cab_car("head"), False, CAB_LEN),
     ("car09_deha_4000", lambda: build_mid("M1", 2.78), False, MID_LEN),

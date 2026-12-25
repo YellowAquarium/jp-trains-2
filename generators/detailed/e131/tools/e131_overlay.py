@@ -1,6 +1,6 @@
-"""Reference overlays for the E131 sets against the user's K.Y. Chung drawing of the E131-0: front view, the KuHa E130
-side (upper drawing, cab at left) and the KuMoHa E131 side (lower drawing, cab at right, turned round to match).
-usage: xvfb-run -a python3 e131_overlay.py SET_DIR DRAWING.png OUT_PREFIX KUMOHA_FILE KUHA_FILE"""
+"""Front and side view checks of the E131 sets: front view, the KuHa E130 side (upper row, cab at left) and the
+KuMoHa E131 side (lower row, cab at right, turned round to match).
+usage: xvfb-run -a python3 e131_overlay.py SET_DIR IMAGE.png OUT_PREFIX KUMOHA_FILE KUHA_FILE"""
 import sys, os; sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import render as R
 from PIL import Image, ImageDraw, ImageFont, ImageOps
@@ -19,7 +19,7 @@ mf = R.ortho_view(mc, "front", W, H, u0, u1, zl, zh, camlight=0.4).convert("RGB"
 rf = dr.crop((int(CX + u0 * SF), int(RY - zh * SF), int(CX + u1 * SF), int(RY - zl * SF))).resize((W, H), Image.LANCZOS)
 fr = Image.new("RGB", (3 * W, H), "white"); fr.paste(rf, (0, 0)); fr.paste(mf, (W, 0)); fr.paste(Image.blend(rf, mf, 0.5), (2 * W, 0))
 lab(fr, "front: drawing / model / 50% overlay").save(f"{OUT}_overlay_front.png")
-# sides: 45.75 px per metre (19.57 m body); upper drawing nose at x 247.3, rail y 288.5; lower nose at 1141.7, rail 563.9
+# sides: 45.75 px per metre (19.57 m body); upper row, nose at x 247.3, rail y 288.5; lower row, nose at 1141.7, rail 563.9
 SS = 45.75
 x0, x1, zl, zh = -0.2, 20.2, -0.1, 5.0
 Wd = 2000; Hd = int(Wd * (zh - zl) / (x1 - x0))

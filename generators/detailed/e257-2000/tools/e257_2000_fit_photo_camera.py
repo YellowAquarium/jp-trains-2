@@ -1,4 +1,4 @@
-"""Fits the camera of the NA-13 three-quarter photo (refs/5546be03.png, 1024 x 768) by solvePnP, searching the focal
+"""Fits the camera of a three-quarter view (1024 x 768) by solvePnP, searching the focal
 length. 3D points come from the generator (glTF axes: x back from the nose, y up, z to the car's left)."""
 import sys, os, json, numpy as np, cv2
 sys.path.insert(0, sys.argv[1]); import e257_2000_lowpoly as G

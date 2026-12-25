@@ -1,5 +1,5 @@
-"""Render the front cars with the solved camera of the 024 photo and overlay them on it.
-usage: xvfb-run -a python3 ovl024.py SET_DIR REF.png CAM.json OUT.png [edges]"""
+"""Three-quarter view check of the front cars with the solved camera.
+usage: xvfb-run -a python3 ovl024.py SET_DIR IMAGE.png CAM.json OUT.png [edges]"""
 import os, sys, json, math, numpy as np
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import render as R
@@ -19,7 +19,7 @@ eye = (-Rm.T @ t)
 m = R.render(parts, W, H, view, proj, eye, camlight=0.25)
 sil = R.render(parts, W, H, view, proj, eye, flat=(0, 0, 0), bg=(1, 1, 1), skip_glass=True, ss=1)
 ph = Image.open(REF).convert("RGB")
-# outline of the model drawn over the photo
+# outline of the model
 g = sil.convert("L").point(lambda v: 255 if v < 128 else 0)
 edge = ImageChops.difference(g.filter(ImageFilter.MaxFilter(3)), g.filter(ImageFilter.MinFilter(3)))
 out = ph.copy(); out.paste((0, 255, 255), (0, 0), edge)

@@ -1,11 +1,10 @@
-"""Lays the K.Y. Chung E233-5000 side drawing over the model at true scale.
-usage: xvfb-run -a python3 e233_5000_overlay.py GLBDIR DRAWING.png OUTDIR
-The drawing (1200 x 1300 px) shows cars 10, 9, 8, 6 and 5 from the right-hand side, front (Soga end) at the right,
-at 44.90 px per metre (door spacing 5.03 m = 226 px). Every car's centre is at column 500.5; car 10's face at 949.5.
+"""Side view checks at true scale.
+usage: xvfb-run -a python3 e233_5000_overlay.py GLBDIR IMAGE.png OUTDIR
+Cars 10, 9, 8, 6 and 5 from the right-hand side, front (Soga end) at the right, at 44.90 px per metre (door spacing
+5.03 m = 226 px). Every car's centre is at column 500.5; car 10's face at 949.5.
 Rail rows, from the top of the lower red band (1.78 m): car 10 279.9, car 9 554.9, car 8 779.9, car 6 1004.9,
 car 5 1279.9. The small front view is centred on column 1090, rail at row 280.
-Each overlay is the model turned round to match, blended half and half with the drawing; *_diff.png marks where
-they differ (bright = different)."""
+*_diff.png marks differences (bright = different)."""
 import sys, os, json; sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import render as R
 from PIL import Image, ImageChops

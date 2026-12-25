@@ -1,7 +1,6 @@
 """The N700S nose as one smooth surface: a table of key points round half of each cross section, joined by smooth curves both ways.
 From the middle down: hood or cab pod, valley, shoulder, shoulder edge, the steep face under it, its foot (the root of the wing), the wing, the
-white and grey line, the hull. Read off photos and drawings with a camera fitted to each: top line and hull from the side photo of an N700S, plan and wings
-from the three-quarter photo of J30 and a head-on photo, the sections beside the cab from the surface lines of an N700 render."""
+white and grey line, the hull."""
 import numpy as np
 from scipy.interpolate import PchipInterpolator as Q, Akima1DInterpolator as Ak
 LEN = 10.70; GREY = .745

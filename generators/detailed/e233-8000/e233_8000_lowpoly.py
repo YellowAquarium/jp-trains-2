@@ -1,12 +1,12 @@
 """JR East E233-8000 (Nambu Line), simplified low poly, 6-car set -> one .glb per car plus formation.json.
 
 Built on the E233-3000 generator: the same wide 2,950 mm body, doors, windows, cab, interior and roof gear. What
-changes is the configuration, read off the K.Y. Chung (Nanyue Express) drawing of the E233-8000 and photos:
+changes is the configuration:
   - the Nambu Line livery: below the windows a yellow, orange and brown band (top to bottom), across the door leaves
     too; a yellow band above the windows; on the cab face the same three bands between the corner pillars,
   - the Nambu Line emblem on the cab sides behind the crew door, and the skyline graphic on the cab cars' band,
-  - pantograph positions and underfloor equipment from the drawing,
-  - red-brown seat cushions with mustard backs (interior photo),
+  - pantograph positions and underfloor equipment,
+  - red-brown seat cushions with mustard backs,
   - 6 cars: KuHa E232-8000 (Tachikawa end) at the front, KuHa E233-8000 (Kawasaki end) at the rear.
 usage: python e233_8000_lowpoly.py OUTDIR [car prefixes...]"""
 import sys, json
@@ -15,20 +15,18 @@ import e233_3000_lowpoly as B
 from lowpoly_kit import (MAT, A, rect, clipz, loft, pw, loop, FLAT, LIN, FLOOR, write_glb)
 
 MAT.update({
-    "nyellow": dict(c=(252, 204, 40), metal=0.0, rough=0.45),   # Nambu yellow, between the head-on photo and the drawing
+    "nyellow": dict(c=(252, 204, 40), metal=0.0, rough=0.45),   # Nambu yellow
     "norange": dict(c=(228, 104, 32), metal=0.0, rough=0.45),   # orange band
     "nbrown":  dict(c=(80, 34, 22), metal=0.0, rough=0.45),     # thin brown band at the foot of the stripes
-    "seat":    dict(c=(150, 52, 40), metal=0.0, rough=0.85),    # red-brown cushions (interior photo)
+    "seat":    dict(c=(150, 52, 40), metal=0.0, rough=0.85),    # red-brown cushions
     "seatback": dict(c=(186, 136, 52), metal=0.0, rough=0.85),  # mustard patterned backs, as one flat colour
     "nlogo_sun": dict(c=(246, 190, 30), metal=0.0, rough=0.5),  # emblem: the yellow sun
     "nlogo_ray": dict(c=(226, 120, 30), metal=0.0, rough=0.5),  # emblem: the orange ring round the sun
 })
 
 # ---------- livery ----------
-# Band widths from the K.Y. Chung drawing and two photos (they agree): yellow 0.21 m, orange 0.11 m, brown 0.04 m below
-# the windows, yellow 0.16 m above them. Heights: the drawing and a side photo put the top of the yellow about 0.13 m
-# under the windows, the head-on photo and the front drawing put the foot of the brown about 0.5 m above the black
-# under-front; 1.47 to 1.83 m sits between the two on this model's body (see README).
+# Band widths: yellow 0.21 m, orange 0.11 m, brown 0.04 m below
+# the windows, yellow 0.16 m above them. Heights: 1.47 to 1.83 m (see README).
 STRIPES = [(1.47, 1.51, "nbrown"), (1.51, 1.62, "norange"), (1.62, 1.83, "nyellow")]
 TOP = [(3.05, 3.21, "nyellow")]
 B.STRIPES = STRIPES
@@ -105,7 +103,7 @@ def build_cab(M, lights):
     M.box("coupler", -0.27, -0.08, -0.15, 0.15, 0.74, 1.02)
     M.box("dark", -0.08, 0.40, -0.07, 0.07, 0.83, 0.93, faces="top")
     for sg in (-1, 1): M.box("dark", -0.16, 0.0, sg * 0.20, sg * 0.26, 0.76, 0.90)
-    # skirt: the E233-3000 skirt, white as on the drawing, with the grey plate between the two blocks
+    # skirt: the E233-3000 skirt, white, with the grey plate between the two blocks
     sk = SKIRT
     fxs = pw([(0.16, -0.05), (0.22, -0.09), (0.46, -0.08), (0.70, 0.15)])
     bxs = pw([(0.16, 0.65), (0.58, 0.95), (0.70, 0.95)])
@@ -122,7 +120,7 @@ SKIRT = [(0.69, 0.70), (0.47, 0.51), (0.36, 0.38), (0.33, 0.16), (1.05, 0.16), (
 B.build_cab = build_cab
 
 # ---------- Nambu Line emblem on the cab sides, between the crew door and the first passenger door ----------
-# measured off the drawing: a half disc 0.66 m wide, top 2.91 m, centred 2.55 m behind the nose, over a 0.08 m base
+# a half disc 0.66 m wide, top 2.91 m, centred 2.55 m behind the nose, over a 0.08 m base
 EMB_X, EMB_R, EMB_ZB, EMB_Z0 = 2.55, 0.33, 2.58, 2.50
 MAT["nlogo_green"] = dict(c=(170, 200, 60), metal=0.0, rough=0.5)
 
@@ -149,7 +147,7 @@ def emblem(M, s):
            (EMB_X - w, z0 + 0.06)]
     M.holes("nbrown", sky, [], lambda u, v: f(u, v, 5))
 
-# skyline graphic on the yellow band of the cab cars, between the 2nd and 3rd passenger doors (drawing, photos)
+# skyline graphic on the yellow band of the cab cars, between the 2nd and 3rd passenger doors
 SKY_X0, SKY_X1 = 8.35, 11.65
 SKYLINE = [(0.00, 0.06), (0.10, 0.06), (0.10, 0.13), (0.16, 0.13), (0.16, 0.08), (0.27, 0.08), (0.27, 0.17), (0.31, 0.17),
            (0.31, 0.10), (0.44, 0.10), (0.44, 0.07), (0.55, 0.07), (0.55, 0.12), (0.60, 0.12), (0.60, 0.05), (0.72, 0.05),
@@ -160,8 +158,8 @@ def skyline(M, s):
     pts = [(SKY_X0, z0), (SKY_X1, z0)] + [(SKY_X0 + (SKY_X1 - SKY_X0) * u, z0 + h) for u, h in reversed(SKYLINE)]
     M.holes("nbrown", pts, [], lambda u, v: A(u, y, v))
 
-# underfloor equipment, measured off the drawing: (x0, x1, bottom height) with x from the end of the car nearer the
-# front of the train (cab cars: from the nose); car 6 isn't drawn and copies car 1
+# underfloor equipment: (x0, x1, bottom height) with x from the end of the car nearer the
+# front of the train (cab cars: from the nose); car 6 copies car 1
 UNDER = {
     "Tc": [(5.04, 5.41, 0.50), (5.81, 5.98, 0.70), (6.07, 6.64, 0.45), (6.75, 7.08, 0.55), (7.19, 12.89, 0.44), (13.22, 14.17, 0.42), (14.41, 15.01, 0.44)],
     "M":  [(5.26, 6.69, 0.44), (7.06, 11.24, 0.44), (11.75, 12.89, 0.55), (13.00, 14.72, 0.42)],
@@ -195,11 +193,11 @@ def build_mid(ctype, under_key, pantos=()):
     CUR["under"] = under_key
     return B.build_mid(ctype, pantos)
 
-PAN0, PAN1 = 2.50, 17.50     # pantograph centres on the drawing
+PAN0, PAN1 = 2.50, 17.50     # pantograph centres
 
 # ---------- 6-car set, front (Tachikawa end, car 6) to rear (Kawasaki end, car 1) ----------
 # car 2 carries two pantographs, one at each end; the one at the Kawasaki end is a spare and is folded down (Japanese
-# Wikipedia; the drawing shows both up). Car 4 has one, at the Tachikawa end (drawing).
+# Wikipedia). Car 4 has one, at the Tachikawa end.
 FORMATION = [
     ("car06_kuha_e232_8000", lambda: build_cab_car("head"), False),
     ("car05_moha_e232_8200", lambda: build_mid("Mp", "Mp5"), False),
