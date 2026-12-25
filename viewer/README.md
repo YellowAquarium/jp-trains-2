@@ -14,7 +14,7 @@ A web page that shows every model in this repo in 3D: one car at a time, or coup
 - **Touch:** one finger turns, two fingers move and zoom.
 - **Liveries:** the models in this repo have grey stripes; the page paints them in the colours of the real trains. A train that wore several liveries has a button for each under its name, and the grey of the files is always the last one.
 - **Search:** by name, series, city or railway line, in English or Japanese ("tokaido", "Tōkaidō" and "東海道" find the same trains). When the line belongs to one livery of a train, the train opens in that livery.
-- **Scroll bars:** little E231-1000 trains, from the side under the row of cars and from above beside the list. Firefox shows plain bars.
+- **Scroll bars:** the ten-car basic set of the E231-1000, with car 1 on the left and the two double-deck Green Cars, from the side under the row of cars and from above beside the list. The whole train stretches or squashes to the length of the bar. Firefox shows plain bars.
 - **Light and dark:** the button beside Reset view switches between light and dark mode, for the page and the scene round the train. The page opens in dark mode, in the colours of the game (near black, dark grey, white and orange), and remembers the choice on that device.
 - **Links:** the address in the browser names what is on show, so it can be copied, for example `viewer/#e231-1000` or `viewer/#e231-1000/car04_saro_e230_1000`. A livery other than the first goes behind an @, for example `viewer/#209-500@keihin-tohoku`, or `@grey`.
 
