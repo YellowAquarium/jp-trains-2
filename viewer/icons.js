@@ -10,6 +10,8 @@ const SHAPES = {
   set: `<path fill="${INK}" fill-rule="evenodd" d="M2.6 14.6V11.4Q3 8.6 5.2 8.4H8.2V14.6zM4 11.4H5.2V9.6Q4.3 9.9 4 11.4zM6 9.6V11.4H7.3V9.6zM9 8.4H15V14.6H9zM10 9.6V11.4H11.5V9.6zM12.5 9.6V11.4H14V9.6zM15.8 8.4H18.8Q21 8.6 21.4 11.4V14.6H15.8zM16.7 9.6V11.4H18V9.6zM18.8 9.6V11.4H20Q19.7 9.9 18.8 9.6z"/><path fill="${INK}" d="M2.6 17.4H21.4V18.5H2.6zM4.2 15.1h1.5v1.5h-1.5zM6.2 15.1h1.5v1.5h-1.5zM9.6 15.1h1.5v1.5h-1.5zM12.9 15.1h1.5v1.5h-1.5zM16.3 15.1h1.5v1.5h-1.5zM18.3 15.1h1.5v1.5h-1.5z"/>`,
   // a meeting point: four arrows to one spot
   meet: `<circle cx="12" cy="12" r="2.2" fill="${INK}"/><path fill="${INK}" d="M12 8.6L9.2 5.6H11V3H13V5.6H14.8zM12 15.4L14.8 18.4H13V21H11V18.4H9.2zM8.6 12L5.6 14.8V13H3V11H5.6V9.2zM15.4 12L18.4 9.2V11H21V13H18.4V14.8z"/>`,
+  // a box made of triangles
+  mesh: `<path fill="none" stroke="${INK}" stroke-width="1.3" stroke-linejoin="round" d="M12 3L20 7.500V16.500L12 21L4 16.500V7.500zM4 7.500L12 12L20 7.500M12 12V21M4 7.500H20M4 7.500L12 21L20 7.500"/>`,
   // information
   ask: `<path fill="none" stroke="${INK}" stroke-width="1.7" d="${RING}"/><path fill="none" stroke="${INK}" stroke-width="2.1" d="M9.2 10Q9.2 7.4 12 7.4T14.8 9.8Q14.8 11.3 13.2 12.1Q12 12.8 12 14.2"/><circle cx="12" cy="16.6" r="1.3" fill="${INK}"/>`,
   // lockers: a key over a bag

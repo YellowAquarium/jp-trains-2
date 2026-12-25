@@ -373,6 +373,14 @@ function swapMode() {
   setMode(mode);
 }
 
+// ---------------------------------------------------------------- wireframe
+
+function setWire(on) {
+  $('wire').setAttribute('aria-pressed', String(on));
+  $('wire').title = on ? 'Back to the train as it is' : 'Show the mesh';
+  stage.setWire(on);
+}
+
 // ---------------------------------------------------------------- start
 
 /** The note about the site: opens under a mouse, with the keyboard's focus or on a tap. */
@@ -395,13 +403,14 @@ async function start() {
   for (const e of document.querySelectorAll('[data-pict]')) e.insertAdjacentHTML('afterbegin', pictogram(e.dataset.pict));
   notice($('none'), '該当する車両はありません', 'No train matches that search.');
   $('mode').addEventListener('click', swapMode);
+  $('wire').addEventListener('click', () => setWire($('wire').getAttribute('aria-pressed') !== 'true'));
   try {
     stage = new Stage($('canvas'));
     setMode(page.dataset.mode === 'dark' ? 'dark' : 'light');
   } catch {
     // The list and the names still work, with an empty stage
     const no = 'This browser could not start 3D graphics (WebGL 2), which the viewer needs.';
-    stage = { setMode() {}, resize() {}, frame() {}, clear() {}, paint() {}, home() {}, visit() {}, show: async () => { setTimeout(say, 0, no, '3D表示をご利用になれません'); return true; } };
+    stage = { setMode() {}, setWire() {}, resize() {}, frame() {}, clear() {}, paint() {}, home() {}, visit() {}, show: async () => { setTimeout(say, 0, no, '3D表示をご利用になれません'); return true; } };
     say(no, '3D表示をご利用になれません');
   }
   const size = () => stage.resize($('canvas').clientWidth, $('canvas').clientHeight, devicePixelRatio);

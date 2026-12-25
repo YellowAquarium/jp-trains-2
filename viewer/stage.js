@@ -1,9 +1,9 @@
 // The 3D part of the viewer: the train, its track, the light and the camera. The page around it is app.js.
 import {
-  Box3, BoxGeometry, BufferAttribute, BufferGeometry, Color, DataTexture, DirectionalLight, EdgesGeometry, Group,
+  Box3, BoxGeometry, BufferAttribute, BufferGeometry, Color, DataTexture, DirectionalLight, EdgesGeometry, FrontSide, Group,
   HemisphereLight, InstancedMesh, LineBasicMaterial, LineSegments, Matrix4, Mesh, MeshBasicMaterial, MeshStandardMaterial, NoToneMapping,
-  PCFShadowMap, PerspectiveCamera, PlaneGeometry, PMREMGenerator, RepeatWrapping, Scene, ShadowMaterial, SphereGeometry,
-  SRGBColorSpace, Vector3, WebGLRenderer, BackSide,
+  PCFShadowMap, PerspectiveCamera, PlaneGeometry, PMREMGenerator, RepeatWrapping, Scene, ShaderMaterial, ShadowMaterial, SphereGeometry,
+  SRGBColorSpace, Vector3, WebGLRenderer, BackSide, DoubleSide,
 } from 'three';
 import { Controls } from './controls.js';
 import { GLTFLoader } from './lib/three/loaders/GLTFLoader.js';
@@ -13,6 +13,11 @@ const FIELD_OF_VIEW = 28; // degrees, up and down: a long lens, as in a catalogu
 const LIGHT = {
   light: { sun: 2.9, overhead: 0.6, sky: 0.42, glow: 0.15, shadow: 0x1d2a33, depth: 0.42 },
   dark: { sun: 2.6, overhead: 0.5, sky: 0.4, glow: 0.14, shadow: 0x05080a, depth: 0.62 },
+};
+// The wireframe view: one matt colour for the whole train and one for the lines of its mesh.
+const WIRE = {
+  light: { body: 0xc6cbcf, lines: 0x10151a },
+  dark: { body: 0x5a6268, lines: 0xffffff },
 };
 const RAIL_HEAD = 0.065; // metres
 
@@ -33,6 +38,39 @@ function liveryParts(gltf) {
   });
   return [...parts.values()];
 }
+
+// ---------------------------------------------------------------- wireframe
+
+/** Lines as thin as the screen allows. They get fainter where they crowd together: with the distance, and on faces seen at a flat angle. */
+const wireLines = () => new ShaderMaterial({
+  wireframe: true,
+  transparent: true,
+  depthWrite: false,
+  uniforms: { colour: { value: new Color() }, metre: { value: 1000 } }, // metre: how many pixels a metre takes, one metre away
+  vertexShader: `
+    varying float far, facing;
+    void main() {
+      vec4 seen = modelViewMatrix * vec4(position, 1.0);
+      far = -seen.z;
+      vec3 n = normalMatrix * normal;
+      facing = dot(n, n) > 0.0 ? abs(dot(normalize(n), normalize(seen.xyz))) : 1.0;
+      gl_Position = projectionMatrix * seen;
+    }`,
+  fragmentShader: `
+    uniform vec3 colour;
+    uniform float metre;
+    varying float far, facing;
+    void main() {
+      float near = smoothstep(8.0, 110.0, metre / max(far, 0.01));
+      gl_FragColor = vec4(colour, mix(0.1, 0.62, near) * mix(0.25, 1.0, smoothstep(0.0, 0.6, facing)));
+      #include <colorspace_fragment>
+    }`,
+});
+
+/** The body under the lines: solid everywhere, glass included, and a hair further back, so that the lines do not flicker. */
+const wireBody = (side) => new MeshStandardMaterial({ roughness: 1, metalness: 0, envMapIntensity: 0.35, side, polygonOffset: true, polygonOffsetFactor: 1, polygonOffsetUnits: 1 });
+
+const untouched = () => {}; // for shapes that the pointer goes through
 
 // ---------------------------------------------------------------- track
 // Axes in the .glb files: x along the car from its front end, y up from the rail top, z across.
@@ -165,6 +203,9 @@ export class Stage {
     this.ground.rotation.x = -Math.PI / 2;
     this.ground.receiveShadow = true;
     this.scene.add(this.ground);
+    this.wire = false;
+    this.lines = wireLines();
+    this.bodies = [wireBody(FrontSide), wireBody(DoubleSide)];
     this.setMode('light');
 
     this.camera = new PerspectiveCamera(FIELD_OF_VIEW, 1, 0.1, 5000);
@@ -194,7 +235,41 @@ export class Stage {
     this.scene.environmentIntensity = l.sky;
     m.color.set(l.shadow);
     m.opacity = l.depth;
+    this.lines.uniforms.colour.value.set(WIRE[mode].lines);
+    for (const b of this.bodies) b.color.set(WIRE[mode].body);
     this.dirty = true;
+  }
+
+  /** Switches the wireframe view on or off. It stays as it is when another train comes on. The cars' own materials are never touched. */
+  setWire(on) {
+    this.wire = on;
+    this.#dress();
+    this.dirty = true;
+  }
+
+  /** Shows each car on the track as it is, or its double for the wireframe view, which is made when it is first needed. */
+  #dress() {
+    for (const car of this.train?.children ?? []) {
+      const [own] = car.children;
+      if (this.wire && !car.children[1]) car.add(this.#wired(car.userData.file));
+      own.visible = !this.wire;
+      if (car.children[1]) car.children[1].visible = this.wire;
+    }
+  }
+
+  /** A double of a loaded car: the same shapes, in one matt colour and with their mesh drawn over them. */
+  #wired(file) {
+    const double = file.clone(), meshes = [];
+    double.traverse((o) => { if (o.isMesh) meshes.push(o); });
+    for (const o of meshes) {
+      o.material = this.bodies[[].concat(o.material).some((m) => m.side === DoubleSide) ? 1 : 0];
+      o.receiveShadow = true;
+      o.raycast = untouched; // the pointer takes hold of the car itself, which is still there, only not drawn
+      const lines = new Mesh(o.geometry, this.lines);
+      lines.raycast = untouched;
+      o.add(lines);
+    }
+    return double;
   }
 
   /** A soft, pale studio sky for the metal parts to reflect. */
@@ -317,6 +392,7 @@ export class Stage {
       if (!src) return null;
       const car = new Group();
       car.add(src.clone());
+      car.userData.file = src;
       if (outline) {
         car.traverse((o) => {
           if (!o.isMesh) return;
@@ -337,6 +413,7 @@ export class Stage {
     const t = buildTrack(track, b.min.x - 13, b.max.x + 13);
     this.track = t.group;
     this.ground.position.y = t.ground;
+    this.#dress();
     this.scene.add(train, this.track);
 
     const lit = b.clone();
@@ -357,7 +434,7 @@ export class Stage {
   #edges(geometry) {
     geometry.userData.edges ??= new EdgesGeometry(geometry, 50); // let go with the car, see keep()
     const l = new LineSegments(geometry.userData.edges, this.pencil);
-    l.raycast = () => {}; // the pointer takes hold of the box, not of its outline
+    l.raycast = untouched; // the pointer takes hold of the box, not of its outline
     return l;
   }
 
@@ -376,6 +453,7 @@ export class Stage {
     if (!width || !height) return;
     this.renderer.setPixelRatio(Math.min(ratio || 1, 2));
     this.renderer.setSize(width, height, false);
+    this.lines.uniforms.metre.value = height / (2 * Math.tan((FIELD_OF_VIEW * Math.PI) / 360));
     this.camera.aspect = width / height;
     this.camera.updateProjectionMatrix();
     this.dirty = true;
