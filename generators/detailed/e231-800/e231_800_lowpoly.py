@@ -32,7 +32,7 @@ from lowpoly_kit import (MAT, Mesh, A, rect, rrect, WIN_R, clipz, loop, FLOOR, E
                          end_wall, lining, shell_interior, bench, screen, under, roof_gear, panto, write_glb)
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "texkit"))
 import skirts as T
-from parts import ac_unit, post_aerials, gangway_frame, foot, roof_curve, MATS
+from parts import ac_unit, post_aerials, gangway_frame, foot, roof_curve, MATS, toilet as toilet_corner
 FLAT, LIN, PROF = K.FLAT, K.LIN, K.PROF
 
 MAT.update(MATS)
@@ -230,7 +230,8 @@ MID_DOORS = [2.50, 7.50, 12.50, 17.50]
 MID_WINS = {(END0, 1.80): [(0.33, 1.01, None)], (3.20, 6.80): [(3.97, 6.02, 0.5)], (8.20, 11.80): [(8.98, 11.02, 0.5)],
             (13.20, 16.80): [(13.98, 16.03, 0.5)], (18.20, END1): [(18.99, 19.67, None)]}
 
-def build_car(kind, ctype, with_panto=False, lights="head"):
+def build_car(kind, ctype, with_panto=False, lights="head", toilet=0):
+    """toilet: 0 none, else the side (-1, 1) it stands on at the front end of a middle car, with a wheelchair space opposite"""
     M = Mesh(); cab = kind == "cab"
     doors, wins = (CAB_DOORS, CAB_WINS) if cab else (MID_DOORS, MID_WINS)
     x_start = XN if cab else END0
@@ -241,7 +242,7 @@ def build_car(kind, ctype, with_panto=False, lights="head"):
             M.box("dark", CREW - 0.30, CREW + 0.30, s * 1.22, s * 1.38, 0.78, 0.82)      # cab door step
         for d in doors: door(M, s, d); cantrail(M, s, d - 0.70, d + 0.70)
         for (a, b), w in sorted(wins.items()):
-            side_panel(M, s, a, b, w, plates=PLATES[cab])
+            side_panel(M, s, a, b, [] if s == toilet and a == END0 else w, plates=PLATES[cab])
         side_display(M, s)
         x0 = x_start + (SILL if cab else 0); M.quad("stain", A(x0, s * 1.35, BOT), A(END1, s * 1.35, BOT), A(END1, s * 1.35, 1.05), A(x0, s * 1.35, 1.05))      # sill below the doors
     for xe in ((END1,) if cab else (END0, END1)): M.quad("stain", A(xe, -1.35, BOT), A(xe, 1.35, BOT), A(xe, 1.35, 1.05), A(xe, -1.35, 1.05))
@@ -256,10 +257,11 @@ def build_car(kind, ctype, with_panto=False, lights="head"):
         lining(M, s, xi0, END1 - 0.07, doors, winlist)
         for (a, b), _ in sorted(wins.items()):
             a2, b2 = max(a, xi0) + 0.10, b - 0.10
-            if b2 - a2 < 0.6: continue
+            if b2 - a2 < 0.6 or (toilet and a == END0): continue
             bench(M, s, a2, b2)
             for xe, sg in ((a2, 1), (b2, -1)):
                 if any(abs(xe - (d - 0.75)) < 0.4 or abs(xe - (d + 0.75)) < 0.4 for d in doors): screen(M, s, xe, sg)
+    if toilet: toilet_corner(M, toilet, doors[0] - 0.88, END0 + 0.09, FLOOR, side_door=True)
     if cab:
         build_cab(M, lights); cab_interior(M)
     under(M, ctype, 0.6 if cab else 0.4)

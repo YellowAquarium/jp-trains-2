@@ -181,11 +181,11 @@ def lozenge(M, px, *_, **__):
     M.bar("dark", (0.45, 0.38, P.roof_curve(H8)(0.38) + 0.02), (px - 0.55, 0.38, P.roof_curve(H8)(0.38) + 0.02), 0.05, 0.05)
 G.panto = lozenge
 
-def build(kind, ctype, pant, lights, vent=17.45):
-    M = G.build_car(kind, ctype, pant, lights or "head"); mushroom(M, vent); return M
+def build(kind, ctype, pant, lights, toilet=0, vent=17.45):
+    M = G.build_car(kind, ctype, pant, lights or "head", toilet); mushroom(M, vent); return M
 
 def write(cars, formation, out):
     G.SILL = SEAM;     man = []; os.makedirs(out, exist_ok=True)
     for i, t in enumerate(formation, 1):
-        fn = f"car{i:02d}_{t}"; print(fn, write_glb(build(*cars[t]), f"{out}/{fn}.glb", fn), "tris"); man.append(dict(file=fn, flip=(i == len(formation)), gap=0.0))
+        fn = f"car{i:02d}_{t}"; print(fn, write_glb(build(*cars.get((i, t), cars[t])), f"{out}/{fn}.glb", fn), "tris"); man.append(dict(file=fn, flip=(i == len(formation)), gap=0.0))
     json.dump(man, open(f"{out}/formation.json", "w"), indent=1)

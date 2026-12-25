@@ -19,7 +19,7 @@ Car 1 leads; car 6 is turned round (`"flip": true`). Order and car types follow 
 | Car | Type | Notes |
 |---|---|---|
 | 1 | KuHa 208-2100 | cab |
-| 2 | MoHa 208-2100 | |
+| 2 | MoHa 208-2100 | toilet, wheelchair space |
 | 3 | MoHa 209-2100 | lozenge pantograph |
 | 4 | MoHa 208-2100 | |
 | 5 | MoHa 209-2100 | lozenge pantograph |
@@ -32,6 +32,7 @@ The 4-car sets (C4xx) are KuHa 208, MoHa 208, MoHa 209 and KuHa 209, so cars 1, 
 - Width 2.80 m with straight sides, height to the roof 3.655 m, lower edge of the body 0.90 m, level with the foot of the cab, floor 1.165 m, cars 20 m over the couplers, on 1,067 mm gauge.
 - Four double doors a side at 2.66, 7.55, 12.45 and 17.34 m; a crew door with a rail on each side behind the cab front.
 - A large window between each pair of doors, one a single pane and two split into a fixed third and an opening part with a bar across it, and a small window at each car end.
+- Car 2 has the toilet these sets were given when they moved to the Boso lines: a cubicle with a curved wall and a blue sliding door at the car 1 end, a plate on the body side where the window was, a wheelchair space opposite, and its own row of boxes under the floor.
 - Roof: ribbed, with one arched air conditioning unit (8.70 to 12.03 m) and one square ventilator near the end away from car 1. A lozenge pantograph on each MoHa 209-2100, at its car 1 end, with its box beside it. Two post aerials on the cab cars.
 - Car ends: a raised frame round the gangway door.
 

@@ -46,6 +46,7 @@ def cab_side(M, s, a, b):
     for z0, z1 in ((1.36, 1.82), (2.93, 3.12)): M.quad("lining", A(a + .02, y, z0), A(b + .06, y, z0), A(b + .06, y, z1), A(a + .02, y, z1))
 
 def cab_car(lights, semi, toilet):
+    """toilet: 0 none, else the side it stands on (-1 left, 1 right, facing the way the cab looks)"""
     M = Mesh(); REAR = [(18.86, 19.58, None)]; rear = [] if toilet else REAR
     wins = {(CREW + CH + CJ, D[0] - .70): [], (D[0] + .70, D[1] - .70): [(5.29, 6.04, None)], (D[1] + .70, D[2] - .70): [split(8.96, 11.01, 2)],
             (D[2] + .70, D[3] - .70): [split(13.93, 15.98, 1)], (D[3] + .70, END1): rear}
@@ -55,7 +56,7 @@ def cab_car(lights, semi, toilet):
         M.box("dark", CREW - .30, CREW + .30, s * 1.22, s * 1.40, .74, .78)                  # crew door step, on two hangers
         for x in (CREW - .26, CREW + .26): M.quad("dark", A(x - .03, s * 1.27, .76), A(x + .03, s * 1.27, .76), A(x + .03, s * 1.27, ZB + .01), A(x - .03, s * 1.27, ZB + .01))
         for d in D: G.pdoor(M, s, d)
-        for (a, b), w in sorted(wins.items()): G.side_panel(M, s, a, b, REAR if toilet and a > 18 and s > 0 else w)      # the toilet side has no window at the rear end
+        for (a, b), w in sorted(wins.items()): G.side_panel(M, s, a, b, REAR if toilet and a > 18 and s != toilet else w)      # the toilet side has no window at the rear end
         G.side_extras(M, s); K.shoulder_strip(M, 2.30, END1 - .05, s, HALF)
     for a, b in ((C.XTOP, 1.43), (1.43, END1)): G.roof_edge(M, a, b, ())
     for a, b in ((C.XS, 1.43), (1.43, END1)): M.quad("dark", A(a, -YB, ZB), A(b, -YB, ZB), A(b, YB, ZB), A(a, YB, ZB))
@@ -95,15 +96,15 @@ def tidy(M):
 # front to rear: the 4-car add-on set leads (Tokyo / Chiba end), then the 11-car basic set with car 1 at the Kurihama
 # end. Add-on cars show 増1 to 増4 (file names car_p1 to car_p4), as on the E235-1000.
 FORMATION = [
-    ("car_p4_kuha_e217_2000", lambda: cab_car("head", False, False), False), ("car_p3_moha_e217_2000", lambda: mid("M", True), False),
-    ("car_p2_moha_e216_2000", lambda: mid("Mp"), False), ("car_p1_kuha_e216_2000", lambda: cab_car("off", False, True), True),
-    ("car11_kuha_e217_0", lambda: cab_car("off", True, True), False), ("car10_saha_e217_0", lambda: mid("T", False, True), False),
+    ("car_p4_kuha_e217_2000", lambda: cab_car("head", False, 0), False), ("car_p3_moha_e217_2000", lambda: mid("M", True), False),
+    ("car_p2_moha_e216_2000", lambda: mid("Mp"), False), ("car_p1_kuha_e216_2000", lambda: cab_car("off", False, 1), True),
+    ("car11_kuha_e217_0", lambda: cab_car("off", True, 1), False), ("car10_saha_e217_0", lambda: mid("T", False, True), False),
     ("car09_moha_e217_0", lambda: mid("M", True, True), False), ("car08_moha_e216_1000", lambda: mid("Mp"), False),
     ("car07_saha_e217_2000", lambda: mid("T"), False), ("car06_saha_e217_2000", lambda: mid("T"), False),
     ("car05_saro_e217_0", lambda: green(G.END_2, G.FAR_3, True, [(0.45, 1.35, 0.17, "equip"), (18.55, 19.25, 0.23, "equip2")], 19.64), False),
     ("car04_saro_e216_0", lambda: green(G.END_3, G.FAR_2S, False, [(18.55, 19.25, 0.23, "equip2")], 0.36), False),
     ("car03_moha_e217_2000", lambda: mid("M", True), False), ("car02_moha_e216_2000", lambda: mid("Mp"), False),
-    ("car01_kuha_e216_2000", lambda: cab_car("tail", False, True), True)]
+    ("car01_kuha_e216_2000", lambda: cab_car("tail", False, -1), True)]
 CAB_GAP = 0.4    # between car 増1's and car 11's cab faces
 if __name__ == "__main__":
     OUT, only, man = sys.argv[1], set(sys.argv[2:]), []; os.makedirs(OUT, exist_ok=True)

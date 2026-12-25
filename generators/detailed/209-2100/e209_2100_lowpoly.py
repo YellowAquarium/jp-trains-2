@@ -13,6 +13,7 @@ from e209_narrow import G, T, MAT, A
 from lowpoly_kit import END0, END1
 
 MAT.update({"byellow": dict(c=(238, 198, 22), metal=0.0, rough=0.45), "bblue": dict(c=(38, 82, 178), metal=0.0, rough=0.45),      # Boso yellow and blue
+            "toilet": dict(c=(222, 222, 216), metal=0.0, rough=0.5),
             "seat": dict(c=(46, 140, 150), metal=0.0, rough=0.85)})      # teal seats, seen through the windows
 G.WIN = (1.91, 2.88)
 G.BANDS[:] = [(1.51, 1.62, "bblue"), (1.62, 1.82, "byellow")]
@@ -37,6 +38,8 @@ N.under_front = under_front
 CARS = {   # type: (kind, ctype, pantograph, lights)
     "kuha_208_2100": ("cab", "Tc", False, "head"), "moha_208_2100": ("mid", "Mp", False, None),
     "moha_209_2100": ("mid", "M", True, None), "kuha_209_2100": ("cab", "Tc", False, "tail")}
+CARS[2, "moha_208_2100"] = ("mid", "MpT", False, None, 1)        # car 2 has the toilet, at the car 1 end
+N.UNDER["MpT"] = [(0.92, 1.56, 0.50, "equip2"), (5.19, 7.26, 0.32, "equip"), (7.26, 8.66, 0.34, "equip2"), (8.66, 9.20, 0.46, "equip"), (9.30, 10.95, "tank"), (12.00, 13.74, 0.36, "equip2")]
 # car 1 KuHa 208-2100 at the Chiba end, car 6 KuHa 209-2100, turned round; pantographs on cars 3 and 5, at their car 1 end
 FORMATION = ["kuha_208_2100", "moha_208_2100", "moha_209_2100", "moha_208_2100", "moha_209_2100", "kuha_209_2100"]
 G.PANTO_X = 3.40

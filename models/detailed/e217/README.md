@@ -72,7 +72,7 @@ Every passenger door opens, with the same nodes, names, extras and six clips (`d
 
 ## Not checked
 
-- The car type order, pantograph cars, semi cross seat cars and toilet cars are from the Wikipedia formation tables; which way round each toilet sits in the real cars, and which end of car 増1 has its toilet, was not checked.
+- The car type order, pantograph cars, semi cross seat cars and toilet cars are from the Wikipedia formation tables; the toilet stands on the right in cars 11 and 増1 and on the left in car 1, looking the way the cab faces, with no window on that side.
 - The lower edge of the skirt differs by a few centimetres between real sets; the model is in between.
 - The toilet end of car 5 and the crew rooms of car 4 follow the layout of the E231-1000's Green cars; the E217's own layout was not found.
 - Interiors are simplified.

@@ -89,12 +89,12 @@ def interior(M, x0, doors, wins, cab, semi=False, toilet=False):
         lining(M, s, x0, x1, doors, [w for w in winlist])
         for (a, b), _ in sorted(wins.items()):
             a2, b2 = max(a, x0) + 0.10, b - 0.10
-            if toilet and s < 0 and b2 > 18.0: b2 = 17.6
+            if toilet and s == (-1 if toilet is True else toilet) and b2 > 18.0: b2 = 17.6
             if b2 - a2 < 0.6: continue
             between = any(abs(a - (d + 0.70)) < 0.1 for d in doors) and any(abs(b - (d - 0.70)) < 0.1 for d in doors)
             seats(M, s, a2, b2, doors, semi, between)
-    if toilet:   # universal design toilet at the rear end, on the left side
-        K.toilet(M, -1, 18.32, END1 - 0.05, FLOOR)      # its curved side ends beside the gangway door
+    if toilet:   # at the rear end: True or -1 on the left side, 1 on the right
+        K.toilet(M, -1 if toilet is True else toilet, 18.32, END1 - 0.05, FLOOR)      # its curved side ends beside the gangway door
 
 # ---------- cab front: the family's shell (e231_shell.py) with the E231-1000 lamp and display layout ----------
 def build_cab(M, lights):
