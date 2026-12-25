@@ -4,11 +4,15 @@
 //   #e231-1000                                 the whole consist
 //   #e231-1000/car04_saro_e230_1000            one car
 //   #209-500@keihin-tohoku                     another livery than the first one, or @grey for the grey of the files
+//
+// The page opens with the list alone, as a menu, and loads no train before one is picked. A train that the address names is on offer at the
+// top. Browsers keep a page silent until the first click, so this way even the first train arrives with its sound.
 import { layOut } from './formation.js';
 import { Stage } from './stage.js';
 import { Board } from './board.js';
 import { pictogram, staff, signsOf } from './icons.js';
 import { strip, rows, announcement, heading, coloursOf } from './signs.js';
+import * as sounds from './sounds.js';
 
 const FIRST = 'e231-1000'; // the train on show when the address names none
 const $ = (id) => document.getElementById(id);
@@ -28,6 +32,7 @@ const GREY = { id: 'grey', name: 'Grey', about: 'grey, as in the model files', c
 const WIRE = { id: 'wireframe', name: 'Wireframe', about: 'every line of the mesh, over a plain body' };
 const MESH = '<svg viewBox="0 0 20 16" preserveAspectRatio="none" aria-hidden="true"><path fill="#6d757b" d="M0 0h20v16H0z"/><path fill="none" stroke="#ffffff" stroke-width="1" d="M0 8H20M6.700 0V16M13.300 0V16M0 8L6.700 0M0 16L13.300 0M6.700 16L20 0M13.300 16L20 8"/></svg>';
 let wired = false;
+let picked = false; // whether the menu has made way for the first train
 const PLAIN = ['#f3f4f0']; // the boxes that stand in for trains
 
 function make(tag, props = {}, ...children) {
@@ -69,18 +74,44 @@ function drawList() {
     t.edge = make('i', { className: 'edge' });
     b.append(t.remark, t.edge);
     colour(t.edge, coloursOf(t, t.liveries[0]));
-    b.addEventListener('click', () => {
-      showList(false);
-      const to = address(t, t.found);
-      if (location.hash === `#${to}`) open(); // the same one again, after it failed to load
-      else location.hash = to;
-    });
+    b.addEventListener('click', () => take(t, address(t, t.found)));
     body.append(b);
     t.button = b;
     t.words = `${simple([t.name, t.note, t.search, t.id, t.group, t.kind].join(' '))} ${lineWords(t.lines ?? [])}`;
     for (const l of t.liveries) l.words = `${simple([l.name, l.about].join(' '))} ${lineWords(l.lines)}`;
     remark(t);
   }
+}
+
+/** Shows a train that was picked in the list, or in the menu that the list is at first. */
+function take(train, to) {
+  const first = !picked;
+  if (first) {
+    picked = true;
+    document.documentElement.classList.remove('menu');
+    $('stage').inert = false;
+    $('linked').hidden = true;
+    if (!narrow.matches) train.button.focus({ preventScroll: true });
+  }
+  showList(false);
+  if (location.hash === `#${to}`) open(); // the one in the address, or the same one again after it failed to load
+  else if (first) location.replace(`#${to}`); // the menu is no page to go back to
+  else location.hash = to;
+}
+
+/** Puts the train that the address names at the top of the menu, in its livery. */
+function offer() {
+  const { train, livery, file } = named();
+  $('linked').hidden = !train;
+  if (!train) return;
+  const [number, name] = file ? nameOf(train, { file }) : [], car = train.cars?.[file] && (number ? `car ${number}, ${name}` : name); // a car that only this livery has stays unnamed
+  const about = [train.liveries.length > 1 && livery ? (livery === GREY ? 'in grey' : `${livery.name} livery`) : what(train), car].filter(Boolean).join(', ');
+  const edge = make('i', { className: 'edge' });
+  colour(edge, coloursOf(train, livery));
+  const b = make('button', { type: 'button', className: `train ${train.kind}` }, make('span', { className: 'name', textContent: train.name }), make('span', { className: 'count', textContent: countOf(train, livery) }), make('span', { className: 'note', textContent: about, hidden: !about }), edge);
+  b.addEventListener('click', () => take(train, address(train, livery, file)));
+  $('linked').querySelector('button')?.remove();
+  $('linked').append(b);
 }
 
 /** The real train that wears a livery, where it differs from the set in the models folder, see formations.json. Grey goes with the first livery. */
@@ -175,11 +206,17 @@ const sign = () => {
 /** The part of the address after the #. The first livery is the one that a train opens in, so it needs no naming. */
 const address = (train, livery, file) => train.id + (livery && livery !== train.liveries[0] ? `@${livery.id}` : '') + (file ? `/${file}` : '');
 
+/** What the address names: a train, its livery and the file of a car. */
+function named(otherwise) {
+  let text = '';
+  try { text = decodeURIComponent(location.hash.slice(1)); } catch { /* a broken address */ }
+  const [which, file] = text.split('/'), [id, colours] = which.split('@');
+  const train = trains.find((t) => t.id === id) ?? otherwise;
+  return { train, livery: train?.liveries.length ? [...train.liveries, GREY].find((l) => l.id === colours) ?? train.liveries[0] : null, file };
+}
+
 async function open() {
-  const [which, file] = decodeURIComponent(location.hash.slice(1)).split('/');
-  const [id, colours] = which.split('@');
-  const train = trains.find((t) => t.id === id) ?? trains.find((t) => t.id === FIRST) ?? trains[0];
-  const livery = train.liveries.length ? [...train.liveries, GREY].find((l) => l.id === colours) ?? train.liveries[0] : null;
+  const { train, livery, file } = named(trains.find((t) => t.id === FIRST) ?? trains[0]);
   const real = realOf(train, livery);
   if (train === now.train && livery !== now.livery && real === now.real && (file ?? '') === (now.view === 'car' ? keyOf(now.singles[now.car]) : '')) {
     // Nothing but the livery changes: keep the view as it is
@@ -236,7 +273,12 @@ async function open() {
   const all = [...new Set(now.singles.map((c) => urlOf(train, c.file)))];
   let shown = true;
   // Files that are here already need no announcement
-  const wait = setTimeout(() => { if (open.turn !== turn) return; board?.arrive(announcement(train, now.livery)); $('status').textContent = `Loading ${train.name}`; }, 80);
+  const wait = setTimeout(() => {
+    if (open.turn !== turn) return;
+    board?.arrive(announcement(train, now.livery));
+    sounds.arrive(train);
+    $('status').textContent = `Loading ${train.name}`;
+  }, 80);
   stage.wire = wired; // from the new cars on: those still on show keep their looks until then
   try {
     shown = await stage.show(cars.map((c) => ({ ...c, url: urlOf(train, c.file) })), train.track, {
@@ -380,6 +422,18 @@ function change(view) {
   location.hash = address(now.train, now.livery, view === 'car' ? file : '');
 }
 
+/**
+ * Opens or closes the doors, with their chime. The chime is the longer of the two: doors that close set off a little after it, so that
+ * they are shut as it ends. Where it does not play, or the visitor wants no movement, they do not wait.
+ */
+function doors() {
+  if (!stage.hasDoors) return;
+  let wait = 0;
+  if (stage.doors.open) wait = Math.max(0, sounds.closing() - stage.closing);
+  else sounds.opening();
+  stage.swing(undefined, !still.matches, wait);
+}
+
 /** Back to the view that this train or car opened with. */
 function reset() {
   if (!now.train || !stage.box) return;
@@ -439,6 +493,8 @@ async function visits() {
 }
 
 async function start() {
+  sounds.listen();
+  $('stage').inert = true; // under the menu
   for (const e of document.querySelectorAll('[data-pict]')) e.insertAdjacentHTML('afterbegin', pictogram(e.dataset.pict));
   notice($('none'), '該当する車両はありません', 'No train matches that search.');
   $('mode').addEventListener('click', swapMode);
@@ -482,6 +538,7 @@ async function start() {
     lines = liveries.lines;
     for (const t of trains) { t.liveries = liveries.trains[t.id] ?? []; t.lines ??= liveries.others[t.id]; }
   } catch {
+    document.documentElement.classList.remove('menu');
     say('The list of trains could not be loaded. Check the connection and reload the page.', 'ただいま車両一覧を表示できません');
     return;
   }
@@ -492,17 +549,17 @@ async function start() {
   $('reset').addEventListener('click', reset);
   $('cars').addEventListener('wheel', wheelCars, { passive: false });
   stage.onReset = reset;
-  stage.onDoors = () => stage.swing(undefined, !still.matches);
+  stage.onDoors = doors;
   stage.onMode = (firstPerson) => { $('turns').textContent = firstPerson ? 'turns in first person (C: round the train)' : 'turns round the train (C: first person)'; };
   $('open').addEventListener('click', () => showList(true));
   $('close').addEventListener('click', () => showList(false));
   aboutNote();
   addEventListener('keydown', (e) => { if (e.key === 'Escape' && $('list').classList.contains('shown')) showList(false); });
-  addEventListener('hashchange', open);
+  addEventListener('hashchange', () => (picked ? open() : offer()));
   requestAnimationFrame(stage.frame);
   visits(); // by itself: nothing waits for it
-  await open();
+  offer();
 }
 
 export const ready = start();
-export const peek = () => ({ now, stage, trains }); // for the checks
+export const peek = () => ({ now, stage, trains, sounds }); // for the checks

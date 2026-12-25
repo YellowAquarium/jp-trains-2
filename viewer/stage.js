@@ -229,7 +229,7 @@ export class Stage {
     this.files = new Map(); // url: promise of the loaded car, for the set on show
     this.train = null;
     this.places = [];
-    this.doors = { open: false, at: 0, pace: 0, last: null }; // at: seconds into the opening
+    this.doors = { open: false, at: 0, pace: 0, last: null, timed: false }; // at: seconds into the opening
     this.clips = new WeakMap(); // loaded car: how its doors open, see load()
     this.leaves = new WeakMap(); // car on show: its door leaves
     this.shown = []; // the loaded files that the train on show is made of
@@ -465,12 +465,22 @@ export class Stage {
 
   // -------------------------------------------------------------- doors
 
-  /** Opens the doors of all the cars on show, on both sides, or closes them. They turn back from where they are if they are moving. */
-  swing(open = !this.doors.open, smooth = true) {
-    if (!this.train || !this.shown.some((file) => this.clips.get(file)?.length)) return; // a placeholder has none
+  /** Whether anything on show has doors that open: a placeholder has none. */
+  get hasDoors() { return !!this.train && this.shown.some((file) => this.clips.get(file)?.length); }
+
+  /** How many seconds the doors take to close from where they are. */
+  get closing() { return (this.doors.at * CLOSING) / OPENING; }
+
+  /**
+   * Opens the doors of all the cars on show, on both sides, or closes them. They turn back from where they are if they are moving.
+   * They can wait some seconds before they set off.
+   */
+  swing(open = !this.doors.open, smooth = true, wait = 0) {
+    if (!this.hasDoors) return;
     const d = this.doors;
     d.open = open;
-    d.last = null;
+    d.last = wait ? performance.now() + 1000 * wait : null;
+    d.timed = wait > 0;
     if (smooth) return;
     d.at = open ? OPENING : 0;
     this.#doorsStop();
@@ -486,7 +496,8 @@ export class Stage {
   /** The next step of doors that are on the move. They close by the same way as they open, a little slower, as in the cars' own clips. */
   #slide(now) {
     const d = this.doors, end = d.open ? OPENING : 0, pace = d.open ? 1 : -OPENING / CLOSING;
-    const gap = Math.max(0, now - (d.last ?? now)) / 1000, time = Math.min(0.1, gap);
+    if (now < d.last) return; // they wait for the chime
+    const gap = Math.max(0, now - (d.last ?? now)) / 1000, time = Math.min(d.timed ? 1 : 0.1, gap); // with the chime they keep to the clock, also where the pictures come slowly
     d.last = now;
     if (!d.pace) d.pace = pace; // the clips start and end gently by themselves
     d.pace += Math.min(TURN * time, Math.max(-TURN * time, pace - d.pace)); // turning back on the way

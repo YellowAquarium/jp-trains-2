@@ -6,6 +6,7 @@ It writes the folder site/ in the main folder of the repo (not part of the repo 
 
 - the page, straight in the main folder of the site, without the scripts and READMEs beside it; the comments are left out of
   its .js files, and nothing else in them changes
+- the sounds, as they are
 - for every train in trains.json, its formation.json and its cars. A set that is not listed there stays off the site
 - the cars packed with gzip, under their usual names; the page unpacks them, see unpack() in stage.js. Nothing is lost: each
   one is unpacked again here and compared with the original

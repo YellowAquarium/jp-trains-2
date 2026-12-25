@@ -2,6 +2,8 @@
 
 The MIT License in `LICENSE` applies **solely** to the web viewer (`viewer/`, `index.html`, with the signs and icons in `viewer/signage/`) and metadata files (`models/trains.csv`, `formation.json`).
 
+The sound files in `viewer/sounds/` belong to their respective owners and are covered neither by the MIT License nor by this one.
+
 All 3D models, textures, renders, and model generators located in:
 - `models/` (including both `models/detailed/` and `models/placeholders/`)
 - `generators/` (including both `generators/detailed/` and `generators/placeholders/`)

@@ -98,8 +98,7 @@ a { color: var(--link); text-decoration: underline; text-decoration-color: var(-
 
 .trains { flex: 1; min-height: 0; overflow-y: auto; }
 .trains section:last-child { padding-bottom: 12px; }
-.trains h2 { position: sticky; top: 0; z-index: 1; display: flex; align-items: baseline; gap: 10px; padding: 6px 16px 6px 12px; background: var(--strip); border-left: 8px solid var(--accent); color: #ffffff; font-size: 13px; font-weight: 500; }
-.trains h2 b { font-size: 15px; font-weight: 700; }
+.trains h2 { position: sticky; top: 0; z-index: 1; }
 
 .train { position: relative; display: flex; flex-wrap: wrap; column-gap: 10px; width: 100%; padding: 8px 16px; text-align: left; background: none; border: 0; }
 .train:hover { background: var(--hover); }
@@ -118,6 +117,25 @@ a { color: var(--link); text-decoration: underline; text-decoration-color: var(-
 
 .none { padding: 0 16px 24px; color: var(--soft); }
 .list footer { flex: none; background: var(--paper); padding: 10px 16px; border-top: 1px solid var(--line); font-size: 13px; }
+
+.pick { display: none; }
+.linked { flex: none; border-bottom: 1px solid var(--line); }
+.trains h2, .linked h2, .pick { align-items: baseline; gap: 10px; background: var(--strip); border-left: 8px solid var(--accent); color: #ffffff; font-size: 13px; font-weight: 500; }
+.trains h2, .linked h2 { display: flex; padding: 6px 16px 6px 12px; }
+.trains h2 b, .linked h2 b { font-size: 15px; font-weight: 700; }
+
+/* ---------------------------------------------------------------- the menu: the same list over the whole page, until a train is picked */
+
+.menu .stage { grid-column: 2; visibility: hidden; }
+.menu .list { position: fixed; inset: 0; z-index: 5; padding: 0 max(0px, 50% - 480px); background: var(--glow); border: 0; visibility: visible; transform: none; opacity: 1; transition: none; }
+.menu .list > * { background: var(--paper); }
+.menu .close { display: none; }
+.menu .pick { display: flex; flex-wrap: wrap; width: 100%; padding: 10px 16px 10px 12px; font-size: 16px; }
+.menu .pick b { font-size: 21px; font-weight: 700; }
+.menu .trains section, .menu .linked { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(280px, 100%), 1fr)); align-content: start; }
+.menu .trains h2, .menu .linked h2 { grid-column: 1 / -1; }
+.menu .linked .train { grid-column: 1 / -1; padding-top: 12px; padding-bottom: 12px; }
+.menu .train { align-content: flex-start; }
 
 /* ---------------------------------------------------------------- the stage */
 

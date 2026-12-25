@@ -209,6 +209,7 @@ The last argument lists the trains that have detailed sets, so they get no place
 This repository uses a split license:
 
 - **Web Viewer & Metadata (`MIT`):** The 3D web viewer (`viewer/`, `index.html`), its signs and icons (`viewer/signage/`) and data tables (`models/trains.csv`, `formation.json`) are licensed under the [MIT License](LICENSE). The few signs and letters that come from others keep their own free terms, see [their README](viewer/signage/README.md).
+- **Sounds (not covered):** The sound files in `viewer/sounds/` are recordings of railway sounds that belong to their respective owners. Neither license covers them.
 - **All 3D Models, Generators & Renders (`All Rights Reserved`):** All files in `models/`, `generators/`, and `showcase/` are **All Rights Reserved** (Copyright (c) 2026 YellowAquarium, unless credited otherwise in a set's `README.md`). You may view them in the browser and download/use them locally for personal gameplay or study, but you may not redistribute, re-upload, sell, or port them into other projects without written permission. When bundling these models into mod releases, include `ASSETS-LICENSE.md`. See [ASSETS-LICENSE.md](ASSETS-LICENSE.md) for full terms.
 
 ### Contributing Models

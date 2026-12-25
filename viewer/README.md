@@ -3,6 +3,7 @@
 A web page that shows every model in this repo in 3D: one car at a time, or coupled up as a full consist. It is at https://jptrains-viewer.pages.dev/
 
 - **Trains:** the list on the left has every detailed set and every placeholder, with a search box. It finds names, lines, cities and the mod's own names and ids. Placeholders are marked as placeholders.
+- **Menu:** the page opens with that list over the whole window and loads no train before one is picked. A link to a train puts it at the top of the menu, in its livery. Browsers keep a page silent until the first click, so this way even the first train arrives with its sound.
 - **Station sign:** the name of the train stands on a sign like those over the platforms: the railway line and a block in the colours of the livery, then rows of lights with the type of service, the number of cars and the length, in Japanese and English in turn. While a train loads, the announcement of JR East for an arriving train runs across: "まもなく、4番線に、蘇我行きがまいります。危ないですから、黄色い線までお下がりください。" The destination is an end of the train's own line; the track number is made up. For visitors whose device asks for less movement, nothing runs or changes. A platform clock at the end of the board shows the time of your own device; where there is no room for it, the time stands in the lights.
 - **About:** the question mark in the search box opens a note about the site, under the mouse, with the keyboard or on a tap. It counts the detailed sets by itself. "Changes to the site" opens a list by date, newest first, written by hand in `index.html`: a line for each change to the site itself, none for the models. Its last line is a small count of the visits, in all and this month, on the public site only.
 - **Pictograms:** the buttons carry framed signs like those on a station map, and messages come with the station staff sign. Each car has its number on a white plate over the colours of the livery. Small signs mark Green Cars, toilets and wheelchair spaces, only where a model, its notes or the Wikipedia article of the series confirms them: a car without a sign may still have one.
@@ -23,6 +24,13 @@ A web page that shows every model in this repo in 3D: one car at a time, or coup
   - They work during a drag as well.
   - C: swaps the right drag between turning round the train and first person. The picture stays as it is, and the line at the bottom says which one is on. The page opens turning round the train, and Reset view goes back to that.
   - Space: opens the doors of every car on show, on both sides, and closes them again. Pressed while they move, it turns them back. They start closed whenever another train, car or livery is picked. The placeholders have no doors.
+- **Sounds:** a train plays one sound when the announcement of its arrival comes up, by the first line that fits. While one still plays, the next train's is left out.
+  - Limited expresses: `tr1`.
+  - Shinkansen of JR East and JR Hokkaido: the first 4.5 seconds of `bell-a`.
+  - Other trains of JR East: `station-notification`.
+  - Trains of JR West: one of `osaka-loop-1` to `osaka-loop-4`, at random.
+  - All others: `station-notification-3`.
+- **Door chime:** plays when doors open and when they close. It is a little longer than the doors take to close, so they set off after it and are shut as it ends. While a chime still plays there is no second one, and the doors move at once.
 - **Touch:** one finger turns, two fingers move and zoom.
 - **Liveries:** the models in this repo have grey stripes; the page paints them in the colours of the real trains. A train that wore several liveries has a button for each under its name, and the grey of the files comes after them.
 - **Search:** by name, series, city or railway line, in English or Japanese ("tokaido", "Tōkaidō" and "東海道" find the same trains). When the line belongs to one livery of a train, the train opens in that livery.
@@ -58,6 +66,7 @@ The number painted on a car stays as it is in its file. Orders and types come fr
 |---|---|
 | New .glb files or a new `formation.json` in a set that is already listed | Nothing, unless the set is in `formations.json`: then check its entry there. The page reads the files straight from `models/`. |
 | A set or placeholder added, renamed or taken away, or a README's car table changed | Run `python viewer/build_list.py` and commit `viewer/trains.json`. The public site has only the trains listed there. |
+| A set or placeholder added or renamed | Check in `sounds.js` that `arrivalsOf` gives it the right sound: it goes by the id and the name, with a list of the limited expresses whose names do not say so. |
 | A new Japanese name in `signs.js` or `liveries.json` | Run `python viewer/make_dots.py` with the path of the DotGothic16 font file, then `stamp.py`. It needs Pillow. |
 | `style.css` or a `.js` file of the viewer changed | Run `python viewer/stamp.py` and commit `viewer/index.html`. |
 | A sign, icon or letter of the page changed, in `icons.js`, `index.html`, `style.css`, `dots.js` or `ends.js` | Run `node viewer/make_signage.mjs` and commit `viewer/signage/`. |
@@ -76,7 +85,7 @@ Then open http://localhost:8000/viewer/
 
 ## Packing the public site
 
-`python viewer/build_site.py` writes the folder `site/`, which is not part of the repo. It holds only what the page loads: the page itself, the cars and `formation.json` of every train in `trains.json`, and the licences. READMEs, generators, showcase pictures and sets that `trains.json` does not list stay off the site.
+`python viewer/build_site.py` writes the folder `site/`, which is not part of the repo. It holds only what the page loads: the page itself, the cars and `formation.json` of every train in `trains.json`, the sounds and the licences. READMEs, generators, showcase pictures and sets that `trains.json` does not list stay off the site.
 
 - **Cars:** packed with gzip, to about a fifth of their size, and unpacked in the browser. Nothing is lost: the script unpacks every car again and compares it with the original. The files in the repo stay plain, and the page reads both kinds.
 - **Scripts of the page:** without their comments.
@@ -102,6 +111,8 @@ It needs only Python 3, and [Cloudflare Pages](https://developers.cloudflare.com
 | `icons.js` | The pictograms, and which cars have a toilet or a wheelchair space |
 | `signs.js`, `board.js` | The station sign: its words, with one end of each railway line, and its lights |
 | `dots.js` | The letters of the lights, written by `make_dots.py` |
+| `sounds.js` | Which sound a train arrives with, the door chime, and playing them |
+| `sounds/` | The sounds. The page fetches each one when it is first needed. They are recordings from elsewhere and not covered by the licences of this repo. |
 | `signage/` | The signs and icons of the page as .svg files of their own, free to use, see its [README](signage/README.md). The page does not load them. |
 | `make_signage.mjs` | Writes `signage/` |
 | `trains.json` | The list of trains, written by `build_list.py` |

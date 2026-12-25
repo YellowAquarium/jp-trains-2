@@ -202,7 +202,7 @@ export class Controls {
     this.#follow(performance.now());
     this.fast = e.shiftKey;
     if (e.code === 'Tab') this.tabbed = true;
-    if (e.defaultPrevented || typing(e.target)) return;
+    if (e.defaultPrevented || typing(e.target) || !this.scene().box) return; // no box: no train has been picked yet
     if (e.code === 'KeyC' || (e.code === 'Space' && !this.#presses(e))) {
       e.preventDefault(); // Space would scroll the page or press the button that was clicked last
       if (e.repeat) return;
@@ -210,7 +210,7 @@ export class Controls {
       else this.onDoors();
       return;
     }
-    if (!KEYS[e.code] || !this.scene().box) return;
+    if (!KEYS[e.code]) return;
     e.preventDefault(); // some browsers start a search in the page
     if (e.repeat) return;
     this.onStart();

@@ -1,0 +1,110 @@
+// The sounds of the page: the chime of the doors, and one for the train that the station sign announces.
+//
+// Each file in sounds/ is fetched when it is first needed. Two chimes never play at once, nor do two arrival sounds: one that is asked for
+// while another is still playing is dropped. A chime and an arrival sound may overlap. Browsers keep a page silent until the visitor has
+// clicked or pressed a key; a sound that cannot play is left out without a word.
+
+const FOLDER = new URL('sounds/', import.meta.url);
+const CHIME = 'door-chime';
+const VOLUME = 0.6; // of the files: a chime and an arrival sound together stay below full scale
+const FADE = 0.4; // seconds
+const QUIET = 0.005; // the silence at both ends of a file is anything below this, out of 1
+const LATE = { doors: 1, arrival: 4 }; // seconds: a sound that takes longer than this to load no longer fits what is on show
+
+// Limited expresses whose names in trains.json do not say so
+const LIMITED = new Set(['e257-500', 'e257-2000', 'e259', 'jp-261-hokkaido', 'jp-271-haruka', 'jp-273-yakumo', 'jp-281-haruka', 'jp-285-sunrise',
+  'jp-385-shinano', 'jp-683-thunderbird', 'jp-8600-shikoku', 'jrs-2600-dmu', 'osa-nankai-50000-rapit', 'tyo-keisei-ae-skyliner', 'tyo-odakyu-70000-gse',
+  'tyo-seibu-001-laview', 'tyo-seibu-10000-new-red-arrow', 'tyo-tobu-100-spacia', 'tyo-tobu-500-revaty', 'tyo-tobu-n100-spacia-x']);
+const EAST_SHINKANSEN = /^(jp-)?(200|400|e[1-8]|e956|h5)(-|$)/; // JR East and JR Hokkaido
+const WEST_SHINKANSEN = /^(jp-)?(500|700-rail-star|n700-7000|w7)(-|$)/; // those that only JR West runs
+const EAST = /^(209|e\d{3})(-|$)/; // the detailed sets of JR East, by their series
+
+/** The sounds that a train can arrive with. The first group that fits counts. */
+export function arrivalsOf({ id, name, search = '' }) {
+  const names = `${name} ${search}`;
+  if (LIMITED.has(id) || /limited express/i.test(names)) return ['tr1'];
+  if (EAST_SHINKANSEN.test(id)) return ['bell-a'];
+  if (/^JRE /.test(name) || EAST.test(id)) return ['station-notification'];
+  if (/^(JRW|JR West) /.test(name) || WEST_SHINKANSEN.test(id)) return ['osaka-loop-1', 'osaka-loop-2', 'osaka-loop-3', 'osaka-loop-4'];
+  return ['station-notification-3'];
+}
+
+const LONGEST = { 'bell-a': 4.5 }; // seconds: a bell that would ring on
+
+let context = null;
+const files = new Map(); // name: promise of the sound
+const ready = new Map(); // name: the sound, once it is here
+const playing = new Set(); // 'doors', 'arrival'
+
+/** Starts the sound of the browser, or wakes it up again. Safari allows that only during a click or key press. */
+function wake() {
+  try {
+    context ??= new AudioContext();
+    if (context.state !== 'running') context.resume().catch(() => {});
+  } catch { /* a browser without sound */ }
+}
+
+/** Has every click and key press wake the sound, before anything else hears of them. */
+export function listen() {
+  for (const type of ['click', 'touchend', 'keydown']) addEventListener(type, wake, { capture: true, passive: true });
+}
+
+/** A file from sounds/, with the places where it starts and ends to be heard. */
+function load(name) {
+  if (!files.has(name)) {
+    files.set(name, (async () => {
+      const answer = await fetch(new URL(`${name}.mp3`, FOLDER));
+      if (!answer.ok) throw new Error(answer.status);
+      const buffer = await context.decodeAudioData(await answer.arrayBuffer()), wave = buffer.getChannelData(0);
+      let from = 0, to = wave.length;
+      while (from < to && Math.abs(wave[from]) < QUIET) from++;
+      while (to > from && Math.abs(wave[to - 1]) < QUIET) to--;
+      const sound = { buffer, from: from / buffer.sampleRate, length: Math.min((to - from) / buffer.sampleRate, LONGEST[name] ?? Infinity), cut: name in LONGEST };
+      ready.set(name, sound);
+      return sound;
+    })());
+    files.get(name).catch(() => files.delete(name)); // another try the next time
+  }
+  return files.get(name);
+}
+
+/** Plays a sound at once, from where it can be heard. */
+function begin(kind, { buffer, from, length, cut }) {
+  const source = new AudioBufferSourceNode(context, { buffer }), gain = new GainNode(context, { gain: VOLUME });
+  source.connect(gain).connect(context.destination);
+  source.onended = () => playing.delete(kind);
+  playing.add(kind);
+  const now = context.currentTime;
+  if (cut) gain.gain.setValueAtTime(VOLUME, now + length - FADE).linearRampToValueAtTime(0, now + length);
+  source.start(now, from, length);
+}
+
+async function play(kind, name) {
+  if (playing.has(kind)) return;
+  playing.add(kind); // from now on, not only once the file is here
+  try {
+    const asked = performance.now();
+    wake();
+    const sound = await load(name);
+    while (context.state !== 'running' && performance.now() - asked < 500) await new Promise((r) => setTimeout(r, 20));
+    if (context.state !== 'running' || performance.now() - asked > 1000 * LATE[kind]) throw new Error('too late');
+    begin(kind, sound);
+  } catch { playing.delete(kind); }
+}
+
+/** The sound of a train that comes in. */
+export function arrive(train) {
+  const names = arrivalsOf(train);
+  play('arrival', names[Math.floor(Math.random() * names.length)]);
+}
+
+/** The chime of doors that open. */
+export const opening = () => { play('doors', CHIME); };
+
+/** The chime of doors that close: how many seconds from now its end is heard, or 0 where it does not play. */
+export function closing() {
+  const sound = ready.get(CHIME);
+  if (!sound || playing.has('doors') || context.state !== 'running') return 0;
+  begin('doors', sound);
+  return sound.length + (context.outputLatency || context.baseLatency || 0);
+}
