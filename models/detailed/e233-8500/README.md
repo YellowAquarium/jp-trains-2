@@ -1,54 +1,65 @@
 # E233-8500 (Nambu Line, set N36), low poly
 
-The only E233-8500 set, N36 of the Nambu Line (Kawasaki to Tachikawa). It was converted in 2017 from the 6-car E233-0 set Ao670 of the Ome and Itsukaichi lines. The model is built from the E233-8000 generator, so the body, cab with its rounded corners, front destination display, Nambu Line livery, emblem, skyline, pantographs, underfloor equipment, doors and seats are the same as on the E233-8000. Only what the conversion from an E233-0 kept is different.
+The only 6-car E233-8500, set N36, converted in 2017 from E233-0 set Ao670 of the Ome and Itsukaichi lines. Its cab, sides, doors, roof and air conditioners were rebuilt on 25 December and every car now carries a drawn picture. The body, cab and doors are the ones that the other E233 sets share, all but the E233-2000, which has its own front.
 
-## What differs from the E233-8000
+The cars in this repo are base models: liveries are coloured on afterwards, and the stripes are flat greys on their own materials, only to show where the livery goes: the yellow is dark grey (`livery_stripe`), the orange mid grey (`livery_stripe_2`) and the thin brown one nearly black (`livery_stripe_3`). The rings of the emblem use the same materials, and its green ring has its own (`livery_emblem`). The generator also writes the full colour cars in the line's yellow (252, 204, 40), orange (228, 104, 32) and brown (80, 34, 22).
 
-- **Train number:** on the E233-0, and so on N36, the train number shows in the front destination display. The separate train number screen low down in the E233-8000 windscreen is left out. The destination display is the one every E233 set shares, with no red squares beside it.
-- **Electric coupler:** car 6 (KuHa E232-8528) keeps the electric coupler from its time in a 6-car Ao set, a grey box with a dark contact face under the coupler head. Car 1 has none.
-- **Car numbers:** the files carry N36's own numbers.
+## Picture and displays
+
+- Every car carries one 4096 x 2048 picture inside its .glb, drawn in code in the style of a model railway car: window frames and rubbers, pane bars, door outlines, hatches, car type and number, roof ribs, air conditioner mesh and fans, underfloor box doors, bogie and wheel faces, and the glazing, display frame and lamps of the cab front.
+- The destination and train number displays are plain dark panels, left blank, each kind with its own material: `display_front_destination`, `display_front_number` and `display_side_destination`.
+- The front destination display is the same on every E233: 1.34 m by 0.26 m, with nothing red beside it on a leading cab, because on the real trains that shows a rapid service. The tail lamps are small round lamps 0.785 m from the centre line, dark on the leading cab and lit on the last one.
+- Car types and numbers are those of set N36; the set number stands in the corner of the windscreen.
 
 ## Formation
 
-formation.json lists the cars front to rear, car 6 first, with no gaps. Car 6 is at the Tachikawa end and car 1 at the Kawasaki end.
+Car 1 leads with its headlamps on, at the Kawasaki end, and car 6 is turned round with its tail lamps on, at the Tachikawa end. formation.json lists the cars front to rear, with no extra gaps. Before, it listed car 6 first; the order of the cars is the same.
 
-| Car | File | Type | Notes |
-|---|---|---|---|
-| 6 | `car06_kuha_e232_8528` | KuHa E232-8528 | cab, headlights lit, electric coupler |
-| 5 | `car05_moha_e232_8770` | MoHa E232-8770 | |
-| 4 | `car04_moha_e233_8770` | MoHa E233-8770 | pantograph at the Tachikawa end |
-| 3 | `car03_moha_e232_8570` | MoHa E232-8570 | |
-| 2 | `car02_moha_e233_8570` | MoHa E233-8570 | pantograph at the Tachikawa end, spare pantograph folded down at the Kawasaki end |
-| 1 | `car01_kuha_e233_8570` | KuHa E233-8570 | cab, tail lamps lit, turned round |
+| Car | File | Type | Notes | Triangles |
+|---|---|---|---|---|
+| 1 | `car01_kuha_e233_8570` | KuHa E233-8570 | cab, headlamps lit, wheelchair space | 9,719 |
+| 2 | `car02_moha_e233_8570` | MoHa E233-8570 | pantograph, and a spare folded down at the Kawasaki end | 6,840 |
+| 3 | `car03_moha_e232_8570` | MoHa E232-8570 |  | 6,514 |
+| 4 | `car04_moha_e233_8770` | MoHa E233-8770 | pantograph | 6,638 |
+| 5 | `car05_moha_e232_8770` | MoHa E232-8770 |  | 6,502 |
+| 6 | `car06_kuha_e232_8528` | KuHa E232-8528 | cab, tail lamps lit, electric coupler, turned round | 9,799 |
+| | Total | | | 46,012 |
 
-## Livery
+## Cab
 
-The Nambu Line livery of the E233-8000: below the windows a yellow, an orange and a thin brown band, across the door leaves too; a yellow band above the windows; the same three bands across the cab front between the white pillars; the Nambu Line emblem on the cab sides and the brown skyline on the cab cars' yellow band. No JR mark.
+- **Shape:** one smooth surface. The black panel reaches up to the roof and curves back into it under a dark cap. The white pillars widen towards the foot and round softly into the side walls 0.40 m back, in one curve from top to bottom.
+- **Lower lip:** a thin edge low on the front, 11 cm ahead of the stripes in the middle, that curves back and fades out before the corners. It has a hollow above it and a panel that slopes back below it, and each lower corner is cut back.
+- **Skirt:** a thin plate in two white wings with a grey plate between them and two slots at the viewer's right. The space between skirt and cab is open, with only the coupler and the brackets in it.
+- **Sides:** the cab side window, and a crew door with a rail on each side, a step below it and the stripe running across it.
+- What it kept from its first life: the train number is part of the display over the windscreen instead of a screen of its own, and car 6 has an electric coupler, a box under the coupler.
+- No JR mark, as on the other sets.
+- The shape is good to about 2 cm.
+
+## Body
+
+- Width 2.95 m, roof 3.65 m, lower edge of the sides 0.94 m. The sides curve in towards the foot.
+- Four double doors a side: at 2.59, 7.53, 12.47 and 17.41 m on the middle cars, 3.74, 7.28, 12.22 and 17.16 m on the cab cars. The bodies of the middle cars are 19.50 m long.
+- Stripes: brown from 1.433 to 1.475 m, orange up to 1.585 m and yellow up to 1.795 m, below the windows, across every door and on the front, and yellow from 3.045 to 3.21 m along the top, with gaps for the speaker plates and the side display.
+- Air conditioner: one unit per car with an arched lid that comes down to the roof on both sides, 4.12 m long, its top 3.95 m above the rail. It was a square box before.
+- Cab roof: a slim post and two aerials, one of them on a flat oval plate.
+- Pantographs: one each on cars 2 and 4, at the end away from car 1, with its knee towards the end of the car, a surge arrester and a cable to the end of the car. Car 2 also carries a spare, folded down.
+- Underfloor boxes: every type of car has its own layout.
+- Cab cars: the Nambu Line emblem behind the crew door, a half disc of coloured rings with a skyline across its foot, and a skyline with the line's name along the stripes between the second and third doors. Both are simplified drawings.
+- Seats: red-brown cushions with mustard backs.
 
 ## Doors
 
-Every passenger door opens, with the same nodes, names, extras and six clips (`doors_open_left`, `doors_open_right`, `doors_open_both`, `doors_close_left`, `doors_close_right`, `doors_close_both`) as the E233-8000.
+Every passenger door opens, with the same nodes, names, extras and six clips (`doors_open_left`, `doors_open_right`, `doors_open_both`, `doors_close_left`, `doors_close_right`, `doors_close_both`) as on the other sets; the Doors section in the E235-1000 README has the full description. Crew doors stay shut and part of the body.
 
-## Checks
+## Known differences
 
-- `e233_wholecheck.py` passes every car in full colour and in grey, with no see-through points where the cab face meets the sides.
-- The cab close-ups show no gaps, slits, holes, z-fighting or stray faces at the corners, bands, bumper, skirt or coupler.
-- `e233_roundcheck.py` flags 9 points low on the cab side, 0.5 m behind the nose, just under the bands. They come from the bumper's back corner, which stands about 1 cm proud of the body side; the close-ups show solid faces there. The E233-8000 has the same points.
+- The coupler is the plain one that the E231 family shares.
+- The underfloor boxes are simple; the cooling fans and pipes of the real ones are left out or drawn.
+- Both sides of each car have the same underfloor boxes.
 
-## Triangle counts
+## Files
 
-5,452 (car 5) to 6,542 (car 6).
+- One .glb per car and `formation.json` (cars front to rear).
+- The generators are in `generators/detailed/e233/` (the family's cab, body and picture) and `generators/detailed/e233-8500/` (`python e233_8500_lowpoly.py <dir>`, then `python e233_8500_textures.py <dir> <out dir>`, which writes full colour, base and plain cars).
 
-## In this repo: base livery
-
-The cars in this repo are base models: liveries are coloured on afterwards. The livery colours are flat greys, exactly as on the E233-8000: the yellow is dark grey (`livery_stripe`), the orange mid grey (`livery_stripe_2`) and the thin brown band grey (`livery_stripe_3`); the rings and sun of the cab side emblem are light grey (`livery_emblem`). `generators/detailed/base_livery.py` turns the full colour cars from the generator into these base models.
-
-## Not checked
-
-- The front follows the E233-0 and E233-8000 and the written sources; it is not confirmed for N36 itself.
-- The car numbers are from Japanese Wikipedia; English Wikipedia gives different ones.
-- The seats: Japanese Wikipedia says they were re-covered in the Nambu Line colours in 2018, another source says they are still the E233-0 orange. The model keeps the E233-8000 seats.
-- The underfloor equipment copies the E233-8000; the WiMAX antenna and the side destination display position of the E233-0 are not modelled.
-- N36 has not run on the Nambu Line since March 2025 and is reported to be moving to the Chiba area; no repaint has been recorded, so the model keeps the Nambu Line livery.
-
-Sources: Japanese Wikipedia, "JR東日本E233系電車"; English Wikipedia, "E233 series"; Enpedia, "JR東日本E233系電車8500番台ナハN36編成"; the galakenya blog on N36 (March 2025); note.com, "E233系・E131系 千葉地区車両動向".
+Sources: Wikipedia (Japanese), "JR東日本E233系電車"; Enpedia.
