@@ -57,8 +57,8 @@ class Train:
                 y = k * (FLAT + 0.035); M.box("rail", x - .012, x + .012, y - .012, y + .012, 1.25, 2.72)
                 for z in (1.27, 2.68): M.box("rail", x - .012, x + .012, k * (FLAT - (.045 if z < 1.5 else .002)), k * (FLAT + 0.024), z, z + .024)
         if steps:
-            M.box("dark", d - .27, d + .27, k * 1.22, k * 1.40, .74, .78)
-            for x in (d - .23, d + .23): M.quad("dark", A(x - .03, k * 1.27, .76), A(x + .03, k * 1.27, .76), A(x + .03, k * 1.27, ZB + .01), A(x - .03, k * 1.27, ZB + .01))
+            M.box("dark", d - .27, d + .27, k * (FLAT - .255), k * (FLAT - .075), .74, .78)
+            for x in (d - .23, d + .23): M.quad("dark", A(x - .03, k * (FLAT - .205), .76), A(x + .03, k * (FLAT - .205), .76), A(x + .03, k * (FLAT - .205), ZB + .01), A(x - .03, k * (FLAT - .205), ZB + .01))
     def cantrail(s, M, k, x0, x1, gaps=()):
         """the wall between the doorways' top and the roof edge, with the upper band and its gaps [(x0, x1)]"""
         y = k * FLAT; q = lambda m, a, b, u, v: M.quad(m, A(a, y, u), A(b, y, u), A(b, y, v), A(a, y, v)); g = sorted((max(a, x0), min(b, x1)) for a, b in gaps if b > x0 and a < x1)

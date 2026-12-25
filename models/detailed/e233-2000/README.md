@@ -1,67 +1,70 @@
-# E233-2000 (Joban Line and Tokyo Metro Chiyoda Line through service), low poly
+# E233-2000 (Joban Line local trains, through to the Chiyoda and Odakyu lines), low poly
 
-The 10-car E233-2000 in the emerald green Chiyoda livery. Built on the E233-3000 generator (interior, seats, bogies, roof gear and door system), with a narrower body and a new flat cab front with the emergency door offset to one side.
+The 10-car E233-2000 in the emerald green of the Joban Line local trains. The whole set was rebuilt on 25 December: the narrow body for the subway, the E233-2000's own front, the roof and the air conditioners, and every car now carries a drawn picture. The skirt, pantographs and doors are the ones that the other E233 sets use.
 
-## In this repo: base livery
+The cars in this repo are base models: liveries are coloured on afterwards. The emerald is a flat dark grey on its own material (`livery_stripe`), only to show where the livery goes, and the picture holds no emerald. The generator also writes the full colour cars in emerald (20, 176, 142).
 
-The cars in this repo are base models: liveries are coloured on afterwards. The livery colour is a flat grey, only to show where it goes, with the same grey and material name as the E233-1000: the emerald is dark grey (`livery_stripe`). Nothing else changed. The colours below describe the full colour cars that the generator builds; `generators/detailed/base_livery.py` turns those into these base models.
+## Picture and displays
+
+- Every car carries one 4096 x 2048 picture inside its .glb, drawn in code in the style of a model railway car: window frames and rubbers, pane bars, door outlines, hatches, car type and number, roof ribs, air conditioner mesh and fans, underfloor box doors, bogie and wheel faces, and the glazing, emergency door, display frames and lamps of the cab front.
+- The destination and train number displays are plain dark panels, left blank, each kind with its own material: `display_front_destination`, `display_front_number` and `display_side_destination`.
+- The front destination display is 0.97 m by 0.20 m, in a wider panel that also holds the two tail lamps. These are dark on the leading cab and lit on the last one. The train number display is on the emergency door.
+- Car types and numbers follow set 1 of Matsudo; the set number stands on a card in the windscreen and in small figures on the emergency door.
 
 ## Formation
 
-formation.json lists the cars front to rear, car 10 first, with no gaps. Car 10 is at the Toride end and car 1 at the Yoyogi-Uehara end.
+Car 1 leads with its headlamps on, at the Yoyogi-Uehara end, and car 10 is turned round with its tail lamps on, at the Toride end. formation.json lists the cars front to rear, with no extra gaps. Before, it listed car 10 first; the order of the cars is the same.
 
-| Car | File | Type | Notes |
-|---|---|---|---|
-| 10 | `car10_kuha_e233_2000` | KuHa E233-2000 | cab, headlights lit |
-| 9 | `car09_moha_e233_2400` | MoHa E233-2400 | pantograph |
-| 8 | `car08_moha_e232_2400` | MoHa E232-2400 | |
-| 7 | `car07_saha_e233_2200` | SaHa E233-2200 | |
-| 6 | `car06_moha_e233_2000` | MoHa E233-2000 | pantograph, plus a spare pantograph folded down at the Toride end |
-| 5 | `car05_moha_e232_2000` | MoHa E232-2000 | |
-| 4 | `car04_saha_e233_2000` | SaHa E233-2000 | |
-| 3 | `car03_moha_e233_2200` | MoHa E233-2200 | pantograph |
-| 2 | `car02_moha_e232_2200` | MoHa E232-2200 | |
-| 1 | `car01_kuha_e232_2000` | KuHa E232-2000 | cab, tail lamps lit, turned round |
+| Car | File | Type | Notes | Triangles |
+|---|---|---|---|---|
+| 1 | `car01_kuha_e232_2000` | KuHa E232-2000 | cab, headlamps lit | 7,979 |
+| 2 | `car02_moha_e232_2200` | MoHa E232-2200 | wheelchair space | 5,606 |
+| 3 | `car03_moha_e233_2200` | MoHa E233-2200 | pantograph | 5,844 |
+| 4 | `car04_saha_e233_2000` | SaHa E233-2000 |  | 5,536 |
+| 5 | `car05_moha_e232_2000` | MoHa E232-2000 |  | 5,640 |
+| 6 | `car06_moha_e233_2000` | MoHa E233-2000 | pantograph, and a spare folded down at the other end | 6,050 |
+| 7 | `car07_saha_e233_2200` | SaHa E233-2200 |  | 5,516 |
+| 8 | `car08_moha_e232_2400` | MoHa E232-2400 |  | 5,684 |
+| 9 | `car09_moha_e233_2400` | MoHa E233-2400 | pantograph, wheelchair space | 5,854 |
+| 10 | `car10_kuha_e233_2000` | KuHa E233-2000 | cab, tail lamps lit, turned round | 8,028 |
+| | Total | | | 61,737 |
+
+## Cab
+
+- **Shape:** a flat black front, 2.50 m wide, that stands upright up to the windscreen and then leans back 0.20 m towards the top, where a dark cap rounds over into the roof. An upright white post on each side rounds softly into the side wall, in one curve from the band up to the roof.
+- **Emergency door:** at the left as you face the car, with its own window. Its outline runs down through the band and the silver panel.
+- **Band and lamps:** emerald from 1.433 to 1.778 m, with a black housing at each end that leaves a thin line of green above and below it. The headlamps are 0.90 m from the centre line.
+- **Foot:** a silver panel, and below it a pale beam that stands 4 cm proud of the front, with rounded ends and an opening for the coupler.
+- **Skirt:** two white wings with a grey plate between them, two slots and a notch at the viewer's right. The space behind it is open, with only the coupler and the brackets in it.
+- **Roof:** a slim post, two aerials on flat plates and a pair of thin rods on one foot.
+- No JR mark, as on the other sets.
+- The shape is good to about 3 cm.
 
 ## Body
 
-- **Width:** 2,770 mm, the narrow body the E233-2000 has for the Chiyoda Line, against 2,950 mm on the wide-body E233s. The floor is at 1,130 mm.
-- **Doors and windows:** four double doors a side at 4.82 m spacing, with the same door positions on the cab cars as on the intermediate cars. Each window between the doors is 1.90 m wide with one divider; the end windows are single. The windows run from 1.95 to 2.89 m.
-- **Side destination display:** in the middle of each side, above the windows, between the second and third doors.
-
-## Cab and livery
-
-- **Cab front:** a flat face, raked back only at the top, with a large black panel holding the windscreen and the emergency door. The emergency door is on the left as you face the car, with its own window, and the windscreen fills the rest of the panel to the right. The destination display runs across the top of the panel with a red tail lamp either side, and the train number display sits below the door window. The emerald band crosses the face below the windscreen, with the headlights set in black housings at its outer ends. The pillars either side of the black panel are silver; they run straight up to the roof, so the border between silver and black is one vertical line 1.24 m from the centre line. The black covers the top of the face between the pillars and runs up over the front edge to the grey roof, with no white across the top. The roof curve and the curve round the top of the cab face are smoothed with extra points.
-- **Lower front:** a silver bumper and the coupler in a black recess. Below them, the skirt is a 5 cm stainless plate from 0.18 to 0.66 m, leaning forward at the foot, with a V opening in the middle, chamfered lower corners and a recessed grey plate behind the opening. Only its outer edges wrap back along the sides. Car 10 has its headlights lit and car 1 its tail lamps lit.
-- **Cab interior:** the desk, seats and back wall from the E233-3000 cab, visible through the windscreen.
-- **No JR mark and no E233 logo** on the cab fronts or the sides.
-- **Cab car sides:** a crew door just behind the cab, then the first passenger door at the same position as on the intermediate cars.
-- **Stripe:** one emerald band from 1.47 to 1.82 m below the windows, on every car and across the door leaves. There is no stripe above the windows, as on the real cars.
-- **Colour:** emerald (24, 178, 168).
+- Width 2.77 m with straight sides, roof 3.65 m, lower edge of the sides 0.93 m, floor 1.13 m.
+- Four double doors a side, 4.79 m apart: at 2.82, 7.61, 12.39 and 17.18 m on the middle cars, 2.76, 7.55, 12.34 and 17.13 m on the cab cars. The bodies of the middle cars are 19.50 m long.
+- Windows from 1.93 to 2.86 m with one pane bar each, and a single window at each car end.
+- Stripe: emerald from 1.448 to 1.796 m below the windows, across every door and the crew door. There is none above the windows.
+- Air conditioner: one unit per car with an arched lid that comes down to the roof on both sides, 4.11 m long, its top 4.06 m above the rail. It was a square box before.
+- One small ventilator on every roof.
+- Pantographs: one each on cars 3, 6 and 9, at the car 1 end of each car. Car 6 also carries a spare, folded down.
+- Underfloor boxes: the cab cars, both kinds of motor car and the trailer cars each have their own layout.
 
 ## Doors
 
-Every passenger door opens, with the same nodes, names, extras and six clips (`doors_open_left`, `doors_open_right`, `doors_open_both`, `doors_close_left`, `doors_close_right`, `doors_close_both`) as the E233-1000. Crew doors and the cab emergency door stay shut and part of the body.
+Every passenger door opens, with the same nodes, names, extras and six clips (`doors_open_left`, `doors_open_right`, `doors_open_both`, `doors_close_left`, `doors_close_right`, `doors_close_both`) as on the other sets; the Doors section in the E235-1000 README has the full description. Crew doors and the emergency door stay shut and part of the body.
 
-## Triangle counts
+## Known differences
 
-5,188 (car 7) to 5,582 (car 6).
+- The real sides lean in very slightly; here they are upright.
+- The Chiyoda Line radio aerial on car 7 is left out.
+- The coupler is the plain one that the E231 family shares.
+- The underfloor boxes are simple, and both sides of each car have the same ones.
 
 ## Files
 
 - One .glb per car and `formation.json` (cars front to rear).
-- The generator is in `generators/detailed/e233-2000/` (`python e233_2000_lowpoly.py <out dir>`); it builds the full colour cars, and `python generators/detailed/base_livery.py <out dir>` then turns them into the base models in this folder. Name the out dir `e233-2000` so the script picks the right grey. `tools/` holds the renderer and the checking scripts.
+- The generators are in `generators/detailed/e233/` (skirt, pantographs and other shared parts) and `generators/detailed/e233-2000/` (`python e233_2000_lowpoly.py <dir>`, then `python e233_2000_textures.py <dir> <out dir>`, which writes full colour, base and plain cars).
 
-## Not checked
-
-- The car numbering follows English Wikipedia, with car 1 at the Yoyogi-Uehara end; which end car 1 is at is not confirmed by a second source.
-- The pantograph position on car 3 is taken to match car 9. Car 6's spare pantograph is folded down, as Japanese Wikipedia says it is not used.
-- The real body sides lean in slightly (a trapezoidal section); the model keeps them upright.
-- Japanese Wikipedia gives a 4,780 mm door spacing behind the cab; the model keeps the 4,820 mm spacing on the cab cars too.
-- The right side mirrors the left, including which side the window dividers sit on.
-- The wheelchair spaces (cars 2 and 9), the Chiyoda Line induction radio antenna on car 7 and a small roof box near one end of car 9 are not modelled.
-- The skirt's thickness and how far it wraps back are estimates.
-- The destination display uses the pack's usual orange glow, not real destination text.
-- Interiors (seats, the cab desk) are from the E233-3000.
-
-Sources: Wikipedia, "E233 series"; Wikipedia (Japanese), "JR東日本E233系電車" (read through weblio.jp).
+Sources: English Wikipedia, "E233 series"; Wikipedia (Japanese), "JR東日本E233系電車"; 4gousya.net for the numbers of set 1.
