@@ -741,7 +741,7 @@ def build(src, dsts, spec, log=print, atlas_png=None):
     res["atlas"] = pos if png else None; return res
 
 def front_displays(car, log):
-    """A front display modelled behind the glass is brought just in front of it, or a dark windscreen would hide what the game shows."""
+    """A front display modelled behind the glass is brought just in front of it, or a dark windscreen would hide it."""
     n, _ = normals(car.T); gl = car.T[car.M == "cabgl"]
     if not len(gl): return
     for m in car.spec.displays:

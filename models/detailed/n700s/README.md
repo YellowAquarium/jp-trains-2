@@ -7,7 +7,7 @@ The set keeps its colours, because the N700S runs in one livery here. The blue i
 ## Picture and displays
 
 - Every car carries one picture inside its .glb (4096 x 2048 on the cab cars, 4096 x 1024 on the others), drawn in code in the style of a model railway car: window frames, door outlines and door glass, grab rails, sills, car number plates and signs, car numbers, skirt panels with their grilles, covers and bolts, roof panels, wheel faces, the seams of the nose cover, and the glazing and lamps of the cab. No photo or drawing is copied into it.
-- The side displays are plain dark panels for the game to fill, with their own material `display_side_destination`: a small one above the first window and a wide one above the last window, on both sides. The N700S has no display on its front.
+- The side displays are plain dark panels, left blank, with their own material `display_side_destination`: a small one above the first window and a wide one above the last window, on both sides. The N700S has no display on its front.
 - Car numbers follow set J1, and the set number stands in the corner of the windscreen. No JR mark and no N700S mark, as before.
 
 ## Formation

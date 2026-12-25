@@ -10,7 +10,7 @@ The cars in this repo are base models: liveries are coloured on afterwards. The 
 
 - Every car carries one 4096 x 2048 picture inside its .glb (256 colours). It draws the window frames and rubbers, pane bars, door outlines, crew door details, service hatches, speaker plates, car number and signs, car type and number, roof ribs, air conditioner mesh and fans, underfloor box doors, bogie and wheel faces, and the glazing of the cab front.
 - Everything is drawn in code. No photo or drawing is copied into it.
-- The destination and train number displays are plain dark panels for the game to fill. Each kind has its own material: `display_front_destination`, `display_front_number` and `display_side_destination`. Their texture coordinates run from 0 to 1 across the panel, upright and the right way round from outside.
+- The destination and train number displays are plain dark panels, left blank. Each kind has its own material: `display_front_destination`, `display_front_number` and `display_side_destination`. Their texture coordinates run from 0 to 1 across the panel, upright and the right way round from outside.
 - Car types and numbers follow set K1.
 
 ## Formation

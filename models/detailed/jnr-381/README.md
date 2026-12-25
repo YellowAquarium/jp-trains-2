@@ -7,7 +7,7 @@ The set keeps its colours, because the 381 is modelled in one livery here.
 ## Picture and displays
 
 - Every car carries one picture inside its .glb, drawn in code in the style of a model railway car: window frames, door rubbers and door glass, the red panel with its louvre, joints, covers, rivets on the plates at the car ends, car numbers, roof joints, skirt panels, equipment boxes with their latches, cooling units and wheel faces. No photo or drawing is copied into it.
-- The displays are plain dark panels for the game to fill, with their own materials: `display_front_destination` on the cab cars and `display_side_destination` on both sides of every car. The spare car has the frame for a headboard in place of the front display.
+- The displays are plain dark panels, left blank, with their own materials: `display_front_destination` on the cab cars and `display_side_destination` on both sides of every car. The spare car has the frame for a headboard in place of the front display.
 - The car type and number stand on the side near the middle of each car. No JNR mark, as before.
 
 ## Formation

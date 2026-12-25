@@ -9,7 +9,7 @@ The cars in this repo are base models: liveries are coloured on afterwards. The 
 ## Picture and displays
 
 - Every car carries one 4096 x 2048 picture inside its .glb, drawn in code in the style of a model railway car: window frames and rubbers, door outlines, hatches, car type and number, roof ribs, air conditioner mesh and fans, underfloor box doors, bogie and wheel faces, and the glazing of the cab front. No photo or drawing is copied into it.
-- The destination and train number displays are plain dark panels for the game to fill, each kind with its own material: `display_front_destination`, `display_front_number` and `display_side_destination`.
+- The destination and train number displays are plain dark panels, left blank, each kind with its own material: `display_front_destination`, `display_front_number` and `display_side_destination`.
 - Car types and numbers follow set 81.
 
 ## Formation

@@ -32,7 +32,7 @@ formation.json lists the cars front to rear, car 15 first, with a 0.4 m gap wher
 
 - Each car has one picture inside its .glb (2048 x 2048 or 4096 x 2048 pixels, 59 to 86 KB) with the fine detail: window rubbers and pane bars, door outlines, buttons, car number, type number, hatches, roof ribs, air conditioner mesh, bogies and underfloor doors.
 - The look is a clean model railway car: crisp drawn lines and lettering, no grime, no photo pixels.
-- **Displays:** the destination and train number displays, front and side, are plain dark panels, because the game changes them. Each kind has its own material: `display_front_destination`, `display_front_number` and `display_side_destination`, with texture coordinates from 0 to 1 across the panel.
+- **Displays:** the destination and train number displays, front and side, are plain dark panels, left blank. Each kind has its own material: `display_front_destination`, `display_front_number` and `display_side_destination`, with texture coordinates from 0 to 1 across the panel.
 - **Lettering:** キセ and the car's number on both sides, for example キセE231-8048 on car 15. The numbers are those of sets S-20 (cars 11 to 15) and K-21 (cars 1 to 10).
 
 ## Cab and livery

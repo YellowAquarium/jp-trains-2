@@ -2,12 +2,12 @@
 
 The 10-car E233-7000. Its cab, sides, doors, roof and air conditioners were rebuilt on 25 December and every car now carries a drawn picture. The body, cab and doors are the ones that the other E233 sets share, all but the E233-2000, which has its own front.
 
-The cars in this repo are base models: liveries are coloured on afterwards: the stripes are flat dark grey on their own material (`livery_stripe`), only to show where the livery goes, and the picture holds no green. The generator also writes the full colour cars in Saikyo green (14, 152, 113).
+The cars in this repo are base models: liveries are coloured on afterwards, and the stripes are flat dark grey on their own material (`livery_stripe`), only to show where the livery goes, and the picture holds no green. The generator also writes the full colour cars in Saikyo green (14, 152, 113).
 
 ## Picture and displays
 
 - Every car carries one 4096 x 2048 picture inside its .glb, drawn in code in the style of a model railway car: window frames and rubbers, pane bars, door outlines, hatches, car type and number, roof ribs, air conditioner mesh and fans, underfloor box doors, bogie and wheel faces, and the glazing, display frame and lamps of the cab front. No photo or drawing is copied into it.
-- The destination and train number displays are plain dark panels for the game to fill, each kind with its own material: `display_front_destination`, `display_front_number` and `display_side_destination`.
+- The destination and train number displays are plain dark panels, left blank, each kind with its own material: `display_front_destination`, `display_front_number` and `display_side_destination`.
 - The front destination display is the same on every E233: 1.34 m by 0.26 m, with nothing red beside it on a leading cab, because on the real trains that shows a rapid service. The tail lamps are small round lamps 0.785 m from the centre line, dark on the leading cab and lit on the last one.
 - Car types and numbers follow set 138; the set number stands in the corner of the windscreen.
 

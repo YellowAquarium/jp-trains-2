@@ -9,7 +9,7 @@ The cars in this repo are base models: liveries are coloured on afterwards. The 
 ## Picture and displays
 
 - Every car carries one 4096 x 2048 picture inside its .glb, drawn in code in the style of a model railway car: window frames and rubbers, pane bars, door outlines, hatches, car type and number, roof ribs, air conditioner mesh and fans, underfloor box doors, bogie and wheel faces, and the glazing, door and lamp unit of the cab front. No photo or drawing is copied into it.
-- The destination and train number displays are plain dark panels for the game to fill, each kind with its own material: `display_front_destination`, `display_front_number` and `display_side_destination`.
+- The destination and train number displays are plain dark panels, left blank, each kind with its own material: `display_front_destination`, `display_front_number` and `display_side_destination`.
 - Car types and numbers follow sets Y-46 (cars 1 to 11) and Y-126 (cars 増1 to 増4); the set number stands in the corner of the windscreen.
 - The two double-deck Green cars (cars 4 and 5) use the shared body in `generators/detailed/texkit/double_deck.py`: one smooth side from end to end, curved upper windows that reach into the roof, narrow single doors, the Green car sign beside each door, and the blue, cream and blue band between the decks. One side has four lower windows and the other has five.
 

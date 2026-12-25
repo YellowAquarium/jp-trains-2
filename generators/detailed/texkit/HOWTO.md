@@ -68,7 +68,7 @@ A Green car built this way has about 8,600 to 8,900 triangles, 530 to 540 KB.
 
 ## Displays
 
-Destination and train number displays, front and side, are plain dark panels with no text, because the game changes them. Each kind has its own material: `display_front_destination`, `display_front_number`, `display_side_destination`. Their texture coordinates run from 0 to 1 across the panel, upright and the right way round from outside. If a set uses other display materials than `led_o`, `led_w`, `led`, `lcd`, `dest`, `disp`, list them in `displays`. The front one with the largest area is taken as the destination.
+Destination and train number displays, front and side, are plain dark panels with no text. Each kind has its own material: `display_front_destination`, `display_front_number`, `display_side_destination`. Their texture coordinates run from 0 to 1 across the panel, upright and the right way round from outside. If a set uses other display materials than `led_o`, `led_w`, `led`, `lcd`, `dest`, `disp`, list them in `displays`. The front one with the largest area is taken as the destination.
 
 ## Checking
 
