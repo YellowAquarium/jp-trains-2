@@ -3,10 +3,27 @@ import {
   Box3, BoxGeometry, BufferAttribute, BufferGeometry, Color, DataTexture, DirectionalLight, EdgesGeometry, FrontSide, Group,
   HemisphereLight, InstancedMesh, LineBasicMaterial, LineSegments, Matrix4, Mesh, MeshBasicMaterial, MeshStandardMaterial, NoToneMapping,
   PCFShadowMap, PerspectiveCamera, PlaneGeometry, PMREMGenerator, RepeatWrapping, Scene, ShaderMaterial, ShadowMaterial, SphereGeometry,
-  SRGBColorSpace, Vector3, WebGLRenderer, BackSide, DoubleSide,
+  SRGBColorSpace, Vector3, WebGLRenderer, BackSide, DoubleSide, ShaderChunk,
 } from 'three';
 import { Controls } from './controls.js';
 import { GLTFLoader } from './lib/three/loaders/GLTFLoader.js';
+
+// A long train gets few shadow points per metre along its length, and a surface that slopes away from the lamp within the points that
+// are read would shade itself in stripes. So each surface looks its shadow up a little in front of itself, by as much as it slopes over
+// those points: several centimetres at the ends of a long train, next to nothing on its sides and roof. A lamp's normalBias says how much
+// of that it gets.
+ShaderChunk.shadowmap_pars_vertex += `
+#if defined( USE_SHADOWMAP ) && NUM_DIR_LIGHT_SHADOWS > 0
+  float standOff( mat4 toMap, vec3 normal, vec2 points, float softness, float share ) {
+    mat4 rows = transpose( toMap ); // 1 / length( row ) is the width or height of the shadow picture in metres
+    vec3 slope = ( toMap * vec4( normal, 0.0 ) ).xyz;
+    float most = ( softness + 1.0 ) * dot( abs( slope.xy ), 1.0 / ( points * vec2( dot( rows[ 0 ].xyz, rows[ 0 ].xyz ), dot( rows[ 1 ].xyz, rows[ 1 ].xyz ) ) ) );
+    return ( slope.z > 0.0 ? -1.0 : 1.0 ) * ( 0.015 + share * most ); // towards the lamp, also where it lights the back of a thin plate
+  }
+#endif`;
+ShaderChunk.shadowmap_vertex = ShaderChunk.shadowmap_vertex.replace('shadowWorldNormal * directionalLightShadows[ i ].shadowNormalBias',
+  `shadowWorldNormal * standOff( directionalShadowMatrix[ i ], shadowWorldNormal, directionalLightShadows[ i ].shadowMapSize,
+    directionalLightShadows[ i ].shadowRadius, directionalLightShadows[ i ].shadowNormalBias )`);
 
 const FIELD_OF_VIEW = 28; // degrees, up and down: a long lens, as in a catalogue photo
 // The light in each mode. In the dark the train stays well lit, and the page's backdrop is a middle grey, so that shadows still show on it.
@@ -196,8 +213,8 @@ export class Stage {
     this.scene = new Scene();
     this.scene.environment = this.#sky();
     this.scene.add((this.glow = new HemisphereLight(0xf4f8ff, 0x77746f)));
-    this.sun = this.#lamp(0xfffaf2);
-    this.overhead = this.#lamp(0xf1f6ff); // the open sky above: makes it dark under the cars and in the gaps
+    this.sun = this.#lamp(0xfffaf2, 1);
+    this.overhead = this.#lamp(0xf1f6ff, 0.15); // the open sky above: makes it dark under the cars and in the gaps
 
     this.ground = new Mesh(new PlaneGeometry(6000, 6000), new ShadowMaterial()); // shows nothing but the shadows
     this.ground.rotation.x = -Math.PI / 2;
@@ -287,11 +304,10 @@ export class Stage {
     return t;
   }
 
-  #lamp(colour) {
+  #lamp(colour, share) {
     const l = new DirectionalLight(colour);
     l.castShadow = true;
-    l.shadow.bias = -0.0004;
-    l.shadow.normalBias = 0.025;
+    l.shadow.normalBias = share;
     this.scene.add(l, l.target);
     return l;
   }
@@ -313,6 +329,7 @@ export class Stage {
     c.up.copy(across);
     Object.assign(c, { left: -w - 0.5, right: w + 0.5, top: h + 0.5, bottom: -h - 0.5, near: 1, far: 2 * deep + 60 });
     c.updateProjectionMatrix();
+    s.bias = -0.03 / (c.far - c.near); // 3 cm, at any length
     const density = Math.min(110, most / (2 * w + 1)); // shadow points per metre
     s.mapSize.set(Math.round((2 * w + 1) * density), Math.round((2 * h + 1) * Math.min(110, density * 2)));
     s.radius = softness;
