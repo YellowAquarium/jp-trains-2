@@ -331,9 +331,13 @@ async function start() {
   const size = () => stage.resize($('canvas').clientWidth, $('canvas').clientHeight, devicePixelRatio);
   new ResizeObserver(size).observe($('canvas'));
   size();
-  board = new Board($('lights'), $('top').querySelector('.title'), still);
-  const fit = () => { $('board').style.width = `${board.resize() + 14}px`; };
-  new ResizeObserver(fit).observe($('top').querySelector('.title'));
+  board = new Board($('lights'), still);
+  const title = $('top').querySelector('.title'), frame = 14; // the frame round the lights, see .board and #lights
+  const fit = () => {
+    const { paddingLeft, paddingRight } = getComputedStyle(title);
+    $('board').style.width = `${board.resize(title.clientWidth - (parseFloat(paddingLeft) || 0) - (parseFloat(paddingRight) || 0) - frame) + frame}px`;
+  };
+  new ResizeObserver(fit).observe(title);
   fit();
   try {
     let liveries;

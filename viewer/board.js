@@ -11,10 +11,9 @@ const wide = (ch) => (DOTS[ch]?.length ?? 32) / TALL * 4; // 8 or 16 dots
 const width = (text) => [...text].reduce((n, ch) => n + wide(ch), 0);
 
 export class Board {
-  /** host: the box whose width the board may fill. still: a media query that is on for people who want no movement. */
-  constructor(canvas, host, still) {
+  /** still: a media query that is on for people who want no movement. */
+  constructor(canvas, still) {
     this.canvas = canvas;
-    this.host = host;
     this.still = still;
     this.pages = [];
     this.page = 0;
@@ -23,11 +22,11 @@ export class Board {
     still.addEventListener('change', () => this.draw());
   }
 
-  /** Fits the board to its box. A dot is a whole number of the screen's own pixels, so that every dot looks the same. */
-  resize() {
+  /** Makes the board as wide as fits into room, in CSS pixels, and returns its width. A dot is a whole number of the screen's own pixels, so that every dot looks the same. */
+  resize(room) {
     const ratio = devicePixelRatio || 1, roomy = innerWidth >= 2400 && innerHeight >= 1200;
     this.dot = Math.max(2, Math.round((roomy ? 2.5 : innerWidth < 500 ? 1.4 : 1.5) * ratio));
-    this.across = Math.min(MOST, Math.floor((this.host.clientWidth * ratio) / this.dot));
+    this.across = Math.min(MOST, Math.floor((room * ratio) / this.dot));
     const down = 2 * EDGE + ROWS * TALL + (ROWS - 1) * BETWEEN;
     this.canvas.width = this.across * this.dot;
     this.canvas.height = down * this.dot;
