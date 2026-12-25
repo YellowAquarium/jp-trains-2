@@ -159,7 +159,7 @@ const urlOf = (train, file) => new URL(`${train.path}/${encodeURIComponent(file)
 /** The room that the words and buttons take, as shares of the picture: top, right, bottom, left. */
 const edge = () => {
   const h = $('canvas').clientHeight || 1, top = Math.max(100, $('top').offsetTop + $('top').offsetHeight + 16);
-  return [top / h, 0.05, (narrow.matches ? 210 : 130) / h, 0.05];
+  return [top / h, 0.05, (narrow.matches ? 240 : 130) / h, 0.05];
 };
 
 /** The part of the address after the #. The first livery is the one that a train opens in, so it needs no naming. */
