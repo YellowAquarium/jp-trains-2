@@ -14,16 +14,29 @@
   document.documentElement.dataset.mode = look === 'light' ? 'light' : 'dark';
 })();
 </script>
-<link rel="stylesheet" href="style.css?v=cec74700">
+<link rel="stylesheet" href="style.css?v=d1fb1b47">
 <script type="importmap">{"imports": {"three": "./lib/three/three.module.js", "./board.js": "./board.js?v=2d2a59dd", "./controls.js": "./controls.js?v=4fba0467", "./dots.js": "./dots.js?v=70cb887a", "./formation.js": "./formation.js?v=37594d07", "./icons.js": "./icons.js?v=ac97d36f", "./signs.js": "./signs.js?v=47c5c702", "./stage.js": "./stage.js?v=dfcf204a"}}</script>
-<script type="module" src="app.js?v=fb94b87c"></script>
+<script type="module" src="app.js?v=e4182d28"></script>
 </head>
 <body>
 <aside class="list" id="list" aria-label="Trains">
   <header>
     <p class="brand">Japanese Trains 2</p>
     <button class="plain close" id="close" type="button">Close</button>
-    <label class="search" data-pict="ask"><span class="hidden">Search trains</span><input id="search" type="search" placeholder="Search trains" autocomplete="off" spellcheck="false"></label>
+    <div class="search">
+      <div class="guide" id="guide">
+        <button id="ask" type="button" data-pict="ask" aria-label="About this site" aria-expanded="false" aria-controls="note"></button>
+        <div class="leaflet" id="note" hidden>
+          <h2><b lang="ja">ご案内</b> About this site</h2>
+          <p class="vision">YellowAquarium's vision is for this to be the model train set of your dreams, scaled up to the whole world.</p>
+          <p>The look is inspired by the model trains of Tomix and Kato.</p>
+          <p>Japanese Trains 2 is a collection of low-poly 3D models of real Japanese trains, made for Subway Builder. Turn each one round here, as a single car or a whole consist.</p>
+          <p><span id="built">Some</span> sets are detailed so far. The rest are plain placeholders at true size until they're built.</p>
+          <p>Made by YellowAquarium and community contributors. A fan project, not connected to any railway or model company.</p>
+        </div>
+      </div>
+      <label class="hidden" for="search">Search trains</label><input id="search" type="search" placeholder="Search trains" autocomplete="off" spellcheck="false">
+    </div>
     <div class="switch small" id="kinds" role="group" aria-label="Which models to list">
       <button type="button" data-kind="" aria-pressed="true">All</button>
       <button type="button" data-kind="detailed" aria-pressed="false">Detailed</button>

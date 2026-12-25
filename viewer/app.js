@@ -339,6 +339,22 @@ function swapMode() {
 
 // ---------------------------------------------------------------- start
 
+/** The note about the site: opens under a mouse, with the keyboard's focus or on a tap. */
+function aboutNote() {
+  const about = $('guide'), ask = $('ask');
+  let wait, finger = false;
+  const show = (on) => { clearTimeout(wait); $('note').hidden = !on; ask.setAttribute('aria-expanded', String(on)); };
+  $('built').textContent = trains.filter((t) => t.kind === 'detailed').length;
+  about.addEventListener('pointerenter', (e) => { if (e.pointerType === 'mouse') show(true); });
+  about.addEventListener('pointerleave', (e) => { if (e.pointerType === 'mouse') wait = setTimeout(show, 200, false); });
+  ask.addEventListener('pointerdown', (e) => { finger = e.pointerType !== 'mouse'; });
+  ask.addEventListener('focus', () => { if (ask.matches(':focus-visible')) show(true); });
+  about.addEventListener('focusout', (e) => { if (!about.contains(e.relatedTarget)) show(false); });
+  ask.addEventListener('click', (e) => show(finger || !e.detail ? $('note').hidden : true)); // a mouse has opened it already
+  addEventListener('pointerdown', (e) => { if (!about.contains(e.target)) show(false); });
+  addEventListener('keydown', (e) => { if (e.key === 'Escape' && !$('note').hidden) { show(false); e.stopImmediatePropagation(); } }, true);
+}
+
 async function start() {
   for (const e of document.querySelectorAll('[data-pict]')) e.insertAdjacentHTML('afterbegin', pictogram(e.dataset.pict));
   notice($('none'), '該当する車両はありません', 'No train matches that search.');
@@ -395,6 +411,7 @@ async function start() {
   stage.onReset = reset;
   $('open').addEventListener('click', () => showList(true));
   $('close').addEventListener('click', () => showList(false));
+  aboutNote();
   addEventListener('keydown', (e) => { if (e.key === 'Escape' && $('list').classList.contains('shown')) showList(false); });
   addEventListener('hashchange', open);
   requestAnimationFrame(stage.frame);
