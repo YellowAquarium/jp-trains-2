@@ -15,8 +15,8 @@
 })();
 </script>
 <link rel="stylesheet" href="style.css?v=bdce94cd">
-<script type="importmap">{"imports": {"three": "./lib/three/three.module.js?v=39285d39", "./board.js": "./board.js?v=2d2a59dd", "./controls.js": "./controls.js?v=dc0706ca", "./dots.js": "./dots.js?v=70cb887a", "./formation.js": "./formation.js?v=35b25d74", "./icons.js": "./icons.js?v=f41fe9b3", "./lib/three/loaders/GLTFLoader.js": "./lib/three/loaders/GLTFLoader.js?v=717f7027", "./lib/three/three.core.js": "./lib/three/three.core.js?v=d1b39908", "./lib/three/three.module.js": "./lib/three/three.module.js?v=39285d39", "./lib/three/utils/BufferGeometryUtils.js": "./lib/three/utils/BufferGeometryUtils.js?v=fd5a27dc", "./lib/three/utils/SkeletonUtils.js": "./lib/three/utils/SkeletonUtils.js?v=b1632a70", "./signs.js": "./signs.js?v=47c5c702", "./stage.js": "./stage.js?v=55879e2c"}}</script>
-<script type="module" src="app.js?v=bb99168a"></script>
+<script type="importmap">{"imports": {"three": "./lib/three/three.module.js?v=39285d39", "./board.js": "./board.js?v=2d2a59dd", "./controls.js": "./controls.js?v=6126c9e7", "./dots.js": "./dots.js?v=70cb887a", "./formation.js": "./formation.js?v=35b25d74", "./icons.js": "./icons.js?v=f41fe9b3", "./lib/three/loaders/GLTFLoader.js": "./lib/three/loaders/GLTFLoader.js?v=717f7027", "./lib/three/three.core.js": "./lib/three/three.core.js?v=d1b39908", "./lib/three/three.module.js": "./lib/three/three.module.js?v=39285d39", "./lib/three/utils/BufferGeometryUtils.js": "./lib/three/utils/BufferGeometryUtils.js?v=fd5a27dc", "./lib/three/utils/SkeletonUtils.js": "./lib/three/utils/SkeletonUtils.js?v=b1632a70", "./signs.js": "./signs.js?v=47c5c702", "./stage.js": "./stage.js?v=e376fa0c"}}</script>
+<script type="module" src="app.js?v=fb749a40"></script>
 </head>
 <body>
 <aside class="list" id="list" aria-label="Trains">
@@ -49,7 +49,7 @@
 </aside>
 
 <main class="stage">
-  <canvas id="canvas" tabindex="0" aria-label="3D model. Drag with the left button to move, with the right button to turn, use the wheel to zoom, and the keys W, A, S, D, Q and E to move the camera."></canvas>
+  <canvas id="canvas" tabindex="0" aria-label="3D model. Drag with the left button to move, with the right button to turn, use the wheel to zoom, and the keys W, A, S, D, Q and E to move the camera. C swaps to first person and back, and Space opens or closes the doors."></canvas>
   <div class="top" id="top">
     <div class="title">
       <button class="open" id="open" type="button" aria-controls="list" aria-expanded="false">Trains</button>
@@ -92,7 +92,7 @@
   <div class="foot">
     <p class="car" id="car"></p>
     <div class="lines">
-      <p class="hint mouse">Left-drag moves, right-drag turns, wheel zooms, middle button resets. WASD moves, Q down, E up, Shift 3x.</p>
+      <p class="hint mouse">Left-drag moves, right-drag <span id="turns">turns round the train (C for first person)</span>, wheel zooms, middle button resets. WASD moves, Q down, E up, Shift 3x. Space works the doors.</p>
       <p class="hint touch">One finger to turn, two to move and zoom.</p>
       <p class="rights">Models © 2026 YellowAquarium — <a href="https://github.com/YellowAquarium/jp-trains-2/blob/main/ASSETS-LICENSE.md">All Rights Reserved</a> (Personal viewing &amp; mod use only).</p>
     </div>

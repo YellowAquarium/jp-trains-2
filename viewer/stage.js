@@ -36,7 +36,11 @@ const WIRE = {
   light: { body: 0xc6cbcf, lines: 0x10151a },
   dark: { body: 0x5a6268, lines: 0xffffff },
 };
+const LOW = 0.6; // the opening view: how much of the height left over goes under the train
 const RAIL_HEAD = 0.065; // metres
+const OPENING = 2, CLOSING = 2.5; // seconds, as in the cars' own clips
+const TURN = 6; // how quickly doors that are called back slow down and turn, each second
+const AT = new Vector3();
 
 // ---------------------------------------------------------------- liveries
 
@@ -231,6 +235,8 @@ export class Stage {
       onChange: () => { this.dirty = true; },
       onStart: () => { this.flight = null; },
       onReset: () => this.onReset?.(), // the page puts its own buttons back as well, see app.js
+      onMode: (firstPerson) => this.onMode?.(firstPerson),
+      onDoors: () => this.onDoors?.(),
     });
 
     this.pencil = new LineBasicMaterial({ color: 0x8d979b });
@@ -238,6 +244,9 @@ export class Stage {
     this.files = new Map(); // url: promise of the loaded car, for the set on show
     this.train = null;
     this.places = [];
+    this.doors = { open: false, at: 0, pace: 0, last: null }; // at: seconds into the opening
+    this.clips = new WeakMap(); // loaded car: how its doors open, see load()
+    this.leaves = new WeakMap(); // car on show: its door leaves
     this.shown = []; // the loaded files that the train on show is made of
     this.dirty = true;
     this.frame = this.frame.bind(this);
@@ -272,6 +281,7 @@ export class Stage {
       own.visible = !this.wire;
       if (car.children[1]) car.children[1].visible = this.wire;
     }
+    this.#pose();
   }
 
   /** A double of a loaded car: the same shapes, in one matt colour and with their mesh drawn over them. */
@@ -348,6 +358,7 @@ export class Stage {
           for (const m of [].concat(o.material)) if (m.map) m.map.anisotropy = 8;
         });
         g.scene.userData.livery = liveryParts(g);
+        this.clips.set(g.scene, (g.animations.find((a) => a.name === 'doors_open_both')?.tracks ?? []).filter((t) => t.name.endsWith('.position')));
         return g.scene;
       });
       p.catch(() => this.files.delete(url)); // so that a second try fetches it again
@@ -427,6 +438,7 @@ export class Stage {
     const b = (this.box = new Box3());
     for (const p of this.places) if (p) b.union(p);
     if (b.isEmpty()) b.set(new Vector3(0, 0, -1.4), new Vector3(20, 3.6, 1.4));
+    Object.assign(this.doors, { open: false, at: 0, pace: 0 });
     const t = buildTrack(track, b.min.x - 13, b.max.x + 13);
     this.track = t.group;
     this.ground.position.y = t.ground;
@@ -464,6 +476,53 @@ export class Stage {
     this.dirty = true;
   }
 
+  // -------------------------------------------------------------- doors
+
+  /** Opens the doors of all the cars on show, on both sides, or closes them. They turn back from where they are if they are moving. */
+  swing(open = !this.doors.open, smooth = true) {
+    if (!this.train || !this.shown.some((file) => this.clips.get(file)?.length)) return; // a placeholder has none
+    const d = this.doors;
+    d.open = open;
+    d.last = null;
+    if (smooth) return;
+    d.at = open ? OPENING : 0;
+    this.#doorsStop();
+  }
+
+  #doorsStop() {
+    this.doors.pace = 0;
+    this.#pose();
+    this.renderer.shadowMap.needsUpdate = true;
+    this.dirty = true;
+  }
+
+  /** The next step of doors that are on the move. They close by the same way as they open, a little slower, as in the cars' own clips. */
+  #slide(now) {
+    const d = this.doors, end = d.open ? OPENING : 0, pace = d.open ? 1 : -OPENING / CLOSING;
+    const gap = Math.max(0, now - (d.last ?? now)) / 1000, time = Math.min(0.1, gap);
+    d.last = now;
+    if (!d.pace) d.pace = pace; // the clips start and end gently by themselves
+    d.pace += Math.min(TURN * time, Math.max(-TURN * time, pace - d.pace)); // turning back on the way
+    d.at = Math.min(OPENING, Math.max(0, d.at + d.pace * time));
+    if (d.at === end) { this.#doorsStop(); return; }
+    this.#pose();
+    if (gap < 0.03) this.renderer.shadowMap.needsUpdate = true; // a slow graphics card gets the new shadows at the end
+    this.dirty = true;
+  }
+
+  /** Puts every door leaf where it is at this moment of the opening. */
+  #pose() {
+    for (const car of this.train?.children ?? []) for (const body of car.children) {
+      if (!this.leaves.has(body)) this.leaves.set(body, (this.clips.get(car.userData.file) ?? []).map((track) => ({ node: body.getObjectByName(track.name.slice(0, -9)), track })).filter((l) => l.node));
+      for (const { node, track: { times, values } } of this.leaves.get(body)) {
+        let i = 1;
+        while (i < times.length - 1 && times[i] < this.doors.at) i++;
+        const k = Math.min(1, Math.max(0, (this.doors.at - times[i - 1]) / (times[i] - times[i - 1])));
+        node.position.fromArray(values, 3 * i - 3).lerp(AT.fromArray(values, 3 * i), k);
+      }
+    }
+  }
+
   // -------------------------------------------------------------- camera
 
   resize(width, height, ratio) {
@@ -476,34 +535,61 @@ export class Stage {
     this.dirty = true;
   }
 
-  /** Where the camera has to be, looking along dir, for the box to fill the picture. edge: the free share at top, right, bottom, left. */
-  #fit(b, dir, edge) {
-    const cam = this.camera.clone();
-    const target = b.getCenter(new Vector3());
-    let far = Math.max(8, b.getSize(new Vector3()).length());
-    const corners = [];
-    for (const x of [b.min.x, b.max.x]) for (const y of [b.min.y, b.max.y]) for (const z of [b.min.z, b.max.z]) corners.push(new Vector3(x, y, z));
-    const [top, right, bottom, left] = edge;
-    const x0 = -1 + 2 * left, x1 = 1 - 2 * right, y0 = -1 + 2 * bottom, y1 = 1 - 2 * top;
-    const side = new Vector3(), up = new Vector3(), v = new Vector3();
-    const place = () => { cam.position.copy(target).addScaledVector(dir, far); cam.lookAt(target); cam.updateMatrixWorld(); };
-    for (let i = 0; i < 60; i++) {
-      place();
-      let l = Infinity, r = -Infinity, d = Infinity, u = -Infinity, behind = false;
-      for (const c of corners) {
-        v.copy(c).applyMatrix4(cam.matrixWorldInverse);
-        if (v.z > -0.5) { behind = true; break; }
-        v.applyMatrix4(cam.projectionMatrix);
-        l = Math.min(l, v.x); r = Math.max(r, v.x); d = Math.min(d, v.y); u = Math.max(u, v.y);
-      }
-      if (behind) { far *= 1.5; continue; }
-      const t = Math.tan((cam.fov * Math.PI) / 360) * far;
-      side.setFromMatrixColumn(cam.matrixWorld, 0);
-      up.setFromMatrixColumn(cam.matrixWorld, 1);
-      target.addScaledVector(side, ((l + r) / 2 - (x0 + x1) / 2) * t * cam.aspect * 0.8).addScaledVector(up, ((d + u) / 2 - (y0 + y1) / 2) * t * 0.8);
-      far *= 1 + 0.7 * (Math.max((r - l) / (x1 - x0), (u - d) / (y1 - y0)) - 1);
+  /**
+   * Where the camera has to be, looking along dir, for the box to fill the picture. edge: the free share at top, right, bottom, left.
+   * With `sign`, the space beside the station sign counts as well: {right, top}, where the sign ends, from the left, and the share to keep
+   * free at the top beyond it. `low` is the part of the height left over that goes under the train. `cars` are the boxes of the cars,
+   * which follow the outline of the train more closely than b does. `size` keeps the train as small as it would be under the sign.
+   */
+  #fit(b, dir, edge, { sign = null, low = 0.5, cars = [b], size = false } = {}) {
+    const cam = this.camera.clone(), middle = b.getCenter(new Vector3());
+    cam.position.copy(dir);
+    cam.lookAt(0, 0, 0);
+    const side = new Vector3(1, 0, 0).applyQuaternion(cam.quaternion), up = new Vector3(0, 1, 0).applyQuaternion(cam.quaternion);
+    // The corners of the cars as the camera sees them: across, up and deep, in metres from the middle of the box
+    const corners = [], v = new Vector3();
+    for (const c of cars) for (const k of [0, 0.25, 0.5, 0.75, 1]) for (const y of [Math.min(b.min.y, c.min.y), c.max.y]) for (const z of [c.min.z, c.max.z]) {
+      v.set(c.min.x + k * (c.max.x - c.min.x), y, z);
+      if (v.x <= b.max.x) corners.push([v.sub(middle).dot(side), v.dot(up), -v.dot(dir)]);
     }
-    place();
+    const [top, right, bottom, left] = edge, high = Math.tan((cam.fov * Math.PI) / 360), wide = high * cam.aspect;
+    // Moves the camera along one axis until the space left over at the low end is the wanted share of all that is left over
+    const settle = (room, share) => {
+      let from = -1e4, to = 1e4, at = 0, low, all;
+      for (let i = 0; i < 50; i++) {
+        at = (from + to) / 2;
+        const [below, above] = room(at);
+        low = Math.min(below, above); all = below + above;
+        if (below > share * all) from = at; else to = at;
+      }
+      return { at, fits: low >= -1e-4 };
+    };
+    // Where the camera goes when it stands `far` back
+    const place = (far, sign) => {
+      const x = settle((at) => {
+        let l = Infinity, r = -Infinity;
+        for (const c of corners) { const q = 0.5 + (c[0] - at) / (2 * wide * (c[2] + far)); l = Math.min(l, q); r = Math.max(r, q); }
+        return [l - left, 1 - right - r];
+      }, 0.5);
+      const y = settle((at) => {
+        let below = Infinity, above = Infinity;
+        for (const c of corners) {
+          const q = 0.5 + (c[1] - at) / (2 * high * (c[2] + far)), across = 0.5 + (c[0] - x.at) / (2 * wide * (c[2] + far));
+          below = Math.min(below, q - bottom); above = Math.min(above, 1 - (sign && across > sign.right ? sign.top : top) - q);
+        }
+        return [below, above];
+      }, low);
+      return { x: x.at, y: y.at, fits: x.fits && y.fits };
+    };
+    const nearest = 1 - Math.min(...corners.map((c) => c[2])); // no part of the train closer than a metre
+    let far = 5000, close = nearest;
+    for (let i = 0; i < 40; i++) {
+      const mid = (far + close) / 2;
+      if (place(mid, size ? null : sign).fits) far = mid; else close = mid;
+    }
+    const at = place(far, sign);
+    cam.position.copy(middle).addScaledVector(dir, far).addScaledVector(side, at.x).addScaledVector(up, at.y);
+    const target = cam.position.clone().addScaledVector(dir, -far);
     // Turn round a point on the train's centre line, not one floating beside it
     const look = target.clone().sub(cam.position).normalize();
     if (Math.abs(look.z) > 0.05) {
@@ -526,14 +612,16 @@ export class Stage {
   }
 
   /** The opening view of what is on show: a three-quarter view from the front, car 1 nearest. */
-  home({ consist = false, edge = [0.12, 0.05, 0.16, 0.05], smooth = false } = {}) {
+  home({ consist = false, edge = [0.12, 0.05, 0.16, 0.05], sign, smooth = false } = {}) {
     const b = this.box.clone(), tall = this.camera.aspect < 0.9;
     if (consist) b.max.x = Math.min(b.max.x, b.min.x + 104); // the first five cars fill the picture, the rest run on behind them
     b.min.y = Math.min(0, b.min.y);
     const dir = consist
       ? (tall ? new Vector3(-0.9, 0.3, 0.36) : new Vector3(-0.86, 0.2, 0.47))
       : (tall ? new Vector3(-0.88, 0.3, 0.45) : new Vector3(-0.8, 0.22, 0.56));
-    this.#go(this.#fit(b, dir.normalize(), edge), smooth);
+    // A little above the middle, with the track running on in front of car 1
+    const [top, , bottom] = edge, found = this.places.filter((c) => c && c.min.x < b.max.x - 1), cars = found.length ? found : [b];
+    this.#go(this.#fit(b, dir.normalize(), consist && !tall ? [top, 0.055, bottom, 0.091] : edge, { sign, low: LOW, cars, size: !consist }), smooth);
   }
 
   /** Moves along to one car of the set, from the same side as now. */
@@ -574,6 +662,7 @@ export class Stage {
     requestAnimationFrame(this.frame);
     this.controls.step(now, !!this.flight);
     if (this.flight) this.#fly(now);
+    if (this.doors.pace || this.doors.at !== (this.doors.open ? OPENING : 0)) this.#slide(now);
     if (!this.dirty) return;
     this.dirty = false;
     this.draw();

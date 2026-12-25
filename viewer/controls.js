@@ -1,13 +1,15 @@
 // Moving the view with the mouse, the fingers or the keys. Everything follows directly: no smoothing, no drift after letting go.
 //
 //   left button, drag        move: the spot that was taken hold of stays under the cursor
-//   right button, drag       turn round the train
+//   right button, drag       turn round the train; in first person, look round from where the camera is
 //   middle button            back to the opening view
 //   wheel                    zoom towards the cursor; three times as fast with Shift
 //   one finger               turn
 //   two fingers              move and zoom: the spot between the fingers stays between them
 //   W, A, S, D               move the camera forwards (the way it looks), left, back and right
 //   Q, E                     straight down and straight up from the ground, however the camera is tilted; three times as fast with Shift, like W, A, S, D
+//   C                        swap between turning round the train and first person
+//   Space                    open or close the doors
 import { Plane, Quaternion, Raycaster, Spherical, Vector2, Vector3, Matrix4 } from 'three';
 
 const CLOSEST = 0.9; // metres between the camera and what it looks at
@@ -27,14 +29,16 @@ export class Controls {
    * scene() gives what is on show: {box, solid, ground, farthest}: the train's box, the objects that can be taken hold of,
    * the height of the baseboard and the longest distance from the train.
    */
-  constructor(camera, canvas, { scene, onChange, onStart, onReset }) {
-    Object.assign(this, { camera, canvas, scene, onChange, onStart, onReset });
+  constructor(camera, canvas, { scene, onChange, onStart, onReset, onMode, onDoors }) {
+    Object.assign(this, { camera, canvas, scene, onChange, onStart, onReset, onMode, onDoors });
     this.target = new Vector3(); // the point straight ahead that the view was set up with; it moves along with the camera
     this.fingers = new Map();
     this.drag = null;
     this.ray = new Raycaster();
     this.held = new Set(); // the keys that are down
     this.fast = false;
+    this.firstPerson = false;
+    this.tabbed = false; // whether the keyboard, not the mouse, was the last to move the focus
     this.clock = 0; // up to when the keys have been followed
     canvas.addEventListener('pointerdown', (e) => this.#down(e));
     canvas.addEventListener('pointermove', (e) => this.#move(e));
@@ -48,6 +52,7 @@ export class Controls {
     document.addEventListener('contextmenu', (e) => { if (performance.now() - (this.turned ?? -1e9) < 400) e.preventDefault(); }, true);
     addEventListener('keydown', (e) => this.#press(e));
     addEventListener('keyup', (e) => this.#release(e));
+    addEventListener('pointerdown', () => { this.tabbed = false; }, true);
     // A key let go in another window or while typing is never reported here
     addEventListener('blur', () => this.#letGo());
     document.addEventListener('visibilitychange', () => { if (document.hidden) this.#letGo(); });
@@ -106,6 +111,13 @@ export class Controls {
     return eye.clone().addScaledVector(this.camera.getWorldDirection(new Vector3()), Math.max(5, this.scene().box.distanceToPoint(eye)));
   }
 
+  /** How far the view turns for each pixel, in radians, with a clear ball that just fits the picture. */
+  #ball() {
+    const r = this.canvas.getBoundingClientRect(), ball = Math.min(r.width, r.height) / 2;
+    const depth = r.height / 2 / Math.tan((this.camera.fov * Math.PI) / 360); // of the picture, in pixels
+    return (1 - ball / depth) / ball;
+  }
+
   /**
    * How far the view turns for each pixel, in radians. As if the train sat in a clear ball that just fits the picture: the near
    * side of the ball goes along with the pointer. Where the train's nearest part sticks out of that ball and would run ahead of
@@ -113,9 +125,7 @@ export class Controls {
    */
   #gearing(centre) {
     const { camera } = this, { box } = this.scene();
-    const r = this.canvas.getBoundingClientRect(), ball = Math.min(r.width, r.height) / 2;
-    const depth = r.height / 2 / Math.tan((camera.fov * Math.PI) / 360); // of the picture, in pixels
-    const angle = (1 - ball / depth) / ball, step = 1e-3;
+    const r = this.canvas.getBoundingClientRect(), angle = this.#ball(), step = 1e-3;
     camera.updateMatrixWorld();
     const eye = camera.position, near = new Vector3(Math.min(box.max.x, Math.max(box.min.x, eye.x)), centre.y, 0);
     const moved = near.clone().sub(centre).applyAxisAngle(UP, step).add(centre);
@@ -138,7 +148,7 @@ export class Controls {
     this.#stayNear(before);
   }
 
-  /** Turns the view by angles, round a point that keeps its place in the picture. */
+  /** Turns the view by angles, round a point that keeps its place in the picture. Only in first person can it look up into the sky. */
   #turn(centre, across, down) {
     const { camera } = this, { ground } = this.scene();
     const back = new Vector3(0, 0, 1).applyQuaternion(camera.quaternion);
@@ -146,7 +156,8 @@ export class Controls {
     const facing = (phi, theta) => new Quaternion().setFromRotationMatrix(new Matrix4().lookAt(new Vector3().setFromSpherical(new Spherical(1, phi, theta)), new Vector3(), UP));
     const before = facing(from.phi, from.theta).invert();
     const theta = from.theta - across;
-    for (const phi of [Math.min(Math.PI / 2, Math.max(0.03, from.phi - down)), from.phi]) {
+    const steepest = this.firstPerson ? Math.PI - 0.03 : Math.max(Math.PI / 2, from.phi);
+    for (const phi of [Math.min(steepest, Math.max(0.03, from.phi - down)), from.phi]) {
       const by = facing(phi, theta).multiply(before);
       const eye = camera.position.clone().sub(centre).applyQuaternion(by).add(centre);
       if (eye.y < ground + LOWEST && eye.y < camera.position.y) continue; // not below the baseboard: then only sideways
@@ -190,7 +201,16 @@ export class Controls {
     if (e.ctrlKey || e.altKey || e.metaKey) { this.#letGo(); return; } // a shortcut of the browser. On a Mac, keys let go during one are not reported
     this.#follow(performance.now());
     this.fast = e.shiftKey;
-    if (!KEYS[e.code] || e.defaultPrevented || typing(e.target) || !this.scene().box) return;
+    if (e.code === 'Tab') this.tabbed = true;
+    if (e.defaultPrevented || typing(e.target)) return;
+    if (e.code === 'KeyC' || (e.code === 'Space' && !this.#presses(e))) {
+      e.preventDefault(); // Space would scroll the page or press the button that was clicked last
+      if (e.repeat) return;
+      if (e.code === 'KeyC') this.setFirstPerson(!this.firstPerson);
+      else this.onDoors();
+      return;
+    }
+    if (!KEYS[e.code] || !this.scene().box) return;
     e.preventDefault(); // some browsers start a search in the page
     if (e.repeat) return;
     this.onStart();
@@ -201,6 +221,18 @@ export class Controls {
     this.#follow(performance.now());
     this.fast = e.shiftKey;
     this.held.delete(e.code);
+    if (e.code === 'Space' && !typing(e.target) && !this.#presses(e)) e.preventDefault(); // some browsers press a button only now
+  }
+
+  /** Whether Space belongs to a button: one that was reached with the keyboard, not one that still has the focus from a click. */
+  #presses(e) { return this.tabbed && !!e.target?.closest?.('button'); }
+
+  /** What a right drag does: look round from where the camera is, or turn round the train. The picture stays as it is. */
+  setFirstPerson(on) {
+    if (on === this.firstPerson) return;
+    this.firstPerson = on;
+    if (this.drag && !this.drag.spot) Object.assign(this.drag, this.#pivot());
+    this.onMode(on);
   }
 
   #letGo() {
@@ -271,14 +303,16 @@ export class Controls {
   }
 
   /**
-   * What the view turns round, and how fast: the train, or the camera itself while the train is out of the picture, to look round for it.
-   * Also the camera when it stands close beside a long train and looks along it: a turn round the far end would throw it a long way.
+   * What the view turns round, and how fast: the camera itself in first person, or else the train. Where the train is out of the
+   * picture, or only its far end is in the middle of it, the turn goes round a point straight ahead, about as far off as the train.
    */
   #pivot() {
-    const centre = this.#centre(), seen = this.#seen(centre), eye = this.camera.position;
-    const inside = seen && Math.abs(seen.x) <= 1 && Math.abs(seen.y) <= 1;
-    const near = eye.distanceTo(centre) <= Math.max(40, 4 * this.scene().box.distanceToPoint(eye));
-    return { centre: inside && near ? centre : eye.clone(), angle: this.#gearing(centre) };
+    const eye = this.camera.position;
+    if (this.firstPerson) return { centre: eye.clone(), angle: this.#ball() };
+    const centre = this.#centre(), seen = this.#seen(centre), away = this.scene().box.distanceToPoint(eye);
+    const good = seen && Math.abs(seen.x) <= 1 && Math.abs(seen.y) <= 1 && eye.distanceTo(centre) <= Math.max(40, 4 * away);
+    if (!good) centre.copy(eye).addScaledVector(this.camera.getWorldDirection(new Vector3()), Math.max(5, away));
+    return { centre, angle: this.#gearing(centre) };
   }
 
   /** The fingers changed: take hold afresh with those that are down. */

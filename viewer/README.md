@@ -6,21 +6,23 @@ A web page that shows every model in this repo in 3D: one car at a time, or coup
 - **Station sign:** the name of the train stands on a sign like those over the platforms: the railway line and a block in the colours of the livery, then rows of lights with the type of service, the number of cars and the length, in Japanese and English in turn. While a train loads, the announcement of JR East for an arriving train runs across: "まもなく、4番線に、蘇我行きがまいります。危ないですから、黄色い線までお下がりください。" The destination is an end of the train's own line; the track number is made up. For visitors whose device asks for less movement, nothing runs or changes. A platform clock at the end of the board shows the time of your own device; where there is no room for it, the time stands in the lights.
 - **About:** the question mark in the search box opens a note about the site, under the mouse, with the keyboard or on a tap. It counts the detailed sets by itself.
 - **Pictograms:** the buttons carry framed signs like those on a station map, and messages come with the station staff sign. Each car has its number on a white plate over the colours of the livery. Small signs mark Green Cars, toilets and wheelchair spaces, only where a model, its notes or the Wikipedia article of the series confirms them: a car without a sign may still have one.
-- **Single car or consist:** the switch at the top. A consist opens with car 1 at the front, whichever way round `formation.json` lists it.
+- **Single car or consist:** the switch at the top. A consist opens with car 1 at the front, whichever way round `formation.json` lists it. The opening view fits the first five cars or so beside the station sign, a little above the middle.
 - **Cars:** the row at the bottom. In a consist, a car's button moves the view along to it; in the single car view, it shows that car.
 - **Wireframe:** the last choice in the row of colours, for every train. It shows every line of the mesh over a plain, shaded body, with the glass solid as well, so that only the near side shows. The lines get fainter where they crowd together, far away or on faces seen at a flat angle. It stays picked from train to train until a colour is picked, and leaves the colours and textures as they were. Meanwhile the station sign and the cars go on following the livery picked last.
 - **Mouse:** everything follows the cursor directly, with no smoothing.
   - Left button and drag: move. The spot you take hold of stays under the cursor.
-  - Right button and drag: turn round the train.
+  - Right button and drag: turn round the train, or in first person look round from where the camera is. The C key swaps between the two.
   - Wheel: zoom towards the cursor. With Shift held it is three times as fast.
   - Middle button: back to the opening view, like the Reset view button.
-- **Keyboard:** the keys move the camera itself, for as long as they are held.
+- **Keyboard:** W, A, S, D, Q and E move the camera itself, for as long as they are held.
   - W, A, S and D: forwards (the way the camera looks), left, back and right.
   - Q and E: straight down and straight up from the ground, however the camera is tilted.
   - Shift: three times as fast.
   - The speed goes by the distance from the train, from 3 metres a second close up to 30 far away. The camera stops just above the baseboard, and a few train lengths out.
   - The keys go by their place on the keyboard, so they lie together on other layouts too. They do nothing while you type in the search box, and shortcuts such as Ctrl + S stay with the browser.
-  - They work during a drag as well. When the train is out of the picture, or the camera looks along a long one from close by, a right drag turns the camera on the spot. The Reset view button always brings it back.
+  - They work during a drag as well.
+  - C: swaps the right drag between turning round the train and first person. The picture stays as it is, and the line at the bottom says which one is on. The page opens turning round the train, and Reset view goes back to that.
+  - Space: opens the doors of every car on show, on both sides, and closes them again. Pressed while they move, it turns them back. They start closed whenever another train, car or livery is picked. The placeholders have no doors.
 - **Touch:** one finger turns, two fingers move and zoom.
 - **Liveries:** the models in this repo have grey stripes; the page paints them in the colours of the real trains. A train that wore several liveries has a button for each under its name, and the grey of the files comes after them.
 - **Search:** by name, series, city or railway line, in English or Japanese ("tokaido", "Tōkaidō" and "東海道" find the same trains). When the line belongs to one livery of a train, the train opens in that livery.
@@ -80,7 +82,7 @@ In the repo's Settings, under Pages: set Source to "Deploy from a branch", Branc
 | File | What it does |
 |---|---|
 | `index.html`, `style.css`, `app.js` | The page: list, search, switches and the row of cars |
-| `stage.js` | The 3D part: train, wireframe, track, light, shadows and camera |
+| `stage.js` | The 3D part: train, doors, wireframe, track, light, shadows and camera |
 | `controls.js` | Moving, turning and zooming with the mouse, the fingers or the keys |
 | `formation.js` | Couples the cars up from `formation.json`: order, direction, gaps and lengths |
 | `formations.json` | The real trains of the liveries that differ from the set in the models folder, see above |

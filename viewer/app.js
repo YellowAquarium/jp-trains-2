@@ -162,6 +162,14 @@ const edge = () => {
   return [top / h, 0.05, (narrow.matches ? 240 : 130) / h, 0.05];
 };
 
+/** Where the station sign and the colours under it end, from the left, and what the buttons beside them take at the top, as shares of the picture. */
+const sign = () => {
+  const all = $('canvas').getBoundingClientRect(), tools = $('reset').parentElement.getBoundingClientRect();
+  const parts = [$('board'), $('badge'), ...$('liveries').children].map((e) => e.getBoundingClientRect().right);
+  if (!all.width) return undefined;
+  return { right: (Math.max(...parts) + 16 - all.left) / all.width, top: narrow.matches ? 16 / all.height : (tools.bottom + 16 - all.top) / all.height }; // on narrow windows the buttons are at the bottom
+};
+
 /** The part of the address after the #. The first livery is the one that a train opens in, so it needs no naming. */
 const address = (train, livery, file) => train.id + (livery && livery !== train.liveries[0] ? `@${livery.id}` : '') + (file ? `/${file}` : '');
 
@@ -179,6 +187,7 @@ async function open() {
     for (const p of $('cars').querySelectorAll('.plate')) colour(p, coloursOf(train, livery), true);
     stage.paint(livery?.colours ?? null);
     stage.setWire(wired);
+    stage.swing(false, false);
     return;
   }
   const turn = (open.turn = {});
@@ -244,7 +253,7 @@ async function open() {
   if (!shown || open.turn !== turn) return; // something else has been picked meanwhile
   $('status').textContent = '';
   lights();
-  stage.home({ consist: now.view === 'consist', edge: edge() });
+  stage.home({ consist: now.view === 'consist', edge: edge(), sign: sign() });
 }
 
 /** The strip of the station sign. */
@@ -373,7 +382,8 @@ function change(view) {
 function reset() {
   if (!now.train || !stage.box) return;
   if (now.view === 'consist') { press('cars', 'none', ''); tell(null); }
-  stage.home({ consist: now.view === 'consist', edge: edge(), smooth: !still.matches });
+  stage.controls.setFirstPerson(false);
+  stage.home({ consist: now.view === 'consist', edge: edge(), sign: sign(), smooth: !still.matches });
 }
 
 // ---------------------------------------------------------------- light and dark
@@ -421,7 +431,7 @@ async function start() {
   } catch {
     // The list and the names still work, with an empty stage
     const no = 'This browser could not start 3D graphics (WebGL 2), which the viewer needs.';
-    stage = { setMode() {}, setWire() {}, resize() {}, frame() {}, clear() {}, paint() {}, home() {}, visit() {}, show: async () => { setTimeout(say, 0, no, '3D表示をご利用になれません'); return true; } };
+    stage = { setMode() {}, setWire() {}, resize() {}, frame() {}, clear() {}, paint() {}, home() {}, visit() {}, swing() {}, show: async () => { setTimeout(say, 0, no, '3D表示をご利用になれません'); return true; } };
     say(no, '3D表示をご利用になれません');
   }
   const size = () => stage.resize($('canvas').clientWidth, $('canvas').clientHeight, devicePixelRatio);
@@ -465,6 +475,8 @@ async function start() {
   $('reset').addEventListener('click', reset);
   $('cars').addEventListener('wheel', wheelCars, { passive: false });
   stage.onReset = reset;
+  stage.onDoors = () => stage.swing(undefined, !still.matches);
+  stage.onMode = (firstPerson) => { $('turns').textContent = firstPerson ? 'looks round in first person (C to turn round the train)' : 'turns round the train (C for first person)'; };
   $('open').addEventListener('click', () => showList(true));
   $('close').addEventListener('click', () => showList(false));
   aboutNote();
