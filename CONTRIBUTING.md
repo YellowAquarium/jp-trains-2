@@ -1,0 +1,113 @@
+# Contributing models
+
+Thank you for helping. This page covers how to claim a train, what a model needs, who owns it and what to put in its README.
+
+## 1. Claim a train first
+
+1. Open the [model status sheet](https://docs.google.com/spreadsheets/d/1URaLPjy6TpjeZTuXcceuxzoQgTTagWy5_R_2yymwy4w/edit) and find a train whose status is "Not started" and that has no name beside it.
+2. Put your username under "Working on it (username)" and set the status to "In progress", before you start the model.
+3. If you stop, clear your name and set the status back, so that someone else can take the train.
+
+## 2. What a model needs
+
+**Files**
+
+- One folder per set, `models/detailed/<set>/`, in lower case, for example `e231-1000`. It holds one .glb per car, `formation.json` and a `README.md`.
+- If the cars come from a script, put it in `generators/detailed/<set>/`.
+- Add a row for the set to the "Detailed sets" table in the main `README.md`, then run `python viewer/build_list.py`, so that the viewer lists it.
+
+**Size and position**
+
+- Units are metres, at the real train's size.
+- Y is up, and the rail top is at Y = 0.
+- Each car lies along +X, centred across the track: the front coupler face is at X = 0 and the rear one at X = car length.
+- The wheels fit the train's real track gauge: 1,000 mm back to back on 1,067 mm gauge, 1,297 mm on 1,372 mm and 1,360 mm on 1,435 mm.
+
+**`formation.json`**
+
+A list of the cars from front to rear. Each car has:
+
+- `file`: the name of its .glb, without the ending
+- `flip`: `true` if the car is turned round
+- `gap`: extra space in front of the car, in metres, normally 0
+- `length`: the car's length, in metres
+
+**Doors**
+
+- Every passenger door leaf is its own node (`door_L1a`, `door_R2` and so on), with `extras.door` giving its side and its `openOffset`.
+- Every car has six animation clips: `doors_open_left`, `doors_open_right`, `doors_open_both`, `doors_close_left`, `doors_close_right` and `doors_close_both`.
+- Crew doors stay shut. The [E235-1000 README](models/detailed/e235-1000/README.md) has the full description.
+
+**Colours**
+
+- **The train has more than one livery:** send a greyscale base livery. Paint each livery colour as a flat grey on its own material: `livery_stripe` (dark grey) for the main colour, then `livery_stripe_2` (mid grey) and so on. Keep livery colours out of any texture. Everything else keeps its real colour.
+- **The train has only ever had one livery:** keep its real colours.
+- **Destination and train number displays:** leave them as blank dark panels, each kind on its own material.
+
+The main README has more under [Conventions](README.md#conventions) and [Liveries](README.md#liveries).
+
+## 3. Ownership, licence and trademarks
+
+- **Your work stays yours.** You keep the copyright to the models and textures you make. By opening a pull request you let YellowAquarium host, display, modify and distribute them with the Japanese Trains mod and the web viewer, under [ASSETS-LICENSE.md](ASSETS-LICENSE.md).
+- **Submit only your own work,** or work that you have written permission to submit. Don't convert, trace or copy parts from someone else's model.
+- **Credit yourself.** The README of your set must have the Author / Copyright line from the template below. A set without that line is YellowAquarium's own.
+- **Changing an existing set:** keep the credit that is already there, and add yours for the part you made.
+- **Trademarks:** railway names, logos and liveries belong to their railway operators. They are shown here strictly for accuracy in a non-commercial fan project, and submitting a model gives nobody any rights to them.
+
+## 4. README template for a new set
+
+Copy this into `models/detailed/<set>/README.md`, fill it in and leave out what doesn't apply. Keep the title in this form and the headings of the car table as they are, because the viewer reads the names from them.
+
+```markdown
+# E000-0 (Example Line), low poly
+
+Author / Copyright: Copyright (c) 2026 [Contributor Name/Handle]. All Rights Reserved.
+
+10 cars in the Example Line livery. Say in a sentence or two what the set shows and what it was built from.
+
+## In this repo: base livery
+
+The livery colours are flat greys: the green is dark grey (`livery_stripe`) and the cream is mid grey (`livery_stripe_2`).
+(For a train with one livery, write "The train runs in one livery only, so the cars keep their colours.")
+
+## Formation
+
+Car 1 leads; car 10 is turned round.
+
+| Car | File | Type | Notes |
+|---|---|---|---|
+| 1 | `car01_kuha_e000_0` | KuHa E000-0 | cab |
+| 2 | `car02_moha_e000_0` | MoHa E000-0 | pantograph |
+
+## Body
+
+- Width, height, car length and track gauge.
+- Doors, windows, roof and underfloor equipment.
+
+## Cab front
+
+- Shape, windscreen, lamps, displays and skirt.
+
+## Doors
+
+Every passenger door opens, with the usual nodes, `extras` and six clips. Crew doors stay shut.
+
+## Files
+
+- One .glb per car and `formation.json` (cars front to rear).
+- How the cars were made: the program used, or the script and how to run it.
+
+## Not checked
+
+- Anything you guessed, simplified or couldn't confirm.
+
+## Sources
+
+- The drawings, photos and articles you measured from, with their authors and licences.
+
+Railway names, logos and liveries are trademarks of their owners, shown only for accuracy in a non-commercial fan project.
+```
+
+## 5. Open a pull request
+
+Look at your set in the viewer first ([how to run it on your own computer](viewer/README.md#trying-it-on-your-own-computer)). Then open the pull request and go through the checklist that appears in it.

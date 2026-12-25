@@ -200,3 +200,17 @@ The last argument lists the trains that have detailed sets, so they get no place
 - Monorail beam sizes: Hitachi Monorail, English Wikipedia, https://en.wikipedia.org/wiki/Hitachi_Monorail
 - Track gauges of the standalone lines, the heights and the rubber tyre spacings are from general knowledge and are not checked against a source.
 - Each detailed set's own sources are listed in its README in `models/detailed/`.
+
+## License
+
+This repository uses a split license:
+
+- **Web Viewer & Metadata (`MIT`):** The 3D web viewer (`viewer/`, `index.html`) and data tables (`models/trains.csv`, `formation.json`) are licensed under the [MIT License](LICENSE).
+- **All 3D Models, Generators & Renders (`All Rights Reserved`):** All files in `models/`, `generators/`, and `showcase/` are **All Rights Reserved** (Copyright (c) 2026 YellowAquarium, unless credited otherwise in a set's `README.md`). You may view them in the browser and download/use them locally for personal gameplay or study, but you may not redistribute, re-upload, sell, or port them into other projects without written permission. When bundling these models into mod releases, include `ASSETS-LICENSE.md`. See [ASSETS-LICENSE.md](ASSETS-LICENSE.md) for full terms.
+
+### Contributing Models
+Community contributions are welcome! You keep copyright to the models you create, and by submitting a pull request, you grant permission for your models to be hosted in the viewer and distributed with the Japanese Trains mod under [ASSETS-LICENSE.md](ASSETS-LICENSE.md). See [CONTRIBUTING.md](CONTRIBUTING.md) for submission guidelines and required metadata.
+
+## Disclaimer
+
+This is an independent, non-commercial fan project. All railway names, logos, train designations, and livery designs referenced or depicted are trademarks of their respective railway operators (such as JR East, JR West, Odakyu, and Keikyu). No affiliation, endorsement, or sponsorship is implied.
