@@ -1,12 +1,54 @@
-# JNR 381 series, low poly set for JP Trains
+# JNR 381 series (Yakumo), low poly
 
-A 6-car JNR 381 series in JNR express colours (cream and red), in the same simplified low poly style as the E233-3000, E231-500 and Odakyu 4000 sets: flat colour panels, see-through windows, a basic lit interior (floor, lit ceiling, 2+2 seat blocks) and blocky running gear, with the details that make the car recognisable kept in.
+6 cars in JNR express colours, cream and red, 127.3 m long, with a spare cab car that has a gangway door. The nose, body, roof and running gear are the set's own, in `generators/detailed/jnr-381/`.
 
-Kept details: the rounded nose, whose face bows forward in plan and turns into the sides through wide rounded corners, with the grey lower panel and black skirt rounded to match; the high-deck cab, a V in plan with its point on the centre line and the windscreen glass along both legs, its rear edge leaning forward, with its dark grey roof cap and sloped roof fairing behind it, the winged emblem, the red lamp panels with three cream lines, the round upper lamps, the headlamps and tail lamps set straight into the body, the black destination display, the slanted front ends of the red window band and of the three front stripes, the grey and black skirt with its coupler opening and lamp boxes, the wipers, the crew door with its grab rails, the side destination indicators, the low flat roof with no roof air conditioner, the PS16 diamond pantographs with lightning arresters, the tilting bogies with their wide bolsters, and round wheels on 1,067 mm gauge.
+The set keeps its colours, because the 381 is modelled in one livery here.
 
-## Doors (15 December)
+## Picture and displays
 
-Every passenger door now opens, and a script can open and close the doors on either side. Crew doors in the cabs are left shut and stay part of the body. Shut, every car looks exactly as it did before: the same surfaces in the same places and colours.
+- Every car carries one picture inside its .glb, drawn in code in the style of a model railway car: window frames, door rubbers and door glass, the red panel with its louvre, joints, covers, rivets on the plates at the car ends, car numbers, roof joints, skirt panels, equipment boxes with their latches, cooling units and wheel faces. No photo or drawing is copied into it.
+- The displays are plain dark panels for the game to fill, with their own materials: `display_front_destination` on the cab cars and `display_side_destination` on both sides of every car. The spare car has the frame for a headboard in place of the front display.
+- The car type and number stand on the side near the middle of each car. No JNR mark, as before.
+
+## Formation
+
+A 6-car Yakumo set. Car 6 leads with its headlamps on. Car 1 is turned round (`flip: true`) with its tail lamps on. The intermediate cars are flipped as well.
+
+| Car | Type | Number | File | Windows a side | Triangles |
+|---|---|---|---|---|---|
+| 6 | KuMoHa 381 (Mc) | 381-507 | `car6_kumoha_381` | 8 | 15,846 |
+| 5 | MoHa 380 (M'), two pantographs | 380-66 | `car5_moha_380` | 9 | 9,916 |
+| 4 | SaHa 381 (T) | 381-231 | `car4_saha_381` | 6 wide, 2 small | 8,224 |
+| 3 | MoHa 381 (M) | 381-71 | `car3_moha_381` | 9 and a small one | 8,750 |
+| 2 | MoHa 380 (M'), two pantographs | 380-71 | `car2_moha_380` | 9 | 9,882 |
+| 1 | KuHa 381 (Tc) | 381-138 | `car1_kuha_381` | 8 | 16,122 |
+| | Total | | | | 68,740 |
+
+Spare, not in `formation.json`: `spare_kuha_381_0_gangway` (17,522 triangles), a KuHa 381-0 with a gangway door set back in the same nose, headlamps on. It can replace car 1 or car 6.
+
+`formation.json` has a `length` field on each car: cab cars are 21.05 m (body 20.80 m plus the rear coupler), intermediate cars 21.30 m.
+
+## Nose
+
+- One smooth surface. Seen from above it runs in a single curve from the middle of the face round the corner and into the side, 0.9 m behind the front; there is no flat face with rounded corners any more. At the top it rolls back to the foot of the windscreen, and at the bottom it draws in with the sides. The shading directions come from that surface itself, so no edges show between its faces.
+- **Windscreen:** two flat panes that meet in a point on the middle line, in a slim steel frame, with three slanted windows on each side, a cream pillar behind them and two wipers a pane.
+- **Cab roof:** dark grey, its front edge following the windscreen and rounding over to 3.88 m; behind it a sloped fairing with louvres.
+- **Red panel:** its outline, three cream lines and slanted rear edge are cut into the surface, so nothing floats above it or flickers. Lamps sit in steel rings, a little sunk; the round covers above them are cream and nearly flush.
+- **Emblem:** folded about its middle, gold above and silver below, standing 7 cm proud.
+- **Coupler:** set back in its notch, with the two jumper drums under it.
+- **Skirt:** a thin plate with open space behind it. Car 6 and the spare car have the closed kind seen on KuMoHa 381-507, car 1 the kind with open boxes for the jumper cables and a black plough, as in the drawing and on the Mahoroba photo.
+
+## Body
+
+- The side curves in towards the foot much more than before: 2.90 m wide from the window sill up, 2.33 m at the foot, 0.78 m above the rail.
+- Red gutter along the top of the side, with the grey roof starting right above it.
+- Doors, windows and side displays stand where photos of the real cars have them. The KuHa has its passenger door at the rear end, the KuMoHa just behind the crew door, the MoHa 380 and the SaHa about 3 m from one end.
+- Two PS16 diamond pantographs on each MoHa 380, on insulators that stand on the roof, with a cable between them. No air conditioner on the roof: the cooling units are under the floor.
+- Wheels at 1,000 mm back to back for 1,067 mm gauge.
+
+## Doors
+
+Every passenger door opens, and a script can open and close the doors on either side. Crew doors are left shut and stay part of the body.
 
 ### How the doors are built
 
@@ -35,7 +77,8 @@ Each clip is a translation track per leaf with eased keys (slow start, slow fini
 
 ### This set
 
-- Every car has one single-leaf door a side, near one end. The leaf slides into the wall on the side away from the windows: on the cab cars that is behind the crew door, on the other cars towards the middle of the car.
+- One single-leaf door a side on every car, 0.70 m wide. It slides into the wall: forwards on the KuMoHa, towards the rear on the KuHa, towards the middle of the car on the others.
+- The door names and clips are the same as before the rebuild; the doors themselves have moved to their real places.
 
 ### Not checked
 
@@ -45,69 +88,25 @@ Each clip is a translation track per leaf with eased keys (slow start, slow fini
 ## Files
 
 - One .glb per car and `formation.json` (cars front to rear).
-- The generator is in `generators/detailed/jnr-381/` (`python jnr_381_lowpoly.py <out dir>`).
-- `spare_kuha_381_0_gangway.glb`: a spare cab car with a gangway door, not in the formation.
+- The generator is in `generators/detailed/jnr-381/`: `jnr_381_nose.py` is the nose surface, `jnr_381_lowpoly.py` the cars. `python jnr_381_lowpoly.py CARS` builds the shapes, then `python jnr_381_textures.py CARS OUT` writes `OUT/full`, `OUT/base` (the same here, as the set keeps its colours) and `OUT/flat` (the same shape without a picture). Shared code is in `generators/detailed/texkit/`.
+- Metres, Y up, the car along X, the rail top at height 0. Cab cars have the foremost point of the face at x = 0 and the body to x = 20.80; intermediate cars run from x = 0 to 21.30, coupler to coupler.
 
-## Formation
+## Checked
 
-A 6-car Yakumo set. Car 6 leads with its headlamps on. Car 1 is turned round (`flip: true`) with its tail lamps on. The intermediate cars are flipped as well, which puts their doors and toilets the same way round in every car.
+- `generators/detailed/texkit/check.py` on all seven cars: no surfaces sharing a plane, displays present, no flicker from 100 m or 300 m, no broken shading on the nose or the sides.
+- Every car looked at from several directions with the glass closed: no visible slit or hole.
+- The cars laid over six photos through a camera fitted to each: two cabs from the front and from above, KuMoHa 381-507 from the side front, and one intermediate car of each kind.
 
-| Car | Type | File | Triangles |
-|---|---|---|---|
-| 6 | KuMoHa 381 (Mc), 100-type cab | car6_kumoha_381 | 5,615 |
-| 5 | MoHa 380 (M'), two pantographs | car5_moha_380 | 4,468 |
-| 4 | SaHa 381 (T) | car4_saha_381 | 4,068 |
-| 3 | MoHa 381 (M) | car3_moha_381 | 4,140 |
-| 2 | MoHa 380 (M'), two pantographs | car2_moha_380 | 4,468 |
-| 1 | KuHa 381 (Tc), 100-type cab | car1_kuha_381 | 5,567 |
+## Simplified or not known
 
-Total: 28,326 triangles.
+- On the photo of KuMoHa 381-507 the cream lines and the red panel sit up to about 4 cm lower along the side than on the model; on the two front photos they match. That car has the frame of a gangway door in its face, which this model leaves out on car 6.
+- I found no photo of car 1's own number from the side. Its door and windows follow another KuHa 381-100.
+- The real revival set has a Green car as car 1. Here it is a plain KuHa 381, as before.
+- Bogies, underfloor boxes and the interior are simple blocks. The roof equipment follows photos from the platform and one from above.
 
-Spare, not in `formation.json`: `spare_kuha_381_0_gangway` (5,629 triangles), a KuHa 381-0 with the through-gangway cab from the left-hand drawing, headlamps on. It can replace car 1 or car 6 if you want the older cab style.
+## Sources
 
-`formation.json` has a `length` field on each car: cab cars are 21.05 m (body 20.80 m plus the rear coupler) and intermediate cars are 21.30 m. If the mod only reads `file`, `flip` and `gap`, the extra field can be ignored.
-
-## Units and axes
-
-Metres, Y up, one mesh with one primitive per material, flat shaded. Cab cars have the foremost point of the face at x = 0 with the body running to x = 20.80 and the coupler head just ahead of the nose. Intermediate cars run from x = 0 to 21.30, coupler to coupler, with the body from 0.25 to 21.05.
-
-## How it matches the references
-
-Every view was laid over your references at true scale and corrected until it lined up. The match figure is the share of the outline that the reference and the model have in common, first for the body only, then for everything including the running gear:
-
-- Cab front (100-type cab) over the middle drawing: 98.6%, 97.5%
-- Through-gangway cab front over the left drawing: 98.5%, 97.3%
-- Whole KuMoHa 381 side over the photo of the model: 95.0%, 91.2%
-- Cab end, side, over the same photo: 94.0%, 89.8%
-
-The front drawing was measured at 203.1 px per metre. The side photo was measured at 55.7 px per metre in height and 54.87 px per metre along the car, because it is a perspective shot that makes the ends come out a little short.
-
-The side figures are lower for three reasons. The photo is of a scale model whose cab top stands about 0.1 m higher than the published 3,880 mm, and I kept the real figure. The bogies and underfloor boxes in the photo are detailed, and here they are simple blocks. And the track was cut off the photo just above the rail, so the lower part of the wheels shows as a difference.
-
-What was checked against your two photos: the cab shape and roof cap, the windscreen pillars, the winged emblem, the lamp panels and their cream lines, the upper round lamps, the side stripes and their slanted ends, the red window band, the door positions and the pantograph cars in the set.
-
-## The nose
-
-The face is not flat: seen from above it bows forward, with its outer edges 0.10 m behind the centre line, and below the windscreen it turns into the sides through rounded corners 0.30 m wide. The grey lower panel and the black skirt follow the same curve, with corners 0.28 m wide.
-
-The raised cab is a V. Seen from above, its point is on the centre line, where the windscreen meets the nose's centre line profile, and its two legs run straight back to the cab sides, which they meet 1.00 m behind the front of the nose. There is no flat front pane and there are no corner panes: each leg carries one windscreen pane, with a pillar on the centre line, and from the side that leg is the slanted first cab window. The cream bonnet top fills the space between the curved front of the nose and the V. The roof cap above the windscreen keeps the same V. The spare through-gangway cab has the same V: its gangway door stops 2.91 m above the rail, below the bonnet, so the two do not meet. The rear edge of the cab block leans forward by 0.14 m from the roof line to the cab top, as on the side photo.
-
-The centre line of the nose, its height and its width are unchanged, so the front and side overlays still match the drawing and the photo as before. The shape was judged from the three-quarter photo, the lineup photo and the two renders of the 1:150 model you sent, which have no scale, so the amount of bow and the depth of the V are my estimates. The V reaches the cab sides where the slanted first cab window ends on the side photo.
-
-## Sources and measurements
-
-- Car 21,300 mm over couplers, body 20,800 mm, width 2,900 mm (Japanese Wikipedia, 国鉄381系電車, and JR Rolling Stock, jrrollingstock.travel.coocan.jp).
-- Roof 3,385 mm, cab top 3,880 mm, floor about 1,100 mm.
-- Bogie wheelbase 2,300 mm, wheels 860 mm. The bogie centres (14.4 m on the cab cars, 14.2 m on the intermediate cars) were placed from the side photo, not from a published figure.
-- One 700 mm single-leaf door on each side of each car, seats at 910 mm pitch.
-- Air conditioning under the floor, so the roof is low and flat. Two PS16 diamond pantographs on each MoHa 380.
-- The 1986 Yakumo 6-car formation: KuHa 381, MoHa 380, MoHa 381, SaRo 381, MoHa 380, KuMoHa 381.
-- The cab front, cross-section, lamp layout and skirt were traced from your drawing of the three cab ends. The side layout, door and window positions, the slanted band and stripe ends and the underfloor boxes were traced from your photo of KuMoHa 381-507.
-
-## Assumptions and things left out
-
-- The Green car (SaRo 381 or KuRo 381) is not modelled. Car 4 is a SaHa 381 and car 1 is a plain KuHa 381 with the 100-type cab, so every car has standard 2+2 seating.
-- The intermediate cars are built from the published figures, not from a reference image of their own: ten windows per side, a door at one end, and on the MoHa 380 a toilet and washroom at the far end with a small frosted window. I could not confirm the window counts or the toilet positions for every car type.
-- The cream and red are set between the drawing and the photos, because the photos differ with the light.
-- Logos, the JNR lettering on the side, car numbers and the Yakumo destination graphic are not modelled, as with the earlier sets. The front destination display is plain black.
-- The lower front panel follows your drawing (grey with a black skirt below). In your two photos the area under the coupler looks darker, which may be the light or later JR changes.
+- The reference pictures supplied for the set: the drawing of three cab ends, the photo of a model of KuMoHa 381-507, three photos of Yakumo and Mahoroba trains and one of a model set.
+- Wikimedia Commons photos by Rsa (CC BY-SA 3.0): KuMoHa 381-507, MoHa 380-66, SaHa 381-231 and MoHa 381-71, 20 March 2022; and a Yakumo from above by 川口リサーチ商会 (CC BY-SA 4.0). Used for measuring only.
+- Japanese Wikipedia, 国鉄381系電車, and JR Rolling Stock, jrrollingstock.travel.coocan.jp: car 21,300 mm over couplers, body 20,800 mm, width 2,900 mm, roof 3,385 mm, cab roof 3,880 mm, bogie wheelbase 2,300 mm, wheels 860 mm, seats at 910 mm pitch.
+- Car numbers: ne.jp/asahi/naga-ten/marron/newpage277 and railway-catalog.com.

@@ -59,7 +59,7 @@ TYPES = dict(zip("p4 p3 p2 p1 11 10 09 08 07 06 05 04 03 02 01".split(), "E217-2
 def car(f):
     n = f[3:5] if f[3] != "_" else f[4:6]; add = n[0] == "p"; no = ("増" + n[1]) if add else str(int(n))
     d = dict(number=no, type_no=TYPES[n], set="Y-126" if add else "Y-46", buttons=0, ac=dict(mesh_end="front"), type_x=10.0)
-    if "kuha" in f: d.update(ribs_from=2.35, ac=dict(mesh_end="rear"), hatches=(5.69, 15.83), marks=[("number", 18.42, 2.78, .08), ("wheelchair", 18.415, 2.60, .075), ("pushchair", 18.585, 2.60, .075), ("joint", .872, 1.66, .73), ("joint", .872, 3.055, .045)])
+    if "kuha" in f: d.update(ribs_from=2.35, ac=dict(mesh_end="rear"), hatches=(5.69, 15.83), marks=[("number", 18.42, 2.78, .08), ("wheelchair", 18.415, 2.60, .075), ("pushchair", 18.585, 2.60, .075), ("joint", .872, 1.66, .73)])
     elif "saro" in f:
         d.update(plates={-1: (2.99, 16.97), 1: (3.03, 17.01)}, hatches=(2.02, 17.98), ac=dict(mesh=0.42, fans=1, mesh_end="outer"), tall=3.525, type_at=(2.98, 1.27), buttons=0, density=235, edge_strip=False,
                  marks=[q for k in (1, -1) for q in (("number", 10 - k * 5.20, 2.90, 0.065), ("green_car", 10 - k * 4.94, 2.84, 0.135), ("panel", 10 - k * 4.94, 1.20, 0))])
