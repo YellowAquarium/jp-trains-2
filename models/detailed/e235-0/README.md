@@ -1,99 +1,71 @@
-# JR East E235-0, low poly set for JP Trains (Chuo-Sobu Line yellow)
+# E235-0 (Yamanote Line), low poly
 
-A 10-car JR East E235-0 in the Chuo-Sobu Line canary yellow, in the same simplified low poly style as the E231-500, E233-3000, Odakyu 4000, JNR 381 and N700S sets: flat colour panels, see-through windows, a basic lit interior (floor, lit ceiling, longitudinal seats with grab poles and draught screens) and blocky running gear, with the details that make the car recognisable kept in.
+The E235-0 as the 11-car set of the Yamanote Line. The whole set was rebuilt on 25 December, cab, sides, doors, roof and underfloor, and every car now carries a drawn picture. It had 10 cars before, some of them facing the wrong way. The body, cab and doors are shared with the E235-1000.
 
-Kept details: the E235 face with its coloured frame, whose top is a flat lip standing proud of the roof and running 0.44 m back from the face, the recessed black panel with the windscreen, the destination display between square headlamps, the dot pattern on the lower panel growing into solid colour, the black under-front, coupler box and skirt; on the sides, the large windows with no mullion, the painted door leaves and the band of livery colour on the shoulder above each door that ends in squares, the roof air conditioner with its grilles and louvres, single arm pantographs, antennas on the cab cars, and round wheels on 1,067 mm gauge.
+The cars in this repo are base models: liveries are coloured on afterwards. The green of the frame, the dots, the doors and the fields over them is a flat dark grey (`livery_stripe`), only to show where the livery goes. The generator also writes the full colour cars.
 
-## Base train colours
+## Picture and displays
 
-In this repo the set is the plain base train, so the livery can be coloured on afterwards. The livery colours are flat greys, only to show where each colour goes, with the same greys and material names as the E231-500 and E233-3000: the canary yellow (face frame, dots, door leaves and the shoulder band above each door) is dark grey (`livery_stripe`). Nothing else changed: stainless body, black face panel, glass, roof, running gear and interior keep their colours. The full colour models stay outside this repo.
-
-## Doors (15 December)
-
-Every passenger door now opens, and a script can open and close the doors on either side. Crew doors in the cabs are left shut and stay part of the body. Shut, every car looks exactly as it did before: the same surfaces in the same places and colours.
-
-### How the doors are built
-
-- Each door leaf is its own node, a child of the car's root node, with its own mesh. The node's translation is the leaf's pivot, at the centre of the leaf when shut. Move the node and the whole leaf moves.
-- Names: `door_L1a`, `door_L1b`, `door_R2` and so on. L or R is the side, the number counts the doorways along that side from the x = 0 end of the car, and a and b are the two leaves of a double door (a is the one nearer x = 0). A single leaf has no letter.
-- Sides: left and right are as seen looking towards the x = 0 end of the car. In the glTF file that makes +Z the left side and -Z the right side (Y is up and the car runs along +X). In formation.json a car with `"flip": true` is turned round in the train, so on that car the train's left is the car's right.
-- Each leaf node carries `extras.door`: `side` ("left" or "right"), `number`, `leaf` ("a", "b" or empty) and `openOffset`, the move from shut to fully open in metres along the glTF axes.
-- The car's root node carries `extras.doors`: the leaf names for each doorway on each side, the clip names and the timings.
-
-### Clips
-
-Every car has six animation clips that move only the door leaves:
-
-| Clip | What it does |
-|---|---|
-| `doors_open_left`, `doors_open_right`, `doors_open_both` | open the doors on that side, 2.0 seconds |
-| `doors_close_left`, `doors_close_right`, `doors_close_both` | shut them again, 2.5 seconds |
-
-Each clip is a translation track per leaf with eased keys (slow start, slow finish), so it plays as it is with linear interpolation. Play an open clip and hold its last frame to keep the doors open, then play the matching close clip. The close clips start from fully open.
-
-### Scripting
-
-- With the clips: in three.js, for example, `mixer.clipAction(THREE.AnimationClip.findByName(gltf.animations, "doors_open_left"))` with `clampWhenFinished = true` and `setLoop(THREE.LoopOnce)`; other glTF engines load the clips under the same names.
-- Without the clips: set each leaf node's position to its shut position plus `openOffset` times a value from 0 (shut) to 1 (open). The shut position is the node's translation in the file.
-- To open the doors on the platform side of a train, pick left or right for each car from the platform side and swap it on cars with `"flip": true`.
-
-### This set
-
-- Every car has four double doors a side (16 leaves). Each pair parts from the middle and the leaves slide into the wall either side.
-- The grey base models (in the base zip) have the same doors.
-
-### Not checked
-
-- The doors use only standard glTF nodes and animations, so any engine that reads glTF can use them. They have been checked in a renderer, not in the game.
-
-## Files
-
-- One .glb per car and `formation.json` (cars front to rear).
-- The generator is in `generators/detailed/e235/` (`python e235_lowpoly.py 0 <out dir> mono`); leave out `mono` for full colour.
+- Every car carries one 4096 x 2048 picture inside its .glb, drawn in code in the style of a model railway car: window frames and rubbers, pane bars, door outlines, hatches, car type and number, roof seams and walkways, air conditioner grilles, underfloor box doors, bogie and wheel faces, and the glazing and lamps of the cab front.
+- The destination and train number displays are plain dark panels, left blank, each kind with its own material: `display_front_destination`, `display_front_number` and `display_side_destination`.
+- Car types and numbers follow set 31 as it ran on the Yamanote Line with 11 cars; the set number stands in the corner of the windscreen.
 
 ## Formation
 
-Built as set B31, the ex Yamanote set Tou 31 moved to the Chuo-Sobu Line at Mitaka in 10 cars (SaHa E235-4634 removed). Car 1 leads with its headlamps on; car 10 is turned round (`flip: true`) with its tail lamps on. Which end of the real set faces Chiba is not confirmed, so car 1 leading is a choice made here.
+Car 1 leads with its headlamps on and car 11 is at the rear with its tail lamps on, turned round (`flip: true`). formation.json lists the cars front to rear.
 
-The mod's entry for this train (JRE E235-0, `tyo-e235-yamanote`) allows up to 11 cars, as on the Yamanote Line; this set has the 10 cars of the Chuo-Sobu set.
+| Car | File | Type | Notes | Triangles |
+|---|---|---|---|---|
+| 1 | `car01_kuha_e234` | KuHa E234 | cab, headlamps lit | 13,773 |
+| 2 | `car02_moha_e234` | MoHa E234 | two aerials | 7,368 |
+| 3 | `car03_moha_e235` | MoHa E235 | pantograph | 7,202 |
+| 4 | `car04_saha_e235` | SaHa E235 |  | 6,896 |
+| 5 | `car05_moha_e234` | MoHa E234 |  | 7,070 |
+| 6 | `car06_moha_e235` | MoHa E235 | pantograph, and a spare folded down | 7,428 |
+| 7 | `car07_saha_e234` | SaHa E234 |  | 6,916 |
+| 8 | `car08_moha_e234` | MoHa E234 |  | 7,066 |
+| 9 | `car09_moha_e235` | MoHa E235 | pantograph | 7,280 |
+| 10 | `car10_saha_e235_4600` | SaHa E235-4600 | came from an E231-500 set: last door 0.67 m further forward, two windows behind it | 7,058 |
+| 11 | `car11_kuha_e235` | KuHa E235 | cab, tail lamps lit | 13,628 |
+| | Total | | | 91,685 |
 
-| Car | Type | File | Triangles |
-|---|---|---|---|
-| 1 | KuHa E235 (Tc), cab, headlamps on | car01_kuha_e235 | 4,688 |
-| 2 | MoHa E235 (M), one pantograph | car02_moha_e235 | 3,604 |
-| 3 | MoHa E234 (M') | car03_moha_e234 | 3,508 |
-| 4 | SaHa E234 (T) | car04_saha_e234 | 3,448 |
-| 5 | MoHa E235 (M), two pantographs | car05_moha_e235 | 3,728 |
-| 6 | MoHa E234 (M') | car06_moha_e234 | 3,508 |
-| 7 | SaHa E235 (T) | car07_saha_e235 | 3,448 |
-| 8 | MoHa E235 (M), one pantograph | car08_moha_e235 | 3,604 |
-| 9 | MoHa E234 (M') | car09_moha_e234 | 3,508 |
-| 10 | KuHa E234 (Tc'), cab, turned round, tail lamps on | car10_kuha_e234 | 4,688 |
+Set 31 has since moved to the Chuo-Sobu Line in yellow, with 10 cars. For that set leave out car 10 and run the cars the other way round, car 11 first.
 
-Total: 37,732 triangles, 3,448 to 4,688 a car.
+## Cab
 
-`formation.json` lists the cars front to rear as `file`, `flip` (car turned round), `gap` (extra space in front of the car) and `length`. Cab cars are 19.82 m (body 19.57 m from the face plus the rear coupler), intermediate cars 20.0 m (body 0.25 to 19.75).
+- **Frame:** one rounded rim round the whole front, 8 cm wide, with true curves at all four corners. Its top is a flat lip that stands 7 cm over the roof, its sides run back 0.38 m to the stainless body and its foot slopes back under the car.
+- **Front panel:** black and flat, 4.5 cm behind the rim, with a pale bar between the destination display and the windscreen. The lamps are square units, headlamp above and tail lamp below.
+- **Dots:** 16 rows of squares that grow until they meet like a chess board and then turn into gaps that shrink. They are cut into the panel, so no layer lies on another and they take the livery's colour.
+- **Below:** a hollow between the panel and the rim, an opening for the coupler, and a skirt made as one bent plate with a notch. The space behind the skirt is open.
+- **Sides:** the cab side window, and a crew door with a curved handrail on each side.
+- No JR mark, as on the other sets.
+- The shape is good to about 2 cm.
 
-## Units and axes
+## Body
 
-Metres, Y up, one mesh with one primitive per material, flat shaded. Cab cars have the face at x = 0. The rail top is at height 0. The wheels are on 1,067 mm gauge: the treads run 0.50 to 0.62 m out from the centre line (1,000 mm back to back, 120 mm wide), the same as the E231-500, E233-3000, Odakyu 4000 and JNR 381 sets, which the repo counts as within 5 mm a side of the standard 990 mm. Wheels are 0.86 m across.
+- Width 2.95 m, roof 3.62 m, lower edge of the sides 0.95 m. The sides curve in towards the foot.
+- Four double doors a side: at 2.59, 7.53, 12.47 and 17.41 m on the middle cars, 3.75, 7.28, 12.22 and 17.16 m on the cab cars. Over each door a field of the livery's colour, 1.25 m wide.
+- Windows with round corners and one pane bar in the wide ones.
+- Air conditioner: one unit per car, an arched lid on a low casing, 4.09 m long, its top 4.03 m above the rail. It was a square box before, and two flat plates on the roof that the real train does not have are gone.
+- Pantographs on cars 3, 6 and 9, at the car 1 end of each car.
+- Underfloor boxes: the cab cars, both kinds of motor car and the three kinds of trailer each have their own layout.
+- Long seats throughout. The signs by the last door mark the space for wheelchairs and pushchairs that every car has.
 
-## Face frame
+## Doors
 
-The top of the face frame is at 3.70 m, about 0.1 m above the roof: a flat lip with a vertical step down to the roof 0.44 m back from the face.
+Every passenger door opens, with the same nodes, names, extras and six clips (`doors_open_left`, `doors_open_right`, `doors_open_both`, `doors_close_left`, `doors_close_right`, `doors_close_both`) as on the other sets; the Doors section in the E235-1000 README has the full description. Crew doors stay shut and part of the body.
 
-|---|---|---|---|
+## Files
 
+- One .glb per car and `formation.json`, which lists each car's file, whether it is turned round, the gap in front of it and its length.
+- The generators are `generators/detailed/e235-0/e235_0_lowpoly.py` (shape) and `e235_0_textures.py` (pictures, and the base and full colour versions). The parts shared with the E235-1000 are in `generators/detailed/e235/`.
+- Metres, Y up, rail top at 0. The wheels are on 1,067 mm gauge, 0.86 m across, 1,000 mm back to back.
 
-## What is assumed or simplified
+## Not certain
 
-- Livery: the yellow sits everywhere the Yamanote set has its green (face frame, dots, door leaves, shoulder bands). The yellow livery is real: B31 ran trials in July 2026 and is expected in service around the March 2027 timetable change.
-- Seat colour is approximate; whether set B31's interior changed when it moved to the Chuo-Sobu Line is not known.
-- Pantograph positions on each car are assumed.
-- Underfloor equipment is simplified to blocks laid out by car type.
-- Tail lamp placement on the face is assumed.
-- No logos, car numbers or line names are modelled; the destination displays are plain glowing panels.
+- Which underfloor box is which is simplified to blocks and louvres; their places and lengths follow the real cars.
+- The seat colour is approximate.
 
 ## Sources
 
-- Formations and car types: E235 series, English and Japanese Wikipedia, https://en.wikipedia.org/wiki/E235_series and https://ja.wikipedia.org/wiki/JR東日本E235系電車
+- Formation and car types: E235 series, English and Japanese Wikipedia, https://en.wikipedia.org/wiki/E235_series and https://ja.wikipedia.org/wiki/JR東日本E235系電車

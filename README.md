@@ -51,7 +51,7 @@ The status of every model, and who is working on it, is tracked in the [model st
 | E231-500 (11 cars, stripe in grey) | JRE E231-500 6 Door (`tyo-e231-500-6-door`) | 1,067 mm |
 | E233-1000 (Keihin-Tohoku and Negishi lines, 10 cars, livery in grey) | JRE E233 Urban (`tyo-e233-urban`) | 1,067 mm |
 | E233-3000 (15 cars, stripes in grey) | JRE E233 Commuter (`tyo-e233-commuter`) | 1,067 mm |
-| E235-0 (Chuo-Sobu set B31, 10 cars, livery in grey) | JRE E235-0 (`tyo-e235-yamanote`) | 1,067 mm |
+| E235-0 (Yamanote Line, 11 cars, livery in grey) | JRE E235-0 (`tyo-e235-yamanote`) | 1,067 mm |
 | E235-1000 (Yokosuka Line, 11 + 4 cars, livery in grey) | JRE E235-1000 (`tyo-e235-1000`) | 1,067 mm |
 | E531 (Joban Line, 10 + 5 cars) | JRE E531 Commuter (`tyo-e531-commuter`) | 1,067 mm |
 | E259 (Narita Express, 6 + 6 cars) | JRE E259 Narita Express (`tyo-e259-narita-express`) | 1,067 mm |
@@ -63,7 +63,7 @@ The status of every model, and who is working on it, is tracked in the [model st
 
 The E231-500 set has the standard four door cars; it is mapped to the E231-500 entry because that is the only E231-500 entry in the mod.
 
-The E235-0 set is the 10-car Chuo-Sobu set B31; the mod's E235-0 entry allows up to 11 cars, as on the Yamanote Line.
+The E235-0 set has the 11 cars of the Yamanote Line. The Chuo-Sobu Line runs it with 10 cars, without car 10 and the other way round.
 
 The E233-1000 set has the 10 cars of the Keihin-Tohoku Line; the mod's E233 Urban entry allows up to 12 cars. It is mapped to that entry because the mod has no separate Keihin-Tohoku E233.
 
@@ -164,7 +164,8 @@ The models here are base models: liveries are coloured on afterwards, so a train
 - JR West 223-2000: the brown round the windows is dark grey (`livery_stripe`), the beige is mid grey (`livery_stripe_2`), the brown line is grey (`livery_stripe_3`), the blue line is a darker grey (`livery_stripe_4`) and the white line is light grey (`livery_stripe_5`), made by `base_livery.py` from the full colour cars.
 - JR West 223-1000, 223-5000 and 223-5500: the same greys as the 223-2000; on the 223-5500 the two orange lines on the through door and crew doors are grey (`livery_stripe_6`).
 - Keikyu New 1000: the red film is dark grey (`livery_stripe`) and the white line and the white front band are mid grey (`livery_stripe_2`); the bare stainless stays as it is. Made by `base_livery.py` from the full colour cars.
-- E235-0 and E235-1000: the livery colours are flat greys with the same material names. On the E235-0 the canary yellow (face frame, dots, door leaves and the band above each door) is dark grey (`livery_stripe`). On the E235-1000 the Yokosuka blue is dark grey (`livery_stripe`) and the cream is mid grey (`livery_stripe_2`). Their generator builds these base models directly (`python e235_lowpoly.py 0|1000 <out dir> mono`); without `mono` it builds the full colour sets.
+- E235-0: the green of the face frame, the dots, the door leaves and the field over each door is dark grey (`livery_stripe`). Made by `generators/detailed/e235-0/` with the parts in `generators/detailed/e235/`, which writes the base models and the full colour cars together, each with one drawn picture per car.
+- E235-1000: the Yokosuka blue is dark grey (`livery_stripe`) and the cream is mid grey (`livery_stripe_2`).
 - JNR 381 (Yakumo) and N700S: no distinct liveries to strip, so they keep their colours. Both carry one drawn picture per car, made by their own `jnr_381_textures.py` and `n700s_textures.py` with `generators/detailed/texkit/`, and their displays are blank panels on their own materials.
 - Odakyu 4000: as far as I know it runs in one livery only (the blue band), so it keeps its colours.
 - E531 and E259: as far as I know each runs in one livery in regular service (Joban blue on the E531, the current black nosed N'EX livery on the E259), so they keep their colours. The E531 carries one drawn picture per car, made by its own `e531_textures.py` with `generators/detailed/texkit/`, and its displays are blank panels on their own materials.
