@@ -1,6 +1,6 @@
 # Model viewer
 
-A web page that shows every model in this repo in 3D: one car at a time, or coupled up as a full consist. Once GitHub Pages is on for the repo, it is at https://yellowaquarium.github.io/jp-trains-2/
+A web page that shows every model in this repo in 3D: one car at a time, or coupled up as a full consist. It is at https://jptrains-viewer.pages.dev/
 
 - **Trains:** the list on the left has every detailed set and every placeholder, with a search box. It finds names, lines, cities and the mod's own names and ids. Placeholders are marked as placeholders.
 - **Station sign:** the name of the train stands on a sign like those over the platforms: the railway line and a block in the colours of the livery, then rows of lights with the type of service, the number of cars and the length, in Japanese and English in turn. While a train loads, the announcement of JR East for an arriving train runs across: "まもなく、4番線に、蘇我行きがまいります。危ないですから、黄色い線までお下がりください。" The destination is an end of the train's own line; the track number is made up. For visitors whose device asks for less movement, nothing runs or changes. A platform clock at the end of the board shows the time of your own device; where there is no room for it, the time stands in the lights.
@@ -28,7 +28,7 @@ A web page that shows every model in this repo in 3D: one car at a time, or coup
 - **Search:** by name, series, city or railway line, in English or Japanese ("tokaido", "Tōkaidō" and "東海道" find the same trains). When the line belongs to one livery of a train, the train opens in that livery.
 - **Scroll bars:** E231-1000 trains. Under the row of cars, from the side: the ten-car basic set, with car 1 on the left and the two double-deck Green Cars. Beside the list, from above: two cab cars, short enough for the list to scroll gently. Each train stretches or squashes to the length of its bar. Firefox shows plain bars.
 - **Light and dark:** the button beside Reset view switches between light and dark mode, for the page and the scene round the train. The page opens in dark mode, in the colours of the game (near black, dark grey, white and orange), and remembers the choice on that device.
-- **Links:** the address in the browser names what is on show, so it can be copied, for example `viewer/#e231-1000` or `viewer/#e231-1000/car04_saro_e230_1000`. A livery other than the first goes behind an @, for example `viewer/#209-500@keihin-tohoku`, or `@grey`.
+- **Links:** the address in the browser names what is on show, so it can be copied, for example `#e231-1000` or `#e231-1000/car04_saro_e230_1000`. A livery other than the first goes behind an @, for example `#209-500@keihin-tohoku`, or `@grey`.
 
 ## Liveries
 
@@ -73,10 +73,6 @@ python -m http.server
 
 Then open http://localhost:8000/viewer/
 
-## Turning on GitHub Pages
-
-In the repo's Settings, under Pages: set Source to "Deploy from a branch", Branch to `main` and the folder to `/ (root)`, then Save. The empty `.nojekyll` file in the main folder tells GitHub to serve the files as they are, and `index.html` there leads to this folder.
-
 ## Packing the public site
 
 `python viewer/build_site.py` writes the folder `site/`, which is not part of the repo. It holds only what the page loads: the page itself, the cars and `formation.json` of every train in `trains.json`, and the licences. READMEs, generators, showcase pictures and sets that `trains.json` does not list stay off the site.
@@ -84,6 +80,7 @@ In the repo's Settings, under Pages: set Source to "Deploy from a branch", Branc
 - **Cars:** packed with gzip, to about a fifth of their size, and unpacked in the browser. Nothing is lost: the script unpacks every car again and compares it with the original. The files in the repo stay plain, and the page reads both kinds.
 - **Scripts of the page:** without their comments.
 - **Page:** in the main folder of the site, so its address has no `viewer/` in it. Addresses with `viewer/` lead there too.
+- **Old address:** the viewer used to be on GitHub Pages. `index.html` here and in the main folder send visitors from there to the new address, with the train they had picked. The script leaves that part out of the public site.
 - **Missing files:** the script stops with an error, so that a broken site is not published.
 
 It needs only Python 3, and [Cloudflare Pages](https://developers.cloudflare.com/pages/) runs it at every push. To try the packed site: `python -m http.server --directory site`, then open http://localhost:8000/

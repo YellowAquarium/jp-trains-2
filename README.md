@@ -7,7 +7,7 @@ Japanese Trains 2
 
 ## Model viewer
 
-Every model can be turned round in the browser, as a single car or as a full consist: https://yellowaquarium.github.io/jp-trains-2/
+Every model can be turned round in the browser, as a single car or as a full consist: https://jptrains-viewer.pages.dev/
 
 ## Model status
 

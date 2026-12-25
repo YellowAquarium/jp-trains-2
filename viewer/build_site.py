@@ -47,6 +47,12 @@ def bare(code):
     code = re.sub(r"^[ \t]*/\*(?:(?!\*/).)*\*/[ \t]*\n", lambda m: m[0] if "@license" in m[0] else "", code, flags=re.M | re.S)
     return re.sub(r"^[ \t]*//.*\n", "", code, flags=re.M)
 
+def moved_out(page):
+    """The page without the script that sends visitors on from the old address."""
+    page, n = re.subn(r"<script>\n// The viewer has moved.*?</script>\n", "", page.replace("\r\n", "\n"), flags=re.S)
+    if n != 1: raise ValueError("the script for the old address was not found in index.html")
+    return page
+
 def pack(path):
     """One car, packed. Returns its name, its size and its size when packed."""
     data = read(os.path.join(ROOT, *path.split("/")))
@@ -69,6 +75,7 @@ def main():
             if n.endswith(LEFT_OUT): continue
             data = read(os.path.join(folder, n))
             if n.endswith(".js"): data = bare(data.decode("utf-8")).encode("utf-8")
+            if n == "index.html": data = moved_out(data.decode("utf-8")).encode("utf-8")
             page += write(os.path.relpath(os.path.join(folder, n), HERE).replace(os.sep, "/"), data)
     for n in ("LICENSE", "ASSETS-LICENSE.md"): page += write(n, read(os.path.join(ROOT, n)))
     page += write("_redirects", REDIRECTS.encode()) + write("404.html", NOT_FOUND.encode())

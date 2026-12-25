@@ -2,7 +2,7 @@
 
     python viewer/stamp.py
 
-GitHub Pages lets browsers keep a file for ten minutes, so without this a visitor could get a new index.html with an old
+A browser may still have an old copy of a file, so without this a visitor could get a new index.html with an old
 style.css. The script puts a short fingerprint of each file behind its address in index.html ("style.css?v=1a2b3c4d").
 The lists, formations and cars need no stamp: the page asks the server each time whether they have changed.
 
