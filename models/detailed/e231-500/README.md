@@ -38,7 +38,7 @@ Car 1 leads; car 11 is turned round (`"flip": true`).
 - White shell shared with the other E231 sets: one smooth, even rim round the front opening that runs into the sides and the roof. The grey of the roof starts where the green top band starts.
 - The black glazing and the green panel under it lie in one opening with rounded lower corners: glass down to 1.84 m, green from 1.84 to 1.475 m. The train number display (left) and the destination display (middle) are along the top, the set number is in white at the lower left.
 - Two separate lamp units (1.17 to 1.40 m) in a thin pale frame, with a round inner top corner: headlight in the long outer pane, tail lamp in the short inner pane.
-- The skirt: low wings (top at 0.53 m), a taller tab on each side of the coupler (0.72 m) and a flat cut-out between them (0.40 m). The space between the skirt and the cab is open, with only the coupler, its frame and the white skirt posts in it.
+- The skirt is one rounded white sheet, 3.5 cm thick: a tall plate that runs on under the coupler (top at 0.57 m), an upright tab on each side of the coupler (0.74 m), and ends that curve round and back, with rounded lower corners. The space behind it is open, with only the coupler, its frame and the dark skirt brackets in it.
 - No JR mark, as on the other sets.
 
 ## Livery (full colour cars)
@@ -91,7 +91,7 @@ Each clip is a translation track per leaf with eased keys (slow start, slow fini
 ## Files
 
 - One .glb per car and `formation.json` (cars front to rear).
-- The generator is in `generators/detailed/e231-500/` and builds on `generators/detailed/e231-commuter/` and `generators/detailed/e231-1000/`. `python e231_500_set_lowpoly.py CARS` builds the shapes, then `python e231_500_textures.py CARS OUT` writes `OUT/full` (full colour), `OUT/base` (the cars in this folder) and `OUT/flat` (the same shape without a picture). The shared drawing code is in `generators/detailed/texkit/`.
+- The generator is in `generators/detailed/e231-500/` and builds on `generators/detailed/e231-commuter/` and `generators/detailed/e231-1000/`. `python e231_500_set_lowpoly.py CARS` builds the shapes, then `python e231_500_textures.py CARS OUT` writes `OUT/full` (full colour), `OUT/base` (the cars in this folder) and `OUT/flat` (the same shape without a picture), and `python ../texkit/outward.py OUT` turns every surface to face outwards. The shared drawing code is in `generators/detailed/texkit/`.
 
 ## Not checked
 

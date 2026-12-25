@@ -94,7 +94,7 @@ def interior(M, x0, doors, wins, cab, semi=False, toilet=False):
             between = any(abs(a - (d + 0.70)) < 0.1 for d in doors) and any(abs(b - (d - 0.70)) < 0.1 for d in doors)
             seats(M, s, a2, b2, doors, semi, between)
     if toilet:   # universal design toilet at the rear end, on the left side
-        M.box("toilet", 18.32, END1 - 0.05, -1.30, -0.05, FLOOR, 3.0)   # kept inside the lower tumblehome
+        K.toilet(M, -1, 18.32, END1 - 0.05, FLOOR)      # its curved side ends beside the gangway door
 
 # ---------- cab front: the family's shell (e231_shell.py) with the E231-1000 lamp and display layout ----------
 def build_cab(M, lights):

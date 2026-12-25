@@ -121,7 +121,7 @@ def skirt(M, mat="white", top=0.585, vee=(0.74, 0.38, 0.255), bottom=0.10, step=
         if p[0] >= w - 1e-9: return (p[0] + (0.012 if p[0] < w + 1e-9 else 0), p[1] - t, p[2] + (0.4 * t if p[2] < bottom + 1e-6 else 0))
         return (p[0] + t, p[1] * (1 - 0.6 * t * (p[1] > 1.0)), p[2])
     for s in (-1, 1):
-        m = lambda p: (p[0], s * p[1], p[2]); FF = [[m(p) for p in q] for q in F]
+        m = lambda p: (p[0], s * p[1], p[2]); FF = [[m(p) for p in (q if s < 0 else q[::-1])] for q in F]       # both halves face outwards
         plate(M, mat, FF, lambda p: m(inner(m(p))))
 
 def coupler(M, z=0.855, x0=-0.06, box=True):
@@ -138,12 +138,12 @@ def coupler(M, z=0.855, x0=-0.06, box=True):
     M.ring_wall("equip2", c, d); M.fan("equip2", d)
     M.box("dark", 0.05, 0.46, -0.075, 0.075, z - 0.065, z + 0.065); M.box("dark", 0.46, 1.30, -0.24, 0.24, 0.74, 1.0)
 
-def brackets(M, top=0.585, foot=0.40, post="white"):
+def brackets(M, top=0.585, foot=0.40, post="dark", x=(0.78, 0.89), y=(1.25, 1.335), low=0.39):
     """What carries the skirt: on each side a slim inner post behind the front plate and an outer one at the end of the wing, both up to the frame.
-    The outer one is painted like the skirt."""
+    They are dark, as the rest of the underframe. x, y, low: where the outer one stands and how far down it goes."""
     for s in (-1, 1):
         M.box("dark", 0.31, 0.43, s * 0.76, s * 0.84, foot, 0.945); M.box("dark", 0.09, 0.31, s * 0.76, s * 0.84, foot, foot + 0.08)
-        M.box(post, 0.78, 0.89, s * 1.25, s * 1.335, 0.39, 0.90); M.box(post, 0.75, 0.92, s * 1.22, s * 1.345, 0.88, 0.95)
+        M.box(post, *x, s * y[0], s * y[1], low, 0.90); M.box(post, x[0] - 0.03, x[1] + 0.03, s * (y[0] - 0.03), s * (y[1] + 0.01), 0.88, 0.95)
         M.box("equip", 0.33, 0.37, s * 0.52, s * 0.61, 0.70, 0.945)                              # hose holders beside the coupler
     M.box("dark", 0.34, 0.40, -0.76, 0.76, top + 0.01, top + 0.08)                             # cross stay
 

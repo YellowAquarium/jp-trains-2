@@ -104,18 +104,6 @@ def glazing(M, dest, number, panel=2.14, gl=None, lower=None, wipers=((0.66, 2.2
     for d in (dest, number): M.fan("led_o", [g(u, v, -0.016) for u, v in rect(*d)])
     for a, b, u, v in wipers: M.bar("dark", g(a, b, -0.012), g(u, v, -0.012), 0.03, 0.02)
 
-def tab_skirt(M, tab=(0.48, 0.77, 0.69), wing=0.50, notch=((0.47, 0.36), (0.38, 0.22)), bottom=0.10, end=(0.97, 0.755), t=0.035, r=0.05, mat="white"):
-    """Skirt with low wings and a taller tab on each side of the coupler. tab: (inner y, outer y, top); wing: top of the wings; notch: the two
-    points of the cut-out's corner between the tabs; r: fillet where the tab meets the wing."""
-    y0, y1, top = tab; (n, g), (k, f0) = notch; b, w, zc, X = bottom, wing, bottom + 0.22, 0.24; xc = end[1] + (end[0] - end[1]) * (zc - b) / (w - b); f = lambda y, z: (0.01 + 0.075 * abs(y), y, z)
-    F = [[f(0, b), f(k, b), f(k, f0), f(0, f0)], [f(k, b), f(n, b), f(n, g), f(k, f0)], [f(n, b), f(y1, b), f(y1, w), f(y1, w + r), f(y1, top), f(n, top), f(n, g)],
-         [f(y1, b), f(1.03, b), f(1.24, zc), f(1.24, w), f(y1 + r, w), f(y1, w)], [f(y1, w), f(y1 + r, w), f(y1, w + r)],
-         [f(1.24, zc), (X, 1.36, zc), (X, 1.36, w), f(1.24, w)], [f(1.03, b), (X, 1.16, b), (X, 1.36, zc), f(1.24, zc)], [(X, 1.36, zc), (xc, 1.36, zc), (end[0], 1.36, w), (X, 1.36, w)], [(X, 1.16, b), (end[1], 1.16, b), (xc, 1.36, zc), (X, 1.36, zc)]]
-    def inner(p):
-        if p[0] >= X - 1e-9: return (p[0] + (0.012 if p[0] < X + 1e-9 else 0), p[1] - t, p[2] + (0.4 * t if p[2] < b + 1e-6 else 0))
-        return (p[0] + t, p[1] * (1 - 0.6 * t * (p[1] > 1.0)), p[2])
-    for s in (-1, 1): m = lambda p: (p[0], s * p[1], p[2]); S.plate(M, mat, [[m(p) for p in q] for q in F], lambda p: m(inner(m(p))))
-
 def lamp_band(M, LB, head, tail, lights, depth=0.03):
     """Black band set in a little; head and tail: (y0, y1, z0, z1, corner radius) on one side, mirrored to the other. Lamps lie in the band's own surface."""
     f = lambda u, v: A(S.xf(v) + depth, u, v); M.ring_wall("black", [A(S.xf(v), u, v) for u, v in LB], [f(u, v) for u, v in LB]); H = []

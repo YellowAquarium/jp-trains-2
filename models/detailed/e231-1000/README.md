@@ -45,12 +45,12 @@ formation.json lists the cars front to rear, car 15 first, with a 0.4 m gap wher
   - Tall upper windows (2.67 to 3.47 m) whose glass follows the curve; the lower deck reaches down to 0.13 m above the rail, with a dark foot and a curved cut-out round the wheels.
   - Narrow door windows with round ends, a step under each door, yaw dampers on the bogies, ribs and small vents on the end walls, and the four-leaf Green car sign with its lettering.
   - The two sides differ, as on the real cars: one side has a fifth, short window on the lower deck, and the destination display is always near the right-hand end as you look at the side.
-- **Skirt and coupler:** the space between the skirt and the cab is open, as on the real train. Only the coupler with its drawbar, the round box under it, two brackets a side and a few small parts cross it, and each one is attached to the frame. The skirt is a closed plate with a back, 3.5 cm thick.
+- **Skirt and coupler:** the space between the skirt and the cab is open, as on the real train. Only the coupler with its drawbar, the round box under it, two dark brackets a side and a few small parts cross it, and each one is attached to the frame. The skirt is a closed plate with a back, 3.5 cm thick.
 - **Lower edge of the sides:** level with the foot of the cab along the whole car, 12 cm lower than before.
 - **Under the floor:** equipment boxes and air tanks placed for each car type; everything hangs from the frame.
 - **Cab car sides:** the crew door leaf is green all over.
 - **Stripes, all cars:** part of the wall's own surface, not a layer on top, so they don't flicker when the train is far away: green 1.40 to 1.60 m with orange 1.60 to 1.73 m above it, below the windows, and a green band 2.99 to 3.18 m above the windows. On the Green cars the stripes run along the double-deck section between the decks (green 1.95 to 2.38 m, orange 2.38 to 2.55 m). The bands run round the cab corner at the same heights as on the face and the side.
-- **Toilets:** at the rear end of cars 1, 10 and 11 on the side without a window, and at one end of car 5, beside the aisle to the gangway.
+- **Toilets:** a cubicle with a curved wall towards the aisle, clear of the gangway door, at the rear end of cars 1, 10 and 11 on the side without a window, and at one end of car 5, beside the aisle to the gangway.
 
 ## Doors
 
@@ -58,7 +58,7 @@ Every passenger door opens, with the same nodes, names, extras and six clips (`d
 
 ## Triangle counts
 
-The ordinary cars have 5,178 (car 7) to 6,196 (car 15) triangles in files of 375 to 471 KB. The Green cars have 8,844 (car 4) and 8,616 (car 5) in files of about 540 and 530 KB, because of their curved windows.
+The ordinary cars have 5,178 (car 7) to 6,197 (car 15) triangles in files of 384 to 482 KB. The Green cars have 8,844 (car 4) and 8,616 (car 5) in files of about 550 KB, because of their curved windows.
 
 ## Files
 

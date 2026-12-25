@@ -86,5 +86,16 @@ def gangway_frame(M, xe, sgn, y=0.58, z0=1.10, z1=3.12, r=0.10, depth=0.10, t=0.
     for a, b in ((o0, o1), (o1, i1), (i1, i0)): M.ring_wall(mat, a, b, closed=False)
     M.box(mat, xe - sgn * 0.01, xe + sgn * depth, -y, y, z0 - 0.04, z0)
 
+def toilet(M, s, x0, x1, floor, top=3.0, wall=1.30, post=0.20, door=0.52, n=6):
+    """Toilet in one corner of the car's rear end, on side s. x0: the wall towards the saloon; x1: the car end. Its aisle side is one curve from the
+    steel corner post (post: its distance from the centre line) back to the edge of the gangway door (door), so the door and its window stay clear."""
+    C = [(x0 + (x1 - x0) * u, post + (door - post) * u ** 2) for u in np.linspace(0, 1, n + 1)]; w = lambda m, p, q: M.quad(m, *(A(x, s * y, z) for (x, y), z in ((p, floor), (q, floor), (q, top), (p, top))))
+    R = lambda m, p, q: w(m, q, p) if s < 0 else w(m, p, q)                                   # faces the saloon and the aisle
+    R("wcsteel", (x0, post + 0.07), (x0, post)); R("wcpanel", (x0, post + 0.42), (x0, post + 0.07)); R("toilet", (x0, wall), (x0, post + 0.42))
+    for p, q in zip(C, C[1:]): R("wcpanel", p, q)
+    M.fan("toilet", [A(x, s * y, top) for x, y in ([(x0, wall)] + C + [(x1, wall)])[::int(s)]]); R("toilet", (x1, door), (x1, wall))
+    M.quad("toilet", *(A(x, s * wall, z) for x, z in ((x0, floor), (x1, floor), (x1, top), (x0, top))[::int(-s)]))
+
 # colours for these parts: MAT.update(parts.MATS) in the set's script
-MATS = {"aerial": dict(c=(196, 198, 202), metal=0.0, rough=0.5), "gangway": dict(c=(62, 64, 69), metal=0.0, rough=0.8)}
+MATS = {"aerial": dict(c=(196, 198, 202), metal=0.0, rough=0.5), "gangway": dict(c=(62, 64, 69), metal=0.0, rough=0.8),
+        "wcpanel": dict(c=(84, 92, 164), metal=0.0, rough=0.5), "wcsteel": dict(c=(168, 172, 177), metal=0.4, rough=0.4)}

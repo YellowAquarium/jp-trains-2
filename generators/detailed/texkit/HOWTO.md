@@ -104,6 +104,7 @@ Keep the `flat` version of every car: same shape, no picture.
 
 - `setkit.py`: `run(spec, sys.argv)` builds a whole set in four processes, and lets signs and window bars differ between the two sides of a car.
 - `flush.py`: sets thin layers (stripes, displays, window rubbers, lamps) level with the panel behind them and cuts away the hidden part of the panel, so they do not flicker from far away. `setkit.run` does this by itself; on other cars use `python flush.py CAR.glb`.
+- `outward.py`: the last step for a finished set, `python outward.py OUT` (it needs a display, or `xvfb-run -a`). It turns every triangle so that its front faces the side it is seen from. Mirrored parts often come out facing the wrong way; two-sided materials hide that until shadows are cast, and then the part is striped or darker than its other half.
 
 ## Sets with another body or a soft cab
 
@@ -111,7 +112,7 @@ For sets whose sides or cab differ from the E231-1000's (first used on the E531)
 - `body.py`: loads the shared `lowpoly_kit.py` with another body section, floor height or car length. Call it before importing anything else that uses the kit.
 - `commuter.py`: side walls, doors, crew door with rails and step, the wall above the doors with its band, side display, roof edge and interior for four-door cars with their own window and band heights.
 - `soft_cab.py`: a cab that is one smooth face with rounded corners into the side walls and the roof, from a front outline, a side profile and the body section. Paint, glass, lamps and displays are laid in the face's own surface, so nothing flickers.
-- `skirts.py`: `skirt()` takes functions of the height for a plate that leans.
+- `skirts.py`: `skirt()` takes functions of the height for a plate that leans; `curved_skirt()` is a rounded skirt with a tab on each side of the coupler (first used on the E231-500). List its material in the set's `spec.soft` for smooth shading.
 - `commuter.py` with `door_bands=True`: the lower stripes run on across the doors and the crew door, cut into them (first used on the E233).
-- `parts.py`: `ac_unit(profile=[...])` for an air conditioner with its own outline, `aerial()` for a tapered aerial with or without its oval plate.
+- `parts.py`: `ac_unit(profile=[...])` for an air conditioner with its own outline, `aerial()` for a tapered aerial with or without its oval plate, `toilet()` for a toilet cubicle with a curved wall that stays clear of the gangway door.
 - A body whose sides curve in towards the foot needs more points in HALF; set the kit's `HZ` and `HY` to all points below the windows after `body.load` (see `../e233/e233_lowpoly.py`).

@@ -14,15 +14,17 @@ The cars in this repo are base models: liveries are coloured on afterwards. The 
 
 ## Formation
 
-Cars 1 and 11 lead their sets; cars 10 and 15 are turned round (`"flip": true`).
+Car 1 leads the 10-car set and car 11 the 5-car set. Cars 1 and 11 stand as built and the others are turned round (`"flip": true`). There is a 0.4 m gap where the two sets meet, between cars 10 and 11.
 
 | Car | Type | Notes |
 |---|---|---|
-| 1, 11 | KuHa E231-0 | cab |
-| 2, 5, 6, 9, 14 | SaHa E231-0 | |
-| 3, 7, 12 | MoHa E231-0 | pantograph, at the end away from car 1 |
-| 4, 8, 13 | MoHa E230-0 | |
-| 10, 15 | KuHa E230-0 | cab |
+| 1 | KuHa E230-0 | cab, headlights lit |
+| 2, 7, 12 | MoHa E230-0 | |
+| 3, 8, 13 | MoHa E231-0 | pantograph |
+| 4, 5, 6, 9, 14 | SaHa E231-0 | |
+| 10 | KuHa E231-0 | cab (coupled end, lamps off) |
+| 11 | KuHa E230-0 | cab (coupled end, lamps off) |
+| 15 | KuHa E231-0 | cab, tail lamps lit |
 
 ## Body
 
@@ -39,7 +41,7 @@ Cars 1 and 11 lead their sets; cars 10 and 15 are turned round (`"flip": true`).
 - White shell shared with the other E231 sets: one smooth, even rim round the black glass that runs into the sides and the roof. The grey of the roof starts where the teal top band starts.
 - One-piece black glazing with a blue sun band, the train number display (left) and the destination display (middle) along its top, a white set number plate and two wipers.
 - The teal band (1.51 to 1.755 m) with the yellow-green line under it (1.435 to 1.51 m), running round the corners onto the sides, and a black lamp band (1.115 to 1.385 m) with a framed lamp box at each end: tail lamp outside, headlight inside.
-- The skirt: low wings (top at 0.50 m), a taller tab on each side of the coupler (0.69 m) and a deep cut-out between them. The space between the skirt and the cab is open, with only the coupler, its frame and the skirt brackets in it.
+- The skirt is a broad white plate with sloped lower corners, 3.5 cm thick, and comes in two shapes. On the outer ends (cars 1 and 15) its top edge is level at 0.60 m with a shallow dip under the coupler. On the coupled ends (cars 10 and 11) the dip is wide and deep, to clear the electric coupler. The space behind it is open, with only the coupler, its frame and the dark skirt brackets in it.
 - No JR mark, as on the other sets.
 
 ## Livery (full colour cars)
@@ -92,11 +94,11 @@ Each clip is a translation track per leaf with eased keys (slow start, slow fini
 ## Files
 
 - One .glb per car and `formation.json` (cars front to rear).
-- The generator is in `generators/detailed/e231-0/` and builds on `generators/detailed/e231-commuter/` and `generators/detailed/e231-1000/`. `python e231_0_lowpoly.py CARS` builds the shapes, then `python e231_0_textures.py CARS OUT` writes `OUT/full` (full colour), `OUT/base` (the cars in this folder) and `OUT/flat` (the same shape without a picture). The shared drawing code is in `generators/detailed/texkit/`.
+- The generator is in `generators/detailed/e231-0/` and builds on `generators/detailed/e231-commuter/` and `generators/detailed/e231-1000/`. `python e231_0_lowpoly.py CARS` builds the shapes, then `python e231_0_textures.py CARS OUT` writes `OUT/full` (full colour), `OUT/base` (the cars in this folder) and `OUT/flat` (the same shape without a picture), and `python ../texkit/outward.py OUT` turns every surface to face outwards. The shared drawing code is in `generators/detailed/texkit/`.
 
 ## Not checked
 
-- The order of the car types is not confirmed by a source.
-- Later sets have a skirt with sloped edges; this set has the earlier one.
+- Which of the five SaHa numbers belongs to which car is not confirmed by a source.
+- Some sets have the shallow skirt at all their ends.
 
 Sources: 4gousya.net (car numbers); Wikipedia, "E231 series".

@@ -124,6 +124,26 @@ def work(parts, shift):
         if not same: out[k] = np.array(new)
     return out, (n0, n1)
 
+def store(path, js, bb, blobs):
+    """writes the car again with new contents for some accessors: {number: array}"""
+    out = bytearray(); views = []; seen = {}
+    def put(data, src):
+        while len(out) % 4: out.append(0)
+        v = {k: x for k, x in src.items() if k not in ("byteOffset", "byteLength")}; v.update(byteOffset=len(out), byteLength=len(data)); out.extend(data); views.append(v); return len(views) - 1
+    for i, a in enumerate(js["accessors"]):
+        v = js["bufferViews"][a["bufferView"]]; D = blobs.get(i, None)
+        if D is None: D = acc(js, bb, i)
+        else:
+            a["count"] = len(D); a["componentType"] = {np.dtype(np.float32): 5126, np.dtype(np.uint16): 5123, np.dtype(np.uint32): 5125}[D.dtype]
+            if "min" in a: a["min"] = [x.item() for x in D.min(0)]; a["max"] = [x.item() for x in D.max(0)]
+        a["bufferView"] = put(np.ascontiguousarray(D).tobytes(), v); a.pop("byteOffset", None)
+    for im in js.get("images", []):
+        v = js["bufferViews"][im["bufferView"]]; im["bufferView"] = put(bb[v.get("byteOffset", 0):v.get("byteOffset", 0) + v["byteLength"]], v)
+    js["bufferViews"] = views; js["buffers"] = [{"byteLength": len(out)}]
+    while len(out) % 4: out.append(0)
+    js["buffers"][0]["byteLength"] = len(out); j = json.dumps(js, separators=(",", ":"), ensure_ascii=False).encode(); j += b" " * (-len(j) % 4)
+    open(path, "wb").write(struct.pack("<III", 0x46546C67, 2, 28 + len(j) + len(out)) + struct.pack("<II", len(j), 0x4E4F534A) + j + struct.pack("<II", len(out), 0x004E4942) + bytes(out))
+
 def flush(path):
     global LO, HI
     js, bb = load(path); names = [m["name"] for m in js["materials"]]; blobs = {}; info = [0, 0]
@@ -141,23 +161,7 @@ def flush(path):
             for s in at: k = 2 if s == "TEXCOORD_0" else 3; blobs[p["attributes"][s]] = R[:, c0:c0 + k]; c0 += k
             if "indices" in p: blobs[p["indices"]] = ix.ravel().astype(np.uint16 if len(R) < 65535 else np.uint32)[:, None]
             else: raise ValueError("cars without indices are not handled")
-    if not blobs: return info
-    out = bytearray(); views = []; seen = {}
-    def put(data, src):
-        while len(out) % 4: out.append(0)
-        v = {k: x for k, x in src.items() if k not in ("byteOffset", "byteLength")}; v.update(byteOffset=len(out), byteLength=len(data)); out.extend(data); views.append(v); return len(views) - 1
-    for i, a in enumerate(js["accessors"]):
-        v = js["bufferViews"][a["bufferView"]]; D = blobs.get(i, None)
-        if D is None: D = acc(js, bb, i)
-        else:
-            a["count"] = len(D); a["componentType"] = {np.dtype(np.float32): 5126, np.dtype(np.uint16): 5123, np.dtype(np.uint32): 5125}[D.dtype]
-            if "min" in a: a["min"] = [x.item() for x in D.min(0)]; a["max"] = [x.item() for x in D.max(0)]
-        a["bufferView"] = put(np.ascontiguousarray(D).tobytes(), v); a.pop("byteOffset", None)
-    for im in js.get("images", []):
-        v = js["bufferViews"][im["bufferView"]]; im["bufferView"] = put(bb[v.get("byteOffset", 0):v.get("byteOffset", 0) + v["byteLength"]], v)
-    js["bufferViews"] = views; js["buffers"] = [{"byteLength": len(out)}]
-    while len(out) % 4: out.append(0)
-    js["buffers"][0]["byteLength"] = len(out); j = json.dumps(js, separators=(",", ":"), ensure_ascii=False).encode(); j += b" " * (-len(j) % 4)
-    open(path, "wb").write(struct.pack("<III", 0x46546C67, 2, 28 + len(j) + len(out)) + struct.pack("<II", len(j), 0x4E4F534A) + j + struct.pack("<II", len(out), 0x004E4942) + bytes(out)); return info
+    if blobs: store(path, js, bb, blobs)
+    return info
 if __name__ == "__main__":
     for f in sys.argv[1:]: a, b = flush(f); print(f"{os.path.basename(f)}: {a} panel triangles cut into {b}")

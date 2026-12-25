@@ -1,10 +1,12 @@
 """JR East E231-500 (Yamanote Line, 11 cars), simplified low poly, on the E231 family's commuter cars (../e231-commuter), with its own front:
-the green panel under the glass lies in the same opening, two separate lamp units, tabbed skirt. The front stands 0.30 m behind x = 0, as the doors are at the same places as on the other sets.
+the green panel under the glass lies in the same opening, two separate lamp units, tall skirt that curves back round its ends.
+The front stands 0.30 m behind x = 0, as the doors are at the same places as on the other sets.
 usage: python e231_500_set_lowpoly.py OUTDIR"""
 import sys, os
 import numpy as np
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "e231-commuter"))
 import e231_commuter as C
+import skirts
 from e231_commuter import MAT, A, S
 
 MAT["shell"] = dict(c=(236, 238, 240), metal=0.0, rough=0.42)      # painted white
@@ -27,10 +29,7 @@ def cab(M, lights):
         for (y0, y1), m in (((0.865, 1.03), "head" if lights == "head" else "headoff"), ((0.655, 0.795), "tail" if lights == "tail" else "tailoff")):
             q = C.rrect(*sorted((s * y0, s * y1)), 1.215, 1.35, 0.03, 2); H.append(q); M.fan(m, [f(u, v) for u, v in q])
         M.holes("black", h, H, f)
-    C.tab_skirt(M, tab=(0.49, 0.77, 0.72), wing=0.53, notch=((0.49, 0.44), (0.45, 0.40)))
-    B = C.Mesh(); S.brackets(B, top=0.50); S.coupler(M, box=False)
-    for m, t in B.t.items():                       # the posts beside the coupler are white too
-        for q in t: M.t["white" if m == "dark" and min(p[1] for p in q) * max(p[1] for p in q) > 0.5 and min(p[2] for p in q) >= 0.39 else m].append(q)
+    skirts.curved_skirt(M, "white"); S.coupler(M, box=False); S.brackets(M, top=0.55, foot=0.42, x=(0.52, 0.63), low=0.40)
 SET = C.Set(stripes=[(1.325, 1.72, "green")], top=[(2.98, 3.18, "green")], front=[], front_side=[], front_x=0.30, cab=cab, aerials=((1.00, 0.38), (1.10, -0.68)), crew=(1.33, "green"), crew_win=(2.03, 2.75),
             cab_plates=(5.34, 15.07), mid_plates=(4.97, 15.04))
 

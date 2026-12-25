@@ -36,4 +36,5 @@ def car(n):
 WHITE = (236, 238, 240)
 SPEC = K.Spec(livery={"green": K.GREY1}, cars={f: car(i + 1) for i, f in enumerate(NAMES)}, nose=("shell",), shoulder_from=3.19, base={"shell": WHITE}, fac={"shell": (250, 251, 252)},
               face=face, face_box=(-1.45, 1.45, 0.90, 3.50), taper=lambda x: T.taper(np.asarray(x, float) - D.SET.front_x), bars=lambda w, h: (0.36,) if w > 1.7 else ())
+SPEC.soft = ("white",)      # the skirt is one rounded sheet
 if __name__ == "__main__": S.run(SPEC, sys.argv)

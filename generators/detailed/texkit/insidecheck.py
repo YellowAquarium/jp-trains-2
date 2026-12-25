@@ -6,7 +6,7 @@ reports what of the inside still shows, with its place in metres and the directi
 Floor strips in an open gangway (the first and last 0.4 m of the car) are left out."""
 import sys, os, collections; sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import numpy as np, render_tex as T
-INSIDE = {"inner", "ceiling", "gseat", "seat", "seatbase", "lightstrip", "lining", "floor", "doorfl", "toilet"}
+INSIDE = {"inner", "ceiling", "gseat", "seat", "seatbase", "lightstrip", "lining", "floor", "doorfl", "toilet", "wcpanel", "wcsteel"}
 
 def inside(path, names=INSIDE, step=18, ends=0.4):
     p = T.load(path); q = [dict(o, blend=False, tex=False, emis=True, fac=[1, 0, 1, 1] if o["name"] in names else [0, .3, 0, 1]) for o in p]

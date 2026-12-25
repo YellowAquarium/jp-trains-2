@@ -754,7 +754,7 @@ def smooth(car, spec, angle=38.0):
     """Corner normals that make the curved shells look round: where neighbouring faces of the same part meet at less than `angle`,
     they share one direction, weighted by area, so large flat faces stay flat. Costs no triangles."""
     n, _ = normals(car.T); area = np.linalg.norm(np.cross(car.T[:, 1] - car.T[:, 0], car.T[:, 2] - car.T[:, 0]), axis=1); out = np.repeat(n[:, None], 3, 1)
-    for grp in ((*spec.nose, *spec.body, "roof"), ("ac",), ("collar",), ("foot",), tuple(spec.leaves), *[(m,) for m in spec.livery]):
+    for grp in ((*spec.nose, *spec.body, "roof"), ("ac",), ("collar",), ("foot",), tuple(spec.leaves), *[(m,) for m in spec.livery], tuple(getattr(spec, "soft", ()))):      # spec.soft: further curved parts, such as a rounded skirt
         i = np.where(np.isin(car.M, grp))[0]
         if not len(i): continue
         P = np.c_[np.repeat(car.N[i], 3) * 1000, car.T[i].reshape(-1, 3)]; _, v = np.unique(np.round(P * 2500).astype(np.int64), axis=0, return_inverse=True); v = v.ravel(); f = np.repeat(i, 3)
