@@ -3,7 +3,8 @@ hold their liveries, formations and pictures. Shared parts from the texture kit 
 import sys, json, os
 import numpy as np
 HERE = os.path.dirname(os.path.abspath(__file__)); E231 = os.path.join(HERE, "..", "e231-1000"); sys.path[:0] = [HERE, E231, os.path.join(HERE, "..", "texkit")]
-import body
+import body, shapely
+from shapely.geometry import Polygon
 LOW = [(1.355, .94), (1.389, 1.08), (1.410, 1.178), (1.434, 1.30), (1.461, 1.433), (1.4710, 1.495), (1.475, 1.55)]          # the side curves in towards the foot
 HALF = LOW + [(1.475, 3.25), (1.451, 3.34), (1.402, 3.413), (1.32, 3.466), (1.20, 3.504), (1.0, 3.556), (.70, 3.607), (.35, 3.641), (0.0, 3.653)]
 L = body.load(os.path.join(E231, "lowpoly_kit.py"), HALF=HALF, PTOP=3.03, FLOOR=1.13, END0=0.25, END1=19.75, WIN_R=0.13); L.HZ, L.HY = np.array([z for _, z in HALF[:8]]), np.array([y for y, _ in HALF[:8]])
@@ -23,10 +24,11 @@ def vent(M, x, l=.41, w=.33, h=.18):
     for a, b in zip(q, q[1:]): M.ring_wall("aerial", a, b)
     M.fan("aerial", q[-1])
 class E233:
-    """stripes: [(z0, z1, material)] under the windows; top: the same along the roof edge; front: stripes on the face; under: {car type: boxes under the floor}; vents: a ventilator on every roof"""
-    def __init__(s, stripes, top, front, under, aerials=((1.08, -.42, 1), (4.10, .42, 0)), vents=False):
-        s.front, s.under = front, under; s.T = commuter.Train(win=(1.945, 2.90), bands=stripes, cant=top, door_top=2.99, leaf_win=(1.965, 2.90), leaf_r=.08, jamb=.05, roof_from=3.34, door_bands=True); s.aerials, s.vents = aerials, vents; s.stripes, s.top = stripes, top
-    def cab(s, lights, under="Tc", semi=False, toilet=0, more=()):
+    """stripes: [(z0, z1, material)] under the windows; top: the same along the roof edge; front: stripes on the face; under: {car type: boxes under the floor}; vents: a ventilator on every roof;
+    displays: outlines of the front displays where they differ (number, dest)"""
+    def __init__(s, stripes, top, front, under, aerials=((1.08, -.42, 1), (4.10, .42, 0)), vents=False, displays=None):
+        s.displays = displays or {}; s.front, s.under = front, under; s.T = commuter.Train(win=(1.945, 2.90), bands=stripes, cant=top, door_top=2.99, leaf_win=(1.965, 2.90), leaf_r=.08, jamb=.05, roof_from=3.34, door_bands=True); s.aerials, s.vents = aerials, vents; s.stripes, s.top = stripes, top
+    def cab(s, lights, under="Tc", semi=False, toilet=0, more=(), box=False):
         M = Mesh(); T = s.T; D = CAB_DOORS
         W = {(2.115, 3.04): [], (4.44, 6.58): [(5.16, 5.875, None)], (7.98, 11.52): [(8.72, 10.78, None)], (12.92, 16.46): [(13.66, 15.72, None)], (17.86, CE1): [(18.64, 19.37, None)]}
         for k in (-1, 1):
@@ -36,7 +38,7 @@ class E233:
             T.cantrail(M, k, C.XW, CE1, [(5.39, 5.67), (14.56, 14.84)]); T.display(M, k, 9.455, 10.055, 3.06, 3.195); K.shoulder_strip(M, .56, CE1 - .05, k, HALF, y0=1.225, y1=1.365)
         T.roof(M, C.XW, CE1); T.floor_plate(M, C.XW, CE1); s.tail_end(M, CE1)
         T.interior(M, XP + .02, CE1 - .02, D, {k: v for k, v in W.items() if k[0] > 2.2}, True, semi, toilet)
-        C.front(M, lights, s.front); C.under_front(M); C.interior(M, XP)
+        C.front(M, lights, s.front, **s.displays); C.under_front(M, box); C.interior(M, XP)
         s.underfloor(M, under, False, (2.83, 16.65)); ac(M, *AC["cab"]); s.cab_roof(M, more); return M
     def cab_roof(s, M, more=()):
         """slim post at the front, then the aerials: (x, y, whether it stands on an oval plate); more: further ones on this car alone"""
@@ -73,6 +75,18 @@ def pantograph(M, x, raised=True):
 # air conditioner: outline of its end, top 3.95 m
 AC_END = [(1.068, -.093), (1.04, -.063), (.990, -.005), (.89, .059), (.77, .127), (.64, .182), (.50, .231), (.33, .270), (.16, .292), (0., .298)]
 def ac(M, x0, x1): K.ac_unit(M, x0, x1, HALF, width=1.085, lean=.03, profile=AC_END)
+def inlay(M, k, shapes, wall="stain"):
+    """shapes [(material, outline in x and z)] set into the flat wall on side k, later ones on top; None leaves the wall as it is. All of them lie in the wall itself, so nothing can flicker"""
+    y = k * FLAT; area = shapely.union_all([p for _, p in shapes]); keep, hit = [], []
+    for t in M.t[wall]:
+        q = np.array(t); f = np.abs(q[:, 1] - y).max() < 1e-6 and shapely.intersects(Polygon(q[:, ::2]).buffer(-1e-6), area); (hit if f else keep).append(t)
+    left = shapely.union_all([Polygon(np.array(t)[:, ::2]).buffer(1e-7, join_style="mitre") for t in hit]).simplify(1e-5); M.t[wall] = keep; parts = []
+    only = lambda g: shapely.union_all([q for q in shapely.get_parts(g) if q.geom_type == "Polygon"])
+    for m, p in reversed(shapes): p = only(shapely.intersection(p, left, grid_size=1e-6)); parts.append((m or wall, p)); left = only(shapely.difference(left, p, grid_size=1e-6))
+    for m, p in [*parts, (wall, left)]:
+        for g in shapely.constrained_delaunay_triangles(p).geoms:
+            q = list(g.exterior.coords)[:3]; w = Polygon(q).exterior.is_ccw
+            M.tri(m, *[A(a, y, b) for a, b in (q if w == (k < 0) else q[::-1])])
 def tidy(M):
     for t in [M.t] + [p["t"] for p in M.parts.values()]:
         for m in t: t[m] = [q for q in t[m] if np.linalg.norm(np.cross(q[1] - q[0], q[2] - q[0])) > 1e-8]

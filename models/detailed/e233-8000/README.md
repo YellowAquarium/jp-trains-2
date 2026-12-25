@@ -1,71 +1,64 @@
 # E233-8000 (Nambu Line), low poly
 
-The 6-car E233-8000 of the Nambu Line (Kawasaki to Tachikawa). Built on the E233-3000 generator, so the wide 2,950 mm body, doors, windows, cab, interior, bogies, roof gear and door system are the same as on the E233-1000 and E233-3000 sets. What changes is the configuration: the formation, the pantographs, the underfloor equipment and the Nambu Line livery.
+The 6-car E233-8000. Its cab, sides, doors, roof and air conditioners were rebuilt on 25 December and every car now carries a drawn picture. The body, cab and doors are the ones that the other E233 sets share, all but the E233-2000, which has its own front.
 
-## Front destination display, the same on every E233 (20 December)
+The cars in this repo are base models: liveries are coloured on afterwards, and the stripes are flat greys on their own materials, only to show where the livery goes: the yellow is dark grey (`livery_stripe`), the orange mid grey (`livery_stripe_2`) and the thin brown one nearly black (`livery_stripe_3`). The rings of the emblem use the same materials, and its green ring has its own (`livery_emblem`). The generator also writes the full colour cars in the line's yellow (252, 204, 40), orange (228, 104, 32) and brown (80, 34, 22).
 
-- The E233-8000 now has the same front destination display as every other E233 set: 1.34 m by 0.26 m lit, in a black frame 1.42 m by 0.32 m, its top 3.42 m above the rail.
-- The tail lamps sit just outboard of the frame, 0.785 m from the centre line.
-- No red squares beside the display: on the real trains they show a rapid service.
-- Only the cab cars changed.
+## Picture and displays
 
-## Rounded cab corners (20 December)
-
-- The cab corners of the E233-8000 are now one rounded edge all the way round, from the bottom of the white pillars, over the top corners and across the roof edge, as on the E233-3000. Before, the corner was two flat bevels patched with many thin triangles, which showed as streaks, and at the top corners the face was wider than the body and stuck out past it.
-- The face's outer edge is the body section moved 7 cm inwards down the sides and 4 to 5 cm over the top corners, so the glazing still holds the headlights high in its corners. The rounded edge then runs 8 cm back along the side in 6 facets; the rest of the nose side is straight.
-- The glazed area keeps at least a 10 cm white pillar down the sides and 6 cm at the top, so its top corners are a little rounder than before. Lamps, displays and stripes are where they were.
-- Only the cab cars changed (cars 1 and 6); the middle cars, doors and their clips are as before.
-- Check: `e233_wholecheck.py` and `e233_roundcheck.py` in the generator's `tools/` find no see-through points at the cab corners, and every car passes the whole car check in full colour and in grey.
-
-## In this repo: base livery
-
-The cars in this repo are base models: liveries are coloured on afterwards. The livery colours are flat greys, only to show where each colour goes: the yellow is dark grey (`livery_stripe`), the orange mid grey (`livery_stripe_2`) and the thin brown band grey (`livery_stripe_3`); the rings and sun of the cab side emblem are light grey (`livery_emblem`). Nothing else changed. The colours below describe the full colour cars that the generator builds; `generators/detailed/base_livery.py` turns those into these base models.
+- Every car carries one 4096 x 2048 picture inside its .glb, drawn in code in the style of a model railway car: window frames and rubbers, pane bars, door outlines, hatches, car type and number, roof ribs, air conditioner mesh and fans, underfloor box doors, bogie and wheel faces, and the glazing, display frame and lamps of the cab front.
+- The destination and train number displays are plain dark panels, left blank, each kind with its own material: `display_front_destination`, `display_front_number` and `display_side_destination`.
+- The front destination display is the same on every E233: 1.34 m by 0.26 m, with nothing red beside it on a leading cab, because on the real trains that shows a rapid service. The tail lamps are small round lamps 0.785 m from the centre line, dark on the leading cab and lit on the last one.
+- Car types and numbers follow set N1; the set number stands in the corner of the windscreen. The train number has its own screen low in the windscreen.
 
 ## Formation
 
-formation.json lists the cars front to rear, car 6 first, with no gaps. Car 6 is at the Tachikawa end and car 1 at the Kawasaki end.
+Car 1 leads with its headlamps on, at the Kawasaki end, and car 6 is turned round with its tail lamps on, at the Tachikawa end. formation.json lists the cars front to rear, with no extra gaps. Before, it listed car 6 first; the order of the cars is the same.
 
-| Car | File | Type | Notes |
-|---|---|---|---|
-| 6 | `car06_kuha_e232_8000` | KuHa E232-8000 | cab, headlights lit |
-| 5 | `car05_moha_e232_8200` | MoHa E232-8200 | |
-| 4 | `car04_moha_e233_8200` | MoHa E233-8200 | pantograph at the Tachikawa end |
-| 3 | `car03_moha_e232_8000` | MoHa E232-8000 | |
-| 2 | `car02_moha_e233_8000` | MoHa E233-8000 | pantograph at the Tachikawa end, spare pantograph folded down at the Kawasaki end |
-| 1 | `car01_kuha_e233_8000` | KuHa E233-8000 | cab, tail lamps lit, turned round |
+| Car | File | Type | Notes | Triangles |
+|---|---|---|---|---|
+| 1 | `car01_kuha_e233_8000` | KuHa E233-8000 | cab, headlamps lit, wheelchair space | 9,719 |
+| 2 | `car02_moha_e233_8000` | MoHa E233-8000 | pantograph, and a spare folded down at the Kawasaki end | 6,840 |
+| 3 | `car03_moha_e232_8000` | MoHa E232-8000 |  | 6,514 |
+| 4 | `car04_moha_e233_8200` | MoHa E233-8200 | pantograph | 6,638 |
+| 5 | `car05_moha_e232_8200` | MoHa E232-8200 |  | 6,502 |
+| 6 | `car06_kuha_e232_8000` | KuHa E232-8000 | cab, tail lamps lit, wheelchair space, turned round | 9,775 |
+| | Total | | | 45,988 |
 
-## Livery
+## Cab
 
-- **Below the windows:** a yellow band (0.21 m), an orange band (0.11 m) and a thin brown band (0.04 m), top to bottom, from 1.47 to 1.83 m above the rail, across the door leaves too.
-- **Above the windows:** a yellow band from 3.05 to 3.21 m.
-- **Cab front:** the same three bands across the black panel, between the white corner pillars, with the black panel above them.
-- **Cab sides:** the Nambu Line emblem (a half disc of orange, yellow-green and yellow rings round the sun, over a brown skyline), 0.66 m wide, between the crew door and the first passenger door; and a brown skyline across the yellow band between the second and third passenger doors.
-- **No JR mark** on the cab fronts or the sides.
-- **Seats:** red-brown cushions with mustard backs.
+- **Shape:** one smooth surface. The black panel reaches up to the roof and curves back into it under a dark cap. The white pillars widen towards the foot and round softly into the side walls 0.40 m back, in one curve from top to bottom.
+- **Lower lip:** a thin edge low on the front, 11 cm ahead of the stripes in the middle, that curves back and fades out before the corners. It has a hollow above it and a panel that slopes back below it, and each lower corner is cut back.
+- **Skirt:** a thin plate in two white wings with a grey plate between them and two slots at the viewer's right. The space between skirt and cab is open, with only the coupler and the brackets in it.
+- **Sides:** the cab side window, and a crew door with a rail on each side, a step below it and the stripe running across it.
+- No JR mark, as on the other sets.
+- The shape is good to about 2 cm.
 
-## Pantographs and underfloor
+## Body
 
-- Pantographs sit 2.5 m from the car ends. Car 2 has one at each end; the one at the Kawasaki end is a spare and is folded down.
-- Each car type has its own layout of underfloor boxes. Car 6 copies car 1.
+- Width 2.95 m, roof 3.65 m, lower edge of the sides 0.94 m. The sides curve in towards the foot.
+- Four double doors a side: at 2.59, 7.53, 12.47 and 17.41 m on the middle cars, 3.74, 7.28, 12.22 and 17.16 m on the cab cars. The bodies of the middle cars are 19.50 m long.
+- Stripes: brown from 1.433 to 1.475 m, orange up to 1.585 m and yellow up to 1.795 m, below the windows, across every door and on the front, and yellow from 3.045 to 3.21 m along the top, with gaps for the speaker plates and the side display.
+- Air conditioner: one unit per car with an arched lid that comes down to the roof on both sides, 4.12 m long, its top 3.95 m above the rail. It was a square box before.
+- Cab roof: a slim post and two aerials, one of them on a flat oval plate.
+- Pantographs: one each on cars 2 and 4, at the end away from car 1, with its knee towards the end of the car, a surge arrester and a cable to the end of the car. Car 2 also carries a spare, folded down.
+- Underfloor boxes: every type of car has its own layout.
+- Cab cars: the Nambu Line emblem behind the crew door, a half disc of coloured rings with a skyline across its foot, and a skyline with the line's name along the stripes between the second and third doors. Both are simplified drawings.
+- Seats: red-brown cushions with mustard backs.
 
 ## Doors
 
-Every passenger door opens, with the same nodes, names, extras and six clips (`doors_open_left`, `doors_open_right`, `doors_open_both`, `doors_close_left`, `doors_close_right`, `doors_close_both`) as the E233-1000. Crew doors stay shut and part of the body.
+Every passenger door opens, with the same nodes, names, extras and six clips (`doors_open_left`, `doors_open_right`, `doors_open_both`, `doors_close_left`, `doors_close_right`, `doors_close_both`) as on the other sets; the Doors section in the E235-1000 README has the full description. Crew doors stay shut and part of the body.
 
-## Cab corners
+## Known differences
 
-The cab corner rings are split at every height where the face changes, the fix made on the E233-5000 on 20 December, so there are no see-through slits where the cab face meets the sides.
+- The coupler is the plain one that the E231 family shares.
+- The underfloor boxes are simple; the cooling fans and pipes of the real ones are left out or drawn.
+- Both sides of each car have the same underfloor boxes.
 
-## Triangle counts
+## Files
 
-5,452 (car 5) to 5,904 (car 6).
-
-## Not checked
-
-- The car numbering and the pantographs follow English and Japanese Wikipedia; car 6's underfloor layout is a copy of car 1's.
-- The band heights are good to a few centimetres.
-- The emblem and the skyline are simplified shapes; the lettering under them is plain white or left out.
-- The real side destination display sits a little higher, inside the top band; the set keeps the E233-3000 display.
-- Wheelchair spaces, the mildly air-conditioned car markings and the car number plates are not modelled.
+- One .glb per car and `formation.json` (cars front to rear).
+- The generators are in `generators/detailed/e233/` (the family's cab, body and picture) and `generators/detailed/e233-8000/` (`python e233_8000_lowpoly.py <dir>`, then `python e233_8000_textures.py <dir> <out dir>`, which writes full colour, base and plain cars).
 
 Sources: Wikipedia, "E233 series"; Wikipedia (Japanese), "JR東日本E233系電車".

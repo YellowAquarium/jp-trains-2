@@ -158,8 +158,9 @@ def window(c, x0, x1, z0, z1, r, bars=(), frame=True, gasket=0.028, glass=GLASS,
 
 BLUE, WHITE, GREEN = (32, 72, 168), (248, 248, 248), (40, 150, 70)
 def mark(c, kind, x, z, k, car):
-    """Small printed signs. k: half size. kinds: number, wheelchair, pushchair, green_car, hatch, button."""
+    """Small printed signs. k: half size. kinds: number, wheelchair, pushchair, green_car, hatch, button, or a function(chart, x, z, k, car)."""
     p = lambda a, b: (x + a * k, z + b * k)
+    if callable(kind): kind(c, x, z, k, car); return                 # a sign of the set's own
     if kind == "number":
         c.rr(x - k, z - k, x + k, z + k, 0.012, (44, 46, 50)); c.text(x, z, str(car.get("number", "")), 1.18 * k if len(str(car.get("number", ""))) > 1 else 1.3 * k, INTER % "Bold", WHITE)
     elif kind == "type_no": kise(c, x, z, car["type_no"], k)
@@ -385,7 +386,7 @@ class Painter:
             else:
                 for u0, u1, w0, w1, r, P in wins: window(c, u0, u1, w0, w1, r, sp.bars(u1 - u0, w1 - w0), poly=P)
                 for e in ends:
-                    for v0, v1 in s.gaps(livs, z0, z1): c.vline(e, SHADE, 0.02, v0, v1)
+                    for v0, v1 in s.gaps([v for v in livs if v[3] < a + 0.06 or v[4] > b - 0.06], z0, z1): c.vline(e, SHADE, 0.02, v0, v1)
                 for m, u, z, k_ in marks: mark(c, m, u, z, k_, I)
             return c
         s.made[k] = (s.chart(key, make), mid, f); return s.made[k]

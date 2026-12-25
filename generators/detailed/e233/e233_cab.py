@@ -65,9 +65,9 @@ TAIL = [[(s * .785 + .040 * np.cos(a), 3.320 + .040 * np.sin(a)) for a in np.lin
 def screen(z0=2.392, z1=3.135, d=.022):
     k = [(glass(z) - d, z) for z in (z0, 2.58, 2.78, 2.96, z1)]; return Polygon([(-y, z) for y, z in k[::-1]] + k)
 SCREEN = screen()
-def front(M, lights, bands):
-    """bands: [(z0, z1, material)] the stripes under the black panel"""
-    F = C.outline.difference(Polygon([(NOTCH[0][0], ZB - 1), *NOTCH[1:-1], (NOTCH[-1][0], ZB - 1)])); disp = [Polygon(NUMBER), Polygon(DEST)]
+def front(M, lights, bands, number=NUMBER, dest=DEST):
+    """bands: [(z0, z1, material)] the stripes under the black panel; number, dest: outlines of the two displays"""
+    F = C.outline.difference(Polygon([(NOTCH[0][0], ZB - 1), *NOTCH[1:-1], (NOTCH[-1][0], ZB - 1)])); disp = [Polygon(number), Polygon(dest)]
     C.paint(M, [("black", F), ("lowface", sbox(-9, 0, 9, BAND[0]))] + [(m, sbox(-9, a, 9, b)) for a, b, m in bands] + [("cabgl", SCREEN)] + [("led_o", q) for q in disp]
             + [("tail" if lights == "tail" else "tailoff", q) for q in TAIL] + [("head" if lights == "head" else "headoff", q) for q in HEAD], F)
     for q in disp: C.lay(M, "black", q.buffer(.02, join_style="mitre"), .03)
@@ -105,8 +105,10 @@ def wing(M, s, mat="cabwhite"):
     for u0, u1 in ((F(yo, .660)[0], .33), (.61, .94)): q((u0, yo, .660), (u1, yo, .660), (u1, yo - t, .660), (u0, yo - t, .660))
     top = [F(y, .660) for y in cols(.660)]
     for i in range(5): e = i == 4; q(top[i], top[i + 1], B(top[i + 1], e), B(top[i], 0))
-def under_front(M):
+def under_front(M, box=False):
+    """box: an electric coupler hangs under the coupler"""
     for s in (-1, 1): wing(M, s)
+    if box: M.box("equip2", -.16, .14, -.20, .20, .565, .705); M.box("dark", -.168, -.16, -.16, .16, .59, .68)
     M.box("equip2", -.050, .02, -.366, .366, .175, .470); M.box("equip2", -.02, .06, -.56, .56, .325, .465)            # plate between the wings
     T.coupler(M, z=.862, x0=-.02, box=False)
     for s in (-1, 1):

@@ -8,6 +8,7 @@ from setkit import K, INTER
 from texkit import SS
 from PIL import Image, ImageDraw
 from shapely.geometry import Polygon
+DISPLAYS = ()                                                                                          # outlines of the front displays where a set's differ from the family's
 STEEL, WHITE = (200, 203, 207), (242, 243, 242)
 
 def face(c, car):
@@ -24,7 +25,7 @@ def face(c, car):
     d.line(q + q[:2], fill=FR, width=px(.010), joint="curve"); d.line(c.P([(-w(2.105), 2.105), (w(2.105), 2.105)]), fill=FR, width=px(.012)); d.line(c.P([(-w(2.085), 2.085), (w(2.085), 2.085)]), fill=(12, 13, 16, 255), width=px(.010))
     d.rounded_rectangle(R(-1.125, 1.985, 1.125, 2.012), radius=px(.008), fill=(50, 54, 61, 255)); d.ellipse(R(.36, 2.045, .40, 2.085), fill=(60, 64, 72, 255))
     d.rounded_rectangle(R(-.71, 3.150, .71, 3.470), radius=px(.02), fill=(16, 18, 22, 255), outline=(66, 70, 78, 255), width=px(.007))
-    for q in (C.NUMBER, C.DEST): ys, zs = [p[0] for p in q], [p[1] for p in q]; d.rectangle(R(-max(ys) - .012, min(zs) - .012, -min(ys) + .012, max(zs) + .012), outline=LN, width=px(.008))
+    for q in DISPLAYS or (C.NUMBER, C.DEST): ys, zs = [p[0] for p in q], [p[1] for p in q]; d.rectangle(R(-max(ys) - .012, min(zs) - .012, -min(ys) + .012, max(zs) + .012), outline=LN, width=px(.008))
     for k in (-1, 1): d.ellipse(R(k * .947 - .074, 3.255, k * .947 + .074, 3.403), fill=(44, 47, 53, 255), outline=(116, 120, 127, 255), width=px(.010))
     c.text(-1.10, 2.475, car["set"], .085, INTER % "Medium", (226, 230, 234), "lm", im=g) if "im" in c.text.__code__.co_varnames else None
     c.im.paste(g, (0, 0), m)
@@ -38,7 +39,9 @@ def car(f, n, type_no, set_, marks=(), buttons=0, **k):
 def surface(car, sp):
     """the lip, the corner recesses and the skirt shade as one soft surface"""
     out = np.full(car.T.shape, np.nan); n = K.smooth(car, sp, 62); f = np.isin(car.M, ["lowface", "cabwhite", "white", "cap"]) & (car.T[:, :, 0].max(1) < 1.0); out[f] = n[f]; return out
-def spec(livery, cars, **k):
+def spec(livery, cars, displays=None, **k):
+    global DISPLAYS
+    DISPLAYS = tuple((displays or {}).values())
     p = K.Spec(livery=livery, cars=cars, nose=("cabwhite", "white", "lowface"), shoulder_from=3.34, plate_w=.28, base={"cabwhite": (242, 243, 242), "white": (242, 243, 242), "lowface": STEEL, "cap": (60, 62, 68)},
                   fac={"cabwhite": (250, 250, 248), "white": (250, 250, 248), "lowface": (250, 250, 248), "cap": (84, 87, 94)}, face=face, face_box=(-1.45, 1.45, .90, 3.60), face_depth=.42, bars=lambda w, h: (.35,) if w > 1.5 else (), **k)
     p.surface = lambda car: surface(car, p); return p
