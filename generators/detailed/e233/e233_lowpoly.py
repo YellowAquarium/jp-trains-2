@@ -25,7 +25,7 @@ def vent(M, x, l=.41, w=.33, h=.18):
     M.fan("aerial", q[-1])
 class E233:
     """stripes: [(z0, z1, material)] under the windows; top: the same along the roof edge; front: stripes on the face; under: {car type: boxes under the floor}; vents: a ventilator on every roof;
-    displays: outlines of the front displays where they differ (number, dest);
+    displays: outlines of the front displays where they differ (number, dest), and of the tail lamps (tail, metres from the middle);
     pillar: colour of the white corner posts beside the stripes; post: (x, y) of the slim post on the cab roof"""
     def __init__(s, stripes, top, front, under, aerials=((1.08, -.42, 1), (4.10, .42, 0)), vents=False, displays=None, pillar="white", post=(.68, .42)):
         s.displays, s.pillar, s.post = displays or {}, pillar, post; s.front, s.under = front, under; s.T = commuter.Train(win=(1.945, 2.90), bands=stripes, cant=top, door_top=2.99, leaf_win=(1.965, 2.90), leaf_r=.08, jamb=.05, roof_from=3.34, door_bands=True); s.aerials, s.vents = aerials, vents; s.stripes, s.top = stripes, top

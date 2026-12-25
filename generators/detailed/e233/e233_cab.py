@@ -61,15 +61,15 @@ def nose(M, mat):
 # --- the front: panel, glass, displays, lamps (+y is the viewer's left)
 HEAD = [[(s * .947 + .058 * np.cos(a), 3.329 + .058 * np.sin(a)) for a in np.linspace(0, 2 * np.pi, 12, endpoint=False)] for s in (-1, 1)]
 DEST, NUMBER = rect(-.67, .67, 3.180, 3.440), rect(.695, 1.115, 2.180, 2.300)
-TAIL = [[(s * .785 + .040 * np.cos(a), 3.320 + .040 * np.sin(a)) for a in np.linspace(0, 2 * np.pi, 10, endpoint=False)] for s in (-1, 1)]            # nothing red beside the display on a leading cab: there it would show a rapid service
+def tail_lamps(y): return [[(s * y + .040 * np.cos(a), 3.320 + .040 * np.sin(a)) for a in np.linspace(0, 2 * np.pi, 10, endpoint=False)] for s in (-1, 1)]            # nothing red beside the display on a leading cab: there it would show a rapid service
 def screen(z0=2.392, z1=3.135, d=.022):
     k = [(glass(z) - d, z) for z in (z0, 2.58, 2.78, 2.96, z1)]; return Polygon([(-y, z) for y, z in k[::-1]] + k)
 SCREEN = screen()
-def front(M, lights, bands, number=NUMBER, dest=DEST, pillar="white"):
-    """bands: [(z0, z1, material)] the stripes under the black panel; number, dest: outlines of the two displays; pillar: colour of the corner posts beside the stripes"""
+def front(M, lights, bands, number=NUMBER, dest=DEST, pillar="white", tail=.785):
+    """bands: [(z0, z1, material)] the stripes under the black panel; number, dest: outlines of the two displays; pillar: colour of the corner posts beside the stripes; tail: tail lamps, metres from the middle"""
     F = C.outline.difference(Polygon([(NOTCH[0][0], ZB - 1), *NOTCH[1:-1], (NOTCH[-1][0], ZB - 1)])); disp = [Polygon(number), Polygon(dest)]
     C.paint(M, [("black", F), ("lowface", sbox(-9, 0, 9, BAND[0]))] + [(m, sbox(-9, a, 9, b)) for a, b, m in bands] + [("cabgl", SCREEN)] + [("led_o", q) for q in disp]
-            + [("tail" if lights == "tail" else "tailoff", q) for q in TAIL] + [("head" if lights == "head" else "headoff", q) for q in HEAD], F)
+            + [("tail" if lights == "tail" else "tailoff", q) for q in tail_lamps(tail)] + [("head" if lights == "head" else "headoff", q) for q in HEAD], F)
     for q in disp: C.lay(M, "black", q.buffer(.02, join_style="mitre"), .03)
     C.cheeks(M, lambda a, b, roof: "cap" if roof else "lowface" if b <= BAND[0] + 1e-6 else pillar if b <= BAND[1] + 1e-6 else "white")
     C.under(M, NOTCH); nose(M, "lowface")
