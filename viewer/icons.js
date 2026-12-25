@@ -47,6 +47,7 @@ export const HAS = {
 };
 const LABELS = { green: 'Green Car', toilet: 'Toilet', chair: 'Wheelchair space' };
 
+/** The signs for a car. The number is the one in the table of the models folder, so the signs stay with their car when a line numbers it otherwise. */
 export function signsOf(train, [number, name, note]) {
   const has = ['toilet', 'chair'].filter((k) => HAS[train.id]?.[k]?.some((n) => String(n) === number));
   if (/^(Sa|Ku|Mo|KuMo)Ro /.test(name) || /\bGreen\b/.test(note)) has.unshift('green');

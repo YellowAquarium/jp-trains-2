@@ -18,6 +18,7 @@ const still = matchMedia('(prefers-reduced-motion: reduce)');
 
 let trains = [];
 let lines = {}; // the names of the railway lines, see liveries.json
+let formations = {}; // the real trains that differ from the sets in the models folder
 let stage;
 let board; // the lights of the station sign
 let now = { train: null, set: null, view: 'consist', car: 0, livery: null };
@@ -58,7 +59,7 @@ function drawList() {
       body = make('section', {}, make('h2', {}, make('b', { lang: 'ja', textContent: heading(t.kind, group)[0] }), heading(t.kind, group)[1]));
       $('trains').append(body);
     }
-    const b = make('button', { type: 'button', className: `train ${t.kind}` }, make('span', { className: 'name', textContent: t.name }), make('span', { className: 'count', textContent: plural(t.count, 'car') }));
+    const b = make('button', { type: 'button', className: `train ${t.kind}` }, make('span', { className: 'name', textContent: t.name }), make('span', { className: 'count', textContent: countOf(t) }));
     t.remark = make('span', { className: 'note' });
     t.edge = make('i', { className: 'edge' });
     b.append(t.remark, t.edge);
@@ -77,6 +78,19 @@ function drawList() {
   }
 }
 
+/** The real train that wears a livery, where it differs from the set in the models folder, see formations.json. Grey goes with the first livery. */
+const realOf = (train, livery) => {
+  const id = (livery && livery !== GREY ? livery : train.liveries[0])?.id;
+  return formations[train.id]?.find((f) => !f.liveries || f.liveries.includes(id));
+};
+
+/** How many cars a train has, such as "10 or 11 cars" when that depends on the livery. */
+function countOf(train, livery) {
+  const all = (livery ? [livery] : train.liveries.length ? train.liveries : [null]).map((l) => realOf(train, l)?.cars.length ?? train.count);
+  const counts = [...new Set(all)].sort((a, b) => a - b);
+  return counts.length > 1 ? `${counts.join(' or ')} cars` : plural(counts[0], 'car');
+}
+
 /** Fills a block with colours, one above the other. */
 function colour(block, colours = [], behind = false) {
   if (behind) { block.style.background = colours.length > 1 ? `linear-gradient(${colours.map((c, i) => `${c} ${(100 * i) / colours.length}% ${(100 * (i + 1)) / colours.length}%`).join(', ')})` : colours[0] ?? ''; return; }
@@ -91,6 +105,7 @@ function remark(t) {
   const text = t.liveries.length > 1 ? (t.found ? `${t.found.name} livery` : t.liveries.map((l) => l.name).join(', ')) : what(t);
   t.remark.textContent = text;
   t.remark.hidden = !text;
+  t.remark.previousElementSibling.textContent = countOf(t, t.found);
 }
 
 function filter() {
@@ -119,13 +134,21 @@ function showList(on) {
 
 // ---------------------------------------------------------------- what is on show
 
-/** The single cars of a set: each file once, in the order they stand, then the spare ones. */
+/** What a car goes by in the address: its file, or its number where a file stands in for a second car. */
+const keyOf = (c) => c.key ?? c.file;
+
+/** The single cars of a set: each once, in the order they stand, then the spare ones. */
 function singles(train, set) {
-  const files = [...new Set(set.cars.map((c) => c.file))].map((file) => ({ file, length: set.cars.find((c) => c.file === file).length }));
-  return files.concat((train.spare ?? []).map((file) => ({ file, length: files[0].length })));
+  const cars = set.cars.filter((c, i) => set.cars.findIndex((d) => keyOf(d) === keyOf(c)) === i);
+  return cars.concat((train.spare ?? []).map((file) => ({ file, length: cars[0].length })));
 }
 
-const nameOf = (train, file) => train.cars?.[file] ?? ['', train.kind === 'placeholder' ? train.name : file, ''];
+/** A car's number, type and note. The notes on which end is which hold only for the set as the models folder has it. */
+function nameOf(train, c) {
+  const [number, name, note] = train.cars?.[c.file] ?? ['', train.kind === 'placeholder' ? train.name : c.file, ''];
+  if (!c.number) return [number, name, note];
+  return [c.number, ...(c.named ?? [name, c.round ? note.replace(/, (at the end away from car 1|\w+ end)$/, '') : note])];
+}
 const urlOf = (train, file) => new URL(`${train.path}/${encodeURIComponent(file)}.glb`, root).href;
 
 /** The room that the words and buttons take, as shares of the picture: top, right, bottom, left. */
@@ -142,7 +165,8 @@ async function open() {
   const [id, colours] = which.split('@');
   const train = trains.find((t) => t.id === id) ?? trains.find((t) => t.id === FIRST) ?? trains[0];
   const livery = train.liveries.length ? [...train.liveries, GREY].find((l) => l.id === colours) ?? train.liveries[0] : null;
-  if (train === now.train && livery !== now.livery && (file ?? '') === (now.view === 'car' ? now.singles[now.car].file : '')) {
+  const real = realOf(train, livery);
+  if (train === now.train && livery !== now.livery && real === now.real && (file ?? '') === (now.view === 'car' ? keyOf(now.singles[now.car]) : '')) {
     // Nothing but the livery changes: keep the view as it is
     now.livery = livery;
     drawLiveries();
@@ -165,30 +189,34 @@ async function open() {
     $('car').textContent = '';
     drawLiveries(train, livery);
     now = { train: null };
-    let set;
+    let formation, set;
     try {
       const answer = await fetch(new URL(`${train.path}/formation.json`, root));
       if (!answer.ok) throw new Error(answer.status);
-      set = layOut(await answer.json());
+      formation = await answer.json();
+      set = layOut(formation, real);
     } catch {
       if (open.turn === turn) { stage.clear(); say(`${train.name} could not be loaded. Check the connection and pick it again.`, 'ただいま車両を表示できません'); }
       return;
     }
     if (open.turn !== turn) return;
-    now = { train, set, singles: singles(train, set) };
+    now = { train, formation, real, set, singles: singles(train, set) };
+  } else if (real !== now.real) { // the same train on another line, with other cars
+    const set = layOut(now.formation, real);
+    now = { ...now, real, set, singles: singles(train, set) };
   }
   now.livery = livery;
   drawLiveries();
 
   const { set } = now;
-  const car = file ? now.singles.findIndex((c) => c.file === file) : -1;
+  const car = file ? now.singles.findIndex((c) => keyOf(c) === file) : -1;
   now.view = car >= 0 ? 'car' : 'consist';
   now.car = Math.max(0, car);
   press('views', 'view', now.view);
   drawCars();
 
   const cars = now.view === 'consist' ? set.cars : [{ ...now.singles[now.car], x: 0, flip: false }];
-  const all = now.singles.map((c) => urlOf(train, c.file));
+  const all = [...new Set(now.singles.map((c) => urlOf(train, c.file)))];
   let shown = true;
   // Files that are here already need no announcement
   const wait = setTimeout(() => { if (open.turn !== turn) return; board?.arrive(announcement(train, now.livery)); $('status').textContent = `Loading ${train.name}`; }, 80);
@@ -228,7 +256,7 @@ function drawSign(train, livery) {
 /** The lights of the station sign: what is on show. */
 function lights() {
   const { train, livery, set, view, singles } = now, car = view === 'car' ? singles[now.car] : null;
-  board?.show(rows(train, livery, lines, $('about').textContent, { cars: set.cars.length, length: car?.length ?? set.length, car: car && train.cars?.[car.file] }));
+  board?.show(rows(train, livery, lines, $('about').textContent, { cars: set.cars.length, length: car?.length ?? set.length, car: car && train.cars?.[car.file] && nameOf(train, car) }));
 }
 
 /** Sets the clock to the time of the visitor's device. */
@@ -240,10 +268,18 @@ function tick() {
   board.setTime($('board').classList.contains('wide') ? '' : text);
 }
 
+/** The car on show, for a link to the train in another livery: car 1 where that train does not have it. */
+function carIn(livery) {
+  const key = keyOf(now.singles[now.car]), real = realOf(now.train, livery);
+  if (real === now.real) return key;
+  const all = singles(now.train, layOut(now.formation, real)).map(keyOf);
+  return all.includes(key) ? key : all[0];
+}
+
 /** The line under the train's name, and the liveries to choose from. */
 function drawLiveries(train = now.train, livery = now.livery) {
   drawSign(train, livery);
-  $('about').textContent = (train.liveries.length > 1 || livery === GREY ? livery.about : what(train)) || plural(train.count, 'car');
+  $('about').textContent = (train.liveries.length > 1 || livery === GREY ? livery.about : what(train)) || countOf(train, livery);
   const all = train.liveries.length ? [...train.liveries, GREY] : [];
   $('liveries').hidden = !all.length;
   if (drawLiveries.train === train) { // the same buttons, so that the keyboard keeps its place
@@ -256,7 +292,7 @@ function drawLiveries(train = now.train, livery = now.livery) {
     colour(swatch, coloursOf(train, l));
     const b = make('button', { type: 'button', title: l.about }, swatch, train.liveries.length === 1 && l !== GREY ? 'Colour' : l.name);
     b.setAttribute('aria-pressed', String(l === livery));
-    b.addEventListener('click', () => { if (now.train) location.hash = address(now.train, l, now.view === 'car' ? now.singles[now.car].file : ''); });
+    b.addEventListener('click', () => { if (now.train) location.hash = address(now.train, l, now.view === 'car' ? carIn(l) : ''); });
     return b;
   }));
 }
@@ -266,11 +302,11 @@ function drawCars() {
   const row = view === 'consist' ? set.cars : now.singles;
   const plain = train.kind === 'placeholder';
   $('cars').replaceChildren(...row.map((c, i) => {
-    const [number, name, note] = nameOf(train, c.file);
+    const [number, name, note] = nameOf(train, c);
     const plate = make('i', { className: 'plate' }, make('b', { textContent: plain ? (view === 'consist' ? i + 1 : 1) : number || '予備' }));
     colour(plate, coloursOf(train, now.livery), true);
     const about = make('span', { className: 'what' }, make('span', { textContent: plain ? 'Car' : name }));
-    const signs = plain ? '' : signsOf(train, [number, name, note]);
+    const signs = plain ? '' : signsOf(train, [c.named?.[1] ? '' : train.cars?.[c.file]?.[0], name, note]);
     if (signs) about.append(Object.assign(make('span', { className: 'signs' }), { innerHTML: signs }));
     const b = make('button', { type: 'button', title: note }, plate, about);
     b.setAttribute('aria-pressed', String(view === 'car' && i === now.car));
@@ -286,7 +322,7 @@ function drawCars() {
 function tell(c) {
   const { train, set } = now;
   if (!c) { $('car').textContent = `${plural(set.cars.length, 'car')}, ${Math.round(set.length)} m`; return; }
-  const [number, name, note] = nameOf(train, c.file);
+  const [number, name, note] = nameOf(train, c);
   $('car').textContent = [number ? `Car ${number}: ${name}` : name, note].filter(Boolean).join(', ');
 }
 
@@ -299,7 +335,7 @@ function wheelCars(e) {
 }
 
 function pick(i) {
-  if (now.view === 'car') { location.hash = address(now.train, now.livery, now.singles[i].file); return; }
+  if (now.view === 'car') { location.hash = address(now.train, now.livery, keyOf(now.singles[i])); return; }
   [...$('cars').children].forEach((b, k) => b.setAttribute('aria-pressed', String(k === i)));
   tell(now.set.cars[i]);
   stage.visit(i, { edge: edge(), smooth: !still.matches });
@@ -309,7 +345,7 @@ function change(view) {
   if (!now.train || view === now.view) return;
   // From the consist, go to the car that was picked there, or to the leading one
   const k = [...$('cars').children].findIndex((b) => b.getAttribute('aria-pressed') === 'true');
-  const file = (now.set.cars[k] ?? now.set.cars[0]).file;
+  const file = keyOf(now.set.cars[k] ?? now.set.cars[0]);
   location.hash = address(now.train, now.livery, view === 'car' ? file : '');
 }
 
@@ -391,7 +427,7 @@ async function start() {
   document.addEventListener('visibilitychange', tick);
   try {
     let liveries;
-    [trains, liveries] = await Promise.all(['trains.json', 'liveries.json'].map(async (file) => {
+    [trains, liveries, formations] = await Promise.all(['trains.json', 'liveries.json', 'formations.json'].map(async (file) => {
       const answer = await fetch(new URL(file, import.meta.url), { cache: 'no-cache' });
       if (!answer.ok) throw new Error(answer.status);
       return answer.json();

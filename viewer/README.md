@@ -30,11 +30,23 @@ Only the colours change, so a livery is listed only when its stripes sit in the 
 
 Sets without `livery_` materials (255, E259, E531, JNR 381, N700S, Odakyu 4000) keep the colours of their files.
 
+## Formations
+
+A consist follows `formation.json` in the set's folder. Where the real train of a livery differs from that, `formations.json` has it: the E235-0 has 11 cars on the Yamanote Line and 10 on the Chuo-Sobu Line, and some lines number their cars from the other end. Each entry holds:
+
+- `liveries`: the liveries it is for; all of them when left out. Grey goes with the first livery.
+- `cars`: the files, from car 1 to the last. A file that is listed twice stands in for a car that has no model of its own yet.
+- `turned`: `true` if the cars face the other way round than in `formation.json`, or the numbers of the cars that do.
+- `gaps`: metres left free in front of a car, by its number.
+- `names`: the type and note of a car, by its number, where they differ from the table in the set's README.
+
+The number painted on a car stays as it is in its file. Orders and types come from the Wikipedia articles of the series and from 4gousya.net.
+
 ## After a change to the models
 
 | Change | What to do |
 |---|---|
-| New .glb files or a new `formation.json` in a set that is already listed | Nothing. The page reads them straight from `models/`. |
+| New .glb files or a new `formation.json` in a set that is already listed | Nothing, unless the set is in `formations.json`: then check its entry there. The page reads the files straight from `models/`. |
 | A set or placeholder added, renamed or taken away, or a README's car table changed | Run `python viewer/build_list.py` and commit `viewer/trains.json`. |
 | A new Japanese name in `signs.js` or `liveries.json` | Run `python viewer/make_dots.py` with the path of the DotGothic16 font file, then `stamp.py`. It needs Pillow. |
 | `style.css` or a `.js` file of the viewer changed | Run `python viewer/stamp.py` and commit `viewer/index.html`. |
@@ -63,6 +75,7 @@ In the repo's Settings, under Pages: set Source to "Deploy from a branch", Branc
 | `stage.js` | The 3D part: train, track, light, shadows and camera |
 | `controls.js` | Moving, turning and zooming with the mouse or the fingers |
 | `formation.js` | Couples the cars up from `formation.json`: order, direction, gaps and lengths |
+| `formations.json` | The real trains of the liveries that differ from the set in the models folder, see above |
 | `liveries.json` | The liveries, their colours and the names of the railway lines, see below |
 | `icons.js` | The pictograms, and which cars have a toilet or a wheelchair space |
 | `signs.js`, `board.js` | The station sign: its words, with one end of each railway line, and its lights |
