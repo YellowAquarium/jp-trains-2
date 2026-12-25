@@ -22,7 +22,7 @@ const KEYS = { KeyW: [1, 0, 0], KeyS: [-1, 0, 0], KeyD: [0, 1, 0], KeyA: [0, -1,
 const UP = new Vector3(0, 1, 0);
 
 /** Whether letters typed there are text. */
-const typing = (el) => !!el?.matches?.('input, textarea, select, [contenteditable]');
+const typing = (el) => !!el?.matches?.('input:not([type="range"]), textarea, select, [contenteditable]');
 
 export class Controls {
   /**

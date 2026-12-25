@@ -30,6 +30,7 @@ A web page that shows every model in this repo in 3D: one car at a time, or coup
   - Other trains of JR East: `station-notification`.
   - Trains of JR West: one of `osaka-loop-1` to `osaka-loop-4`, at random.
   - All others: `station-notification-3`.
+- **Volume:** the slider under the buttons at the top right, or over them on phones, for all sounds. It starts at 25%, goes down to silence, works at once on a sound that is playing, and is remembered on that device.
 - **Door chime:** plays when doors open and when they close. It is a little longer than the doors take to close, so they set off after it and are shut as it ends. While a chime still plays there is no second one, and the doors move at once.
 - **Touch:** one finger turns, two fingers move and zoom.
 - **Liveries:** the models in this repo have grey stripes; the page paints them in the colours of the real trains. A train that wore several liveries has a button for each under its name, and the grey of the files comes after them.

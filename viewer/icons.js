@@ -12,6 +12,8 @@ const SHAPES = {
   meet: `<circle cx="12" cy="12" r="2.2" fill="${INK}"/><path fill="${INK}" d="M12 8.6L9.2 5.6H11V3H13V5.6H14.8zM12 15.4L14.8 18.4H13V21H11V18.4H9.2zM8.6 12L5.6 14.8V13H3V11H5.6V9.2zM15.4 12L18.4 9.2V11H21V13H18.4V14.8z"/>`,
   // information
   ask: `<path fill="none" stroke="${INK}" stroke-width="1.7" d="${RING}"/><path fill="none" stroke="${INK}" stroke-width="2.1" d="M9.2 10Q9.2 7.4 12 7.4T14.8 9.8Q14.8 11.3 13.2 12.1Q12 12.8 12 14.2"/><circle cx="12" cy="16.6" r="1.3" fill="${INK}"/>`,
+  // a loudspeaker
+  sound: `<path fill="${INK}" d="M3.4 9H7L12 4.4V19.6L7 15H3.4z"/><path fill="none" stroke="${INK}" stroke-width="1.8" d="M14.6 8.8Q17 12 14.6 15.2M17.4 6.2Q21.6 12 17.4 17.8"/>`,
   // lockers: a key over a bag
   locker: `<path fill="${INK}" fill-rule="evenodd" d="M8 3.2a2.1 2.1 0 1 0 2 2.8H15.6V7.6H17V6H18V4.6H10A2.1 2.1 0 0 0 8 3.2zM8 4.4a.9 .9 0 1 1 0 1.8a.9 .9 0 1 1 0 -1.8zM4 9H20V20.8H4zM5.5 10.4V19.4H18.5V10.4z"/><path fill="${INK}" fill-rule="evenodd" d="M10 13V11.6H14V13H17V18.2H7V13zM11 12.5V13H13V12.5z"/>`,
   // a big seat, for a Green Car

@@ -6,7 +6,7 @@
 
 const FOLDER = new URL('sounds/', import.meta.url);
 const CHIME = 'door-chime';
-const VOLUME = 0.6; // of the files: a chime and an arrival sound together stay below full scale
+const FULL = 0.6; // of the level of the files, at full volume: a chime and an arrival sound together stay below full scale
 const FADE = 0.4; // seconds
 const QUIET = 0.005; // the silence at both ends of a file is anything below this, out of 1
 const LATE = { doors: 1, arrival: 4 }; // seconds: a sound that takes longer than this to load no longer fits what is on show
@@ -32,6 +32,8 @@ export function arrivalsOf({ id, name, search = '' }) {
 const LONGEST = { 'bell-a': 4.5 }; // seconds: a bell that would ring on
 
 let context = null;
+let out = null; // every sound goes through this gain
+let level = 0; // the volume, from 0 to 1
 const files = new Map(); // name: promise of the sound
 const ready = new Map(); // name: the sound, once it is here
 const playing = new Set(); // 'doors', 'arrival'
@@ -39,9 +41,19 @@ const playing = new Set(); // 'doors', 'arrival'
 /** Starts the sound of the browser, or wakes it up again. Safari allows that only during a click or key press. */
 function wake() {
   try {
-    context ??= new AudioContext();
+    if (!context) {
+      context = new AudioContext();
+      out = new GainNode(context, { gain: FULL * level });
+      out.connect(context.destination);
+    }
     if (context.state !== 'running') context.resume().catch(() => {});
   } catch { /* a browser without sound */ }
+}
+
+/** Sets the volume, from 0 to 1, also of what is playing: in a moment, as a jump would crackle. */
+export function setVolume(to) {
+  level = to;
+  out?.gain.setTargetAtTime(FULL * level, context.currentTime, 0.015);
 }
 
 /** Has every click and key press wake the sound, before anything else hears of them. */
@@ -70,12 +82,12 @@ function load(name) {
 
 /** Plays a sound at once, from where it can be heard. */
 function begin(kind, { buffer, from, length, cut }) {
-  const source = new AudioBufferSourceNode(context, { buffer }), gain = new GainNode(context, { gain: VOLUME });
-  source.connect(gain).connect(context.destination);
+  const source = new AudioBufferSourceNode(context, { buffer }), fade = new GainNode(context);
+  source.connect(fade).connect(out);
   source.onended = () => playing.delete(kind);
   playing.add(kind);
   const now = context.currentTime;
-  if (cut) gain.gain.setValueAtTime(VOLUME, now + length - FADE).linearRampToValueAtTime(0, now + length);
+  if (cut) fade.gain.setValueAtTime(1, now + length - FADE).linearRampToValueAtTime(0, now + length);
   source.start(now, from, length);
 }
 

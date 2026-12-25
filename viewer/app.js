@@ -191,16 +191,16 @@ const urlOf = (train, file) => new URL(`${train.path}/${encodeURIComponent(file)
 const edge = () => {
   const h = $('canvas').clientHeight || 1, top = Math.max(100, $('top').offsetTop + $('top').offsetHeight + 16);
   const words = $('canvas').getBoundingClientRect().bottom - $('car').getBoundingClientRect().top; // the lines over the cars take more rows in a small window
-  const bottom = narrow.matches ? 240 : Math.max(130, words), room = Math.min(1, (0.65 * h) / (top + bottom)); // a low window keeps a third of its height for the train
+  const bottom = narrow.matches ? 288 : Math.max(130, words), room = Math.min(1, (0.65 * h) / (top + bottom)); // a low window keeps a third of its height for the train
   return [(room * top) / h, 0.05, (room * bottom) / h, 0.05];
 };
 
 /** Where the station sign and the colours under it end, from the left, and what the buttons beside them take at the top, as shares of the picture. */
 const sign = () => {
-  const all = $('canvas').getBoundingClientRect(), tools = $('reset').parentElement.getBoundingClientRect();
+  const all = $('canvas').getBoundingClientRect();
   const parts = [$('board'), $('badge'), ...$('liveries').children].map((e) => e.getBoundingClientRect().right);
   if (!all.width) return undefined;
-  return { right: (Math.max(...parts) + 16 - all.left) / all.width, top: narrow.matches ? 16 / all.height : (tools.bottom + 16 - all.top) / all.height }; // on narrow windows the buttons are at the bottom
+  return { right: (Math.max(...parts) + 16 - all.left) / all.width, top: narrow.matches ? 16 / all.height : ($('sound').getBoundingClientRect().bottom + 16 - all.top) / all.height }; // on narrow windows the buttons are at the bottom
 };
 
 /** The part of the address after the #. The first livery is the one that a train opens in, so it needs no naming. */
@@ -459,6 +459,28 @@ function swapMode() {
   setMode(mode);
 }
 
+// ---------------------------------------------------------------- volume
+
+/** Sets the volume of all sounds, in per cent, and the slider with it. */
+function setVolume(to) {
+  $('volume').value = to;
+  $('volume').setAttribute('aria-valuetext', `${to}%`);
+  $('level').textContent = `${to}%`;
+  sounds.setVolume(to / 100);
+}
+
+/** Starts at the volume picked last time on this device, or else at the 25% that the slider has in index.html. */
+function volume() {
+  const slider = $('volume');
+  let kept = null;
+  try { kept = localStorage.getItem('volume'); } catch { /* storage switched off */ }
+  setVolume(/^(\d\d?|100)$/.test(kept) ? Number(kept) : slider.valueAsNumber);
+  slider.addEventListener('input', () => {
+    setVolume(slider.valueAsNumber);
+    try { localStorage.setItem('volume', slider.value); } catch { /* it lasts until the page closes */ }
+  });
+}
+
 // ---------------------------------------------------------------- start
 
 /** The note about the site: opens under a mouse, with the keyboard's focus or on a tap. */
@@ -494,6 +516,7 @@ async function visits() {
 
 async function start() {
   sounds.listen();
+  volume();
   $('stage').inert = true; // under the menu
   for (const e of document.querySelectorAll('[data-pict]')) e.insertAdjacentHTML('afterbegin', pictogram(e.dataset.pict));
   notice($('none'), '該当する車両はありません', 'No train matches that search.');
