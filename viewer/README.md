@@ -60,6 +60,7 @@ The number painted on a car stays as it is in its file. Orders and types come fr
 | A set or placeholder added, renamed or taken away, or a README's car table changed | Run `python viewer/build_list.py` and commit `viewer/trains.json`. The public site has only the trains listed there. |
 | A new Japanese name in `signs.js` or `liveries.json` | Run `python viewer/make_dots.py` with the path of the DotGothic16 font file, then `stamp.py`. It needs Pillow. |
 | `style.css` or a `.js` file of the viewer changed | Run `python viewer/stamp.py` and commit `viewer/index.html`. |
+| A sign, icon or letter of the page changed, in `icons.js`, `index.html`, `style.css`, `dots.js` or `ends.js` | Run `node viewer/make_signage.mjs` and commit `viewer/signage/`. |
 
 `build_list.py` needs only Python 3. It takes the names from the tables in the READMEs and from `models/trains.csv`, and prints a note about anything it could not find there.
 
@@ -101,6 +102,8 @@ It needs only Python 3, and [Cloudflare Pages](https://developers.cloudflare.com
 | `icons.js` | The pictograms, and which cars have a toilet or a wheelchair space |
 | `signs.js`, `board.js` | The station sign: its words, with one end of each railway line, and its lights |
 | `dots.js` | The letters of the lights, written by `make_dots.py` |
+| `signage/` | The signs and icons of the page as .svg files of their own, free to use, see its [README](signage/README.md). The page does not load them. |
+| `make_signage.mjs` | Writes `signage/` |
 | `trains.json` | The list of trains, written by `build_list.py` |
 | `build_site.py` | Packs the public site, see above |
 | `stamp.py` | Gives changed page files a new address, so that browsers fetch them at once |

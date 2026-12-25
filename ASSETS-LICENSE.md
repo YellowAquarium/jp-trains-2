@@ -1,6 +1,6 @@
 # Asset & Generator License — All Rights Reserved
 
-The MIT License in `LICENSE` applies **solely** to the web viewer (`viewer/`, `index.html`) and metadata files (`models/trains.csv`, `formation.json`).
+The MIT License in `LICENSE` applies **solely** to the web viewer (`viewer/`, `index.html`, with the signs and icons in `viewer/signage/`) and metadata files (`models/trains.csv`, `formation.json`).
 
 All 3D models, textures, renders, and model generators located in:
 - `models/` (including both `models/detailed/` and `models/placeholders/`)

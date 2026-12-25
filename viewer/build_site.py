@@ -17,7 +17,7 @@ the same every time, so visitors only fetch the ones that have. It needs only Py
 import concurrent.futures, gzip, json, os, re, shutil, sys
 
 HERE = os.path.dirname(os.path.abspath(__file__)); ROOT = os.path.dirname(HERE); SITE = os.path.join(ROOT, "site")
-LEFT_OUT = (".py", ".md", ".pyc") # of the files in viewer/
+LEFT_OUT = (".py", ".mjs", ".md", ".pyc") # of the files in viewer/, besides the folder signage/
 
 # Old addresses: the page used to be in viewer/. Browsers keep the part after the # on the way
 REDIRECTS = "/viewer / 301\n/viewer/* /:splat 301\n"
@@ -70,7 +70,7 @@ def main():
     if os.path.isdir(SITE): shutil.rmtree(SITE)
     page = 0
     for folder, _, names in os.walk(HERE):
-        if "__pycache__" in folder: continue
+        if "__pycache__" in folder or os.path.relpath(folder, HERE).split(os.sep)[0] == "signage": continue
         for n in sorted(names):
             if n.endswith(LEFT_OUT): continue
             data = read(os.path.join(folder, n))
