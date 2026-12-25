@@ -25,7 +25,7 @@ export class Board {
 
   /** Fits the board to its box. A dot is a whole number of the screen's own pixels, so that every dot looks the same. */
   resize() {
-    const ratio = devicePixelRatio || 1, roomy = innerWidth >= 1600 && innerHeight >= 860;
+    const ratio = devicePixelRatio || 1, roomy = innerWidth >= 2400 && innerHeight >= 1200;
     this.dot = Math.max(2, Math.round((roomy ? 2.5 : innerWidth < 500 ? 1.4 : 1.5) * ratio));
     this.across = Math.min(MOST, Math.floor((this.host.clientWidth * ratio) / this.dot));
     const down = 2 * EDGE + ROWS * TALL + (ROWS - 1) * BETWEEN;
