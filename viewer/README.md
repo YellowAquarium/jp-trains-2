@@ -3,6 +3,7 @@
 A web page that shows every model in this repo in 3D: one car at a time, or coupled up as a full consist. Once GitHub Pages is on for the repo, it is at https://yellowaquarium.github.io/jp-trains-2/
 
 - **Trains:** the list on the left has every detailed set and every placeholder, with a search box. It finds names, lines, cities and the mod's own names and ids. Placeholders are marked as placeholders.
+- **Station sign:** the name of the train stands on a sign like those over the platforms: the railway line and a block in the colours of the livery, then rows of lights with the type of service, the number of cars and the length, in Japanese and English in turn. While a train loads, the announcement of JR East for an arriving train runs across: "まもなく、4番線に、蘇我行きがまいります。危ないですから、黄色い線までお下がりください。" The destination is an end of the train's own line; the track number is made up. For visitors whose device asks for less movement, nothing runs or changes.
 - **Single car or consist:** the switch at the top. A consist opens with car 1 at the front, whichever way round `formation.json` lists it.
 - **Cars:** the row at the bottom. In a consist, a car's button moves the view along to it; in the single car view, it shows that car.
 - **Mouse:** everything follows the cursor directly, with no smoothing.
@@ -33,6 +34,7 @@ Sets without `livery_` materials (255, E259, E531, JNR 381, N700S, Odakyu 4000) 
 |---|---|
 | New .glb files or a new `formation.json` in a set that is already listed | Nothing. The page reads them straight from `models/`. |
 | A set or placeholder added, renamed or taken away, or a README's car table changed | Run `python viewer/build_list.py` and commit `viewer/trains.json`. |
+| A new Japanese name in `signs.js` or `liveries.json` | Run `python viewer/make_dots.py` with the path of the DotGothic16 font file, then `stamp.py`. It needs Pillow. |
 | `style.css` or a `.js` file of the viewer changed | Run `python viewer/stamp.py` and commit `viewer/index.html`. |
 
 `build_list.py` needs only Python 3. It takes the names from the tables in the READMEs and from `models/trains.csv`, and prints a note about anything it could not find there.
@@ -60,8 +62,11 @@ In the repo's Settings, under Pages: set Source to "Deploy from a branch", Branc
 | `controls.js` | Moving, turning and zooming with the mouse or the fingers |
 | `formation.js` | Couples the cars up from `formation.json`: order, direction, gaps and lengths |
 | `liveries.json` | The liveries, their colours and the names of the railway lines, see below |
+| `signs.js`, `board.js` | The station sign: its words, with one end of each railway line, and its lights |
+| `dots.js` | The letters of the lights, written by `make_dots.py` |
 | `trains.json` | The list of trains, written by `build_list.py` |
 | `stamp.py` | Gives changed page files a new address, so that browsers fetch them at once |
+| `lib/dotgothic16/` | The licence of [DotGothic16](https://github.com/fontworks-fonts/DotGothic16) (SIL Open Font License), the font that the Japanese letters of the lights come from. The capitals and digits were drawn for this page. |
 | `lib/three/` | A copy of the parts of [three.js](https://threejs.org) 0.188.0 that the page uses, unchanged, with its MIT licence, so the page needs no other site |
 
 The track under each train has the train's own gauge. The rubber-tyred, monorail and maglev placeholders stand on a plain guideway. Track, light and shadows belong to the page only, in both modes; apart from the liveries, the models are shown as they are in their files.

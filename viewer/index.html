@@ -14,9 +14,9 @@
   document.documentElement.dataset.mode = look === 'light' ? 'light' : 'dark';
 })();
 </script>
-<link rel="stylesheet" href="style.css?v=b9df2c77">
-<script type="importmap">{"imports": {"three": "./lib/three/three.module.js", "./controls.js": "./controls.js?v=4fba0467", "./formation.js": "./formation.js?v=37594d07", "./stage.js": "./stage.js?v=dfcf204a"}}</script>
-<script type="module" src="app.js?v=1f8e3a08"></script>
+<link rel="stylesheet" href="style.css?v=6b587c72">
+<script type="importmap">{"imports": {"three": "./lib/three/three.module.js", "./board.js": "./board.js?v=d0b181c9", "./controls.js": "./controls.js?v=4fba0467", "./dots.js": "./dots.js?v=70cb887a", "./formation.js": "./formation.js?v=37594d07", "./signs.js": "./signs.js?v=47c5c702", "./stage.js": "./stage.js?v=dfcf204a"}}</script>
+<script type="module" src="app.js?v=b9656b30"></script>
 </head>
 <body>
 <aside class="list" id="list" aria-label="Trains">
@@ -40,11 +40,16 @@
   <div class="top" id="top">
     <div class="title">
       <button class="open" id="open" type="button" aria-controls="list" aria-expanded="false">Trains</button>
-      <div>
-        <h1 id="name">&nbsp;</h1>
-        <p id="about"></p>
-        <p class="badge" id="badge" hidden>Placeholder: a plain box at true size, not a finished model</p>
+      <div class="board" id="board">
+        <div class="sign">
+          <p class="line" id="line" hidden><b lang="ja"></b><span></span></p>
+          <i class="edge" id="edge"></i>
+          <div class="series"><p id="series" lang="ja" hidden></p><h1 id="name">&nbsp;</h1></div>
+        </div>
+        <canvas id="lights" aria-hidden="true"></canvas>
       </div>
+      <p class="hidden" id="about"></p>
+      <p class="badge" id="badge" hidden>Placeholder: a plain box at true size, not a finished model</p>
     </div>
     <div class="tools">
       <div class="switch" id="views" role="group" aria-label="View">
@@ -60,6 +65,7 @@
     <div class="liveries" id="liveries" role="group" aria-label="Livery" hidden></div>
   </div>
   <p class="message" id="message" role="status" hidden></p>
+  <p class="hidden" id="status" role="status"></p>
   <div class="foot">
     <p class="car" id="car"></p>
     <p class="hint mouse">Left-drag to move, right-drag to turn, wheel to zoom (3x with Shift), middle button to reset.</p>

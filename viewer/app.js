@@ -6,6 +6,8 @@
 //   #209-500@keihin-tohoku                     another livery than the first one, or @grey for the grey of the files
 import { layOut } from './formation.js';
 import { Stage } from './stage.js';
+import { Board } from './board.js';
+import { strip, rows, announcement, heading, coloursOf } from './signs.js';
 
 const FIRST = 'e231-1000'; // the train on show when the address names none
 const $ = (id) => document.getElementById(id);
@@ -16,6 +18,7 @@ const still = matchMedia('(prefers-reduced-motion: reduce)');
 let trains = [];
 let lines = {}; // the names of the railway lines, see liveries.json
 let stage;
+let board; // the lights of the station sign
 let now = { train: null, set: null, view: 'consist', car: 0, livery: null };
 
 const GREY = { id: 'grey', name: 'Grey', about: 'grey, as in the model files', colours: null, lines: [] };
@@ -45,12 +48,14 @@ function drawList() {
   for (const t of trains) {
     if (t.group !== group) {
       group = t.group;
-      body = make('section', {}, make('h2', { textContent: t.kind === 'placeholder' ? `Placeholders: ${group}` : group }));
+      body = make('section', {}, make('h2', {}, make('b', { lang: 'ja', textContent: heading(t.kind, group)[0] }), heading(t.kind, group)[1]));
       $('trains').append(body);
     }
     const b = make('button', { type: 'button', className: `train ${t.kind}` }, make('span', { className: 'name', textContent: t.name }), make('span', { className: 'count', textContent: plural(t.count, 'car') }));
     t.remark = make('span', { className: 'note' });
-    b.append(t.remark);
+    t.edge = make('i', { className: 'edge' });
+    b.append(t.remark, t.edge);
+    colour(t.edge, coloursOf(t, t.liveries[0]));
     b.addEventListener('click', () => {
       showList(false);
       const to = address(t, t.found);
@@ -63,6 +68,11 @@ function drawList() {
     for (const l of t.liveries) l.words = `${simple([l.name, l.about].join(' '))} ${lineWords(l.lines)}`;
     remark(t);
   }
+}
+
+/** Fills a block with colours, one above the other. */
+function colour(block, colours = []) {
+  block.replaceChildren(...colours.map((c) => { const e = make('i'); e.style.background = c; return e; }));
 }
 
 /** What a train is, without its number of cars. */
@@ -83,7 +93,7 @@ function filter() {
     // A word that only a livery has, such as the name of its line, brings up the train in that livery
     const found = t.liveries.find((l) => words.some((w) => l.words.includes(w)) && words.every((w) => l.words.includes(w) || t.words.includes(w)));
     const on = (!kind || t.kind === kind) && (!!found || words.every((w) => t.words.includes(w)));
-    if (t.found !== found) { t.found = found; remark(t); }
+    if (t.found !== found) { t.found = found; remark(t); colour(t.edge, coloursOf(t, found ?? t.liveries[0])); }
     t.button.hidden = !on;
     any ||= on;
   }
@@ -128,6 +138,7 @@ async function open() {
     // Nothing but the livery changes: keep the view as it is
     now.livery = livery;
     drawLiveries();
+    lights();
     stage.paint(livery?.colours ?? null);
     return;
   }
@@ -138,7 +149,7 @@ async function open() {
     train.button.setAttribute('aria-current', 'true');
     const r = train.button.getBoundingClientRect(), box = $('trains').getBoundingClientRect();
     if (r.top < box.top + 36 || r.bottom > box.bottom) train.button.scrollIntoView({ block: 'center' });
-    $('name').textContent = train.name;
+    board?.clear();
     $('badge').hidden = train.kind !== 'placeholder';
     document.title = `${train.name}, Japanese Trains 2 model viewer`;
     $('cars').replaceChildren();
@@ -170,12 +181,13 @@ async function open() {
   const cars = now.view === 'consist' ? set.cars : [{ ...now.singles[now.car], x: 0, flip: false }];
   const all = now.singles.map((c) => urlOf(train, c.file));
   let shown = true;
+  // Files that are here already need no announcement
+  const wait = setTimeout(() => { if (open.turn !== turn) return; board?.arrive(announcement(train, now.livery)); $('status').textContent = `Loading ${train.name}`; }, 80);
   try {
     shown = await stage.show(cars.map((c) => ({ ...c, url: urlOf(train, c.file) })), train.track, {
       hold: all,
       colours: livery?.colours ?? null,
       outline: train.kind === 'placeholder',
-      onProgress: (done, of) => say(done < of ? (of > 1 ? `Loading car ${done + 1} of ${of}` : 'Loading') : ''),
     });
     if (shown) say('');
   } catch (e) {
@@ -184,11 +196,35 @@ async function open() {
       ? `${train.name} could not be loaded. Check the connection and pick it again.`
       : `${plural(e.failed.length, 'car')} could not be loaded: ${e.failed.map((u) => decodeURIComponent(u.split('/').pop().replace('.glb', ''))).join(', ')}`);
   }
-  if (shown) stage.home({ consist: now.view === 'consist', edge: edge() });
+  clearTimeout(wait);
+  if (!shown) return;
+  $('status').textContent = '';
+  lights();
+  stage.home({ consist: now.view === 'consist', edge: edge() });
+}
+
+/** The strip of the station sign. */
+function drawSign(train, livery) {
+  const sign = strip(train, livery, lines), [jp, name] = sign.train;
+  $('line').hidden = !sign.line;
+  $('line').children[0].textContent = sign.line?.[0] ?? '';
+  $('line').children[1].textContent = sign.line?.[1] ?? '';
+  $('series').textContent = jp;
+  $('series').hidden = !jp;
+  $('name').textContent = $('name').title = name;
+  $('name').className = name.length > 22 ? 'long' : '';
+  colour($('edge'), coloursOf(train, livery) ?? ['#ff9900']);
+}
+
+/** The lights of the station sign: what is on show. */
+function lights() {
+  const { train, livery, set, view, singles } = now, car = view === 'car' ? singles[now.car] : null;
+  board?.show(rows(train, livery, lines, $('about').textContent, { cars: set.cars.length, length: car?.length ?? set.length, car: car && train.cars?.[car.file] }));
 }
 
 /** The line under the train's name, and the liveries to choose from. */
 function drawLiveries(train = now.train, livery = now.livery) {
+  drawSign(train, livery);
   $('about').textContent = (train.liveries.length > 1 || livery === GREY ? livery.about : what(train)) || plural(train.count, 'car');
   const all = train.liveries.length ? [...train.liveries, GREY] : [];
   $('liveries').hidden = !all.length;
@@ -198,7 +234,8 @@ function drawLiveries(train = now.train, livery = now.livery) {
   }
   drawLiveries.train = train;
   $('liveries').replaceChildren(...all.map((l) => {
-    const swatch = make('i', { className: 'swatch' }, ...(l.swatch ?? ['#303030', '#808080']).map((c) => { const e = make('i'); e.style.background = c; return e; }));
+    const swatch = make('i', { className: 'swatch' });
+    colour(swatch, coloursOf(train, l));
     const b = make('button', { type: 'button', title: l.about }, swatch, train.liveries.length === 1 && l !== GREY ? 'Colour' : l.name);
     b.setAttribute('aria-pressed', String(l === livery));
     b.addEventListener('click', () => { if (now.train) location.hash = address(now.train, l, now.view === 'car' ? now.singles[now.car].file : ''); });
@@ -294,6 +331,10 @@ async function start() {
   const size = () => stage.resize($('canvas').clientWidth, $('canvas').clientHeight, devicePixelRatio);
   new ResizeObserver(size).observe($('canvas'));
   size();
+  board = new Board($('lights'), $('top').querySelector('.title'), still);
+  const fit = () => { $('board').style.width = `${board.resize() + 14}px`; };
+  new ResizeObserver(fit).observe($('top').querySelector('.title'));
+  fit();
   try {
     let liveries;
     [trains, liveries] = await Promise.all(['trains.json', 'liveries.json'].map(async (file) => {
