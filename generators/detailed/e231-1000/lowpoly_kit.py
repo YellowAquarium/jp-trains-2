@@ -154,6 +154,7 @@ def clipz(poly, zmin=None, zmax=None):
 def loop(half): return [(-y, z) for y, z in half] + [(y, z) for y, z in reversed(half[:-1])]
 
 # ---- body cross-section (same as the earlier models) ----
+PTOP = 3.10        # the wall panels and doorways reach up to here; the strip between them and the roof edge is built apart
 HALF = [(1.37, 0.93), (1.42, 1.30), (1.475, 1.55), (1.475, 3.10), (1.435, 3.25),
         (1.30, 3.365), (1.00, 3.465), (0.55, 3.55), (0.0, 3.575)]     # roof height from four photos of the real train
 PROF = loop(HALF)
@@ -181,7 +182,7 @@ def side_strip(M, m, s, x0, x1, za, zb, inset=0.0, off=0.0):
         M.quad(m, A(x0, ya, a), A(x1, ya, a), A(x1, yb, b), A(x0, yb, b))
 
 def roof_strip(M, x0, x1, side_mat="stain", roof_mat="roof", prof=PROF, zroof=3.24):
-    top = [p for p in prof if p[1] >= 3.10 - 1e-6]
+    top = [p for p in prof if p[1] >= PTOP - 1e-6]
     for (y0, z0), (y1, z1) in zip(top, top[1:]):
         M.quad(roof_mat if min(z0, z1) >= zroof else side_mat, A(x0, y0, z0), A(x1, y0, z0), A(x1, y1, z1), A(x0, y1, z1))
 
@@ -198,7 +199,7 @@ def panel(M, s, a, b, windows, win_z, mat="stain", bands=(), top=()):
     for w in windows:
         z0, z1 = (w[3], w[4]) if len(w) > 3 else win_z
         holes.append(rrect(w[0], w[1], z0, z1, WIN_R))
-    for z0, z1 in uncut(1.55, 3.10, [*bands, *top]): M.holes(mat, [(a, z0), (b, z0), (b, z1), (a, z1)], [h for h in holes if z0 < h[0][1] < z1], lambda u, v: A(u, s * FLAT, v))
+    for z0, z1 in uncut(1.55, PTOP, [*bands, *top]): M.holes(mat, [(a, z0), (b, z0), (b, z1), (a, z1)], [h for h in holes if z0 < h[0][1] < z1], lambda u, v: A(u, s * FLAT, v))
     for w, h in zip(windows, holes):
         hz0, hz1 = min(v for _, v in h), max(v for _, v in h)
         M.ring_wall("reveal", [A(u, s * FLAT, v) for u, v in h], [A(u, s * LIN, v) for u, v in h])
@@ -219,9 +220,9 @@ def door(M, s, d, half=0.65, jamb=0.05, single=False, leaf_win=(1.88, 2.87), lea
     z0 = 1.08
     for ja, jb in ((x0 - jamb, x0), (x1, x1 + jamb)):
         side_strip(M, "stain", s, ja, jb, ZB, 1.55)
-        for u, v in uncut(1.55, 3.10, top_bands): M.quad("stain", A(ja, s * FLAT, u), A(jb, s * FLAT, u), A(jb, s * FLAT, v), A(ja, s * FLAT, v))
+        for u, v in uncut(1.55, PTOP, top_bands): M.quad("stain", A(ja, s * FLAT, u), A(jb, s * FLAT, u), A(jb, s * FLAT, v), A(ja, s * FLAT, v))
         for bz0, bz1, m in leaf_bands: side_strip(M, m, s, ja, jb, bz0, bz1, off=0.005)
-    for u, v in uncut(z1, 3.10, top_bands): M.quad("stain", A(x0, s * FLAT, u), A(x1, s * FLAT, u), A(x1, s * FLAT, v), A(x0, s * FLAT, v))
+    for u, v in uncut(z1, PTOP, top_bands): M.quad("stain", A(x0, s * FLAT, u), A(x1, s * FLAT, u), A(x1, s * FLAT, v), A(x0, s * FLAT, v))
     side_strip(M, "stain", s, x0, x1, ZB, z0)
     yl = s * (FLAT - DI)
     if wins is None:
@@ -351,7 +352,7 @@ def under(M, ctype, x0=0.4):
 SINK = 0.03           # how far the foot of a roof part goes below the roof surface
 def roof_z(y, half=HALF):
     """Height of the roof surface at y across the car (half: the body section from the side up to the centre line)."""
-    top = [p for p in half if p[1] >= 3.10 - 1e-6]
+    top = [p for p in half if p[1] >= PTOP - 1e-6]
     return float(np.interp(-abs(y), [-a for a, _ in top], [b for _, b in top]))
 
 def foot(y, half=HALF):

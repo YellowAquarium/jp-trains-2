@@ -112,3 +112,6 @@ For sets whose sides or cab differ from the E231-1000's (first used on the E531)
 - `commuter.py`: side walls, doors, crew door with rails and step, the wall above the doors with its band, side display, roof edge and interior for four-door cars with their own window and band heights.
 - `soft_cab.py`: a cab that is one smooth face with rounded corners into the side walls and the roof, from a front outline, a side profile and the body section. Paint, glass, lamps and displays are laid in the face's own surface, so nothing flickers.
 - `skirts.py`: `skirt()` takes functions of the height for a plate that leans.
+- `commuter.py` with `door_bands=True`: the lower stripes run on across the doors and the crew door, cut into them (first used on the E233).
+- `parts.py`: `ac_unit(profile=[...])` for an air conditioner measured on a photo, `aerial()` for a tapered aerial with or without its oval plate.
+- A body whose sides curve in towards the foot needs more points in HALF; set the kit's `HZ` and `HY` to all points below the windows after `body.load` (see `../e233/e233_lowpoly.py`).

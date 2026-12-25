@@ -5,10 +5,32 @@ import numpy as np
 import lowpoly_kit as L
 from lowpoly_kit import A, rect, rrect, HALF, FLAT, LIN, DI, END0, END1, YB, ZB, side_strip, uncut
 import e231_1000_lowpoly as G
-WALLTOP = HALF[3][1]          # top of the upright side wall
+WALLTOP = max(z for y, z in HALF if abs(y - FLAT) < 1e-9)          # top of the upright side wall
+
+class _Banded:
+    """stands in for the car while a door is built: the flat upper part of the leaves and of the frame strips gives way to the stripes"""
+    def __init__(s, M, k, T): s.__dict__.update(M=M, k=k, T=T)
+    def __getattr__(s, n): return getattr(s.M, n)
+    def __setattr__(s, n, v): setattr(s.M, n, v)
+    def _up(s, f):
+        """stripes above the bend of the wall: f(material, z0, z1)"""
+        for u, v, m in s.T.bands:
+            if v > 1.55 + 1e-6: f(m, max(u, 1.55), v)
+        return max([v for _, v, _ in s.T.bands] + [1.55])
+    def holes(s, mat, outer, hs, fn):
+        if mat != "leaf": return s.M.holes(mat, outer, hs, fn)
+        a, b, z1 = outer[0][0], outer[1][0], outer[2][1]; z = s._up(lambda m, u, v: s.M.quad(m, *([fn(*p) for p in ((a, u), (b, u), (b, v), (a, v))])))
+        return s.M.holes(mat, [(a, z), (b, z), (b, z1), (a, z1)], hs, fn)
+    def quad(s, mat, *p):
+        q = np.array(p); lo, hi = q[:, 2].min(), q[:, 2].max()
+        if mat == "stain" and abs(lo - 1.55) < 1e-6 and np.ptp(q[:, 1]) < 1e-9 and hi > 2.5:
+            put = lambda m, u, v: s.M.quad(m, *[A(x, y, u if abs(z - lo) < 1e-6 else v) for x, y, z in q]); return put(mat, s._up(put), hi)
+        return s.M.quad(mat, *p)
 
 class Train:
-    def __init__(s, win, bands, cant=(), door_top=2.95, leaf_win=(1.88, 2.87), leaf_r=None, jamb=0.05, roof_from=None, wall="stain"):
+    def __init__(s, win, bands, cant=(), door_top=2.95, leaf_win=(1.88, 2.87), leaf_r=None, jamb=0.05, roof_from=None, wall="stain", door_bands=False):
+        """door_bands: the lower stripes run on across the door leaves and the crew door"""
+        s.door_bands = door_bands
         s.win, s.bands, s.cant, s.door_top, s.leaf_win, s.leaf_r, s.jamb, s.wall = win, list(bands), list(cant), door_top, leaf_win, leaf_r, jamb, wall; s.roof_from = roof_from or WALLTOP + 0.09
         G.WIN = L.WIN = win; s.lo, s.hi = min([b[0] for b in s.bands] or [1.4]) - 0.04, min(max([b[1] for b in s.bands] or [1.7]) + 0.05, win[0] - 0.005)
     def panel(s, M, k, a, b, wins, end=END1):
@@ -16,7 +38,18 @@ class Train:
         L.panel(M, k, a, b, wins, s.win, mat=s.wall, bands=s.bands)
         y = k * (FLAT - 0.07); u, v = max(a - 0.06, END0 + 0.02), min(b + 0.06, end - 0.02); M.quad("lining", A(u, y, s.lo), A(v, y, s.lo), A(v, y, s.hi), A(u, y, s.hi))      # inside, so the band can't be seen through a window
     def door(s, M, k, d, **kw):
-        q = dict(z1=s.door_top, leaf_win=s.leaf_win, win_r=s.leaf_r, jamb=s.jamb); q.update(kw); L.door(M, k, d, **q)
+        q = dict(z1=s.door_top, leaf_win=s.leaf_win, win_r=s.leaf_r, jamb=s.jamb); q.update(kw)
+        if not s.door_bands: return L.door(M, k, d, **q)
+        q0 = L.side_strip                       # the leaves and frame strips are cut where a stripe crosses them, so no layer lies on another
+        def strip(M_, mat, k_, a, b, z0, z1, **o):
+            if mat not in ("leaf", s.wall) or not s.bands: return q0(M_, mat, k_, a, b, z0, z1, **o)
+            for u, v in uncut(z0, z1, s.bands): q0(M_, mat, k_, a, b, u, v, **o)
+            for u, v, m in s.bands:
+                u, v = max(u, z0), min(v, z1)
+                if v - u > 1e-6: q0(M_, m, k_, a, b, u, v, **o)
+        L.side_strip = strip
+        try: L.door(_Banded(M, k, s), k, d, **q)
+        finally: L.side_strip = q0
     def crew_door(s, M, k, d, half, window, jamb=0.05, rails=True, steps=True, **kw):
         s.door(M, k, d, half=half, jamb=jamb, single=True, opens=False, wins=[window[:2]], leaf_win=window[2:], **kw)
         if rails:
@@ -29,7 +62,7 @@ class Train:
     def cantrail(s, M, k, x0, x1, gaps=()):
         """the wall between the doorways' top and the roof edge, with the upper band and its gaps [(x0, x1)]"""
         y = k * FLAT; q = lambda m, a, b, u, v: M.quad(m, A(a, y, u), A(b, y, u), A(b, y, v), A(a, y, v)); g = sorted((max(a, x0), min(b, x1)) for a, b in gaps if b > x0 and a < x1)
-        for u, v in uncut(3.10, WALLTOP, s.cant): q(s.wall, x0, x1, u, v)
+        for u, v in uncut(L.PTOP, WALLTOP, s.cant): q(s.wall, x0, x1, u, v)
         for u, v, m in s.cant:
             for a, b in zip([x0] + [b for _, b in g], [a for a, _ in g] + [x1]): q(m, a, b, u, v)
             for a, b in g: q(s.wall, a, b, u, v)

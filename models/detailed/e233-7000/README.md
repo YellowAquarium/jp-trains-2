@@ -1,74 +1,66 @@
-# E233-7000 (Saikyo, Kawagoe and Rinkai lines), low poly
+# E233-7000 (Saikyo, Kawagoe, Rinkai and Sotetsu lines), low poly
 
-The 10-car E233-7000 in Saikyo green. Built on the same generator as the E233-1000 and E233-3000: the same wide body, doors, windows, cab, interior and door system, with the Saikyo Line formation, pantographs, underfloor equipment, cab roof antennas and livery. The sides, pantographs and underfloor were checked against the side drawing by K.Y. Chung (Nanyue Express) at true scale, the cab front against a head-on photo of set 138, and the sides of cars 10, 9 and 5 against photos of set 128.
+The 10-car E233-7000. Its cab, sides, doors, roof and air conditioners were rebuilt on 25 December and every car now carries a drawn picture. The body, cab and doors are the ones that the other E233 sets share, all but the E233-2000, which has its own front.
 
-## Rounded cab corners (20 December)
+The cars in this repo are base models: liveries are coloured on afterwards: the stripes are flat dark grey on their own material (`livery_stripe`), only to show where the livery goes, and the picture holds no green. The generator also writes the full colour cars in Saikyo green (14, 152, 113).
 
-- The cab corners of the E233-7000 are now one rounded edge all the way round, from the bottom of the white pillars, over the top corners and across the roof edge, as on the E233-3000. Before, the corner was two flat bevels patched with many thin triangles, which showed as streaks, and at the top corners the face was wider than the body and stuck out past it.
-- The face's outer edge is the body section moved 7 cm inwards down the sides and 4 to 5 cm over the top corners, so the glazing still holds the headlights high in its corners. The rounded edge then runs 8 cm back along the side in 6 facets; the rest of the nose side is straight.
-- The glazed area keeps at least a 10 cm white pillar down the sides and 6 cm at the top, so its top corners are a little rounder than before. Lamps, displays and stripes are where they were.
-- Only the cab cars changed (cars 1 and 10); the middle cars, doors and their clips are as before.
-- Check: `e233_wholecheck.py` and `e233_roundcheck.py` in the generator's `tools/` find no see-through points at the cab corners, and every car passes the whole car check in full colour and in grey.
+## Picture and displays
 
-## In this repo: base livery
-
-The cars in this repo are base models: liveries are coloured on afterwards. The livery colour is a flat grey, only to show where it goes, with the same grey and material name as the E233-1000: the Saikyo green is dark grey (`livery_stripe`). Nothing else changed. The colours below describe the full colour cars that the generator builds; `generators/detailed/base_livery.py` turns those into these base models.
+- Every car carries one 4096 x 2048 picture inside its .glb, drawn in code in the style of a model railway car: window frames and rubbers, pane bars, door outlines, hatches, car type and number, roof ribs, air conditioner mesh and fans, underfloor box doors, bogie and wheel faces, and the glazing, display frame and lamps of the cab front. No photo or drawing is copied into it.
+- The destination and train number displays are plain dark panels for the game to fill, each kind with its own material: `display_front_destination`, `display_front_number` and `display_side_destination`.
+- The front destination display is the same on every E233: 1.34 m by 0.26 m, with nothing red beside it on a leading cab, because on the real trains that shows a rapid service. The tail lamps are small round lamps 0.785 m from the centre line, dark on the leading cab and lit on the last one.
+- Car types and numbers follow set 138; the set number stands in the corner of the windscreen.
 
 ## Formation
 
-formation.json lists the cars front to rear, car 10 first, with no gaps. Car 10 is at the Shin-Kiba and Ebina end, car 1 at the Omiya and Kawagoe end.
+Car 1 leads with its headlamps on, at the Omiya and Kawagoe end, and car 10 is turned round with its tail lamps on, at the Shin-Kiba and Ebina end. formation.json lists the cars front to rear, with no extra gaps. Before, it listed car 10 first; the order of the cars is the same.
 
-| Car | File | Type | Notes |
-|---|---|---|---|
-| 10 | `car10_kuha_e233_7000` | KuHa E233-7000 | cab, headlights lit |
-| 9 | `car09_moha_e233_7400` | MoHa E233-7400 | pantograph |
-| 8 | `car08_moha_e232_7400` | MoHa E232-7400 | |
-| 7 | `car07_saha_e233_7200` | SaHa E233-7200 | |
-| 6 | `car06_saha_e233_7000` | SaHa E233-7000 | |
-| 5 | `car05_moha_e233_7000` | MoHa E233-7000 | pantograph, plus a spare pantograph folded down at the car 10 end |
-| 4 | `car04_moha_e232_7000` | MoHa E232-7000 | |
-| 3 | `car03_moha_e233_7200` | MoHa E233-7200 | pantograph |
-| 2 | `car02_moha_e232_7200` | MoHa E232-7200 | |
-| 1 | `car01_kuha_e232_7000` | KuHa E232-7000 | cab, tail lamps lit, turned round |
+| Car | File | Type | Notes | Triangles |
+|---|---|---|---|---|
+| 1 | `car01_kuha_e232_7000` | KuHa E232-7000 | cab, headlamps lit, wheelchair space | 9,113 |
+| 2 | `car02_moha_e232_7200` | MoHa E232-7200 |  | 6,012 |
+| 3 | `car03_moha_e233_7200` | MoHa E233-7200 | pantograph | 6,262 |
+| 4 | `car04_moha_e232_7000` | MoHa E232-7000 |  | 5,990 |
+| 5 | `car05_moha_e233_7000` | MoHa E233-7000 | pantograph, and a spare folded down at the other end | 6,430 |
+| 6 | `car06_saha_e233_7000` | SaHa E233-7000 |  | 6,084 |
+| 7 | `car07_saha_e233_7200` | SaHa E233-7200 |  | 5,970 |
+| 8 | `car08_moha_e232_7400` | MoHa E232-7400 |  | 6,090 |
+| 9 | `car09_moha_e233_7400` | MoHa E233-7400 | pantograph | 6,272 |
+| 10 | `car10_kuha_e233_7000` | KuHa E233-7000 | cab, tail lamps lit, wheelchair space, turned round | 9,162 |
+| | Total | | | 67,385 |
 
-## Body, pantographs and underfloor
+## Cab
 
-- **Body:** 2,950 mm wide, four double doors a side, with the same door and window positions as the E233-1000. Every door, window, band, bogie and the air conditioner line up with the side drawing; the cab side window and crew door are within 5 cm of it.
-- **Pantographs:** one on each MoHa E233, at the end away from car 10, as on the drawing and on photos of set 128. Car 5 also carries a spare at the car 10 end. The spare is folded down, because it is not normally used and a photo of set 128 shows it down; the drawing shows it raised.
-- **Underfloor:** the equipment boxes between the bogies were read off the side drawing for cars 10, 9, 8, 7 and 5. The cars the drawing does not show take the layout of a drawn car of the same type: car 3 like car 9, cars 2 and 4 like car 8, car 6 like car 7 and car 1 like car 10.
-- **Cab roof:** two dark antennas, 1.22 m and 4.28 m back from the cab front, either side of the centre line, and two small white posts at 0.80 m and 16.36 m, as on the drawing and the head-on photo.
+- **Shape:** one smooth surface. The black panel reaches up to the roof and curves back into it under a dark cap. The white pillars widen towards the foot and round softly into the side walls 0.40 m back, in one curve from top to bottom.
+- **Lower lip:** a thin edge low on the front, 11 cm ahead of the stripes in the middle, that curves back and fades out before the corners. It has a hollow above it and a panel that slopes back below it, and each lower corner is cut back.
+- **Skirt:** a thin plate in two white wings with a grey plate between them and two slots at the viewer's right. The space between skirt and cab is open, with only the coupler and the brackets in it.
+- **Sides:** the cab side window, and a crew door with a rail on each side, a step below it and the stripe running across it.
+- No JR mark, as on the other sets.
+- The shape was measured with one camera fit over the fronts of five sets on two photos, good to about 2 cm.
 
-## Cab and livery
+## Body
 
-- **Cab front:** the E233-1000 cab: a black glazed panel between white pillars, and the Saikyo green band across the face below the windscreen. Car 10 has its headlights lit and car 1 its tail lamps lit.
-- **Destination display:** 1.34 m wide and 0.26 m tall, reaching almost to the headlights, as measured on the head-on photo of set 138. It is wider than on the E233-1000 and E233-3000. The tail lamps sit between it and the headlights.
-- **No JR mark and no E233 logo** on the cab fronts or the sides.
-- **Stripes:** a Saikyo green band from 1.44 to 1.78 m below the windows and a thinner one from 3.07 to 3.24 m above them, on every car and across the door leaves.
-- **Colour:** Saikyo green (14, 152, 113), sampled from photos of set 128 in sunlight.
-
-## Cab corners
-
-The cab corners are built with extra points at every height where the face changes shape, as on the E233-5000, so no slit opens where the face meets the corner near the top of the cab. The gap check finds no see-through points on either cab car; on the E233-1000 cab geometry it finds 13 on each.
+- Width 2.95 m, roof 3.65 m, lower edge of the sides 0.94 m. The sides curve in towards the foot; the curve was read off the end of car 5 on a photo.
+- Four double doors a side: at 2.59, 7.53, 12.47 and 17.41 m on the middle cars, 3.74, 7.28, 12.22 and 17.16 m on the cab cars. The bodies of the middle cars are 19.50 m long. Doors and windows moved by up to 27 cm to match photos of cars 5 and 10.
+- Stripes: 1.433 to 1.795 m below the windows and across every door, and 3.045 to 3.21 m along the top, with gaps for the speaker plates and the side display.
+- Air conditioner: one unit per car with an arched lid that comes down to the roof on both sides, 4.12 m long, its top 3.95 m above the rail. It was a square box before.
+- Cab roof: a slim post and four aerials, three of them on flat oval plates, from a photo of car 10.
+- Pantographs: one on each MoHa E233, at the end away from car 10, with its knee towards the end of the car, a surge arrester and a cable to the end of the car. Car 5 also carries a spare, folded down.
+- Underfloor boxes from the side drawing for cars 10, 9, 8, 7 and 5; the other cars take the layout of a drawn car of the same type.
 
 ## Doors
 
-Every passenger door opens, with the same nodes, names, extras and six clips (`doors_open_left`, `doors_open_right`, `doors_open_both`, `doors_close_left`, `doors_close_right`, `doors_close_both`) as the E233-1000. Crew doors stay shut and part of the body.
+Every passenger door opens, with the same nodes, names, extras and six clips (`doors_open_left`, `doors_open_right`, `doors_open_both`, `doors_close_left`, `doors_close_right`, `doors_close_both`) as on the other sets; the Doors section in the E235-1000 README has the full description. Crew doors stay shut and part of the body.
 
-## Triangle counts
+## Known differences
 
-5,312 (car 4) to 5,647 (car 10).
+- The coupler is the plain one that the E231 family shares.
+- The underfloor boxes are simple; the cooling fans and pipes of the real ones are left out or drawn.
+- The drawing shows only one side of each car, so both sides have the same boxes.
 
 ## Files
 
 - One .glb per car and `formation.json` (cars front to rear).
-- The generator is in `generators/detailed/e233-7000/` (`python e233_7000_lowpoly.py <out dir>`); it builds the full colour cars, and `python generators/detailed/base_livery.py <out dir>` then turns them into the base models in this folder. Name the out dir `e233-7000` so the script picks the right greys.
-- `tools/` holds the checks and overlays: `e233_wholecheck.py` (whole-car and cab gap checks with the E233 cab outline), `corners.py`, `views.py`, the drawing overlay, the photo overlays, and the script that reads the underfloor boxes off the drawing.
+- The generators are in `generators/detailed/e233/` (the family's cab, body and picture) and `generators/detailed/e233-7000/` (`python e233_7000_lowpoly.py <dir>`, then `python e233_7000_textures.py <dir> <out dir>`, which writes full colour, base and plain cars).
 
-## Not checked
-
-- The formation is from English Wikipedia; the pantograph ends are from the drawing and the photos.
-- The underfloor layouts of cars 1, 2, 3, 4 and 6 are copied from other cars, since the drawing does not show them, and the drawing shows only one side of each car.
-- Which roof antenna sits on which side of the centre line is a guess; the drawing shows only one side and the photo shows them head-on.
-- The roof equipment added for ATACS and Sotetsu through running is not modelled beyond the antennas on the drawing.
-
-Sources: the side drawing by K.Y. Chung (Nanyue Express, CC BY-NC-ND 4.0, used as a reference only); the photos "Series-E233-7000 10car Kuha-E233-7028.jpg", "Series-E233-7000 9car Moha-E233-7428.jpg", "Series-E233-7000 5car Moha-E233-7028.jpg", "Series-E233-7000 3car Moha-E233-7228.jpg" and "JR East E233-7000 Series No.138 20200107.jpg" on Wikimedia Commons; English Wikipedia, "E233 series"; the existing E233-1000, E233-3000 and E233-5000 generators.
+Sources: the side drawing by K.Y. Chung (Nanyue Express, CC BY-NC-ND 4.0, used as a reference only); the photos "Series-E233-7000 10car Kuha-E233-7028.jpg", "Series-E233-7000 9car Moha-E233-7428.jpg", "Series-E233-7000 5car Moha-E233-7028.jpg", "Series-E233-7000 3car Moha-E233-7228.jpg" and "JR East E233-7000 Series No.138 20200107.jpg" on Wikimedia Commons; photos of a KATO model of set 109; English Wikipedia, "E233 series", for the formation; 4gousya.net for the numbers of set 138.

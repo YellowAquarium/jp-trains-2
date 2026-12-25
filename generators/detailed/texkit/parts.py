@@ -13,13 +13,16 @@ def foot(half, y):
     """Height for the lower edge of a roof part that reaches out to y: a little below the roof there, so no gap shows under it."""
     return roof_curve(half)(y) - SINK
 
-def ac_unit(M, x0, x1, half, width=1.03, case=0.19, height=0.375, lean=0.05, mat="ac", steps=tuple((a, 1 - a ** 2.2) for a in (0.90, 0.78, 0.64, 0.49, 0.33, 0.165))):
+def ac_unit(M, x0, x1, half, width=1.03, case=0.19, height=0.375, lean=0.05, mat="ac", steps=tuple((a, 1 - a ** 2.2) for a in (0.90, 0.78, 0.64, 0.49, 0.33, 0.165)), profile=None):
     """Air conditioner with an arched lid and a low upright casing along each side, the lower edge following the roof.
     width: half width. case: height of the side casing above the roof edge under it. height: top of the lid above the roof's centre line.
+    profile: [(y, height above the roof's centre line)] from the side up to the middle, for a unit measured on a photo (replaces case, height and steps).
     lean: how far the ends lean back towards the top. steps: (share of the width, share of the lid's rise) of the points between casing and top; more points, rounder lid.
     The texture kit then draws the casing's holes, the mesh, the fans and the ribs on the ends (Spec cars: ac=dict(mesh=..., fans=..., mesh_end=...))."""
     r = roof_curve(half); zf, zc, zt = foot(half, width), r(width) + case, r(0) + height
-    P = [(width, zf), (width - 0.02, zc)] + [(width * a, zc + (zt - zc) * b) for a, b in steps] + [(0.0, zt)]; P = [(-y, z) for y, z in P] + [(y, z) for y, z in P[::-1][1:]]
+    P = [(width, zf), (width - 0.02, zc)] + [(width * a, zc + (zt - zc) * b) for a, b in steps] + [(0.0, zt)]
+    if profile: P = [(width, zf)] + [(y, r(0) + h) for y, h in profile]; zc, zt = P[1][1], P[-1][1]
+    P = [(-y, z) for y, z in P] + [(y, z) for y, z in P[::-1][1:]]
     e = lambda z: lean * max(0.0, (z - zc) / max(zt - zc, 1e-6))
     for (y0, z0), (y1, z1) in zip(P, P[1:]): M.quad(mat, A(x0 + e(z0), y0, z0), A(x1 - e(z0), y0, z0), A(x1 - e(z1), y1, z1), A(x0 + e(z1), y1, z1))
     for x, s in ((x0, 1), (x1, -1)): M.fan(mat, [A(x + s * e(z), y, z) for y, z in P])
@@ -35,6 +38,15 @@ def post_aerials(M, half, thick=None, thin=None, n=8):
         x, y = thick; z = r(abs(y) + 0.08); _rings(M, "dark", x, y, [(0.085, z - SINK), (0.080, z + 0.09)], n); _rings(M, "aerial", x, y, [(0.066, z + 0.09), (0.056, z + 0.33), (0.040, z + 0.36)], n)
     if thin:
         x, y = thin; z = r(abs(y) + 0.05); _rings(M, "dark", x, y, [(0.045, z - SINK), (0.038, z + 0.22)], n, False); _rings(M, "aerial", x, y, [(0.038, z + 0.20), (0.078, z + 0.215), (0.078, z + 0.255), (0.04, z + 0.27)], n); _rings(M, "dark", x, y, [(0.036, z + 0.27), (0.036, z + 0.32)], n)
+
+def aerial(M, half, x, y, plate=None, h=0.36, n=10):
+    """Tapered aerial on a short foot. plate=(length, width): the flat oval plate under it."""
+    r = roof_curve(half); z = r(abs(y) + 0.08); w = 0.0 if plate is None else 0.02
+    _rings(M, "dark", x, y, [(0.082, z - SINK), (0.076, z + 0.075)], n)
+    if plate:
+        a = np.linspace(0, 2 * np.pi, 16, endpoint=False); o = [(x + plate[0] / 2 * np.cos(t), y + plate[1] / 2 * np.sin(t)) for t in a]; lo, hi = [[A(u, v, q) for u, v in o] for q in (z + 0.075, z + 0.095)]
+        M.ring_wall("dark", lo, hi); M.fan("dark", hi); M.fan("dark", lo[::-1])
+    _rings(M, "aerial", x, y, [(0.078, z + 0.075 + w), (0.066, z + 0.10 + w), (0.056, z + h - 0.03), (0.040, z + h)], n)
 
 def vent(M, x, half, w=0.42, l=0.90, h=0.11, y=0.0, mat="roof", n=4):
     """Round-topped roof ventilator: l long, 2 w wide, h above the roof at its centre."""
