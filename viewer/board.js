@@ -17,6 +17,7 @@ export class Board {
     this.still = still;
     this.pages = [];
     this.page = 0;
+    this.time = ''; // shown at the end of the lower row, "10:37", when it is not empty
     this.run = null; // the running text: {texts, from, last}
     this.ink = canvas.getContext('2d');
     still.addEventListener('change', () => this.draw());
@@ -45,6 +46,12 @@ export class Board {
     if (!this.run || this.still.matches) { this.run = null; this.draw(); }
     clearInterval(this.turns);
     this.turns = setInterval(() => { if (!this.run && !this.still.matches && this.pages.length > 1) { this.page = (this.page + 1) % this.pages.length; this.draw(); } }, TURN);
+  }
+
+  setTime(text) {
+    if (text === this.time) return;
+    this.time = text;
+    if (!this.run) this.draw();
   }
 
   /** All lights out. */
@@ -90,14 +97,16 @@ export class Board {
       else if (this.pages.length) {
         // Both languages at once when they are not to take turns: Japanese above, English below
         const row = this.still.matches && this.pages.length > 1 ? this.pages[r][0] : this.pages[this.page][r];
-        this.row(row, y);
+        const clock = r === ROWS - 1 && this.time ? width(this.time) : 0;
+        this.row(row, y, across - 8 - (clock && clock + 16));
+        if (clock) this.write(this.time, 'orange', across - 4 - clock, y);
       }
     }
   }
 
-  row(ways, y) {
+  row(ways, y, room) {
     for (const parts of ways ?? []) {
-      const long = parts.reduce((n, [text]) => n + width(text), 0), gaps = parts.length - 1, free = this.across - 8 - long;
+      const long = parts.reduce((n, [text]) => n + width(text), 0), gaps = parts.length - 1, free = room - long;
       if (free < gaps * 8) continue;
       const gap = gaps && Math.min(24, Math.floor(free / gaps / 4) * 4);
       let x = 4;

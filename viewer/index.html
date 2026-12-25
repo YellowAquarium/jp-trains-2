@@ -14,9 +14,9 @@
   document.documentElement.dataset.mode = look === 'light' ? 'light' : 'dark';
 })();
 </script>
-<link rel="stylesheet" href="style.css?v=aa251812">
-<script type="importmap">{"imports": {"three": "./lib/three/three.module.js", "./board.js": "./board.js?v=046c8ed6", "./controls.js": "./controls.js?v=4fba0467", "./dots.js": "./dots.js?v=70cb887a", "./formation.js": "./formation.js?v=37594d07", "./signs.js": "./signs.js?v=47c5c702", "./stage.js": "./stage.js?v=dfcf204a"}}</script>
-<script type="module" src="app.js?v=61a2690c"></script>
+<link rel="stylesheet" href="style.css?v=13bd341a">
+<script type="importmap">{"imports": {"three": "./lib/three/three.module.js", "./board.js": "./board.js?v=2d2a59dd", "./controls.js": "./controls.js?v=4fba0467", "./dots.js": "./dots.js?v=70cb887a", "./formation.js": "./formation.js?v=37594d07", "./signs.js": "./signs.js?v=47c5c702", "./stage.js": "./stage.js?v=dfcf204a"}}</script>
+<script type="module" src="app.js?v=5b3f6590"></script>
 </head>
 <body>
 <aside class="list" id="list" aria-label="Trains">
@@ -47,7 +47,17 @@
           <div class="series"><p id="series" lang="ja" hidden></p><h1 id="name">&nbsp;</h1></div>
         </div>
         <canvas id="lights" aria-hidden="true"></canvas>
+        <svg class="clock" id="clock" viewBox="0 0 100 100" aria-hidden="true">
+          <circle cx="50" cy="50" r="49" fill="#0b0c0d"/>
+          <circle cx="50" cy="50" r="45.5" fill="#f8f8f4"/>
+          <path stroke="#111214" stroke-width="3" d="M50.0 16.0L50.0 7.0M67.0 20.6L71.5 12.8M79.4 33.0L87.2 28.5M84.0 50.0L93.0 50.0M79.4 67.0L87.2 71.5M67.0 79.4L71.5 87.2M50.0 84.0L50.0 93.0M33.0 79.4L28.5 87.2M20.6 67.0L12.8 71.5M16.0 50.0L7.0 50.0M20.6 33.0L12.8 28.5M33.0 20.6L28.5 12.8"/>
+          <path stroke="#111214" stroke-width="1" d="M54.2 10.2L54.5 7.2M58.3 10.9L58.9 7.9M62.4 12.0L63.3 9.1M66.3 13.5L67.5 10.7M73.5 17.6L75.3 15.2M76.8 20.3L78.8 18.0M79.7 23.2L82.0 21.2M82.4 26.5L84.8 24.7M86.5 33.7L89.3 32.5M88.0 37.6L90.9 36.7M89.1 41.7L92.1 41.1M89.8 45.8L92.8 45.5M89.8 54.2L92.8 54.5M89.1 58.3L92.1 58.9M88.0 62.4L90.9 63.3M86.5 66.3L89.3 67.5M82.4 73.5L84.8 75.3M79.7 76.8L82.0 78.8M76.8 79.7L78.8 82.0M73.5 82.4L75.3 84.8M66.3 86.5L67.5 89.3M62.4 88.0L63.3 90.9M58.3 89.1L58.9 92.1M54.2 89.8L54.5 92.8M45.8 89.8L45.5 92.8M41.7 89.1L41.1 92.1M37.6 88.0L36.7 90.9M33.7 86.5L32.5 89.3M26.5 82.4L24.7 84.8M23.2 79.7L21.2 82.0M20.3 76.8L18.0 78.8M17.6 73.5L15.2 75.3M13.5 66.3L10.7 67.5M12.0 62.4L9.1 63.3M10.9 58.3L7.9 58.9M10.2 54.2L7.2 54.5M10.2 45.8L7.2 45.5M10.9 41.7L7.9 41.1M12.0 37.6L9.1 36.7M13.5 33.7L10.7 32.5M17.6 26.5L15.2 24.7M20.3 23.2L18.0 21.2M23.2 20.3L21.2 18.0M26.5 17.6L24.7 15.2M33.7 13.5L32.5 10.7M37.6 12.0L36.7 9.1M41.7 10.9L41.1 7.9M45.8 10.2L45.5 7.2"/>
+          <path id="hour" fill="#111214" d="M47.4 58L48 24H52L52.6 58z"/>
+          <path id="minute" fill="#111214" d="M48 60L48.7 11H51.3L52 60z"/>
+          <circle cx="50" cy="50" r="3.4" fill="#111214"/>
+        </svg>
       </div>
+      <p class="hidden" id="time"></p>
       <p class="hidden" id="about"></p>
       <p class="badge" id="badge" hidden>Placeholder: a plain box at true size, not a finished model</p>
     </div>

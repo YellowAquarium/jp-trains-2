@@ -197,7 +197,7 @@ async function open() {
       : `${plural(e.failed.length, 'car')} could not be loaded: ${e.failed.map((u) => decodeURIComponent(u.split('/').pop().replace('.glb', ''))).join(', ')}`);
   }
   clearTimeout(wait);
-  if (!shown) return;
+  if (!shown || open.turn !== turn) return; // something else has been picked meanwhile
   $('status').textContent = '';
   lights();
   stage.home({ consist: now.view === 'consist', edge: edge() });
@@ -220,6 +220,15 @@ function drawSign(train, livery) {
 function lights() {
   const { train, livery, set, view, singles } = now, car = view === 'car' ? singles[now.car] : null;
   board?.show(rows(train, livery, lines, $('about').textContent, { cars: set.cars.length, length: car?.length ?? set.length, car: car && train.cars?.[car.file] }));
+}
+
+/** Sets the clock to the time of the visitor's device. */
+function tick() {
+  const now = new Date(), h = now.getHours(), m = now.getMinutes(), text = `${h}:${String(m).padStart(2, '0')}`;
+  $('hour').setAttribute('transform', `rotate(${(h % 12) * 30 + m / 2} 50 50)`);
+  $('minute').setAttribute('transform', `rotate(${m * 6} 50 50)`);
+  $('time').textContent = `The time is ${text}`;
+  board.setTime($('board').classList.contains('wide') ? '' : text);
 }
 
 /** The line under the train's name, and the liveries to choose from. */
@@ -335,10 +344,20 @@ async function start() {
   const title = $('top').querySelector('.title'), frame = 14; // the frame round the lights, see .board and #lights
   const fit = () => {
     const { paddingLeft, paddingRight } = getComputedStyle(title);
-    $('board').style.width = `${board.resize(title.clientWidth - (parseFloat(paddingLeft) || 0) - (parseFloat(paddingRight) || 0) - frame) + frame}px`;
+    const room = title.clientWidth - (parseFloat(paddingLeft) || 0) - (parseFloat(paddingRight) || 0);
+    const wide = board.resize(room - frame) + frame, tall = parseFloat($('lights').style.height) + frame + 46; // 46: the strip, see .sign
+    const beside = wide + tall <= room && !narrow.matches;
+    $('board').classList.toggle('wide', beside);
+    $('board').style.width = `${beside ? wide + tall : wide}px`;
+    $('clock').style.width = $('board').querySelector('.sign').style.marginRight = beside ? `${tall}px` : '';
+    tick();
   };
   new ResizeObserver(fit).observe(title);
   fit();
+  // The minute hand steps with the minute. A tab in the background may sleep through some, so look again on the way back
+  const next = () => { tick(); setTimeout(next, 60000 - (Date.now() % 60000) + 20); };
+  next();
+  document.addEventListener('visibilitychange', tick);
   try {
     let liveries;
     [trains, liveries] = await Promise.all(['trains.json', 'liveries.json'].map(async (file) => {
