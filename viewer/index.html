@@ -14,9 +14,9 @@
   document.documentElement.dataset.mode = look === 'light' ? 'light' : 'dark';
 })();
 </script>
-<link rel="stylesheet" href="style.css?v=77a92094">
-<script type="importmap">{"imports": {"three": "./lib/three/three.module.js", "./board.js": "./board.js?v=2d2a59dd", "./controls.js": "./controls.js?v=4fba0467", "./dots.js": "./dots.js?v=70cb887a", "./formation.js": "./formation.js?v=35b25d74", "./icons.js": "./icons.js?v=f8baa03b", "./signs.js": "./signs.js?v=47c5c702", "./stage.js": "./stage.js?v=1e3c3624"}}</script>
-<script type="module" src="app.js?v=c0dd5c22"></script>
+<link rel="stylesheet" href="style.css?v=5cdcafde">
+<script type="importmap">{"imports": {"three": "./lib/three/three.module.js", "./board.js": "./board.js?v=2d2a59dd", "./controls.js": "./controls.js?v=4fba0467", "./dots.js": "./dots.js?v=70cb887a", "./formation.js": "./formation.js?v=35b25d74", "./icons.js": "./icons.js?v=8e0c68ef", "./signs.js": "./signs.js?v=47c5c702", "./stage.js": "./stage.js?v=1e3c3624"}}</script>
+<script type="module" src="app.js?v=5b5dc089"></script>
 </head>
 <body>
 <aside class="list" id="list" aria-label="Trains">
@@ -79,14 +79,13 @@
         <button type="button" data-view="car" data-pict="car" aria-pressed="false">Single car</button>
         <button type="button" data-view="consist" data-pict="set" aria-pressed="true">Consist</button>
       </div>
-      <button class="plain" id="wire" type="button" data-pict="mesh" aria-pressed="false" title="Show the mesh"><span class="word">Wireframe</span></button>
       <button class="plain" id="reset" type="button" data-pict="meet"><span class="word">Reset view</span></button>
       <button class="plain mode" id="mode" type="button" aria-label="Dark mode">
         <svg class="moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="butt" stroke-linejoin="miter" aria-hidden="true"><path d="M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5z"/></svg>
         <svg class="sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="butt" stroke-linejoin="miter" aria-hidden="true"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.5v2.2M12 19.3v2.2M2.5 12h2.2M19.3 12h2.2M5.3 5.3l1.5 1.5M17.2 17.2l1.5 1.5M5.3 18.7l1.5-1.5M17.2 6.8l1.5-1.5"/></svg>
       </button>
     </div>
-    <div class="liveries" id="liveries" role="group" aria-label="Livery" hidden></div>
+    <div class="liveries" id="liveries" role="group" aria-label="Colour" hidden></div>
   </div>
   <p class="message notice" id="message" role="status" hidden></p>
   <p class="hidden" id="status" role="status"></p>

@@ -8,14 +8,14 @@ A web page that shows every model in this repo in 3D: one car at a time, or coup
 - **Pictograms:** the buttons carry framed signs like those on a station map, and messages come with the station staff sign. Each car has its number on a white plate over the colours of the livery. Small signs mark Green Cars, toilets and wheelchair spaces, only where a model, its notes or the Wikipedia article of the series confirms them: a car without a sign may still have one.
 - **Single car or consist:** the switch at the top. A consist opens with car 1 at the front, whichever way round `formation.json` lists it.
 - **Cars:** the row at the bottom. In a consist, a car's button moves the view along to it; in the single car view, it shows that car.
-- **Wireframe:** the button with the box shows every line of the mesh over a plain, shaded body, with the glass solid as well, so that only the near side shows. The lines get fainter where they crowd together, far away or on faces seen at a flat angle. It stays on from train to train until it is switched off, and leaves the colours and textures as they were.
+- **Wireframe:** the last choice in the row of colours, for every train. It shows every line of the mesh over a plain, shaded body, with the glass solid as well, so that only the near side shows. The lines get fainter where they crowd together, far away or on faces seen at a flat angle. It stays picked from train to train until a colour is picked, and leaves the colours and textures as they were. Meanwhile the station sign and the cars go on following the livery picked last.
 - **Mouse:** everything follows the cursor directly, with no smoothing.
   - Left button and drag: move. The spot you take hold of stays under the cursor.
   - Right button and drag: turn round the train.
   - Wheel: zoom towards the cursor. With Shift held it is three times as fast.
   - Middle button: back to the opening view, like the Reset view button.
 - **Touch:** one finger turns, two fingers move and zoom.
-- **Liveries:** the models in this repo have grey stripes; the page paints them in the colours of the real trains. A train that wore several liveries has a button for each under its name, and the grey of the files is always the last one.
+- **Liveries:** the models in this repo have grey stripes; the page paints them in the colours of the real trains. A train that wore several liveries has a button for each under its name, and the grey of the files comes after them.
 - **Search:** by name, series, city or railway line, in English or Japanese ("tokaido", "Tōkaidō" and "東海道" find the same trains). When the line belongs to one livery of a train, the train opens in that livery.
 - **Scroll bars:** E231-1000 trains. Under the row of cars, from the side: the ten-car basic set, with car 1 on the left and the two double-deck Green Cars. Beside the list, from above: two cab cars, short enough for the list to scroll gently. Each train stretches or squashes to the length of its bar. Firefox shows plain bars.
 - **Light and dark:** the button beside Reset view switches between light and dark mode, for the page and the scene round the train. The page opens in dark mode, in the colours of the game (near black, dark grey, white and orange), and remembers the choice on that device.

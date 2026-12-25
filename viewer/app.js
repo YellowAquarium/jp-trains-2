@@ -24,6 +24,11 @@ let board; // the lights of the station sign
 let now = { train: null, set: null, view: 'consist', car: 0, livery: null };
 
 const GREY = { id: 'grey', name: 'Grey', about: 'grey, as in the model files', colours: null, lines: [] };
+// The last choice in the row of colours. It lies over the livery, which the station sign and the cars go on following
+const WIRE = { id: 'wireframe', name: 'Wireframe', about: 'every line of the mesh, over a plain body' };
+const MESH = '<svg viewBox="0 0 20 16" preserveAspectRatio="none" aria-hidden="true"><path fill="#6d757b" d="M0 0h20v16H0z"/><path fill="none" stroke="#ffffff" stroke-width="1" d="M0 8H20M6.700 0V16M13.300 0V16M0 8L6.700 0M0 16L13.300 0M6.700 16L20 0M13.300 16L20 8"/></svg>';
+let wired = false;
+const PLAIN = ['#f3f4f0']; // the boxes that stand in for trains
 
 function make(tag, props = {}, ...children) {
   const e = Object.assign(document.createElement(tag), props);
@@ -173,6 +178,7 @@ async function open() {
     lights();
     for (const p of $('cars').querySelectorAll('.plate')) colour(p, coloursOf(train, livery), true);
     stage.paint(livery?.colours ?? null);
+    stage.setWire(wired);
     return;
   }
   const turn = (open.turn = {});
@@ -220,6 +226,7 @@ async function open() {
   let shown = true;
   // Files that are here already need no announcement
   const wait = setTimeout(() => { if (open.turn !== turn) return; board?.arrive(announcement(train, now.livery)); $('status').textContent = `Loading ${train.name}`; }, 80);
+  stage.wire = wired; // from the new cars on: those still on show keep their looks until then
   try {
     shown = await stage.show(cars.map((c) => ({ ...c, url: urlOf(train, c.file) })), train.track, {
       hold: all,
@@ -268,6 +275,16 @@ function tick() {
   board.setTime($('board').classList.contains('wide') ? '' : text);
 }
 
+/** A choice in the row of colours: the wireframe, or a livery, which leaves the wireframe. */
+function choose(l) {
+  if (!now.train) return;
+  wired = l === WIRE;
+  if (wired || l === now.livery) {
+    drawLiveries();
+    stage.setWire(wired);
+  } else location.hash = address(now.train, l, now.view === 'car' ? carIn(l) : ''); // open() does the rest
+}
+
 /** The car on show, for a link to the train in another livery: car 1 where that train does not have it. */
 function carIn(livery) {
   const key = keyOf(now.singles[now.car]), real = realOf(now.train, livery);
@@ -280,21 +297,24 @@ function carIn(livery) {
 function drawLiveries(train = now.train, livery = now.livery) {
   drawSign(train, livery);
   $('about').textContent = (train.liveries.length > 1 || livery === GREY ? livery.about : what(train)) || countOf(train, livery);
-  const all = train.liveries.length ? [...train.liveries, GREY] : [];
-  $('liveries').hidden = !all.length;
+  const all = [...(train.liveries.length ? [...train.liveries, GREY] : [null]), WIRE], picked = wired ? WIRE : livery; // null: the one look of a train without liveries
+  $('liveries').hidden = false;
   if (drawLiveries.train === train) { // the same buttons, so that the keyboard keeps its place
-    [...$('liveries').children].forEach((b, i) => b.setAttribute('aria-pressed', String(all[i] === livery)));
+    [...$('liveries').children].forEach((b, i) => b.setAttribute('aria-pressed', String(all[i] === picked)));
     return;
   }
   drawLiveries.train = train;
   $('liveries').replaceChildren(...all.map((l) => {
     const swatch = make('i', { className: 'swatch' });
-    colour(swatch, coloursOf(train, l));
-    const b = make('button', { type: 'button', title: l.about }, swatch, train.liveries.length === 1 && l !== GREY ? 'Colour' : l.name);
-    b.setAttribute('aria-pressed', String(l === livery));
-    b.addEventListener('click', () => { if (now.train) location.hash = address(now.train, l, now.view === 'car' ? carIn(l) : ''); });
+    if (l === WIRE) swatch.innerHTML = MESH;
+    else colour(swatch, coloursOf(train, l) ?? PLAIN);
+    const only = l === null || (train.liveries.length === 1 && l !== GREY && l !== WIRE);
+    const b = make('button', { type: 'button', title: l?.about ?? '' }, swatch, only ? (train.kind === 'placeholder' ? 'Plain' : 'Colour') : l.name);
+    b.setAttribute('aria-pressed', String(l === picked));
+    b.addEventListener('click', () => choose(l));
     return b;
   }));
+  $('liveries').children[all.indexOf(picked)].scrollIntoView({ block: 'nearest', inline: 'nearest' }); // on phones the row can be wider than the screen
 }
 
 function drawCars() {
@@ -373,14 +393,6 @@ function swapMode() {
   setMode(mode);
 }
 
-// ---------------------------------------------------------------- wireframe
-
-function setWire(on) {
-  $('wire').setAttribute('aria-pressed', String(on));
-  $('wire').title = on ? 'Back to the train as it is' : 'Show the mesh';
-  stage.setWire(on);
-}
-
 // ---------------------------------------------------------------- start
 
 /** The note about the site: opens under a mouse, with the keyboard's focus or on a tap. */
@@ -403,7 +415,6 @@ async function start() {
   for (const e of document.querySelectorAll('[data-pict]')) e.insertAdjacentHTML('afterbegin', pictogram(e.dataset.pict));
   notice($('none'), '該当する車両はありません', 'No train matches that search.');
   $('mode').addEventListener('click', swapMode);
-  $('wire').addEventListener('click', () => setWire($('wire').getAttribute('aria-pressed') !== 'true'));
   try {
     stage = new Stage($('canvas'));
     setMode(page.dataset.mode === 'dark' ? 'dark' : 'light');
