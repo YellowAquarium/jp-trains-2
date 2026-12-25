@@ -1,84 +1,67 @@
 # E233-1000 (Keihin-Tohoku and Negishi lines), low poly
 
-10 cars, built from the E233-3000 generator: the same wide body, doors, windows, cab and detail level, with sky blue in place of the Shonan green and orange, long bench seats, no toilets and no Green cars.
+The 10-car E233-1000. Its cab, sides, doors, roof and air conditioners were rebuilt on 25 December and every car now carries a drawn picture. The body, cab and doors are the ones that the other E233 sets share, all but the E233-2000, which has its own front.
 
-## Front destination display, the same on every E233 (20 December)
+The cars in this repo are base models: liveries are coloured on afterwards, and the stripes are flat dark grey on their own material (`livery_stripe`), only to show where the livery goes, and the picture holds no colour of the line. The generator also writes the full colour cars in the line's sky blue (0, 178, 229).
 
-- The E233-1000 now has the same front destination display as every other E233 set: 1.34 m by 0.26 m lit, in a black frame 1.42 m by 0.32 m, its top 3.42 m above the rail.
-- The tail lamps sit just outboard of the frame, 0.785 m from the centre line.
-- No red squares beside the display: on the real trains they show a rapid service.
-- Only the cab cars changed.
+## Picture and displays
 
-## Rounded cab corners (20 December)
+- Every car carries one 4096 x 2048 picture inside its .glb, drawn in code in the style of a model railway car: window frames and rubbers, pane bars, door outlines, hatches, car type and number, roof ribs, air conditioner mesh and fans, underfloor box doors, bogie and wheel faces, and the glazing, display frame and lamps of the cab front.
+- The destination and train number displays are plain dark panels, left blank, each kind with its own material: `display_front_destination`, `display_front_number` and `display_side_destination`.
+- The front destination display is the same on every E233: 1.34 m by 0.26 m, with nothing red beside it on a leading cab, because on the real trains that shows a rapid service. The tail lamps are small round lamps 0.785 m from the centre line, dark on the leading cab and lit on the last one.
+- Car types and numbers follow set 102; the set number stands in the corner of the windscreen.
 
-- The cab corners of the E233-1000 are now one rounded edge all the way round, from the bottom of the white pillars, over the top corners and across the roof edge, as on the E233-3000. Before, the corner was two flat bevels patched with many thin triangles, which showed as streaks, and at the top corners the face was wider than the body and stuck out past it.
-- The face's outer edge is the body section moved 7 cm inwards down the sides and 4 to 5 cm over the top corners, so the glazing still holds the headlights high in its corners. The rounded edge then runs 8 cm back along the side in 6 facets; the rest of the nose side is straight.
-- The glazed area keeps at least a 10 cm white pillar down the sides and 6 cm at the top, so its top corners are a little rounder than before. Lamps, displays and stripes are where they were.
-- Only the cab cars changed (cars 1 and 10); the middle cars, doors and their clips are as before.
-- Check: `e233_wholecheck.py` and `e233_roundcheck.py` in the generator's `tools/` find no see-through points at the cab corners, and every car passes the whole car check in full colour and in grey.
+## Formation
 
-## In this repo: base livery
+Car 1 leads with its headlamps on, at the Ofuna end, and car 10 is turned round with its tail lamps on, at the Omiya end. The cars now stand in the order of the real set 102, with the SaHa as cars 6 and 9; before, the files were numbered from the other end and in another order. formation.json lists the cars front to rear, with no extra gaps.
 
-The cars in this repo are base models: liveries are coloured on afterwards. The livery colour is a flat grey, only to show where it goes, with the same grey and material name as the E231-500 and E233-3000: the sky blue is dark grey (`livery_stripe`). Nothing else changed. The colours below describe the full colour cars that the generator builds; `generators/detailed/base_livery.py` turns those into these base models.
+| Car | File | Type | Notes | Triangles |
+|---|---|---|---|---|
+| 1 | `car01_kuha_e232_1000` | KuHa E232-1000 | cab, headlamps lit, wheelchair space | 9,230 |
+| 2 | `car02_moha_e232_1200` | MoHa E232-1200 |  | 6,386 |
+| 3 | `car03_moha_e233_1200` | MoHa E233-1200 | pantograph | 6,588 |
+| 4 | `car04_moha_e232_1000` | MoHa E232-1000 |  | 6,372 |
+| 5 | `car05_moha_e233_1000` | MoHa E233-1000 | pantograph, and a spare folded down at the other end | 6,722 |
+| 6 | `car06_saha_e233_1000` | SaHa E233-1000 |  | 6,292 |
+| 7 | `car07_moha_e232_1400` | MoHa E232-1400 |  | 6,382 |
+| 8 | `car08_moha_e233_1400` | MoHa E233-1400 | pantograph | 6,632 |
+| 9 | `car09_saha_e233_1200` | SaHa E233-1200 |  | 6,272 |
+| 10 | `car10_kuha_e233_1000` | KuHa E233-1000 | cab, tail lamps lit, wheelchair space, turned round | 9,181 |
+| | Total | | | 70,057 |
 
-## Cab corner slits closed (20 December)
+## Cab
 
-- The top cab corners of the E233-1000 had thin see-through slits, 13 spots on each cab car, because the corner pieces ran straight past the bends in the cab face. The corner pieces are now split at every height where the face bends or steps back, so they follow it exactly. It is the same fix as on the E231-500 (19 December) and the E233-5000.
-- Only the cab cars changed (cars 1 and 10); each gains 152 triangles. The middle cars, the doors and their clips, the destination displays and formation.json are as before.
-- Check: `tools/e233_wholecheck.py` (it runs `tools/gapcheck.py` with the E233 cab shape) finds no see-through points on any cab car, and every car passes the whole car check, in full colour and in grey. Close-ups of every cab corner and of the gangway ends were looked over by eye as well.
-- The QC tools are in `generators/detailed/e233-1000/tools/`: `e233_wholecheck.py GEN_DIR SET_DIR`, and the close-up sheets `corners.py`, `e233_joints.py` and `e233_topcorner_ba.py` (run them under `xvfb-run -a`).
+- **Shape:** one smooth surface. The black panel reaches up to the roof and curves back into it under a dark cap. The white pillars widen towards the foot and round softly into the side walls 0.40 m back, in one curve from top to bottom.
+- **Lower lip:** a thin edge low on the front, 11 cm ahead of the stripes in the middle, that curves back and fades out before the corners. It has a hollow above it and a panel that slopes back below it, and each lower corner is cut back.
+- **Skirt:** a thin plate in two white wings with a grey plate between them and two slots at the viewer's right. The space between skirt and cab is open, with only the coupler and the brackets in it.
+- **Sides:** the cab side window, and a crew door with a rail on each side, a step below it and the stripe running across it.
+- No JR mark, as on the other sets.
+- The shape is good to about 2 cm.
 
-## Destination displays (17 December)
+## Body
 
-- Front: a lit panel 0.90 m wide and 0.15 m tall at the top centre of the black band above the windscreen, between the headlights and level with them, in a black frame.
-- Sides: the destination display above the middle window of each car is now 0.80 m by 0.14 m (it was 0.46 m by 0.06 m); its frame cuts into the bottom of the upper stripe.
-- The sizes are estimates; no dimensions are published.
+- Width 2.95 m, roof 3.65 m, lower edge of the sides 0.94 m. The sides curve in towards the foot.
+- Four double doors a side: at 2.59, 7.53, 12.47 and 17.41 m on the middle cars, 3.74, 7.28, 12.22 and 17.16 m on the cab cars. The bodies of the middle cars are 19.50 m long.
+- Stripes: 1.433 to 1.795 m below the windows and across every door, and 3.045 to 3.21 m along the top, with gaps for the speaker plates and the side display.
+- Air conditioner: one unit per car with an arched lid that comes down to the roof on both sides, 4.12 m long, its top 3.95 m above the rail. It was a square box before.
+- Cab roof: a slim post and four aerials, three of them on flat oval plates.
+- One small ventilator on the roof of each car, near the end away from the pantograph; on car 5 beside the air conditioner.
+- Pantographs: one on each MoHa E233, at the end away from car 10, with its knee towards the end of the car, a surge arrester and a cable to the end of the car. Car 5 also carries a spare, folded down.
+- Underfloor boxes take the layout of the E233-0 cars of the same type.
 
-## Doors (15 December)
+## Doors
 
-Every passenger door now opens, and a script can open and close the doors on either side. Crew doors in the cabs are left shut and stay part of the body. Shut, every car looks exactly as it did before: the same surfaces in the same places and colours.
+Every passenger door opens, with the same nodes, names, extras and six clips (`doors_open_left`, `doors_open_right`, `doors_open_both`, `doors_close_left`, `doors_close_right`, `doors_close_both`) as on the other sets; the Doors section in the E235-1000 README has the full description. Crew doors stay shut and part of the body.
 
-### How the doors are built
+## Known differences
 
-- Each door leaf is its own node, a child of the car's root node, with its own mesh. The node's translation is the leaf's pivot, at the centre of the leaf when shut. Move the node and the whole leaf moves.
-- Names: `door_L1a`, `door_L1b`, `door_R2` and so on. L or R is the side, the number counts the doorways along that side from the x = 0 end of the car, and a and b are the two leaves of a double door (a is the one nearer x = 0). A single leaf has no letter.
-- Sides: left and right are as seen looking towards the x = 0 end of the car. In the glTF file that makes +Z the left side and -Z the right side (Y is up and the car runs along +X). In formation.json a car with `"flip": true` is turned round in the train, so on that car the train's left is the car's right.
-- Each leaf node carries `extras.door`: `side` ("left" or "right"), `number`, `leaf` ("a", "b" or empty) and `openOffset`, the move from shut to fully open in metres along the glTF axes.
-- The car's root node carries `extras.doors`: the leaf names for each doorway on each side, the clip names and the timings.
-
-### Clips
-
-Every car has six animation clips that move only the door leaves:
-
-| Clip | What it does |
-|---|---|
-| `doors_open_left`, `doors_open_right`, `doors_open_both` | open the doors on that side, 2.0 seconds |
-| `doors_close_left`, `doors_close_right`, `doors_close_both` | shut them again, 2.5 seconds |
-
-Each clip is a translation track per leaf with eased keys (slow start, slow finish), so it plays as it is with linear interpolation. Play an open clip and hold its last frame to keep the doors open, then play the matching close clip. The close clips start from fully open.
-
-### Scripting
-
-- With the clips: in three.js, for example, `mixer.clipAction(THREE.AnimationClip.findByName(gltf.animations, "doors_open_left"))` with `clampWhenFinished = true` and `setLoop(THREE.LoopOnce)`; other glTF engines load the clips under the same names.
-- Without the clips: set each leaf node's position to its shut position plus `openOffset` times a value from 0 (shut) to 1 (open). The shut position is the node's translation in the file.
-- To open the doors on the platform side of a train, pick left or right for each car from the platform side and swap it on cars with `"flip": true`.
-
-### This set
-
-- Every car has four double doors a side (16 leaves). Each pair parts from the middle and the leaves slide into the wall either side.
-
-### Not checked
-
-- The doors use only standard glTF nodes and animations, so any engine that reads glTF can use them. They have been checked in a renderer, not in the game.
+- The coupler is the plain one that the E231 family shares.
+- The underfloor boxes are simple; the cooling fans and pipes of the real ones are left out or drawn.
+- Both sides of each car have the same underfloor boxes.
 
 ## Files
 
 - One .glb per car and `formation.json` (cars front to rear).
-- The generator is in `generators/detailed/e233-1000/` (`python e233_1000_lowpoly.py <out dir>`); it builds the full colour cars, and `python generators/detailed/base_livery.py <out dir>` then turns them into the base models in this folder. Name the out dir `e233-1000` so the script picks the right greys.
+- The generators are in `generators/detailed/e233/` (the family's cab, body and picture) and `generators/detailed/e233-1000/` (`python e233_1000_lowpoly.py <dir>`, then `python e233_1000_textures.py <dir> <out dir>`, which writes full colour, base and plain cars).
 
-## Not checked
-
-- The car numbers and which cars carry pantographs (one on each MoHa E233) are not confirmed by a source.
-- The sky blue is a standard value.
-
-Sources: the E233 series page on the Locomotive Wiki (fandom), which confirms the E233-1000 runs on the Keihin-Tohoku and Negishi lines with the standard wide body.
+Sources: English Wikipedia, "E233 series", for the formation; 4gousya.net for the numbers of set 102.

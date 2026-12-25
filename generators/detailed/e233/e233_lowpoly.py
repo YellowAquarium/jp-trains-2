@@ -17,11 +17,16 @@ CE1 = 19.50; CREW = 1.76; XP = 2.15
 CAB_DOORS = [3.74, 7.28, 12.22, 17.16]; DOORS = [2.59, 7.53, 12.47, 17.41]
 AC = {"cab": (8.47, 12.59), "mid": (7.13, 11.25)}
 
+def vent(M, x, l=.41, w=.33, h=.18):
+    """small ventilator on the centre line of the roof: a foot and a wider lid with sloping edges"""
+    r = K.roof_curve(HALF); R = lambda a, b, z: [A(x + i * a / 2, j * b / 2, z) for i, j in ((-1, -1), (1, -1), (1, 1), (-1, 1))]; z = r(0); q = [R(l - .08, w - .08, r(w / 2) - .02), R(l - .08, w - .08, z + .05), R(l, w, z + .06), R(l, w, z + .10), R(l - .10, w - .10, z + h)]
+    for a, b in zip(q, q[1:]): M.ring_wall("aerial", a, b)
+    M.fan("aerial", q[-1])
 class E233:
-    """stripes: [(z0, z1, material)] under the windows; top: the same along the roof edge; front: stripes on the face; under: {car type: boxes under the floor}"""
-    def __init__(s, stripes, top, front, under, aerials=((1.08, -.42, 1), (4.10, .42, 0)), vents=()):
+    """stripes: [(z0, z1, material)] under the windows; top: the same along the roof edge; front: stripes on the face; under: {car type: boxes under the floor}; vents: a ventilator on every roof"""
+    def __init__(s, stripes, top, front, under, aerials=((1.08, -.42, 1), (4.10, .42, 0)), vents=False):
         s.front, s.under = front, under; s.T = commuter.Train(win=(1.945, 2.90), bands=stripes, cant=top, door_top=2.99, leaf_win=(1.965, 2.90), leaf_r=.08, jamb=.05, roof_from=3.34, door_bands=True); s.aerials, s.vents = aerials, vents; s.stripes, s.top = stripes, top
-    def cab(s, lights, under="Tc", semi=False, toilet=0):
+    def cab(s, lights, under="Tc", semi=False, toilet=0, more=()):
         M = Mesh(); T = s.T; D = CAB_DOORS
         W = {(2.115, 3.04): [], (4.44, 6.58): [(5.16, 5.875, None)], (7.98, 11.52): [(8.72, 10.78, None)], (12.92, 16.46): [(13.66, 15.72, None)], (17.86, CE1): [(18.64, 19.37, None)]}
         for k in (-1, 1):
@@ -32,12 +37,12 @@ class E233:
         T.roof(M, C.XW, CE1); T.floor_plate(M, C.XW, CE1); s.tail_end(M, CE1)
         T.interior(M, XP + .02, CE1 - .02, D, {k: v for k, v in W.items() if k[0] > 2.2}, True, semi, toilet)
         C.front(M, lights, s.front); C.under_front(M); C.interior(M, XP)
-        s.underfloor(M, under, False, (2.83, 16.65)); ac(M, *AC["cab"]); s.cab_roof(M); return M
-    def cab_roof(s, M):
-        
-        """slim post at the front, then the aerials: (x, y, whether it stands on an oval plate)"""
+        s.underfloor(M, under, False, (2.83, 16.65)); ac(M, *AC["cab"]); s.cab_roof(M, more); return M
+    def cab_roof(s, M, more=()):
+        """slim post at the front, then the aerials: (x, y, whether it stands on an oval plate); more: further ones on this car alone"""
+        if s.vents: vent(M, 17.76)
         K.post_aerials(M, HALF, None, (.68, .42))
-        for x, y, p in s.aerials: K.aerial(M, HALF, x, y, (.84, .42) if p else None, .36 if p else .27)
+        for x, y, p in (*s.aerials, *more): K.aerial(M, HALF, x, y, (.84, .42) if p else None, .36 if p else .27)
     def tail_end(s, M, x, d=1): end_wall(M, x, d); K.gangway_frame(M, x, d)
     def mid(s, under, motor=False, pant=(), semi=False, toilet=0):
         M = Mesh(); T = s.T
@@ -48,6 +53,7 @@ class E233:
             T.cantrail(M, k, END0, END1, [(4.94, 5.22), (14.83, 15.11)]); T.display(M, k, 9.73, 10.33, 3.06, 3.195); K.shoulder_strip(M, END0 + .05, END1 - .05, k, HALF, y0=1.225, y1=1.365, lead=0)
         T.roof(M, END0, END1); T.floor_plate(M, END0, END1); s.tail_end(M, END1); s.tail_end(M, END0, -1)
         T.interior(M, END0 + .02, END1 - .02, DOORS, W, False, semi, toilet); s.underfloor(M, under, motor); ac(M, *AC["mid"])
+        if s.vents: vent(M, 12.0 if len(pant) > 1 else 2.15)
         for i, x in enumerate(pant): pantograph(M, x, raised=i == 0)
         return M
     def underfloor(s, M, kind, motor, bogies=(3.1, 16.9)):
