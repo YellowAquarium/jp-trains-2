@@ -63,7 +63,7 @@ Every passenger door opens, with the same nodes, names, extras and six clips (`d
 - `generators/detailed/texkit/check.py` on all 15 cars: door parts and clips the same; nothing stretched; no surfaces sharing a plane; every roof part meets the roof along its whole edge; displays present; no flicker from 100 m or 300 m.
 - Cab cars looked at from 33 directions with the glass closed: no visible slit or hole.
 - Khronos glTF validator: no errors and no warnings.
-- Triangles: 5,428 (car 7) to 8,868 (car 4).
+- Triangles: 5,428 (car 7) to 8,860 (car 4).
 
 ## Files
 
@@ -74,7 +74,7 @@ Every passenger door opens, with the same nodes, names, extras and six clips (`d
 
 - The car type order, pantograph cars, semi cross seat cars and toilet cars are from the Wikipedia formation tables; which way round each toilet sits in the real cars, and which end of car 増1 has its toilet, was not checked.
 - The lower edge of the skirt differs by a few centimetres between real sets; the model is in between.
-- Car 5's toilet is a plain box behind the end section without a window; no layout was found for it.
+- The toilet end of car 5 and the crew rooms of car 4 follow the layout of the E231-1000's Green cars; the E217's own layout was not found.
 - Interiors are simplified.
 
 Sources: Wikipedia (Japanese), "JR東日本E217系電車"; Wikipedia, "E217 series"; Niconico Pedia, "E217系".

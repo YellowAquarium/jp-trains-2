@@ -42,5 +42,5 @@ def car(f):
     return d
 SPEC = K.Spec(livery={"blue": ("blue", (4, 88, 168))}, cars={f: car(f) for f, *_ in D.FORMATION}, nose=("cabwhite", "lowface"), shoulder_from=3.392, plate_w=.28,
               base={"cabwhite": (240, 242, 241), "lowface": STEEL, "bogie": (134, 136, 141), "equip": (108, 110, 115), "equip2": (126, 128, 133)}, fac={"cabwhite": (250, 250, 248), "lowface": (250, 250, 248), "bogie": (176, 178, 183), "equip": (160, 162, 167), "equip2": (176, 178, 183)},
-              face=face, face_box=(-1.45, 1.45, .90, 3.60), face_depth=.42, bars=lambda w, h: (.18, .82) if w > 1.9 else (.22,) if w > 1.5 else ())
+              face=face, face_box=(-1.45, 1.45, .90, 3.60), face_depth=.42, bars=lambda w, h: (.18, .82) if w > 1.9 else (.5,) if h < .9 and w > 1.5 else (.22,) if w > 1.5 else ())
 if __name__ == "__main__": S.run(SPEC, sys.argv)

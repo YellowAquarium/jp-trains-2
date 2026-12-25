@@ -20,8 +20,8 @@ Car 1 leads with its headlamps on, at the Tokyo end, and car 12 is turned round 
 | 1 | `car01_kuha_e233_0` | KuHa E233-0 | cab, headlamps lit, wheelchair space | 9,117 |
 | 2 | `car02_moha_e233_0` | MoHa E233-0 | pantograph, and a spare folded down at the car 1 end | 6,686 |
 | 3 | `car03_moha_e232_0` | MoHa E232-0 |  | 6,372 |
-| 4 | `car04_saro_e233_0` | SaRo E233-0 | Green car, double deck, toilet | 9,721 |
-| 5 | `car05_saro_e232_0` | SaRo E232-0 | Green car, double deck | 10,090 |
+| 4 | `car04_saro_e233_0` | SaRo E233-0 | Green car, double deck, toilet | 9,724 |
+| 5 | `car05_saro_e232_0` | SaRo E232-0 | Green car, double deck | 10,094 |
 | 6 | `car06_saha_e233_500` | SaHa E233-500 | toilet, wheelchair space | 6,247 |
 | 7 | `car07_moha_e233_200` | MoHa E233-200 | pantograph | 6,476 |
 | 8 | `car08_moha_e232_200` | MoHa E232-200 |  | 6,392 |
@@ -61,7 +61,8 @@ Cars 4 and 5 are the double-deck Green cars that joined the set in 2023 and 2024
 - Five windows on the upper deck, which curve in with the side, and five on the lower deck, the first of them a short one on one side. The lower side is flatter between the doors than at the ends of the car.
 - One wide orange band between the decks, from 1.98 to 2.59 m, and the usual stripes at the ends.
 - A dark foot under the lower deck, cut out at the bogies, a raised ribbed roof over the middle, and an arched air conditioner on the low roof at each end.
-- Car 4 has a toilet at the end away from car 1, with one narrow window on one side and none on the other. Car 5 has two windows a side at both ends.
+- Car 4 has the toilet and the conductor's room on one side of the aisle at the end away from car 1, with one narrow window for the conductor, and the staff room and washroom on the other side, with no window. Car 5 has two windows a side at both ends.
+- Ten rows of seats upstairs. Downstairs there are ten rows on one side and nine on the other, where an equipment room stands beside the short window. Each car end without a toilet has two more rows.
 - The four-leaf Green car sign and the car number beside each door, and grey seats on both decks.
 
 ## Doors

@@ -9,7 +9,7 @@ UPPER = [(5.54, 7.28), (7.45, 9.19), (9.37, 11.11), (11.28, 13.02), (13.20, 14.9
 UPZ, LOWZ, ENDZ = (2.71, 3.57), (1.04, 1.87), (1.92, 2.92); FOOT = .83
 SHOULDER = [(1.475, 3.10), (1.470, 3.19), (1.448, 3.29), (1.408, 3.385), (1.345, 3.475), (1.25, 3.56), (1.13, 3.63)]
 CROWN = [(1.13, 3.63), (1.03, 3.75), (.89, 3.855), (.69, 3.95), (.47, 4.02), (.24, 4.06), (0.0, 4.07)]
-NEAR = [(.88, 1.75), (1.84, 2.34)]; FAR = [(LEN - b, LEN - a) for a, b in NEAR][::-1]; SLIT = (LEN - 1.96 - .26, LEN - 1.48 - .26)            # windows of the car ends; the narrow one of the toilet end, on one side
+NEAR = [(.88, 1.75), (1.84, 2.34)]; FAR = [(LEN - b, LEN - a) for a, b in NEAR][::-1]; SLIT = FAR[0]            # windows of the car ends; the narrow one of the toilet end belongs to the conductor's room, on one side
 PLATES = [(2.00, .24), (LEN - 2.00, .24)]; DISPLAY = (1.055, 1.58); LAMP = 2.27
 def green(bands, mid, toilet=False):
     """bands: stripes of the car ends; mid: the stripe between the decks. toilet: car 4, whose end away from car 1 holds the toilet and has a single narrow window"""
@@ -34,11 +34,14 @@ def green(bands, mid, toilet=False):
         for k in (-1, 1):
             ws = NEAR if p < 5 else [SLIT] if toilet and k < 0 else [] if toilet else FAR
             M.holes("lining", [(p, FLOOR), (q, FLOOR), (q, 2.98), (p, 2.98)], [DD.rounded(*w, *z, r=.11) for w in ws] + [rect(d - HALF_DOOR, d + HALF_DOOR, FLOOR + .01, 2.95) for d in DOORS if p < d < q], lambda u, v, y=k * LIN: A(u, y, v))
-    rows = [(x, f) for f in (lo, up) for x in np.arange(a + .95, b - 1.2, .97)] + [(x, FLOOR) for x in (.75, 1.72, *(() if toilet else (LEN - 2.35, LEN - 1.38)))]
+    deck = [5.68 + .948 * i for i in range(10)]; K.partition(M, 2.96, FLOOR)            # ten rows upstairs; downstairs one side has nine, beside the equipment room
+    if not toilet: K.partition(M, LEN - 2.96, FLOOR)
     for k in (-1, 1):
+        rows = [(x, up) for x in deck] + [(x, lo) for x in (deck[1:] if k > 0 else deck)] + [(x, FLOOR) for x in (1.09, 2.03, *(() if toilet else (LEN - 2.60, LEN - 1.67)))]
         for x, f in rows: M.box("gseat", x, x + .50, k * .32, k * 1.22, f + .10, f + .44, faces="top"); M.box("gseat", x + .48, x + .60, k * .32, k * 1.22, f + .44, f + 1.12, faces="top")
         for h in (up - .125, 3.86): M.quad("lightstrip", A(a + .3, k * .3, h), A(b - .3, k * .3, h), A(b - .3, k * .45, h), A(a + .3, k * .45, h))
-    if toilet: K.toilet(M, 1, DOORS[1] + .90, E1 - .02, FLOOR, top=2.96)
+    xq = 6.32; f = lambda *p: M.quad("wcwall", *(A(*v) for v in p)); f((xq, .47, lo), (xq, 1.24, lo), (xq, 1.24, up - .12), (xq, .47, up - .12)); f((a, .47, lo), (xq, .47, lo), (xq, .47, up - .12), (a, .47, up - .12))      # equipment room
+    if toilet: K.corner_rooms(M, 17.50, E1 - .02, FLOOR, {-1: [(.08, .50, "wcdoor"), (1.52, .52, "wcdoor")], 1: [(.08, .50, "wcdoor"), (1.60, .40, "curtain")]})       # conductor's room and toilet on one side of the aisle, staff room and washroom on the other
     for x0, x1, h, m in ((.55, 1.20, .36, "equip2"), (LEN - 1.20, LEN - .55, .36, "equip2")): M.box(m, x0, x1, -1.16, 1.16, h, .98)
     for x in BOGIES: bogie(M, x, False)
     return M

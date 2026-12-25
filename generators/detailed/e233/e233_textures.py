@@ -44,5 +44,5 @@ def spec(livery, cars, displays=None, panel=.71, set_at=(-1.10, 2.475), **k):
     global DISPLAYS, PANEL, SET_AT
     DISPLAYS, PANEL, SET_AT = tuple(v for q, v in (displays or {}).items() if q != "tail"), panel, set_at
     p = K.Spec(livery=livery, cars=cars, nose=("cabwhite", "white", "lowface"), shoulder_from=3.34, plate_w=.28, base={"cabwhite": (242, 243, 242), "white": (242, 243, 242), "lowface": STEEL, "cap": (60, 62, 68)},
-                  fac={"cabwhite": (250, 250, 248), "white": (250, 250, 248), "lowface": (250, 250, 248), "cap": (84, 87, 94)}, face=face, face_box=(-1.45, 1.45, .90, 3.60), face_depth=.42, bars=lambda w, h: (.35,) if w > 1.5 else (), **k)
+                  fac={"cabwhite": (250, 250, 248), "white": (250, 250, 248), "lowface": (250, 250, 248), "cap": (84, 87, 94)}, face=face, face_box=(-1.45, 1.45, .90, 3.60), face_depth=.42, bars=lambda w, h: (.35,) if w > 1.9 else (.5,) if w > 1.5 else (), **k)
     p.surface = lambda car: surface(car, p); return p

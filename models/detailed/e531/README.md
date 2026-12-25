@@ -19,8 +19,8 @@ Car 1 is at the Ueno end and leads with its headlamps on. Cars 10 and 11 meet ca
 | 1 | `car01_kuha_e530_0` | KuHa E530-0 | cab, headlamps lit, toilet, semi cross seats | 7,309 |
 | 2 | `car02_moha_e530_0` | MoHa E530-0 | semi cross seats | 6,310 |
 | 3 | `car03_moha_e531_1000` | MoHa E531-1000 | pantograph | 6,376 |
-| 4 | `car04_saro_e530_0` | SaRo E530-0 | double-deck Green car | 8,840 |
-| 5 | `car05_saro_e531_0` | SaRo E531-0 | double-deck Green car, toilet | 8,652 |
+| 4 | `car04_saro_e530_0` | SaRo E530-0 | double-deck Green car | 8,872 |
+| 5 | `car05_saro_e531_0` | SaRo E531-0 | double-deck Green car, toilet | 8,672 |
 | 6 | `car06_saha_e530_2000` | SaHa E530-2000 | | 5,758 |
 | 7 | `car07_moha_e530_2000` | MoHa E530-2000 | | 5,728 |
 | 8 | `car08_moha_e531_2000` | MoHa E531-2000 | pantograph | 6,396 |
@@ -50,7 +50,7 @@ Car 1 is at the Ueno end and leads with its headlamps on. Cars 10 and 11 meet ca
 - Roof: ribbed, with one arched air conditioning unit, one square ventilator per car and raised strips along both edges. A thin aerial and two thick ones on the cab cars.
 - Cars 3, 8 and 13: a single arm pantograph with its knee towards car 1, and the high voltage gear for the alternating current section behind it (arrester, circuit breaker and insulators), in simple shapes.
 - Each type of motor car and cab car has its own underfloor boxes. Light grey running gear.
-- Double-deck Green cars: the shared body in `generators/detailed/texkit/double_deck.py`, with the wide blue band between the decks. One side has four lower windows and the other has five.
+- Double-deck Green cars: the shared body in `generators/detailed/texkit/double_deck.py`, with the wide blue band between the decks. One side has four lower windows and the other has five. Car 5 has the toilet and the washroom at the car 1 end, on either side of the aisle; car 4 has two crew rooms behind the small windows.
 
 ## Doors
 

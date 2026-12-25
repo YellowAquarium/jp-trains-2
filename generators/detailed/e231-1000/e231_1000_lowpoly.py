@@ -248,17 +248,18 @@ def build_green(left_w, right_w, toilet_left=False, boxes=(), aerial_x=0.36):
         for s in (-1, 1):
             H = [DD.rounded(*w, r=0.11) for w in ends if xa_ < w[0] < xb_] + [rect(d - DOOR_G, d + DOOR_G, FLOOR + 0.01, 2.95) for d in DOORS_G if xa_ < d < xb_]
             M.holes("lining", [(xa_, FLOOR), (xb_, FLOOR), (xb_, 2.98), (xa_, 2.98)], H, lambda u, v, y=s * LIN: A(u, y, v))
-    tx = (END0 + 0.05, 1.35)        # toilet and washroom at the left end
+    crew = any(len(w) > 2 for w in right_w); row = lambda ws: [w[0] + 0.05 for w in ws if len(w) == 2]        # the crew rooms are behind the small windows
     for s in (-1, 1):
-        x_first = (tx[1] + 0.15) if toilet_left else END0 + 0.9
-        rows = [(x, LF) for x in np.arange(a + 0.95, b - 1.2, 0.97)] + [(x, UF) for x in np.arange(a + 0.95, b - 1.2, 0.97)] + [(x, FLOOR) for x in list(np.arange(x_first, dA - 1.2, 0.97)) + list(np.arange(dB + 0.75, END1 - 0.5, 0.97))]
+        deck = list(np.arange(a + 0.95, b - 1.2, 0.97)); rows = [(x, LF) for x in (deck[:-1] if s < 0 else deck)] + [(x, UF) for x in deck] + [(x, FLOOR) for x in row(left_w) + row(right_w)]      # one row fewer below, beside the equipment room
         for x, fl in rows:   # one block per pair of seats (2+2 layout)
             M.box("gseat", x, x + 0.50, s * 0.32, s * 1.22, fl + 0.10, fl + 0.44, faces="top")
             M.box("gseat", x + 0.48, x + 0.60, s * 0.32, s * 1.22, fl + 0.44, fl + 1.12, faces="top")
     for zc, y0, y1 in ((UF - 0.125, 0.3, 0.45), (3.86, 0.3, 0.45)):
         for s in (-1, 1): M.quad("lightstrip", A(a + 0.3, s * y0, zc), A(b - 0.3, s * y0, zc), A(b - 0.3, s * y1, zc), A(a + 0.3, s * y1, zc))
-    if toilet_left:
-        M.box("toilet", tx[0], tx[1], 0.48, 1.30, FLOOR, 2.96)    # one side, leaving the aisle to the gangway clear
+    DOOR = [(0.45, 0.55, "wcdoor")]; K.partition(M, dA - DOOR_G - 0.18, FLOOR); K.partition(M, dB + DOOR_G + 0.18, FLOOR)
+    if toilet_left: K.corner_rooms(M, 1.50, END0 + 0.02, FLOOR, {1: DOOR, -1: [(0.55, 0.60, "curtain")]})       # toilet on one side of the aisle, washroom on the other
+    if crew: K.corner_rooms(M, 18.56, END1 - 0.02, FLOOR, {1: DOOR, -1: DOOR})                                    # conductor's room and staff room
+    xq = deck[-1] - 0.12; f = lambda *p: M.quad("wcwall", *(A(*v) for v in p)); f((xq, -0.47, LF), (xq, -1.24, LF), (xq, -1.24, UF - 0.12), (xq, -0.47, UF - 0.12)); f((xq, -0.47, LF), (b, -0.47, LF), (b, -0.47, UF - 0.12), (xq, -0.47, UF - 0.12))      # equipment room
     for x0, x1, z0, m in boxes: M.box(m, x0, x1, -1.16, 1.16, z0, 0.98)
     for bc in (3.1, 16.9): bogie(M, bc, False)
     M.mapped(lambda p: A(CARLEN - p[0], -p[1], p[2]))     # turn end for end: car 15 end at x = 0

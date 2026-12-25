@@ -20,8 +20,8 @@ Car 1 leads with its headlamps on and car 15 is at the rear with its tail lamps 
 | 1 | `car01_kuha_e232_3000` | KuHa E232-3000 | cab, headlamps lit, toilet, wheelchair space | 9,448 |
 | 2 | `car02_moha_e232_3400` | MoHa E232-3400 |  | 6,904 |
 | 3 | `car03_moha_e233_3000` | MoHa E233-3000 | pantograph, and a spare folded down | 6,794 |
-| 4 | `car04_saro_e232_3000` | SaRo E232-3000 | Green car, double deck | 9,922 |
-| 5 | `car05_saro_e233_3000` | SaRo E233-3000 | Green car, double deck, toilet | 9,742 |
+| 4 | `car04_saro_e232_3000` | SaRo E232-3000 | Green car, double deck | 9,954 |
+| 5 | `car05_saro_e233_3000` | SaRo E233-3000 | Green car, double deck, toilet | 9,762 |
 | 6 | `car06_moha_e232_3800` | MoHa E232-3800 | toilet | 6,333 |
 | 7 | `car07_moha_e233_3400` | MoHa E233-3400 | pantograph | 6,502 |
 | 8 | `car08_moha_e232_3000` | MoHa E232-3000 |  | 6,442 |
@@ -52,7 +52,7 @@ Car 1 leads with its headlamps on and car 15 is at the rear with its tail lamps 
 - Cab roof: a slim post and two aerials, one of them on a flat oval plate.
 - Pantographs: one each on cars 3, 7, 9 and 13, at the car 1 end of each car, with its knee towards the end of the car, a surge arrester and a cable to the end of the car. Cars 3 and 13 also carry a spare, folded down.
 - Underfloor boxes: the cab cars, both kinds of motor car and the trailer car each have their own layout.
-- Toilets in cars 1, 5, 6, 10 and 11, each clear of the gangway door, with no window on that side. The side they stand on in cars 1, 6, 10 and 11 is not confirmed.
+- Toilets in cars 1, 5, 6, 10 and 11, each clear of the gangway door, with no window on that side. The side the toilet stands on in car 6 is not confirmed.
 - Cars 1, 2, 9, 10, 14 and 15 have some seats in bays, the others have long seats only.
 
 ## Green cars
@@ -63,7 +63,7 @@ Cars 4 and 5 are double-deck Green cars, rebuilt with the same body as those of 
 - Five windows on the upper deck, which curve in with the side, and four or five on the lower deck.
 - Orange (2.345 to 2.545 m) over green (1.95 to 2.345 m) between the decks. The green along the top of the ends runs from 2.995 to 3.16 m, 5 cm lower than on the other cars.
 - The side is flatter between the doors than at the ends, with a darker foot below 0.83 m.
-- Car 5 has the toilet, at the car 1 end. Car 4 has the crew room.
+- Car 5 has the toilet and the washroom at the car 1 end, on either side of the aisle. Car 4 has the conductor's room and a staff room at the car 15 end, behind the small windows. An equipment room takes one seat place on the lower deck.
 
 ## Doors
 

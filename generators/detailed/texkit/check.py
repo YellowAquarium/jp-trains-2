@@ -120,7 +120,7 @@ def one(a):
             if abs(u.min()) > 1e-4 or abs(u.max() - 1) > 1e-4: b.append(f"{m}: coordinates don't run from 0 to 1")
         if mode == "full":
             k = np.array(["sticker" not in m for m in M]); L = layers(T[k], M[k]); info += f"{len(T)} triangles  displays: {', '.join(sorted(disp)) or 'none'}  "
-            inside = {"floor", "lining", "seat", "seatbase", "gseat", "desk", "toilet", "ceiling", "doorfl", "carpet"}
+            inside = {"floor", "lining", "seat", "seatbase", "gseat", "desk", "toilet", "ceiling", "doorfl", "carpet", "wcwall", "wcdoor", "curtain", "wcsteel", "wcpanel"}
             V = {p: c for p, c in L.items() if not inside & set(p) and visible(T, np.array(c), T)}
             b += [f"{p[0]} and {p[1]} share a plane at {c}" for p, c in V.items()] + seated(T[k], M[k]) + through(T[k], M[k], ["stain", "leaf", *(["white"] if not (M[k] == "stain").any() else []), "green", "ygreen", "red", "livery_stripe", "livery_stripe_2"])
         bad += [f"[{mode}] {q}" for q in b]

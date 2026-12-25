@@ -96,6 +96,23 @@ def toilet(M, s, x0, x1, floor, top=3.0, wall=1.30, post=0.20, door=0.52, n=6):
     M.fan("toilet", [A(x, s * y, top) for x, y in ([(x0, wall)] + C + [(x1, wall)])[::int(s)]]); R("toilet", (x1, door), (x1, wall))
     M.quad("toilet", *(A(x, s * wall, z) for x, z in ((x0, floor), (x1, floor), (x1, top), (x0, top))[::int(-s)]))
 
+def partition(M, x, floor, mat="lining", aisle=0.47, sides=(-1, 1), post=0.05):
+    """Cross wall between saloon and vestibule or rooms: up to the ceiling, open over the aisle, a steel post along each edge."""
+    import lowpoly_kit as L
+    C = [(L.LIN, floor)] + [p for p in L.CEIL if p[0] > aisle + post]; z = float(np.interp(-(aisle + post), [-y for y, _ in L.CEIL], [v for _, v in L.CEIL]))
+    for s in sides:
+        M.fan(mat, [A(x, s * y, v) for y, v in [(aisle + post, floor)] + C + [(aisle + post, z)]]); M.quad("wcsteel", *(A(x, s * y, v) for y, v in ((aisle, floor), (aisle + post, floor), (aisle + post, z), (aisle, z))))
+def corner_rooms(M, xa, xe, floor, doors, aisle=0.47, h=1.90):
+    """Small rooms on both sides of the aisle at a car end (toilet, washroom, crew rooms), seen from outside: a cross wall towards the saloon and a wall along the aisle.
+    xa: the cross wall; xe: the car end. doors: {side: [(distance from xa, width, material)]}, panels h high in the aisle wall."""
+    import lowpoly_kit as L
+    d = 1 if xe > xa else -1; z = float(np.interp(-aisle, [-y for y, _ in L.CEIL], [v for _, v in L.CEIL])); partition(M, xa, floor, "wcwall", aisle)
+    for s in (-1, 1):
+        q = lambda m, u, v, a, b: M.quad(m, A(u, s * aisle, a), A(v, s * aisle, a), A(v, s * aisle, b), A(u, s * aisle, b)); x = xa
+        for u, w, m in doors.get(s, ()):
+            u = xa + d * u; v = u + d * w; q("wcwall", x, u, floor, z); q(m, u, v, floor, floor + h); q("wcwall", u, v, floor + h, z); x = v
+        q("wcwall", x, xe, floor, z)
+
 # colours for these parts: MAT.update(parts.MATS) in the set's script
-MATS = {"aerial": dict(c=(196, 198, 202), metal=0.0, rough=0.5), "gangway": dict(c=(62, 64, 69), metal=0.0, rough=0.8),
+MATS = {"wcwall": dict(c=(226, 224, 216), metal=0.0, rough=0.5), "wcdoor": dict(c=(142, 158, 176), metal=0.1, rough=0.45), "curtain": dict(c=(196, 184, 160), metal=0.0, rough=0.9), "aerial": dict(c=(196, 198, 202), metal=0.0, rough=0.5), "gangway": dict(c=(62, 64, 69), metal=0.0, rough=0.8),
         "wcpanel": dict(c=(84, 92, 164), metal=0.0, rough=0.5), "wcsteel": dict(c=(168, 172, 177), metal=0.4, rough=0.4)}
