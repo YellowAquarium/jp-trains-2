@@ -86,7 +86,7 @@ The number painted on a car stays as it is in its file. Orders and types come fr
 | A new Japanese name in `signs.js` or `liveries.json` | Run `python viewer/make_dots.py` with the path of the DotGothic16 font file, then `stamp.py`. It needs Pillow. |
 | A railway line added to `liveries.json` | Add it to `make_routes.py` and run that, then commit `routes.json` and `routes-close.json`. |
 | `style.css` or a `.js` file of the viewer changed | Run `python viewer/stamp.py` and commit `viewer/index.html`. |
-| A sign, icon or letter of the page changed, in `icons.js`, `index.html`, `style.css`, `dots.js` or `ends.js` | Run `node viewer/make_signage.mjs` and commit `viewer/signage/`. |
+| A sign, icon or letter of the page changed, in `icons.js`, `index.html`, `style.css`, `dots.js` or `ends.js` | Run `node viewer/make_signage.mjs`, then `node viewer/make_signage_png.mjs`, and commit `viewer/signage/`. The second one needs playwright-core and Chrome. |
 
 `build_list.py` needs only Python 3. It takes the names from the tables in the READMEs and from `models/trains.csv`, and prints a note about anything it could not find there.
 
@@ -132,8 +132,8 @@ It needs only Python 3, and [Cloudflare Pages](https://developers.cloudflare.com
 | `dots.js` | The letters of the lights, written by `make_dots.py` |
 | `sounds.js` | Which sounds a train and its doors have, and playing them |
 | `sounds/` | The sounds. The page fetches each one when it is first needed. They are recordings from elsewhere and not covered by the licences of this repo. |
-| `signage/` | The signs and icons of the page as .svg files of their own, free to use, see its [README](signage/README.md). The page does not load them. |
-| `make_signage.mjs` | Writes `signage/` |
+| `signage/` | The signs and icons of the page as .svg and .png files of their own, free to use, see its [README](signage/README.md). The page does not load them. |
+| `make_signage.mjs`, `make_signage_png.mjs` | Write `signage/`: the .svg files, and the .png files from them |
 | `trains.json` | The list of trains, written by `build_list.py` |
 | `build_site.py` | Packs the public site, see above |
 | `make_routes.py` | Writes `routes.json` and `routes-close.json` from a copy of station_database and a map of Japan, see the top of the file |
