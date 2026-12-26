@@ -16,7 +16,7 @@ Car 1 leads with its headlamps on and car 11 is at the rear with its tail lamps 
 
 | Car | File | Type | Notes | Triangles |
 |---|---|---|---|---|
-| 1 | `car01_kuha_e234` | KuHa E234 | cab, headlamps lit | 13,773 |
+| 1 | `car01_kuha_e234` | KuHa E234 | cab, headlamps lit | 13,813 |
 | 2 | `car02_moha_e234` | MoHa E234 | two aerials | 7,368 |
 | 3 | `car03_moha_e235` | MoHa E235 | pantograph | 7,202 |
 | 4 | `car04_saha_e235` | SaHa E235 |  | 6,896 |
@@ -26,8 +26,8 @@ Car 1 leads with its headlamps on and car 11 is at the rear with its tail lamps 
 | 8 | `car08_moha_e234` | MoHa E234 |  | 7,066 |
 | 9 | `car09_moha_e235` | MoHa E235 | pantograph | 7,280 |
 | 10 | `car10_saha_e235_4600` | SaHa E235-4600 | came from an E231-500 set: last door 0.67 m further forward, two windows behind it | 7,058 |
-| 11 | `car11_kuha_e235` | KuHa E235 | cab, tail lamps lit | 13,628 |
-| | Total | | | 91,685 |
+| 11 | `car11_kuha_e235` | KuHa E235 | cab, tail lamps lit | 13,668 |
+| | Total | | | 91,765 |
 
 Set 31 has since moved to the Chuo-Sobu Line in yellow, with 10 cars. For that set leave out car 10 and run the cars the other way round, car 11 first.
 

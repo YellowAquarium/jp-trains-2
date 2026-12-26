@@ -49,18 +49,24 @@ P.roof_piece = roof_piece
 def ac_piece(s, x0, x1, sec, arc, flip):
     """low casing with holes along the foot, then the arched lid: two rows of six grilles over its rear half and three long slots at the top"""
     W, A_ = x1 - x0, arc[-1]; case = float(arc[2]); B = s.sp.base["ac"]; up = lambda k: tuple(max(0, min(255, q + k)) for q in B)
+    short = W < 3; g = lambda u: W - u                           # g: distance from the grilles' end
     def make():
         c = Chart(0, W, 0, A_, 200, fac="ac", bg=B); c.rect(0, 0, W, .035, DARK); c.rect(0, .035, W, case, (214, 217, 222)); c.hline(case, SEAM, .012); c.hline(case + .012, HI, .010)
-        for a, b in ((.12, .42), (W - 2.02, W - 1.62), (W - 1.52, W - .92), (W - .82, W - .16)):
+        for a, b in ((.12, .42), (W - 2.02, W - 1.62), (W - 1.52, W - .92), (W - .82, W - .16)) if not short else ((g(.10), g(1.00)), (g(1.16), g(1.50))):
+            a, b = min(a, b), max(a, b)
             for j in range(2):
                 for u in np.arange(a + (j % 2) * .025, b, .050): c.disc(u, .066 + j * .045, .016, (62, 65, 70))
-        for u in (1.05, 1.60): c.vline(u, SOFT, .008, .04, case)
+        for u in (1.05, 1.60) if not short else (g(1.08), g(1.60)): c.vline(u, SOFT, .008, .04, case)
         n = 6; x = W - 2.02; w = 1.84 / n
+        if short: n = 4; w = .31; x = min(g(.10), g(.10 + n * w))
         for v0, v1 in ((case + .075, case + .245), (case + .285, case + .455)):
             for i in range(n):
                 a, b = x + i * w + .012, x + (i + 1) * w - .012; c.rr(a, v0, b, v1, .012, (60, 63, 68), line=up(-46), lw=.010)
                 for u in np.arange(a + .040, b - .01, .040): c.vline(u, up(-28), .012, v0 + .008, v1 - .008)
                 for v in np.arange(v0 + .040, v1 - .01, .040): c.hline(v, up(-28), .010, a + .008, b - .008)
+        if short:                                               # the Green cars' unit: grilles by the outer end, a plain lid beside the raised roof
+            for u in (.05, W - .05): c.vline(u, SEAM, .010, case, 9); c.vline(u + .011, HI, .008, case, 9)
+            return c
         for i in range(3): a = x + .10 + i * .62; c.rr(a, A_ - .13, a + .42, 9, .02, (70, 73, 79), line=up(-46), lw=.012); [c.hline(v, up(-30), .010, a + .02, a + .40) for v in np.arange(A_ - .105, A_, .034)]
         for u in (.05, W * .335, W - 2.10, W - .05): c.vline(u, SEAM, .010, case, 9); c.vline(u + .011, HI, .008, case, 9)
         c.rr(.35, case + .12, 1.05, 9, .05, None, line=SOFT, lw=.010)
@@ -77,6 +83,11 @@ K.assign = assign
 
 # ---- signs
 def plate(c, x, z, k, car): c.rr(x - .145, z - .085, x + .145, z + .085, .012, (178, 182, 188), line=(140, 144, 150), lw=.008); [c.rect(x - .115, v, x + .115, v + .010, (150, 154, 160)) for v in np.arange(z - .055, z + .06, .024)]
+def plate_on(c, x, z, k, car): c.rr(x - .150, z - .062, x + .150, z + .062, .012, (178, 182, 188), line=(140, 144, 150), lw=.008); [c.rect(x - .120, v, x + .120, v + .010, (150, 154, 160)) for v in np.arange(z - .042, z + .045, .021)]          # the same, lower, where it interrupts a stripe
+def button(c, x, z, k, car): c.rr(x - .030, z - .055, x + .030, z + .035, .008, (236, 190, 44), line=(150, 128, 60), lw=.006); c.disc(x, z - .012, .017, (250, 250, 246), (170, 150, 90), .005); c.rr(x - .030, z + .075, x + .030, z + .150, .008, (168, 173, 180), line=(140, 145, 152), lw=.006)
+def number_plus(c, x, z, k, car):
+    """number of a car in the set coupled behind: a small sign with one more letter in front"""
+    w = 1.55 * k; c.rr(x - w, z - k, x + w, z + k, .012, (44, 46, 50)); c.text(x - .60 * k, z, car["number"][0], 1.25 * k, K.JP, (255, 255, 255)); c.text(x + .72 * k, z, car["number"][1:], 1.3 * k, INTER % "Bold", (255, 255, 255))
 def lamp(c, x, z, k, car): c.disc(x, z, .022, (150, 34, 30), (92, 96, 102), .008)
 
 def face(c, car):
@@ -98,7 +109,7 @@ def face(c, car):
 
 def car(f, n, type_no, set_, wheelchair=(), **k):
     """n: car number; signs and hatches stand in different places on the two sides"""
-    cab = "kuha" in f; X = 0 if cab else .27; m = lambda x: 20.0 - x; pl = (5.55, 14.70) if cab else (5.08, 14.98); c = 9.75 if cab else 10.0
+    cab = "kuha" in f; X = 0 if cab else .27; m = lambda x: 20.0 - x; pl = E.PLATES["cab" if cab else "mid"]; c = 9.75 if cab else 10.0
     d = dict(number=str(n), type_no=type_no, set=set_, buttons=0, plates=(), type_at=(c, 1.180), ac=dict(mesh_end="rear"), edge_strip=False)
     sm = {-1: [("hatch", x, 1.265, .12) for x in ((5.53, 14.04) if cab else (4.22, 14.04))], 1: [("hatch", x, 1.265, .12) for x in ((5.55, 15.42) if cab else (6.05, 15.83))]}
     marks = [(plate, x, 3.190, 0) for x in pl] + [(lamp, c - .72, 3.150, 0), (lamp, c + .72, 3.150, 0)]

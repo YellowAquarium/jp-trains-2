@@ -1,16 +1,62 @@
-# JR East E235-1000, low poly set for JP Trains (Yokosuka Line colours)
+# E235-1000 (Yokosuka and Sobu Rapid lines), low poly
 
-A 15-car JR East E235-1000 in Yokosuka Line blue and cream (11-car base set plus 4-car add-on set), in the same simplified low poly style as the E231-500, E233-3000, Odakyu 4000, JNR 381 and N700S sets: flat colour panels, see-through windows, a basic lit interior and blocky running gear, with the details that make the car recognisable kept in.
+The E235-1000 as an 11-car set with a 4-car set coupled behind it. The whole train was rebuilt on 25 December, cab, sides, doors, roof and underfloor, and every car now carries a drawn picture. The cab, body and doors are shared with the E235-0, and the double-deck Green cars with the E231-1000 and E233-3000.
 
-Kept details: the E235 face with its blue frame, whose top is a flat lip standing proud of the roof and running 0.44 m back from the face, the recessed black panel with the windscreen, the destination display between square headlamps, the cream lower panel with blue dots growing into solid blue, the black under-front, coupler box and skirt; on the sides, the large windows with no mullion, blue over cream below the windows and cream over blue on the shoulder, bare stainless doors, the two bilevel Green cars with their blue, cream and blue stripes between the decks, purple seats and carpet, toilets where the real cars have them, the roof air conditioner, single arm pantographs, antennas on the cab cars, and round wheels on 1,067 mm gauge.
+The cars in this repo are base models: liveries are coloured on afterwards. The Yokosuka blue (the frame of the cab, the dots and the blue stripes) is a flat dark grey (`livery_stripe`) and the cream (the panel under the windscreen and the cream stripes) is mid grey (`livery_stripe_2`), only to show where the livery goes. The generator also writes the full colour cars.
 
-## Base train colours
+## Picture and displays
 
-In this repo the set is the plain base train, so the livery can be coloured on afterwards. The livery colours are flat greys, only to show where each colour goes, with the same greys and material names as the E231-500 and E233-3000: the Yokosuka blue (face frame, dots and the blue bands) is dark grey (`livery_stripe`) and the cream (lower face panel and the cream bands) is mid grey (`livery_stripe_2`). Nothing else changed: stainless body, black face panel, glass, roof, running gear and interior keep their colours. The full colour models stay outside this repo.
+- Every car carries one 4096 x 2048 picture inside its .glb, drawn in code in the style of a model railway car: window frames and rubbers, pane bars, door outlines and door buttons, hatches, car type and number, the four-leaf Green car signs, roof seams, air conditioner grilles, underfloor box doors, bogie and wheel faces, and the glazing and lamps of the cab front.
+- The destination and train number displays are plain dark panels, left blank, each kind with its own material: `display_front_destination`, `display_front_number` and `display_side_destination`.
+- Car types and numbers follow sets F-01 (cars 1 to 11) and J-01 (the 4-car set); the set number stands in the corner of the windscreen.
 
-## Doors (15 December)
+## Formation
 
-Every passenger door now opens, and a script can open and close the doors on either side. Crew doors in the cabs are left shut and stay part of the body. Shut, every car looks exactly as it did before: the same surfaces in the same places and colours.
+Car 1 leads with its headlamps on and the last car of the 4-car set is at the rear with its tail lamps on. Cars 11 and +1 meet cab to cab with their lamps off. formation.json lists the cars front to rear.
+
+| Car | File | Type | Notes | Triangles |
+|---|---|---|---|---|
+| 1 | `car01_kuha_e234_1000` | KuHa E234-1000 | cab, headlamps lit, toilet | 14,069 |
+| 2 | `car02_moha_e234_1300` | MoHa E234-1300 | two air tanks on the roof | 7,200 |
+| 3 | `car03_moha_e235_1300` | MoHa E235-1300 | pantograph, and a spare folded down | 7,588 |
+| 4 | `car04_saro_e234_1000` | SaRo E234-1000 | double-deck Green car, crew room | 9,802 |
+| 5 | `car05_saro_e235_1000` | SaRo E235-1000 | double-deck Green car, toilet | 9,610 |
+| 6 | `car06_moha_e234_1200` | MoHa E234-1200 | two air tanks on the roof, toilet | 7,115 |
+| 7 | `car07_moha_e235_1200` | MoHa E235-1200 | pantograph | 7,296 |
+| 8 | `car08_saha_e235_1000` | SaHa E235-1000 |  | 7,176 |
+| 9 | `car09_moha_e234_1000` | MoHa E234-1000 |  | 7,178 |
+| 10 | `car10_moha_e235_1000` | MoHa E235-1000 | pantograph | 7,348 |
+| 11 | `car11_kuha_e235_1000` | KuHa E235-1000 | cab, turned round, lamps off | 14,198 |
+| +1 | `car_p1_kuha_e234_1100` | KuHa E234-1100 | cab, lamps off, toilet; 0.4 m gap in front, cab to cab | 14,155 |
+| +2 | `car_p2_moha_e234_1100` | MoHa E234-1100 |  | 7,284 |
+| +3 | `car_p3_moha_e235_1100` | MoHa E235-1100 | pantograph | 7,508 |
+| +4 | `car_p4_kuha_e235_1100` | KuHa E235-1100 | cab, turned round, tail lamps lit | 14,287 |
+| | Total | | | 141,814 |
+
+For the 11-car set alone, leave out the four `car_p` cars.
+
+## Cab
+
+- **Frame:** one rounded rim round the whole front, 8 cm wide, with true curves at all four corners. Its top is flat and stands 7 cm over the roof, its back edge is one straight upright line 0.38 m behind the front, and its foot slopes back under the car.
+- **Front panel:** black and flat, 4.5 cm behind the rim, with a pale bar between the destination display and the windscreen. The lamps are square units, headlamp above and tail lamp below.
+- **Lower panel:** cream, with 16 rows of blue squares that grow until they meet like a chess board and then turn into gaps that shrink. They are cut into the panel, so no layer lies on another.
+- **Below:** a hollow between the panel and the rim, an opening for the coupler, and a skirt made as one bent plate with a notch. The space behind the skirt is open.
+- No JR mark, as on the other sets.
+
+## Body
+
+- Width 2.95 m, roof 3.62 m, lower edge of the sides 0.95 m. The sides curve in towards the foot.
+- **Stripes:** blue over cream along the roof edge, from above the crew door to the end of the car, and cream over blue under the windows, from behind the crew door. Their ends by the cab are round. The doors are bare metal, and the speaker plates interrupt the cream.
+- Four double doors a side on the ordinary cars, with round-cornered windows and pane bars in the wide ones.
+- **Air conditioners:** one unit per car, an arched lid on a low casing, 4.09 m long. The Green cars have a shorter one at each end.
+- **Green cars:** two decks between single doors, blue, cream and blue stripes between the decks, a smooth raised roof without a radio box. Car 4 has the crew room and its small window at the car 5 end, car 5 the toilet at the car 4 end.
+- **Toilets:** cars 1, 5, 6 and +1, each inside the walls behind a plain side without a window, with its waste tank under the floor.
+- **Underfloor and roof:** each kind of car has its own layout. The motor cars numbered 1200 and 1300 carry batteries for running in a power cut, so cars 2 and 6 have their air tanks on the roof.
+- Pantographs on cars 3, 7, 10 and +3, at the car 1 end of each car. Car 3 has a spare at its other end.
+
+## Doors
+
+Every passenger door now opens, and a script can open and close the doors on either side. Crew doors in the cabs are left shut and stay part of the body.
 
 ### How the doors are built
 
@@ -41,7 +87,7 @@ Each clip is a translation track per leaf with eased keys (slow start, slow fini
 
 - The commuter cars have four double doors a side (16 leaves). Each pair parts from the middle and the leaves slide into the wall either side.
 - The two Green cars (car 4 and car 5) have two single-leaf doors a side, sliding towards the middle of the car.
-- The grey base models (in the base zip) have the same doors.
+- The full colour cars have the same doors.
 
 ### Not checked
 
@@ -49,55 +95,16 @@ Each clip is a translation track per leaf with eased keys (slow start, slow fini
 
 ## Files
 
-- One .glb per car and `formation.json` (cars front to rear).
-- The generator is in `generators/detailed/e235/` (`python e235_lowpoly.py 1000 <out dir> mono`); leave out `mono` for full colour.
+- One .glb per car and `formation.json`, which lists each car's file, whether it is turned round, the gap in front of it and its length.
+- The generators are `generators/detailed/e235-1000/e235_1000_lowpoly.py` (shape) and `e235_1000_textures.py` (pictures, and the base and full colour versions). The parts shared with the E235-0 are in `generators/detailed/e235/`.
+- Metres, Y up, rail top at 0. The wheels are on 1,067 mm gauge, 0.86 m across, 1,000 mm back to back.
 
-## Formation
+## Not certain
 
-Built as an 11-car F set with a 4-car J set coupled on. The add-on set leads at the Tokyo end, so car +4 leads with its headlamps on, cars +1 and 11 meet cab to cab with their lamps off, and car 1 at the Kurihama end is turned round with its tail lamps on. The add-on set coupling at the Tokyo end is inferred from it being the part dropped at Zushi.
-
-| Car | Type | File | Triangles |
-|---|---|---|---|
-| +4 | KuHa E235-1100, cab, headlamps on | car_p4_kuha_e235_1100 | 4,504 |
-| +3 | MoHa E235-1100, two pantographs | car_p3_moha_e235_1100 | 3,544 |
-| +2 | MoHa E234-1100 | car_p2_moha_e234_1100 | 3,324 |
-| +1 | KuHa E234-1100, cab, turned round, toilet, lamps off | car_p1_kuha_e234_1100 | 4,474 |
-| 11 | KuHa E235-1000, cab, lamps off (0.4 m gap in front, cab to cab) | car11_kuha_e235_1000 | 4,504 |
-| 10 | MoHa E235-1000, one pantograph | car10_moha_e235_1000 | 3,420 |
-| 9 | MoHa E234-1000 | car09_moha_e234_1000 | 3,324 |
-| 8 | SaHa E235-1000 | car08_saha_e235_1000 | 3,264 |
-| 7 | MoHa E235-1200, one pantograph | car07_moha_e235_1200 | 3,420 |
-| 6 | MoHa E234-1200, toilet | car06_moha_e234_1200 | 3,294 |
-| 5 | SaRo E235-1000, bilevel Green car, toilet | car05_saro_e235_1000 | 4,266 |
-| 4 | SaRo E234-1000, bilevel Green car | car04_saro_e234_1000 | 4,254 |
-| 3 | MoHa E235-1300, two pantographs | car03_moha_e235_1300 | 3,544 |
-| 2 | MoHa E234-1300 | car02_moha_e234_1300 | 3,324 |
-| 1 | KuHa E234-1000, cab, turned round, toilet, tail lamps on | car01_kuha_e234_1000 | 4,474 |
-
-Total: 56,934 triangles, 3,264 to 4,504 a car.
-
-`formation.json` lists the cars front to rear as `file`, `flip` (car turned round), `gap` (extra space in front of the car) and `length`. Cab cars are 19.82 m (body 19.57 m from the face plus the rear coupler), intermediate cars 20.0 m (body 0.25 to 19.75) and the Green cars 20.5 m (body 0.25 to 20.25).
-
-## Units and axes
-
-Metres, Y up, one mesh with one primitive per material, flat shaded. Cab cars have the face at x = 0. The rail top is at height 0. The wheels are on 1,067 mm gauge: the treads run 0.50 to 0.62 m out from the centre line (1,000 mm back to back, 120 mm wide), the same as the E231-500, E233-3000, Odakyu 4000 and JNR 381 sets, which the repo counts as within 5 mm a side of the standard 990 mm. Wheels are 0.86 m across.
-
-## Face frame
-
-The top of the face frame is at 3.70 m, about 0.1 m above the roof: a flat lip with a vertical step down to the roof 0.44 m back from the face.
-
-|---|---|---|---|
-
-
-## What is assumed or simplified
-
-- The add-on set's position at the Tokyo end is inferred, as above.
-- Green car window count and door positions are approximate.
-- Pantograph positions on each car are assumed.
-- Underfloor equipment is simplified to blocks laid out by car type.
-- Tail lamp placement on the face is assumed.
-- No logos, car numbers or line names are modelled; the destination displays are plain glowing panels.
+- That the 4-car set follows car 11 comes from its being the part that is taken off at Zushi.
+- Which underfloor box is which is simplified to blocks and louvres; the layout of KuHa E235 is taken to be the same as that of KuHa E234 without the tank.
+- The width of the air tanks on the roof, and the seat colours, are approximate.
 
 ## Sources
 
-- Formations and car types: E235 series, English and Japanese Wikipedia, https://en.wikipedia.org/wiki/E235_series and https://ja.wikipedia.org/wiki/JR東日本E235系電車
+- Formation and car types: E235 series, English and Japanese Wikipedia, https://en.wikipedia.org/wiki/E235_series and https://ja.wikipedia.org/wiki/JR東日本E235系電車
