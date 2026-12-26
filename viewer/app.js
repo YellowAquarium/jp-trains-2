@@ -394,8 +394,8 @@ function lights() {
 /** Sets the clock to the time of the visitor's device. */
 function tick() {
   const now = new Date(), h = now.getHours(), m = now.getMinutes(), text = `${h}:${String(m).padStart(2, '0')}`;
-  $('hour').setAttribute('transform', `rotate(${(h % 12) * 30 + m / 2} 50 50)`);
-  $('minute').setAttribute('transform', `rotate(${m * 6} 50 50)`);
+  $('hour').setAttribute('transform', `rotate(${(h % 12) * 30 + m / 2} 57.5 50)`);
+  $('minute').setAttribute('transform', `rotate(${m * 6} 57.5 50)`);
   $('time').textContent = `The time is ${text}`;
   board.setTime($('board').classList.contains('wide') ? '' : text);
 }
@@ -891,10 +891,10 @@ async function start() {
     const { paddingLeft, paddingRight } = getComputedStyle(title);
     const room = title.clientWidth - (parseFloat(paddingLeft) || 0) - (parseFloat(paddingRight) || 0);
     const wide = board.resize(room - frame) + frame, tall = parseFloat($('lights').style.height) + frame + 46; // 46: the strip, see .sign
-    const beside = wide + tall <= room && !narrow.matches;
+    const face = Math.round(tall * 1.15), beside = wide + face <= room && !narrow.matches; // the clock is a little wider than it is tall
     $('board').classList.toggle('wide', beside);
-    $('board').style.width = `${beside ? wide + tall : wide}px`;
-    $('clock').style.width = $('board').querySelector('.sign').style.marginRight = beside ? `${tall}px` : '';
+    $('board').style.width = `${beside ? wide + face : wide}px`;
+    $('clock').style.width = $('board').querySelector('.sign').style.marginRight = beside ? `${face}px` : '';
     tick();
   };
   new ResizeObserver(fit).observe(title);
