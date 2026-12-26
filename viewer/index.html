@@ -19,15 +19,15 @@
 // The viewer has moved: links to the old address go to the same train at the new one
 if (location.hostname === 'yellowaquarium.github.io') location.replace('https://jptrains-viewer.pages.dev/' + location.hash);
 </script>
-<link rel="stylesheet" href="style.css?v=80ef0943">
-<script type="importmap">{"imports": {"three": "./lib/three/three.module.js?v=39285d39", "./board.js": "./board.js?v=2d2a59dd", "./controls.js": "./controls.js?v=8b462799", "./dots.js": "./dots.js?v=c165f128", "./ends.js": "./ends.js?v=243e6e58", "./formation.js": "./formation.js?v=35b25d74", "./icons.js": "./icons.js?v=7fafca72", "./lib/three/loaders/GLTFLoader.js": "./lib/three/loaders/GLTFLoader.js?v=717f7027", "./lib/three/three.core.js": "./lib/three/three.core.js?v=d1b39908", "./lib/three/three.module.js": "./lib/three/three.module.js?v=39285d39", "./lib/three/utils/BufferGeometryUtils.js": "./lib/three/utils/BufferGeometryUtils.js?v=fd5a27dc", "./lib/three/utils/SkeletonUtils.js": "./lib/three/utils/SkeletonUtils.js?v=b1632a70", "./signs.js": "./signs.js?v=47c5c702", "./sounds.js": "./sounds.js?v=fe381306", "./stage.js": "./stage.js?v=680bad69"}}</script>
-<script type="module" src="app.js?v=a97d6512"></script>
+<link rel="stylesheet" href="style.css?v=5cbd55ed">
+<script type="importmap">{"imports": {"three": "./lib/three/three.module.js?v=39285d39", "./board.js": "./board.js?v=2d2a59dd", "./controls.js": "./controls.js?v=322b0c8d", "./dots.js": "./dots.js?v=c165f128", "./ends.js": "./ends.js?v=243e6e58", "./formation.js": "./formation.js?v=35b25d74", "./icons.js": "./icons.js?v=8ca8286f", "./lib/three/loaders/GLTFLoader.js": "./lib/three/loaders/GLTFLoader.js?v=717f7027", "./lib/three/three.core.js": "./lib/three/three.core.js?v=d1b39908", "./lib/three/three.module.js": "./lib/three/three.module.js?v=39285d39", "./lib/three/utils/BufferGeometryUtils.js": "./lib/three/utils/BufferGeometryUtils.js?v=fd5a27dc", "./lib/three/utils/SkeletonUtils.js": "./lib/three/utils/SkeletonUtils.js?v=b1632a70", "./signs.js": "./signs.js?v=47c5c702", "./sounds.js": "./sounds.js?v=fe381306", "./stage.js": "./stage.js?v=680bad69"}}</script>
+<script type="module" src="app.js?v=caecc3f2"></script>
 </head>
 <body>
 <aside class="list" id="list" aria-label="Trains">
   <header>
     <p class="brand">Japanese Trains 2</p>
-    <button class="plain close" id="close" type="button">Close</button>
+    <button class="plain close" id="close" type="button" aria-label="Close the list and go back to the train">Close</button>
     <h2 class="pick"><b lang="ja">車両をお選びください</b> Pick a train to start</h2>
     <div class="search">
       <div class="guide" id="guide">
@@ -43,6 +43,9 @@ if (location.hostname === 'yellowaquarium.github.io') location.replace('https://
             <summary>Changes to the site</summary>
             <h3><time datetime="2026-12-26">26 December 2026</time></h3>
             <ul>
+              <li>On touch screens: a thumb stick that moves the camera, the faster the further it is pushed, and a button for the doors.</li>
+              <li>On phones: a back button that leads from a train to the page where it was picked. The phone's own way back does the same.</li>
+              <li>A double click or double tap resets the view.</li>
               <li>A second press on a car's button goes back to the whole train.</li>
               <li>The commuter trains of JR East have door sounds of their own, one for opening and one for closing.</li>
               <li>Limited expresses and the Shinkansen have another door sound too.</li>
@@ -101,7 +104,7 @@ if (location.hostname === 'yellowaquarium.github.io') location.replace('https://
   <canvas id="canvas" tabindex="0" aria-label="3D model. Drag with the left button to move, with the right button to turn, use the wheel to zoom, and the keys W, A, S, D, Q and E to move the camera. C swaps to first person and back, and Space opens or closes the doors."></canvas>
   <div class="top" id="top">
     <div class="title">
-      <button class="open" id="open" type="button" aria-controls="list" aria-expanded="false">Trains</button>
+      <button class="open" id="open" type="button" aria-label="Back to the list of trains"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="2.4" d="M14.5 4.5L7 12l7.5 7.5"/></svg>Back</button>
       <div class="board" id="board">
         <div class="sign">
           <p class="line" id="line" hidden><b lang="ja"></b><span></span></p>
@@ -134,16 +137,18 @@ if (location.hostname === 'yellowaquarium.github.io') location.replace('https://
         <svg class="sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="butt" stroke-linejoin="miter" aria-hidden="true"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.5v2.2M12 19.3v2.2M2.5 12h2.2M19.3 12h2.2M5.3 5.3l1.5 1.5M17.2 17.2l1.5 1.5M5.3 18.7l1.5-1.5M17.2 6.8l1.5-1.5"/></svg>
       </button>
       <div class="volume" id="sound" data-pict="sound"><input id="volume" type="range" min="0" max="100" step="5" value="25" aria-label="Volume"><output id="level" for="volume">25%</output></div>
+      <button class="plain doors" id="doors" type="button" data-pict="doors" aria-pressed="false" hidden>Doors</button>
     </div>
     <div class="liveries" id="liveries" role="group" aria-label="Colour" hidden></div>
   </div>
+  <div class="stick" id="stick" aria-hidden="true"><i id="knob"></i></div>
   <p class="message notice" id="message" role="status" hidden></p>
   <p class="hidden" id="status" role="status"></p>
   <div class="foot">
     <p class="car" id="car"></p>
     <div class="lines">
       <p class="hint mouse">Left-drag moves, right-drag <span id="turns">turns round the train (C: first person)</span>, wheel zooms, middle button resets. WASD moves, Q down, E up, Shift 3x. Space: doors.</p>
-      <p class="hint touch">One finger to turn, two to move and zoom.</p>
+      <p class="hint touch">One finger turns, two move and zoom, a double tap resets the view. The stick moves the camera.</p>
       <p class="rights">Models © 2026 YellowAquarium — <a href="https://github.com/YellowAquarium/jp-trains-2/blob/main/ASSETS-LICENSE.md">All Rights Reserved</a> (Personal viewing &amp; mod use only).</p>
     </div>
     <div class="cars" id="cars" role="group" aria-label="Cars"></div>

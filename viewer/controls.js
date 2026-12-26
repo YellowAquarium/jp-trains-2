@@ -2,10 +2,11 @@
 //
 //   left button, drag        move: the spot that was taken hold of stays under the cursor
 //   right button, drag       turn round the train; in first person, look round from where the camera is
-//   middle button            back to the opening view
+//   middle button            back to the opening view, like a double click or double tap
 //   wheel                    zoom towards the cursor; three times as fast with Shift
 //   one finger               turn
 //   two fingers              move and zoom: the spot between the fingers stays between them
+//   thumb stick              like W, A, S and D, the faster the further it is pushed; it is drawn by the page, see lean()
 //   W, A, S, D               move the camera forwards (the way it looks), left, back and right
 //   Q, E                     straight down and straight up from the ground, however the camera is tilted; three times as fast with Shift, like W, A, S, D
 //   C                        swap between turning round the train and first person
@@ -19,6 +20,7 @@ const LOWEST = 0.25; // metres between the camera and the baseboard
 const PACE = { share: 0.5, least: 3, most: 30 }; // the keys, each second: half the way to the train, in metres within these two
 // The keys by where they sit, so that they lie together on any keyboard: [forwards, right, up]
 const KEYS = { KeyW: [1, 0, 0], KeyS: [-1, 0, 0], KeyD: [0, 1, 0], KeyA: [0, -1, 0], KeyE: [0, 0, 1], KeyQ: [0, 0, -1] };
+const TAP = { time: 300, again: 350, mouse: 5, touch: 14, apart: 34 }; // a press this short (ms) and still (pixels) is a tap; two of them this soon and close are a double one
 const UP = new Vector3(0, 1, 0);
 
 /** Whether letters typed there are text. */
@@ -36,6 +38,8 @@ export class Controls {
     this.drag = null;
     this.ray = new Raycaster();
     this.held = new Set(); // the keys that are down
+    this.stick = [0, 0]; // the thumb stick: how far forwards and to the right, from -1 to 1
+    this.paused = false; // while the menu lies over the picture
     this.fast = false;
     this.firstPerson = false;
     this.tabbed = false; // whether the keyboard, not the mouse, was the last to move the focus
@@ -202,7 +206,7 @@ export class Controls {
     this.#follow(performance.now());
     this.fast = e.shiftKey;
     if (e.code === 'Tab') this.tabbed = true;
-    if (e.defaultPrevented || typing(e.target) || !this.scene().box) return; // no box: no train has been picked yet
+    if (e.defaultPrevented || typing(e.target) || !this.scene().box || this.paused) return; // no box: no train has been picked yet
     if (e.code === 'KeyC' || (e.code === 'Space' && !this.#presses(e))) {
       e.preventDefault(); // Space would scroll the page or press the button that was clicked last
       if (e.repeat) return;
@@ -235,8 +239,23 @@ export class Controls {
     this.onMode(on);
   }
 
+  /** Leans the thumb stick: how far forwards and to the right, together at most 1. */
+  lean(ahead, right) {
+    this.#follow(performance.now());
+    if (!this.scene().box || this.paused) return;
+    if (ahead || right) this.onStart();
+    this.stick = [ahead, right];
+  }
+
+  /** Stops the keys and the thumb stick while something else lies over the picture. */
+  pause(on) {
+    this.#letGo();
+    this.paused = on;
+  }
+
   #letGo() {
     this.held.clear();
+    this.stick = [0, 0];
     this.fast = false;
   }
 
@@ -252,16 +271,16 @@ export class Controls {
     if (time <= 0) return;
     this.clock = now;
     const { box, ground, farthest } = this.scene(), { camera } = this, eye = camera.position;
-    const way = [0, 0, 0];
+    const way = [...this.stick, 0];
     for (const k of this.held) KEYS[k].forEach((v, i) => { way[i] += v; });
-    const keys = Math.hypot(...way);
-    if (!keys || !box) return;
+    const pull = Math.hypot(...way); // a key counts as 1, and the stick by how far it is pushed
+    if (!pull || !box) return;
     const pace = Math.min(PACE.most, Math.max(PACE.least, PACE.share * box.distanceToPoint(eye))) * (this.fast ? FAST : 1);
     const from = eye.clone();
     const axes = [camera.getWorldDirection(new Vector3()), new Vector3(1, 0, 0).applyQuaternion(camera.quaternion), UP];
     axes.forEach((axis, i) => {
       if (!way[i]) return;
-      const to = eye.clone().addScaledVector(axis, (way[i] * pace * time) / keys);
+      const to = eye.clone().addScaledVector(axis, (way[i] * pace * time) / Math.max(1, pull));
       if (to.y < ground + LOWEST) to.y = Math.max(ground + LOWEST, Math.min(eye.y, to.y)); // along the baseboard, not through it
       const far = box.distanceToPoint(to);
       if (far > farthest && far > box.distanceToPoint(eye)) return;
@@ -283,6 +302,7 @@ export class Controls {
     this.canvas.focus?.({ preventScroll: true });
     if (e.pointerType === 'touch') {
       this.canvas.setPointerCapture(e.pointerId);
+      this.#touched(e, !this.fingers.size);
       this.fingers.set(e.pointerId, { clientX: e.clientX, clientY: e.clientY });
       this.onStart();
       this.#hold();
@@ -290,12 +310,28 @@ export class Controls {
     }
     if (e.button === 1) { this.drag = null; this.onReset(); return; }
     if (e.button !== 0 && e.button !== 2) return;
+    this.#touched(e, e.button === 0);
     this.onStart();
     this.canvas.setPointerCapture(e.pointerId);
     this.drag = e.button === 0
       ? { button: 1, spot: this.#spot(e) }
       : { button: 2, ...this.#grip(e) };
     this.canvas.style.cursor = e.button === 0 ? 'grabbing' : 'move';
+  }
+
+  /** A press that may become a tap: only the left button or a single finger can. */
+  #touched(e, can) {
+    this.press = can ? { x: e.clientX, y: e.clientY, at: performance.now(), type: e.pointerType } : null;
+    if (!can) this.tap = null;
+  }
+
+  /** The end of a press: two taps in the same place go back to the opening view. */
+  #tapped(e) {
+    const now = performance.now(), p = this.press, last = this.tap;
+    this.press = this.tap = null;
+    if (!p || e.type !== 'pointerup' || now - p.at > TAP.time) return;
+    if (last && now - last.at < TAP.again && Math.hypot(p.x - last.x, p.y - last.y) < TAP.apart) this.onReset();
+    else this.tap = { x: p.x, y: p.y, at: now };
   }
 
   #grip(p) {
@@ -327,7 +363,8 @@ export class Controls {
   #apart([a, b]) { return Math.max(10, Math.hypot(a.clientX - b.clientX, a.clientY - b.clientY)); }
 
   #move(e) {
-    const { drag } = this;
+    const { drag, press: p } = this;
+    if (p && Math.hypot(e.clientX - p.x, e.clientY - p.y) > (p.type === 'touch' ? TAP.touch : TAP.mouse)) this.press = this.tap = null; // a drag
     if (!drag) return;
     if (e.pointerType === 'touch') {
       if (!this.fingers.has(e.pointerId)) return;
@@ -356,12 +393,16 @@ export class Controls {
 
   #up(e) {
     if (e.pointerType === 'touch') {
-      if (this.fingers.delete(e.pointerId)) this.#hold();
+      if (!this.fingers.delete(e.pointerId)) return;
+      this.#hold();
+      this.#tapped(e);
       return;
     }
     if (this.drag?.button === 2) this.turned = performance.now();
+    const pressed = !!this.drag;
     this.drag = null;
     this.canvas.style.cursor = '';
+    if (pressed) this.#tapped(e); // not again when the pointer's capture ends
   }
 
   #wheel(e) {

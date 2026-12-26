@@ -17,6 +17,7 @@ import * as sounds from './sounds.js';
 const FIRST = 'e231-1000'; // the train on show when the address names none
 const $ = (id) => document.getElementById(id);
 const root = new URL('../', import.meta.url); // the main folder of the repo; on the site the page itself is in the main folder, and this stays there
+const page = document.documentElement;
 const narrow = matchMedia('(max-width: 820px)');
 const still = matchMedia('(prefers-reduced-motion: reduce)');
 
@@ -32,7 +33,7 @@ const GREY = { id: 'grey', name: 'Grey', about: 'grey, as in the model files', c
 const WIRE = { id: 'wireframe', name: 'Wireframe', about: 'every line of the mesh, over a plain body' };
 const MESH = '<svg viewBox="0 0 20 16" preserveAspectRatio="none" aria-hidden="true"><path fill="#6d757b" d="M0 0h20v16H0z"/><path fill="none" stroke="#ffffff" stroke-width="1" d="M0 8H20M6.700 0V16M13.300 0V16M0 8L6.700 0M0 16L13.300 0M6.700 16L20 0M13.300 16L20 8"/></svg>';
 let wired = false;
-let picked = false; // whether the menu has made way for the first train
+let picked = false; // whether the menu has made way for a train
 const PLAIN = ['#f3f4f0']; // the boxes that stand in for trains
 
 function make(tag, props = {}, ...children) {
@@ -86,17 +87,44 @@ function drawList() {
 /** Shows a train that was picked in the list, or in the menu that the list is at first. */
 function take(train, to) {
   const first = !picked;
-  if (first) {
-    picked = true;
-    document.documentElement.classList.remove('menu');
-    $('stage').inert = false;
-    $('linked').hidden = true;
-    if (!narrow.matches) train.button.focus({ preventScroll: true });
-  }
-  showList(false);
+  leaveMenu();
+  if (first && !narrow.matches) train.button.focus({ preventScroll: true });
   if (location.hash === `#${to}`) open(); // the one in the address, or the same one again after it failed to load
-  else if (first) location.replace(`#${to}`); // the menu is no page to go back to
+  else if (first && !narrow.matches) location.replace(`#${to}`); // there the list stays beside the train, so the menu is no page to go back to
   else location.hash = to;
+}
+
+function leaveMenu() {
+  picked = true;
+  page.classList.remove('menu');
+  $('stage').inert = false;
+  $('linked').hidden = true;
+  stage.controls?.pause(false);
+}
+
+/** Back to the menu. The train stays loaded behind it. */
+function showMenu() {
+  picked = false;
+  page.classList.add('menu', 'again');
+  $('stage').inert = true;
+  stage.controls?.pause(true);
+  offer();
+  now.train?.button.scrollIntoView({ block: 'center' });
+  $('close').focus({ preventScroll: true });
+}
+
+/** The back button on phones. The phone's own way back leads from the first train to the menu as well, and from the menu to the train. */
+function back() {
+  history.pushState(null, '', location.pathname + location.search);
+  showMenu();
+}
+
+/** The address has changed: another train, or none, which is the menu on phones. */
+function moved() {
+  if (picked) { if (narrow.matches && location.hash.length < 2) showMenu(); else open(); return; }
+  if (!now.train || !named().train) { offer(); return; }
+  leaveMenu();
+  if (location.hash !== `#${shown()}`) open(); // the same one is still there, as it was
 }
 
 /** Puts the train that the address names at the top of the menu, in its livery. */
@@ -161,13 +189,6 @@ function filter() {
   $('trains').scrollTop = 0;
 }
 
-function showList(on) {
-  if (!narrow.matches && on) return;
-  $('list').classList.toggle('shown', on);
-  $('open').setAttribute('aria-expanded', String(on));
-  if (narrow.matches) (on ? $('close') : $('open')).focus();
-}
-
 // ---------------------------------------------------------------- what is on show
 
 /** What a car goes by in the address: its file, or its number where a file stands in for a second car. */
@@ -206,6 +227,9 @@ const sign = () => {
 /** The part of the address after the #. The first livery is the one that a train opens in, so it needs no naming. */
 const address = (train, livery, file) => train.id + (livery && livery !== train.liveries[0] ? `@${livery.id}` : '') + (file ? `/${file}` : '');
 
+/** The address of what is on show. */
+const shown = () => address(now.train, now.livery, now.view === 'car' ? keyOf(now.singles[now.car]) : '');
+
 /** What the address names: a train, its livery and the file of a car. */
 function named(otherwise) {
   let text = '';
@@ -227,6 +251,7 @@ async function open() {
     stage.paint(livery?.colours ?? null);
     stage.setWire(wired);
     stage.swing(false, false);
+    doorButton();
     return;
   }
   const turn = (open.turn = {});
@@ -297,6 +322,7 @@ async function open() {
   if (!shown || open.turn !== turn) return; // something else has been picked meanwhile
   $('status').textContent = '';
   if (stage.hasDoors) sounds.prepare(train);
+  doorButton();
   lights();
   stage.home({ consist: now.view === 'consist', edge: edge(), sign: sign() });
 }
@@ -416,6 +442,17 @@ function pick(i) {
   stage.visit(i, { edge: edge(), smooth: !still.matches });
 }
 
+/** The left and right arrow keys go from car to car, and round at the ends; from the whole train to the first car. */
+function stepCars(e) {
+  const by = { ArrowLeft: -1, ArrowRight: 1 }[e.key], row = [...$('cars').children];
+  if (!by || e.defaultPrevented || e.ctrlKey || e.altKey || e.metaKey || !picked || row.length < 2 || e.target?.closest?.('input, .leaflet')) return;
+  e.preventDefault(); // the row would scroll by itself
+  if (e.repeat) return;
+  const k = row.findIndex((b) => b.getAttribute('aria-pressed') === 'true'), to = k < 0 ? 0 : (k + by + row.length) % row.length;
+  pick(to);
+  $('cars').children[to]?.scrollIntoView({ block: 'nearest', inline: 'center' });
+}
+
 function change(view) {
   if (!now.train || view === now.view) return;
   // From the consist, go to the car that was picked there, or to the leading one
@@ -429,6 +466,13 @@ function doors() {
   if (!stage.hasDoors) return;
   const open = !stage.doors.open, wait = sounds.doors(now.train, open, still.matches ? 0 : open ? stage.opening : stage.closing);
   stage.swing(open, !still.matches, wait);
+  doorButton();
+}
+
+/** The button for the doors: only for trains that have some, and lit while they are open. */
+function doorButton() {
+  $('doors').hidden = !stage.hasDoors;
+  $('doors').setAttribute('aria-pressed', String(!!stage.doors?.open));
 }
 
 /** Back to the view that this train or car opened with. */
@@ -439,9 +483,40 @@ function reset() {
   stage.home({ consist: now.view === 'consist', edge: edge(), sign: sign(), smooth: !still.matches });
 }
 
-// ---------------------------------------------------------------- light and dark
+// ---------------------------------------------------------------- touch screens
 
-const page = document.documentElement;
+/** The thumb stick and the button for the doors: on phones and tablets, and on any other screen from the first touch on. */
+function touch() {
+  const show = () => page.classList.add('touch'), stick = $('stick'), knob = $('knob');
+  if (matchMedia('(hover: none) and (pointer: coarse)').matches) show();
+  addEventListener('pointerdown', (e) => { if (e.pointerType === 'touch') show(); }, true);
+  let thumb = null;
+  const lean = (e) => {
+    const r = stick.getBoundingClientRect(), most = r.width / 2 - 22; // as far as the middle of the knob goes
+    const x = e.clientX - r.left - r.width / 2, y = e.clientY - r.top - r.height / 2, far = Math.hypot(x, y) || 1;
+    const out = Math.min(1, far / most), pull = Math.max(0, (out - 0.12) / 0.88); // a thumb is never quite still in the middle
+    knob.style.transform = `translate(${(x / far) * out * most}px, ${(y / far) * out * most}px)`;
+    stage.controls?.lean((-y / far) * pull, (x / far) * pull);
+  };
+  const letGo = (e) => {
+    if (e.pointerId !== thumb) return;
+    thumb = null;
+    knob.style.transform = '';
+    stage.controls?.lean(0, 0);
+  };
+  stick.addEventListener('pointerdown', (e) => {
+    e.preventDefault();
+    if (thumb !== null) return;
+    thumb = e.pointerId;
+    stick.setPointerCapture(thumb);
+    lean(e);
+  });
+  stick.addEventListener('pointermove', (e) => { if (e.pointerId === thumb) lean(e); });
+  for (const type of ['pointerup', 'pointercancel', 'lostpointercapture']) stick.addEventListener(type, letGo);
+  stick.addEventListener('contextmenu', (e) => e.preventDefault()); // a long press
+}
+
+// ---------------------------------------------------------------- light and dark
 
 function setMode(mode) { // the script at the top of index.html has picked the first one
   page.dataset.mode = mode;
@@ -558,7 +633,7 @@ async function start() {
     lines = liveries.lines;
     for (const t of trains) { t.liveries = liveries.trains[t.id] ?? []; t.lines ??= liveries.others[t.id]; }
   } catch {
-    document.documentElement.classList.remove('menu');
+    page.classList.remove('menu');
     say('The list of trains could not be loaded. Check the connection and reload the page.', 'ただいま車両一覧を表示できません');
     return;
   }
@@ -571,11 +646,15 @@ async function start() {
   stage.onReset = reset;
   stage.onDoors = doors;
   stage.onMode = (firstPerson) => { $('turns').textContent = firstPerson ? 'turns in first person (C: round the train)' : 'turns round the train (C: first person)'; };
-  $('open').addEventListener('click', () => showList(true));
-  $('close').addEventListener('click', () => showList(false));
+  $('open').addEventListener('click', back);
+  const close = () => { location.hash = shown(); }; // moved() does the rest
+  $('close').addEventListener('click', close);
+  $('doors').addEventListener('click', doors);
+  touch();
   aboutNote();
-  addEventListener('keydown', (e) => { if (e.key === 'Escape' && $('list').classList.contains('shown')) showList(false); });
-  addEventListener('hashchange', () => (picked ? open() : offer()));
+  addEventListener('keydown', (e) => { if (e.key === 'Escape' && !picked && now.train) close(); });
+  addEventListener('keydown', stepCars);
+  addEventListener('hashchange', moved);
   requestAnimationFrame(stage.frame);
   visits(); // by itself: nothing waits for it
   offer();

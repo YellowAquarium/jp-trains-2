@@ -14,7 +14,7 @@ A web page that shows every model in this repo in 3D: one car at a time, or coup
   - Left button and drag: move. The spot you take hold of stays under the cursor.
   - Right button and drag: turn round the train, or in first person look round from where the camera is. The C key swaps between the two.
   - Wheel: zoom towards the cursor. With Shift held it is three times as fast.
-  - Middle button: back to the opening view, like the Reset view button.
+  - Middle button, or a double click: back to the opening view, like the Reset view button.
 - **Keyboard:** W, A, S, D, Q and E move the camera itself, for as long as they are held.
   - W, A, S and D: forwards (the way the camera looks), left, back and right.
   - Q and E: straight down and straight up from the ground, however the camera is tilted.
@@ -37,7 +37,10 @@ A web page that shows every model in this repo in 3D: one car at a time, or coup
   - Limited expresses and every Shinkansen: `ltd-door`.
   - Other trains of JR East: `door-open` and `door-close`.
   - All others: `door-chime`.
-- **Touch:** one finger turns, two fingers move and zoom.
+- **Touch:** one finger turns, two fingers move and zoom, and a double tap goes back to the opening view. Phones and tablets also have:
+  - a thumb stick on the left, which moves the camera like W, A, S and D. The further it is pushed, the faster it goes, up to the speed of the keys.
+  - a button for the doors, on trains that have some.
+  - on phones, a back button, which leads to the menu. The phone's own way back does the same, and leads on from there to the train.
 - **Liveries:** the models in this repo have grey stripes; the page paints them in the colours of the real trains. A train that wore several liveries has a button for each under its name, and the grey of the files comes after them.
 - **Search:** by name, series, city or railway line, in English or Japanese ("tokaido", "Tōkaidō" and "東海道" find the same trains). When the line belongs to one livery of a train, the train opens in that livery.
 - **Scroll bars:** E231-1000 trains. Under the row of cars, from the side: the ten-car basic set, with car 1 on the left and the two double-deck Green Cars. Beside the list, from above: two cab cars, short enough for the list to scroll gently. Each train stretches or squashes to the length of its bar. Firefox shows plain bars.
@@ -107,7 +110,7 @@ It needs only Python 3, and [Cloudflare Pages](https://developers.cloudflare.com
 
 | File | What it does |
 |---|---|
-| `index.html`, `style.css`, `app.js` | The page: list, search, switches and the row of cars |
+| `index.html`, `style.css`, `app.js` | The page: list, search, switches, the thumb stick and the row of cars |
 | `stage.js` | The 3D part: train, doors, wireframe, track, light, shadows and camera |
 | `ends.js` | The ends of the track: buffer stops and the bed of stones |
 | `controls.js` | Moving, turning and zooming with the mouse, the fingers or the keys |
