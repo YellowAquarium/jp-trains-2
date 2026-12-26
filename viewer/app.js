@@ -321,6 +321,7 @@ async function open() {
   // Another train couples up with the one on show, or draws away from it: both move, unless they are on the move already
   const change = train === now.train && real === now.real && !file && now.view === 'consist' && !mate !== !now.mate && !stage.roll;
   const joins = change && !!mate, parts = change && !mate, moves = change && !still.matches;
+  if (parts && moves) stage.meet({ edge: edge() }); // the view goes to the place where they part
   if (moves && stage.doors.at) { // the doors shut first
     if (stage.doors.open) doors();
     $('couple').disabled = true;
@@ -393,11 +394,11 @@ async function open() {
   // Files that are here already need no announcement
   if (comes) {
     sounds.expect(comes, guestLivery());
-    board?.arrive(announcement(comes, guestLivery()));
+    board?.arrive(announcement(comes, guestLivery(), pairOf(train).to));
   }
   const wait = change ? null : setTimeout(() => {
     if (open.turn !== turn) return;
-    board?.arrive(announcement(train, now.livery));
+    board?.arrive(announcement(train, now.livery, now.mate && pairOf(train).to));
     sounds.arrive();
     $('status').textContent = `Loading ${train.name}`;
   }, 80);

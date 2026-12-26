@@ -162,10 +162,10 @@ export function rows(train, livery, lines, about, { cars, length, car }) {
   return first.map((row, i) => [row, second[i].filter(Boolean).map((s) => [[capitals(s), 'green']])]);
 }
 
-/** The announcement of JR East for a train that comes in, in Japanese and English. The track is made up: 1 to 10, always the same for a train. */
-export function announcement(train, livery) {
+/** The announcement of JR East for a train that comes in, in Japanese and English. `to`: where it goes, [Japanese, English], if not where it goes by itself. The track is made up: 1 to 10, always the same for a train. */
+export function announcement(train, livery, to) {
   const track = [...train.id].reduce((n, c) => (n * 31 + c.charCodeAt(0)) % 9973, 7) % 10 + 1;
-  const first = SIGN[train.id] ?? linesOf(train, livery)[0], end = RUNS_TO[train.id] ?? ENDS[first];
+  const first = SIGN[train.id] ?? linesOf(train, livery)[0], end = to ?? RUNS_TO[train.id] ?? ENDS[first];
   const texts = [
     `まもなく、${track}番線に、${end ? `${end[0]}行き` : '電車'}がまいります。危ないですから、黄色い線までお下がりください。`,
     `${end ? `The train bound for ${end[1]}` : 'A train'} is arriving on track ${track}. Please stand behind the yellow line.`.toUpperCase(),
