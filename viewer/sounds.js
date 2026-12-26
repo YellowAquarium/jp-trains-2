@@ -2,12 +2,13 @@
 //
 // All the files are equally loud (-30.8 LUFS), so that none needs a level of its own here.
 // Each file in sounds/ is fetched when it is first needed. Two door sounds never play at once, nor do two arrival sounds: one that is asked for
-// while another is still playing is dropped. A door sound and an arrival sound may overlap. Browsers keep a page silent until the visitor has
-// clicked or pressed a key; a sound that cannot play is left out without a word.
+// while another is still playing is dropped, or cuts it short if both are among WITH_DOORS. A door sound and an arrival sound may
+// overlap. Browsers keep a page silent until the visitor has clicked or pressed a key; a sound that cannot play is left out without a word.
 
 const FOLDER = new URL('sounds/', import.meta.url);
 const FULL = 0.6; // of the level of the files, at full volume: a chime and an arrival sound together stay below full scale
 const FADE = 0.4; // seconds
+const CUT = 0.06; // seconds: the fade of a door sound that the next one cuts short, as a sudden stop would click
 const QUIET = 0.0115; // the silence at both ends of a file is anything below this share of its loudest point
 const LATE = { doors: 1, arrival: 4 }; // seconds: a sound that takes longer than this to load no longer fits what is on show
 
@@ -62,7 +63,7 @@ export function doorsOf({ id, name, search = '' }) {
   return /^JRE /.test(name) || EAST.test(id) ? ['door-open', 'door-close'] : ['door-chime', 'door-chime'];
 }
 
-const WITH_DOORS = new Set(['ltd-door-open', 'ltd-door-close']); // start together with the doors and ring on after them; the other door sounds end with them
+const WITH_DOORS = new Set(['ltd-door-open', 'ltd-door-close']); // start together with the doors and ring on after them, unless the next one cuts them short; the other door sounds end with them
 const LONGEST = { 'bell-a': 3.5 }; // seconds: a bell that would ring on
 
 let context = null;
@@ -117,7 +118,7 @@ function load(name) {
 }
 
 /** Plays a sound from where it can be heard, at once or after some seconds. */
-function begin(kind, { buffer, from, length, cut }, after = 0, ended = null) {
+function begin(kind, name, { buffer, from, length, cut }, after = 0, ended = null) {
   const source = new AudioBufferSourceNode(context, { buffer }), fade = new GainNode(context), starts = context.currentTime + after;
   source.connect(fade).connect(out);
   source.onended = () => {
@@ -125,14 +126,14 @@ function begin(kind, { buffer, from, length, cut }, after = 0, ended = null) {
     playing.delete(kind);
     ended?.();
   };
-  playing.set(kind, { source, starts });
+  playing.set(kind, { name, source, starts, fade });
   if (cut) fade.gain.setValueAtTime(1, starts + length - FADE).linearRampToValueAtTime(0, starts + length);
   source.start(starts, from, length);
 }
 
 async function play(kind, name, ended = null) {
   if (playing.has(kind)) return;
-  const mine = {};
+  const mine = { name };
   playing.set(kind, mine); // from now on, not only once the file is here
   try {
     const asked = performance.now();
@@ -140,7 +141,7 @@ async function play(kind, name, ended = null) {
     const sound = await load(name);
     while (context.state !== 'running' && performance.now() - asked < 500) await new Promise((r) => setTimeout(r, 20));
     if (context.state !== 'running' || performance.now() - asked > 1000 * LATE[kind]) throw new Error('too late');
-    if (playing.get(kind) === mine) begin(kind, sound, 0, ended);
+    if (playing.get(kind) === mine) begin(kind, name, sound, 0, ended);
   } catch {
     if (playing.get(kind) !== mine) return;
     playing.delete(kind);
@@ -152,6 +153,16 @@ async function play(kind, name, ended = null) {
 export function sample(name, ended) {
   stop();
   play('arrival', name, ended);
+}
+
+/** Fades out what plays, or what is still on its way, and makes room for the next sound at once. */
+function cutShort(kind) {
+  const { source, fade } = playing.get(kind);
+  playing.delete(kind);
+  if (!source) return;
+  const now = context.currentTime;
+  fade.gain.setValueAtTime(1, now).linearRampToValueAtTime(0, now + CUT);
+  source.stop(now + CUT);
 }
 
 /** Stops the arrival sound that plays, or that is still on its way. */
@@ -225,10 +236,11 @@ export function doors(train, open, takes) {
     before.source.stop();
     playing.delete('doors');
   }
+  if (WITH_DOORS.has(name) && WITH_DOORS.has(playing.get('doors')?.name)) cutShort('doors');
   if (!sound || context.state !== 'running') { play('doors', name); return 0; }
   if (playing.has('doors')) return 0;
-  if (WITH_DOORS.has(name)) { begin('doors', sound); return 0; }
+  if (WITH_DOORS.has(name)) { begin('doors', name, sound); return 0; }
   const ahead = sound.length + (context.outputLatency || context.baseLatency || 0) - takes;
-  begin('doors', sound, Math.max(0, -ahead));
+  begin('doors', name, sound, Math.max(0, -ahead));
   return Math.max(0, ahead);
 }
