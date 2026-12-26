@@ -38,7 +38,7 @@ Car 1 leads the 10-car set and car 11 the 5-car set. Cars 1 and 11 stand as buil
 
 ## Cab front
 
-- White shell shared with the other E231 sets: one smooth, even rim round the black glass that runs into the sides and the roof. The grey of the roof starts where the teal top band starts.
+- White shell shared with the other E231 sets: an even rim round the black glass and soft top corners. The shell is one slab: its back edge goes straight up from the side over the shoulder to the top, 2 to 3.5 cm proud of the roof, and the grey roof starts right behind it, on the same line as the teal top band.
 - One-piece black glazing with a blue sun band, the train number display (left) and the destination display (middle) along its top, a white set number plate and two wipers.
 - The teal band (1.51 to 1.755 m) with the yellow-green line under it (1.435 to 1.51 m), running round the corners onto the sides, and a black lamp band (1.115 to 1.385 m) with a framed lamp box at each end: tail lamp outside, headlight inside.
 - The skirt is a broad white plate with sloped lower corners, 3.5 cm thick, and comes in two shapes. On the outer ends (cars 1 and 15) its top edge is level at 0.60 m with a shallow dip under the coupler. On the coupled ends (cars 10 and 11) the dip is wide and deep, to clear the electric coupler. The space behind it is open, with only the coupler, its frame and the dark skirt brackets in it.

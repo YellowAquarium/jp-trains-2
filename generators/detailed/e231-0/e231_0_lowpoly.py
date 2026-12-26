@@ -13,7 +13,7 @@ FRONT = [(1.435, 1.51, "ygreen"), (1.51, 1.755, "green")]
 LB = S.rounded(-1.33, 1.33, 1.115, 1.385, 0.08)
 
 def cab(M, lights):
-    S.shell(M, FRONT, lamp_band=LB)
+    S.shell(M, FRONT, lamp_band=LB, slab=True)
     C.glazing(M, dest=(-0.42, 0.42, 3.10, 3.33), number=(0.74, 1.14, 3.13, 3.29))
     C.lamp_band(M, LB, (0.70, 0.90, 1.180, 1.325, 0.035), (0.94, 1.19, 1.175, 1.33, 0.025), lights)
     joined = lights == "off"                       # the two ends that couple the sets: deep cut for the electric coupler
