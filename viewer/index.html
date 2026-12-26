@@ -21,9 +21,9 @@
 // The viewer has moved: links to the old address go to the same train at the new one
 if (location.hostname === 'yellowaquarium.github.io') location.replace('https://jptrains-viewer.pages.dev/' + location.hash);
 </script>
-<link rel="stylesheet" href="style.css?v=5ccbdf68">
+<link rel="stylesheet" href="style.css?v=81becda6">
 <script type="importmap">{"imports": {"three": "./lib/three/three.module.js?v=39285d39", "./board.js": "./board.js?v=69d5548d", "./controls.js": "./controls.js?v=4e833228", "./dots.js": "./dots.js?v=c165f128", "./ends.js": "./ends.js?v=3052e90f", "./formation.js": "./formation.js?v=473f7a70", "./icons.js": "./icons.js?v=a093dc67", "./ja.js": "./ja.js?v=16f0a467", "./lib/three/loaders/GLTFLoader.js": "./lib/three/loaders/GLTFLoader.js?v=717f7027", "./lib/three/three.core.js": "./lib/three/three.core.js?v=d1b39908", "./lib/three/three.module.js": "./lib/three/three.module.js?v=39285d39", "./lib/three/utils/BufferGeometryUtils.js": "./lib/three/utils/BufferGeometryUtils.js?v=fd5a27dc", "./lib/three/utils/SkeletonUtils.js": "./lib/three/utils/SkeletonUtils.js?v=b1632a70", "./routes.js": "./routes.js?v=8667b3e9", "./signs.js": "./signs.js?v=2eeeea74", "./sounds.js": "./sounds.js?v=3e55913a", "./stage.js": "./stage.js?v=4c7e55e7", "./words.js": "./words.js?v=f53ea69f"}}</script>
-<script type="module" src="app.js?v=c920326b"></script>
+<script type="module" src="app.js?v=e767c82c"></script>
 </head>
 <body>
 <div class="scrim" id="scrim"></div>
@@ -77,8 +77,54 @@ if (location.hostname === 'yellowaquarium.github.io') location.replace('https://
 
 <dialog class="popup" id="changes" aria-labelledby="changes-title">
   <header><h2 id="changes-title"><b lang="ja">更新履歴</b> Changes to the site</h2><button class="plain" type="button" data-shut>Close</button></header>
-  <div class="inside">
+  <div class="inside" lang="en-GB">
+      <!-- The major things of each day, models included: one line for each, however often it was refined. Newest first, with the time of the push. The page puts them over the changes below -->
+      <ul id="major">
+        <li><time datetime="2026-12-26T23:21Z"></time><span>Added train sounds to coupling: brakes, horns, couplers and the departure</span></li>
+        <li><time datetime="2026-12-26T23:21Z"></time><span>Added a Japanese and English switch</span></li>
+        <li><time datetime="2026-12-26T19:55Z"></time><span>Put all Shinkansen under their own heading</span></li>
+        <li><time datetime="2026-12-26T19:55Z"></time><span>Added nose covers to what Space moves</span></li>
+        <li><time datetime="2026-12-26T19:55Z"></time><span>Added coupling: E5 with E6, Narita Express and three more pairs</span></li>
+        <li><time datetime="2026-12-26T19:31Z"></time><span>Added a new note about the site, with a link to the status sheet</span></li>
+        <li><time datetime="2026-12-26T19:31Z"></time><span>Added the E6</span></li>
+        <li><time datetime="2026-12-26T18:41Z"></time><span>Fixed long trains turning black on phones</span></li>
+        <li><time datetime="2026-12-26T17:45Z"></time><span>Added a route map</span></li>
+        <li><time datetime="2026-12-26T17:30Z"></time><span>Added the E5</span></li>
+        <li><time datetime="2026-12-26T17:08Z"></time><span>Added a button that replays the arrival sound</span></li>
+        <li><time datetime="2026-12-26T17:08Z"></time><span>Added a guide for building a train with your own LLM</span></li>
+        <li><time datetime="2026-12-26T17:08Z"></time><span>Rebuilt the E235-1000</span></li>
+        <li><time datetime="2026-12-26T14:43Z"></time><span>Added door sounds for limited expresses and the Shinkansen</span></li>
+        <li><time datetime="2026-12-26T13:53Z"></time><span>Added playlists of the arrival sounds</span></li>
+        <li><time datetime="2026-12-26T13:43Z"></time><span>Added a layout of its own for phones, with settings and recent trains</span></li>
+        <li><time datetime="2026-12-26T13:35Z"></time><span>Grouped the trains by railway and region</span></li>
+        <li><time datetime="2026-12-26T13:29Z"></time><span>Added touch controls: a thumb stick and a button for the doors</span></li>
+        <li><time datetime="2026-12-26T13:26Z"></time><span>Added door sounds for JR East</span></li>
+        <li><time datetime="2026-12-26T13:23Z"></time><span>Added more arrival sounds</span></li>
+        <li><time datetime="2026-12-25T17:32Z"></time><span>Added sounds: arrivals, door chimes and a volume slider</span></li>
+        <li><time datetime="2026-12-25T17:32Z"></time><span>Added a menu that opens before the first train</span></li>
+        <li><time datetime="2026-12-25T15:00Z"></time><span>Released the signs and icons as free drawings</span></li>
+        <li><time datetime="2026-12-25T14:27Z"></time><span>Moved the site to jptrains-viewer.pages.dev</span></li>
+        <li><time datetime="2026-12-25T14:10Z"></time><span>Rebuilt the E235-0</span></li>
+        <li><time datetime="2026-12-25T13:35Z"></time><span>Added buffer stops to the track</span></li>
+        <li><time datetime="2026-12-25T13:14Z"></time><span>Added keyboard controls</span></li>
+        <li><time datetime="2026-12-25T12:51Z"></time><span>Added textures to the E233 series and JNR 381</span></li>
+        <li><time datetime="2026-12-25T03:41Z"></time><span>Added the wireframe view</span></li>
+        <li><time datetime="2026-12-25T02:40Z"></time><span>Added the station sign with its departure board and clock</span></li>
+        <li><time datetime="2026-12-24T17:47Z"></time><span>Added textures to the N700S</span></li>
+        <li><time datetime="2026-12-24T17:03Z"></time><span>Added real liveries and search by railway line</span></li>
+        <li><time datetime="2026-12-24T16:38Z"></time><span>Added textures to the E531</span></li>
+        <li><time datetime="2026-12-24T16:13Z"></time><span>Launched the site</span></li>
+        <li><time datetime="2026-12-24T15:58Z"></time><span>Added textures to the 209, E217 and E231 series</span></li>
+      </ul>
+      <!-- Every change to the site itself, and none to the models. Newest first, with the time of the push -->
       <ul id="log">
+        <li><time datetime="2026-12-26T23:21Z"></time><span>Coupling has the sounds of a real one: the train that comes in brakes to a full stop, sounds its horn and closes up, and the couplers are heard as they meet and lock. As the two part, the horn sounds again, and the train that leaves pulls away with the sound of its motors.</span></li>
+        <li><time datetime="2026-12-26T23:21Z"></time><span>The couplers are pushed back on their dampers as they meet, and ease out again.</span></li>
+        <li><time datetime="2026-12-26T23:21Z"></time><span>A train that leaves fades out with its track as it draws away, and the buffer stop comes back in its place. When one comes in, the track for it fades in.</span></li>
+        <li><time datetime="2026-12-26T23:21Z"></time><span>A wider view of coupling and parting, along the track that the other train comes and goes on.</span></li>
+        <li><time datetime="2026-12-26T23:21Z"></time><span>The site in Japanese as well, with a switch over the search bar.</span></li>
+        <li><time datetime="2026-12-26T23:21Z"></time><span>The button for the note about the site pulses until it has been opened once.</span></li>
+        <li><time datetime="2026-12-26T23:21Z"></time><span>Each day in this list folds up, and opens with a summary of the major changes, new trains included.</span></li>
         <li><time datetime="2026-12-26T20:37Z"></time><span>Coupling follows the real order: the train that waits opens its nose first, the other one stops short, creeps closer and closes up until the couplers touch.</span></li>
         <li><time datetime="2026-12-26T20:37Z"></time><span>The placeholders of the Shinkansen have a heading of their own, apart from the detailed sets.</span></li>
         <li><time datetime="2026-12-26T20:37Z"></time><span>As the E5 and E6 couple up, the station sign announces the train for Tokyo.</span></li>

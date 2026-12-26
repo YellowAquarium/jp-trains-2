@@ -74,7 +74,7 @@ const lineWords = (ids) => simple(ids.flatMap((id) => lines[id] ?? [id]).join(' 
 
 function drawList() {
   for (const [jp, name, all] of groups(trains)) {
-    const fold = make('button', { type: 'button', className: 'fold' }, make('b', { lang: 'ja', textContent: jp }), make('span', { textContent: name.startsWith('Placeholders: ') ? t('Placeholders', 0) : t(name) }), make('small'));
+    const fold = make('button', { type: 'button', className: 'fold' }, make('b', { lang: 'ja', textContent: jp }), make('span', { textContent: japanese() && name.startsWith('Placeholders: ') ? t('Placeholders') : t(name) }), make('small'));
     const body = make('section', {}, make('h2', {}, fold));
     fold.setAttribute('aria-expanded', 'true');
     fold.addEventListener('click', () => {
@@ -1018,7 +1018,7 @@ function popups(note) {
     const box = $(from.dataset.popup);
     from.addEventListener('click', () => {
       if (box.id === 'playlists' && !$('groups').children.length) drawPlaylists();
-      if (box.id === 'changes' && $('log')) drawChanges();
+      if (box.id === 'changes') drawChanges();
       note(false);
       box.showModal();
       box.querySelector('.inside').scrollTop = 0;
@@ -1041,17 +1041,24 @@ function popups(note) {
   addEventListener('popstate', () => { held = false; document.querySelector('dialog[open]')?.close(); });
 }
 
-/** Writes the times beside the changes to the site, by the visitor's own clock, and puts the changes under the days that they fall on there. */
+/**
+ * The changes to the site, by the visitor's own clock: a fold for each day with the major things on top, see #major in index.html, and all the
+ * changes to the site in a fold of their own under them. The newest day is open.
+ */
 function drawChanges() {
-  const day = new Intl.DateTimeFormat('en-GB', { day: 'numeric', month: 'long', year: 'numeric' }), clock = new Intl.DateTimeFormat('en-GB', { hour: '2-digit', minute: '2-digit' });
-  let last = '', list = null;
-  for (const li of [...$('log').children]) {
-    const time = li.querySelector('time'), at = new Date(time.dateTime), on = day.format(at);
-    time.textContent = clock.format(at);
-    if (on !== last) { list = make('ul'); $('log').before(make('h3', { textContent: on }), list); last = on; }
-    list.append(li);
-  }
-  $('log').remove();
+  const box = $('changes').querySelector('.inside'), read = (id) => [...$(id).children].map((li) => ({ at: new Date(li.querySelector('time').dateTime), text: li.querySelector('span').textContent }));
+  if (!drawChanges.all) { drawChanges.all = [read('major'), read('log')]; $('major').remove(); $('log').remove(); }
+  const where = japanese() ? 'ja-JP' : 'en-GB', day = new Intl.DateTimeFormat(where, { day: 'numeric', month: 'long', year: 'numeric' }), clock = new Intl.DateTimeFormat('en-GB', { hour: '2-digit', minute: '2-digit' });
+  const [major, log] = drawChanges.all, days = [...new Set([...major, ...log].sort((a, b) => b.at - a.at).map(({ at }) => day.format(at)))];
+  box.replaceChildren(...days.map((on, i) => {
+    const [first, every] = [major, log].map((list) => list.filter(({ at }) => day.format(at) === on)), n = every.length;
+    const lines = (list) => make('ul', {}, ...list.map(({ at, text }) => make('li', {}, make('time', { dateTime: at.toISOString(), textContent: clock.format(at) }), make('span', { textContent: text }))));
+    const fold = make('details', { className: 'day', open: !i }, make('summary', {}, make('b', { textContent: on, lang: page.lang }), make('small', { textContent: n ? plural(n, '{0} change', '{0} changes') : '', lang: page.lang })));
+    if (first.length) fold.append(make('ul', { className: 'major' }, ...first.map(({ text }) => make('li', { textContent: text }))));
+    if (n && first.length) fold.append(make('details', { className: 'every' }, make('summary', { textContent: plural(n, 'The change to the site', 'All {0} changes to the site'), lang: page.lang }), lines(every)));
+    else if (n) fold.append(lines(every));
+    return fold;
+  }));
 }
 
 let sampled = null; // the button in the playlists whose sound plays
@@ -1105,7 +1112,12 @@ function drawPlaylists() {
 function aboutNote() {
   const about = $('guide'), ask = $('ask');
   let wait, finger = false;
-  const show = (on) => { clearTimeout(wait); $('note').hidden = !on; ask.setAttribute('aria-expanded', String(on)); };
+  const show = (on) => { clearTimeout(wait); $('note').hidden = !on; ask.setAttribute('aria-expanded', String(on)); if (on) seen(); };
+  // On a first visit the button pulses, until the note has been opened
+  const seen = () => { if (ask.classList.replace('new', 'known')) try { localStorage.setItem('note', 'seen'); } catch { /* it pulses again the next time */ } };
+  let known = null;
+  try { known = localStorage.getItem('note'); } catch { /* storage switched off */ }
+  if (!known) ask.classList.add('new');
   $('built').textContent = trains.filter((t) => t.kind === 'detailed').length;
   about.addEventListener('pointerenter', (e) => { if (e.pointerType === 'mouse') show(true); });
   about.addEventListener('pointerleave', (e) => { if (e.pointerType === 'mouse') wait = setTimeout(show, 200, false); });
