@@ -28,7 +28,8 @@ const COMMUTER = [['station-notification', 40], ...SH];
 const COMMUTER_URBAN = [['station-notification', 20], ['pirara', 20], ...SH];
 const OSAKA = ['osaka-loop-1', 'osaka-loop-2', 'osaka-loop-3', 'osaka-loop-4'].map((name) => [name, 25]);
 
-/** The sounds that a train can arrive with, each with its chance out of 100; what is left over is silence. The first group that fits counts. */
+/** The sounds that a train can arrive with, each with its chance out of 100; what is left over is silence. The first group that fits counts.
+ * draw() has the last two arrivals in mind as well. */
 export function arrivalsOf({ id, name, search = '', lines = [] }, livery = null) {
   const names = `${name} ${search}`, on = livery?.lines?.length ? livery.lines : lines ?? [];
   if (LIMITED.has(id) || /limited express/i.test(names)) return [['tr1', 100]];
@@ -123,28 +124,29 @@ async function play(kind, name) {
   } catch { playing.delete(kind); }
 }
 
-/** One of the sounds of a list like those above, or nothing. */
+let heard = []; // the last two arrivals, whichever trains they were of: the names of their sounds, or null for silence
+
+/**
+ * One of the sounds of a list like those above, by their chances, but none that one of the last two arrivals had. Where that leaves none, as with
+ * only two to choose from, it is the one that is longer ago. A sound that is alone in its list has its chance every time.
+ */
 function draw(chances) {
-  let left = 100 * Math.random();
-  for (const [name, chance] of chances) if ((left -= chance) < 0) return name;
-  return null;
-}
-
-let loops = [], last = null;
-
-/** The next one for JR West: all four in a mixed order, then all four again in another one, and never the same one twice in a row. */
-function loop() {
-  if (!loops.length) {
-    loops = OSAKA.map(([name]) => [Math.random(), name]).sort((a, b) => a[0] - b[0]).map(([, name]) => name);
-    if (loops[0] === last) loops.push(loops.shift());
+  let from = chances, all = 100;
+  if (chances.length > 1) {
+    from = chances.filter(([name]) => !heard.includes(name));
+    if (!from.length) from = chances.filter(([name]) => name !== heard[0]);
+    all = from.reduce((sum, [, chance]) => sum + chance, 0);
   }
-  return (last = loops.shift());
+  let left = all * Math.random(), name = null;
+  for (const [one, chance] of from) if ((left -= chance) < 0) { name = one; break; }
+  heard = [name, heard[0] ?? null];
+  return name;
 }
 
 /** The sound of a train that comes in. */
 export function arrive(train, livery) {
-  if (playing.has('arrival')) return;
-  const chances = arrivalsOf(train, livery), name = chances === OSAKA ? loop() : draw(chances);
+  if (playing.has('arrival')) return; // left out, and not counted among the last two
+  const name = draw(arrivalsOf(train, livery));
   if (name) play('arrival', name);
 }
 

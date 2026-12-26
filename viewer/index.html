@@ -19,13 +19,15 @@
 // The viewer has moved: links to the old address go to the same train at the new one
 if (location.hostname === 'yellowaquarium.github.io') location.replace('https://jptrains-viewer.pages.dev/' + location.hash);
 </script>
-<link rel="stylesheet" href="style.css?v=f54903b4">
-<script type="importmap">{"imports": {"three": "./lib/three/three.module.js?v=39285d39", "./board.js": "./board.js?v=2d2a59dd", "./controls.js": "./controls.js?v=322b0c8d", "./dots.js": "./dots.js?v=c165f128", "./ends.js": "./ends.js?v=243e6e58", "./formation.js": "./formation.js?v=35b25d74", "./icons.js": "./icons.js?v=f25a4ea0", "./lib/three/loaders/GLTFLoader.js": "./lib/three/loaders/GLTFLoader.js?v=717f7027", "./lib/three/three.core.js": "./lib/three/three.core.js?v=d1b39908", "./lib/three/three.module.js": "./lib/three/three.module.js?v=39285d39", "./lib/three/utils/BufferGeometryUtils.js": "./lib/three/utils/BufferGeometryUtils.js?v=fd5a27dc", "./lib/three/utils/SkeletonUtils.js": "./lib/three/utils/SkeletonUtils.js?v=b1632a70", "./signs.js": "./signs.js?v=be39b678", "./sounds.js": "./sounds.js?v=17a41671", "./stage.js": "./stage.js?v=680bad69"}}</script>
-<script type="module" src="app.js?v=b013a7cb"></script>
+<link rel="stylesheet" href="style.css?v=a847463d">
+<script type="importmap">{"imports": {"three": "./lib/three/three.module.js?v=39285d39", "./board.js": "./board.js?v=2d2a59dd", "./controls.js": "./controls.js?v=322b0c8d", "./dots.js": "./dots.js?v=c165f128", "./ends.js": "./ends.js?v=243e6e58", "./formation.js": "./formation.js?v=35b25d74", "./icons.js": "./icons.js?v=f25a4ea0", "./lib/three/loaders/GLTFLoader.js": "./lib/three/loaders/GLTFLoader.js?v=717f7027", "./lib/three/three.core.js": "./lib/three/three.core.js?v=d1b39908", "./lib/three/three.module.js": "./lib/three/three.module.js?v=39285d39", "./lib/three/utils/BufferGeometryUtils.js": "./lib/three/utils/BufferGeometryUtils.js?v=fd5a27dc", "./lib/three/utils/SkeletonUtils.js": "./lib/three/utils/SkeletonUtils.js?v=b1632a70", "./signs.js": "./signs.js?v=be39b678", "./sounds.js": "./sounds.js?v=285aa46a", "./stage.js": "./stage.js?v=680bad69"}}</script>
+<script type="module" src="app.js?v=ebf497b4"></script>
 </head>
 <body>
+<div class="scrim" id="scrim"></div>
 <aside class="list" id="list" aria-label="Trains">
   <header>
+    <i class="grip" aria-hidden="true"></i>
     <p class="brand">Japanese Trains 2</p>
     <button class="plain close" id="close" type="button" aria-label="Close the list and go back to the train">Close</button>
     <h2 class="pick"><b lang="ja">車両をお選びください</b> Pick a train to start</h2>
@@ -44,6 +46,12 @@ if (location.hostname === 'yellowaquarium.github.io') location.replace('https://
             <summary>Changes to the site</summary>
             <h3><time datetime="2026-12-26">26 December 2026</time></h3>
             <ul>
+              <li>On phones: a tap on the name of the train opens the list as a sheet, with the train still in view.</li>
+              <li>On phones: the groups of the list are folded up at first, all but the one with the train on show.</li>
+              <li>On phones: the last few trains are at the top of the list, in the colours they were seen in.</li>
+              <li>On phones: arrows beside the name lead to the next train of the group and the one before.</li>
+              <li>No arrival sound picked at random repeats one of the last two arrivals, whichever trains they were.</li>
+              <li>Clearer words for the mouse controls.</li>
               <li>On phones: a button hides everything but the train and the stick, and brings it back.</li>
               <li>On phones: the colours, the volume and the light and dark mode have moved into Settings.</li>
               <li>A layout for phones held sideways.</li>
@@ -104,6 +112,7 @@ if (location.hostname === 'yellowaquarium.github.io') location.replace('https://
     </div>
   </header>
   <section class="linked" id="linked" hidden><h2><b lang="ja">リンクの車両</b> The train in your link</h2></section>
+  <section class="recent" id="recent" aria-label="Recent trains" hidden><h2><b lang="ja">最近</b> Recent</h2><div></div></section>
   <p class="none notice" id="none" hidden></p>
   <div class="trains" id="trains"></div>
   <footer><a data-pict="locker" href="https://github.com/YellowAquarium/jp-trains-2">Models and source on GitHub</a></footer>
@@ -118,7 +127,9 @@ if (location.hostname === 'yellowaquarium.github.io') location.replace('https://
         <div class="sign">
           <p class="line" id="line" hidden><b lang="ja"></b><span></span></p>
           <i class="edge" id="edge"></i>
-          <div class="series"><p id="series" lang="ja" hidden></p><h1 id="name">&nbsp;</h1></div>
+          <button class="step" id="before" type="button" aria-label="The train before in this group"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="2.4" d="M14.5 4.5L7 12l7.5 7.5"/></svg></button>
+          <div class="series"><p id="series" lang="ja" hidden></p><h1 id="name">&nbsp;</h1><button class="other" id="pick" type="button" aria-haspopup="dialog" aria-expanded="false" aria-controls="list"></button></div>
+          <button class="step" id="after" type="button" aria-label="The next train in this group"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="2.4" d="M9.5 4.5L17 12l-7.5 7.5"/></svg></button>
         </div>
         <canvas id="lights" aria-hidden="true"></canvas>
         <svg class="clock" id="clock" viewBox="0 0 100 100" aria-hidden="true">
@@ -144,7 +155,7 @@ if (location.hostname === 'yellowaquarium.github.io') location.replace('https://
       <h3>Colour</h3><div id="for-liveries"></div>
       <h3>Volume</h3><div id="for-sound"></div>
       <h3>Look</h3><div id="for-mode"></div>
-      <p class="help">One finger turns, two move and zoom, a double tap resets the view.</p>
+      <p class="help">One finger turns, two move and zoom, a double tap resets the view. A tap on the name of the train opens the list.</p>
     </div>
     <div class="tools" id="tools">
       <div class="switch" id="views" role="group" aria-label="View">
@@ -168,7 +179,7 @@ if (location.hostname === 'yellowaquarium.github.io') location.replace('https://
   <div class="foot">
     <p class="car" id="car"></p>
     <div class="lines">
-      <p class="hint mouse">Left-drag moves, right-drag <span id="turns">turns round the train (C: first person)</span>, wheel zooms, mmb click resets view. WASD moves, Q down, E up, Shift 3x. Space: doors.</p>
+      <p class="hint mouse">Left drag to move, right drag to pan (C: <span id="turns">first person</span>), mouse wheel to zoom, mmb click resets view. WASD moves, Q down, E up, Shift 3x. Space: doors.</p>
       <p class="hint touch">One finger turns, two move and zoom, a double tap resets the view. The stick moves the camera.</p>
       <p class="rights">Models © 2026 YellowAquarium — <a href="https://github.com/YellowAquarium/jp-trains-2/blob/main/ASSETS-LICENSE.md">All Rights Reserved</a> (Personal viewing &amp; mod use only).</p>
     </div>

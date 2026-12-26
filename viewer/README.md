@@ -29,8 +29,9 @@ A web page that shows every model in this repo in 3D: one car at a time, or coup
   - Shinkansen of JR East and JR Hokkaido: the first 3.5 seconds of `bell-a`.
   - Shinkansen of the Tokaido, Sanyo and Kyushu lines, whichever railway runs them: `4tone-tokai-1` or `4tone-tokai-2`.
   - Other trains of JR East: `station-notification` four times in ten, and one of the six `sh-` melodies for the rest. On the urban lines, such as the Yamanote, Chuo-Sobu, Keihin-Tohoku and Nambu lines: `station-notification` twice in ten, `pirara` twice, and an `sh-` melody for the rest. The livery on show decides which line it is.
-  - Trains of JR West: `osaka-loop-1` to `osaka-loop-4` in a mixed order, never the same one twice in a row.
+  - Trains of JR West: `osaka-loop-1` to `osaka-loop-4`, equally often.
   - All others: `station-notification-3` four times in ten, or else no sound.
+- **Random sounds:** none repeats one of the last two arrivals, whichever trains they were, silent ones included. The shares above hold among the sounds that are left, so the biggest ones come out lower: `station-notification` at about a quarter on most trains of JR East, and at one in six on the urban lines. The two `4tone-tokai-` sounds take turns, and `station-notification-3`, which has no other to change with, keeps its four in ten.
 - **Loudness:** all the files are equally loud, at -30.8 LUFS. A new one should come at that level too.
 - **Volume:** the slider under the buttons at the top right, or in the settings on phones, for all sounds. It starts at 25%, goes down to silence, works at once on a sound that is playing, and is remembered on that device.
 - **Doors:** they have a sound as they open and as they close, and it ends as they come to rest. When it is longer than the doors take, they set off after it; when it is shorter, it starts after them. While one still plays there is no second one, and the doors move at once.
@@ -41,12 +42,14 @@ A web page that shows every model in this repo in 3D: one car at a time, or coup
   - a thumb stick on the left, which moves the camera like W, A, S and D. The further it is pushed, the faster it goes, up to the speed of the keys.
   - a button for the doors, on trains that have some.
   - on phones, a button for the settings (the colours, the volume and the light and dark mode), and one that hides everything but the train and the stick until it is pressed again.
+  - on phones, the name on the station sign, which opens the list as a sheet over the lower part of the picture, or beside it when the phone is held sideways. A pull on its top, a tap on the picture, Close and the phone's own way back close it.
+  - on phones, arrows beside the name, which lead to the train before or after in the same group of the list.
   - on phones, a back button, which leads to the menu. The phone's own way back does the same, and leads on from there to the train.
 - **Liveries:** the models in this repo have grey stripes; the page paints them in the colours of the real trains. A train that wore several liveries has a button for each under its name, and the grey of the files comes after them.
 - **Search:** by name, series, city, railway line or the name of a service, such as Shonan, Sazanami or Nozomi, in English or Japanese ("tokaido", "Tōkaidō" and "東海道" find the same trains). When the line belongs to one livery of a train, the train opens in that livery.
 - **Scroll bars:** E231-1000 trains. Under the row of cars, from the side: the ten-car basic set, with car 1 on the left and the two double-deck Green Cars. Beside the list, from above: two cab cars, short enough for the list to scroll gently. Each train stretches or squashes to the length of its bar. Firefox shows plain bars.
 - **Light and dark:** the button beside Reset view, or in the settings on phones, switches between light and dark mode, for the page and the scene round the train. The page opens in dark mode, in the colours of the game (near black, dark grey, white and orange), and remembers the choice on that device.
-- **Phones:** windows up to 820 pixels wide, and touch screens up to 500 pixels high, get a layout of their own, with the list as a page before the train. Held sideways, a phone has the sign on the left and the buttons on the right. Tablets have the layout of computers.
+- **Phones:** windows up to 820 pixels wide, and touch screens up to 500 pixels high, get a layout of their own, with the list as a page before the train and as a sheet over it. Its groups are folded up at first, all but the one with the train on show, and the last five trains looked at stand at its top, in their liveries. The phone remembers them, and nobody else learns of them. Held sideways, a phone has the sign on the left and the buttons on the right. Tablets have the layout of computers.
 - **Links:** the address in the browser names what is on show, so it can be copied, for example `#e231-1000` or `#e231-1000/car04_saro_e230_1000`. A livery other than the first goes behind an @, for example `#209-500@keihin-tohoku`, or `@grey`.
 
 ## Liveries

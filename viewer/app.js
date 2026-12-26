@@ -20,6 +20,7 @@ const root = new URL('../', import.meta.url); // the main folder of the repo; on
 const page = document.documentElement;
 const PHONE = '(max-width: 820px), (max-height: 500px) and (pointer: coarse)'; // the second part is a phone held sideways, see style.css
 const narrow = matchMedia(PHONE);
+const sideways = matchMedia('(max-height: 500px) and (orientation: landscape) and (pointer: coarse)');
 const still = matchMedia('(prefers-reduced-motion: reduce)');
 
 let trains = [];
@@ -69,8 +70,9 @@ function drawList() {
     const body = make('section', {}, make('h2', {}, fold));
     fold.setAttribute('aria-expanded', 'true');
     fold.addEventListener('click', () => {
-      fold.setAttribute('aria-expanded', String(!body.classList.toggle('shut')));
-      if (fold.getBoundingClientRect().top <= $('trains').getBoundingClientRect().top + 1) body.scrollIntoView({ block: 'start' }); // its heading was held at the top
+      const shut = body.classList.toggle('shut');
+      fold.setAttribute('aria-expanded', String(!shut));
+      if ((narrow.matches && !shut) || fold.getBoundingClientRect().top <= $('trains').getBoundingClientRect().top + 1) body.scrollIntoView({ block: 'start' }); // its heading was held at the top, or the group opened at the end of a small screen
     });
     $('trains').append(body);
     for (const t of all) drawTrain(t, body);
@@ -92,8 +94,24 @@ function drawTrain(t, body) {
   remark(t);
 }
 
+/** On phones only the group with the train on show is open at first, so that all the headings are close by. */
+function fold(train) {
+  for (const s of $('trains').children) {
+    const shut = narrow.matches && !s.contains(train?.button ?? null);
+    s.classList.toggle('shut', shut);
+    s.querySelector('.fold').setAttribute('aria-expanded', String(!shut));
+  }
+}
+
 /** Shows a train that was picked in the list, or in the menu that the list is at first. */
 function take(train, to) {
+  if (sheet.on) {
+    if (location.hash === `#${to}` && now.train) { sheet.close(); return; }
+    sheet.leave();
+    if (location.hash === `#${to}`) open();
+    else location.replace(`#${to}`); // the sheet has a place of its own among the pages to go back to, and the train takes it
+    return;
+  }
   const first = !picked;
   leaveMenu();
   if (first && !narrow.matches) train.button.focus({ preventScroll: true });
@@ -139,6 +157,8 @@ function moved() {
 function offer() {
   const { train, livery, file } = named();
   $('linked').hidden = !train;
+  fold(train ?? now.train);
+  drawRecent();
   if (!train) return;
   const [number, name] = file ? nameOf(train, { file }) : [], car = train.cars?.[file] && (number ? `car ${number}, ${name}` : name); // a car that only this livery has stays unnamed
   const about = [train.liveries.length > 1 && livery ? (livery === GREY ? 'in grey' : `${livery.name} livery`) : what(train), car].filter(Boolean).join(', ');
@@ -200,6 +220,7 @@ function filter() {
     s.querySelector('.fold').disabled = words.length > 0;
   }
   $('none').hidden = any;
+  $('recent').classList.toggle('found', words.length > 0);
   $('trains').scrollTop = 0;
 }
 
@@ -227,7 +248,7 @@ const bare = () => narrow.matches && page.classList.contains('bare');
 
 /** The room that the words and buttons take, as shares of the picture: top, right, bottom, left. */
 const edge = () => {
-  const h = $('canvas').clientHeight || 1, low = $('canvas').getBoundingClientRect().bottom;
+  const h = $('canvas').clientHeight || 1, low = $('stage').getBoundingClientRect().bottom;
   if (bare()) return [64 / h, 0.05, 24 / h, 0.05];
   const top = Math.max(100, $('top').offsetTop + $('top').offsetHeight + 16);
   const words = low - $('car').getBoundingClientRect().top; // the lines over the cars take more rows in a small window
@@ -238,7 +259,7 @@ const edge = () => {
 
 /** Where the station sign and the colours under it end, from the left, and what the buttons beside them take at the top, as shares of the picture. */
 const sign = () => {
-  const all = $('canvas').getBoundingClientRect(), phone = narrow.matches;
+  const all = $('stage').getBoundingClientRect(), phone = narrow.matches;
   const parts = [$('board'), $('badge'), ...(phone ? [] : $('liveries').children)].map((e) => e.getBoundingClientRect().right);
   if (!all.width || bare()) return undefined;
   return { right: (Math.max(...parts) + 16 - all.left) / all.width, top: ($(phone ? 'quick' : 'sound').getBoundingClientRect().bottom + 16 - all.top) / all.height };
@@ -267,6 +288,7 @@ async function open() {
     now.livery = livery;
     drawLiveries();
     lights();
+    remember(train, livery);
     for (const p of $('cars').querySelectorAll('.plate')) colour(p, coloursOf(train, livery), true);
     stage.paint(livery?.colours ?? null);
     stage.setWire(wired);
@@ -341,6 +363,7 @@ async function open() {
   clearTimeout(wait);
   if (!shown || open.turn !== turn) return; // something else has been picked meanwhile
   $('status').textContent = '';
+  remember(train, livery);
   if (stage.hasDoors) sounds.prepare(train);
   doorButton();
   lights();
@@ -358,6 +381,8 @@ function drawSign(train, livery) {
   $('name').textContent = $('name').title = name;
   $('name').className = name.length > 22 ? 'long' : '';
   colour($('edge'), coloursOf(train, livery) ?? ['#ff9900']);
+  $('pick').setAttribute('aria-label', `${name}, pick another train`);
+  $('before').disabled = $('after').disabled = train.button.parentElement.querySelectorAll('.train').length < 2;
 }
 
 /** The lights of the station sign: what is on show. */
@@ -465,7 +490,7 @@ function pick(i) {
 /** The left and right arrow keys go from car to car, and round at the ends; from the whole train to the first car. */
 function stepCars(e) {
   const by = { ArrowLeft: -1, ArrowRight: 1 }[e.key], row = [...$('cars').children];
-  if (!by || e.defaultPrevented || e.ctrlKey || e.altKey || e.metaKey || !picked || row.length < 2 || e.target?.closest?.('input, .leaflet')) return;
+  if (!by || e.defaultPrevented || e.ctrlKey || e.altKey || e.metaKey || !picked || sheet.on || row.length < 2 || e.target?.closest?.('input, .leaflet')) return;
   e.preventDefault(); // the row would scroll by itself
   if (e.repeat) return;
   const k = row.findIndex((b) => b.getAttribute('aria-pressed') === 'true'), to = k < 0 ? 0 : (k + by + row.length) % row.length;
@@ -520,6 +545,8 @@ function phones() {
     for (const id of ['liveries', 'sound', 'mode']) if (phone) $(`for-${id}`).append($(id));
     if (!phone) { $('top').append($('liveries')); $('reset').after($('mode'), $('sound')); }
     clear(false);
+    if (sheet.on) sheet.close();
+    fold(now.train ?? named().train);
   };
   hide.dataset.pict = ''; // for the space between the sign and the words
   hide.addEventListener('click', () => clear(!page.classList.contains('bare')));
@@ -528,6 +555,131 @@ function phones() {
   addEventListener('keydown', (e) => { if (e.key === 'Escape' && !panel.hidden) { open(false); gear.focus(); } });
   narrow.addEventListener('change', arrange);
   arrange();
+}
+
+/** The list as a sheet over the lower part of the picture, or beside it on a phone held sideways, so that the train stays in view. */
+const sheet = {
+  on: false,
+
+  open() {
+    if (this.on || !picked || !narrow.matches) return;
+    this.on = true;
+    $('search').value = '';
+    filter();
+    fold(named().train);
+    drawRecent();
+    history.pushState(null, '', location.href); // so that the phone's own way back closes the sheet, and nothing else
+    page.classList.remove('leaving', 'tall');
+    page.classList.add('sheet');
+    $('list').style.removeProperty('--pull');
+    $('list').setAttribute('role', 'dialog');
+    $('list').setAttribute('aria-modal', 'true');
+    $('pick').setAttribute('aria-expanded', 'true');
+    $('stage').inert = true;
+    stage.controls?.pause(true);
+    this.place();
+    named().train?.button.scrollIntoView({ block: 'center' });
+    $('close').focus({ preventScroll: true });
+  },
+
+  /** Closes the sheet and takes its place among the pages to go back to away again. */
+  close() {
+    this.leave();
+    history.back();
+  },
+
+  leave() {
+    if (!this.on) return;
+    this.on = false;
+    page.classList.remove('sheet');
+    page.classList.add('leaving');
+    setTimeout(() => { if (!this.on) { page.classList.remove('leaving', 'tall'); $('list').style.removeProperty('--pull'); } }, 200); // as long as it slides, see style.css
+    $('list').removeAttribute('role');
+    $('list').removeAttribute('aria-modal');
+    $('pick').setAttribute('aria-expanded', 'false');
+    $('stage').inert = false;
+    $('canvas').style.transform = '';
+    stage.controls?.pause(false);
+    $('pick').focus({ preventScroll: true });
+  },
+
+  /** Moves the picture to the middle of what the sheet leaves free. */
+  place() {
+    const all = $('stage').getBoundingClientRect(), box = $('list');
+    if (sideways.matches) { $('canvas').style.transform = `translateX(${-box.offsetWidth / 2}px)`; return; }
+    const [top, , bottom] = edge(), middle = (all.height * (1 + top - bottom)) / 2;
+    const free = ($('board').getBoundingClientRect().bottom + all.height - box.offsetHeight) / 2;
+    $('canvas').style.transform = `translateY(${Math.min(0, Math.round(free - middle))}px)`;
+  },
+
+  start() {
+    const box = $('list'), head = box.querySelector('header');
+    $('pick').addEventListener('click', () => this.open());
+    $('scrim').addEventListener('click', () => { if (this.on) this.close(); });
+    addEventListener('popstate', () => this.leave());
+    addEventListener('resize', () => { if (this.on) this.place(); });
+    $('search').addEventListener('focus', () => page.classList.toggle('tall', this.on)); // the keyboard takes the lower half
+    // A pull on its top closes it: down, or to the side where it stands beside the picture
+    let from = null, far = 0;
+    const along = (e) => (sideways.matches ? e.clientX : e.clientY);
+    const end = (e) => {
+      if (from === null) return;
+      from = null;
+      box.classList.remove('pulled');
+      if (far > 70 && e.type === 'pointerup') this.close();
+      else box.style.removeProperty('--pull');
+    };
+    head.addEventListener('pointerdown', (e) => {
+      if (!this.on || e.target.closest('button, input')) return;
+      from = along(e);
+      far = 0;
+      head.setPointerCapture(e.pointerId);
+      box.classList.add('pulled');
+    });
+    head.addEventListener('pointermove', (e) => {
+      if (from === null) return;
+      far = Math.max(0, along(e) - from);
+      box.style.setProperty('--pull', `${far}px`);
+    });
+    head.addEventListener('pointerup', end);
+    head.addEventListener('pointercancel', end);
+  },
+};
+
+/** The arrows beside the name on phones: the train before or after in the same group, and round at the ends. */
+function step(by) {
+  const { train } = named(); // not the one on show: the next one may still be on its way
+  if (!train) return;
+  const row = [...train.button.parentElement.querySelectorAll('.train')], to = row[(row.indexOf(train.button) + by + row.length) % row.length];
+  if (to !== train.button) location.replace(`#${trains.find((t) => t.button === to).id}`);
+}
+
+/** The trains looked at last on this phone, the latest first: [train, livery]. */
+function recent() {
+  let kept = [];
+  try { kept = JSON.parse(localStorage.getItem('recent')); } catch { /* storage switched off */ }
+  return (Array.isArray(kept) ? kept : []).map((to) => {
+    const [id, colours] = String(to).split('@'), train = trains.find((t) => t.id === id);
+    return train && [train, [...train.liveries, GREY].find((l) => l.id === colours) ?? train.liveries[0] ?? null];
+  }).filter(Boolean);
+}
+
+function remember(train, livery) {
+  if (!narrow.matches) return;
+  const all = [[train, livery], ...recent().filter(([t]) => t !== train)].slice(0, 6); // the one on show, and five to go back to
+  try { localStorage.setItem('recent', JSON.stringify(all.map(([t, l]) => address(t, l)))); } catch { /* storage switched off */ }
+}
+
+function drawRecent() {
+  const all = recent().filter(([t]) => t !== (named().train ?? now.train)).slice(0, 5);
+  $('recent').hidden = !all.length;
+  $('recent').querySelector('div').replaceChildren(...all.map(([t, l]) => {
+    const block = make('i', { className: 'edge' }), about = t.liveries.length > 1 || l === GREY ? l.name : '';
+    colour(block, coloursOf(t, l));
+    const b = make('button', { type: 'button' }, block, make('span', { textContent: t.name }), make('small', { textContent: about, hidden: !about }));
+    b.addEventListener('click', () => take(t, address(t, l)));
+    return b;
+  }));
 }
 
 // ---------------------------------------------------------------- touch screens
@@ -637,6 +789,7 @@ async function visits() {
 async function start() {
   sounds.listen();
   volume();
+  sheet.start();
   $('stage').inert = true; // under the menu
   for (const e of document.querySelectorAll('[data-pict]')) e.insertAdjacentHTML('afterbegin', pictogram(e.dataset.pict));
   notice($('none'), '該当する車両はありません', 'No train matches that search.');
@@ -696,14 +849,16 @@ async function start() {
   $('cars').addEventListener('wheel', wheelCars, { passive: false });
   stage.onReset = reset;
   stage.onDoors = doors;
-  stage.onMode = (firstPerson) => { $('turns').textContent = firstPerson ? 'turns in first person (C: round the train)' : 'turns round the train (C: first person)'; };
+  stage.onMode = (firstPerson) => { $('turns').textContent = firstPerson ? 'round the train' : 'first person'; };
   $('open').addEventListener('click', back);
-  const close = () => { location.hash = shown(); }; // moved() does the rest
+  $('before').addEventListener('click', () => step(-1));
+  $('after').addEventListener('click', () => step(1));
+  const close = () => { if (sheet.on) sheet.close(); else location.hash = shown(); }; // moved() does the rest
   $('close').addEventListener('click', close);
   $('doors').addEventListener('click', doors);
   touch();
   aboutNote();
-  addEventListener('keydown', (e) => { if (e.key === 'Escape' && !picked && now.train) close(); });
+  addEventListener('keydown', (e) => { if (e.key === 'Escape' && (sheet.on || (!picked && now.train))) close(); });
   addEventListener('keydown', stepCars);
   addEventListener('hashchange', moved);
   requestAnimationFrame(stage.frame);
