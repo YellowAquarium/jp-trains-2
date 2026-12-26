@@ -58,11 +58,11 @@ export function arrivalsOf({ id, name, search = '', lines = [] }, livery = null)
 /** The sounds of a train's doors: as they open, and as they close. */
 export function doorsOf({ id, name, search = '' }) {
   const names = `${name} ${search}`;
-  if (LIMITED.has(id) || /limited express|shinkansen/i.test(names) || [EAST_SHINKANSEN, TOKAIDO_SHINKANSEN, WEST_SHINKANSEN].some((s) => s.test(id))) return ['ltd-door', 'ltd-door'];
+  if (LIMITED.has(id) || /limited express|shinkansen/i.test(names) || [EAST_SHINKANSEN, TOKAIDO_SHINKANSEN, WEST_SHINKANSEN].some((s) => s.test(id))) return ['ltd-door-open', 'ltd-door-close'];
   return /^JRE /.test(name) || EAST.test(id) ? ['door-open', 'door-close'] : ['door-chime', 'door-chime'];
 }
 
-const WITH_DOORS = 'ltd-door'; // starts together with the doors; the other door sounds end with them
+const WITH_DOORS = new Set(['ltd-door-open', 'ltd-door-close']); // start together with the doors and ring on after them; the other door sounds end with them
 const LONGEST = { 'bell-a': 3.5 }; // seconds: a bell that would ring on
 
 let context = null;
@@ -227,7 +227,7 @@ export function doors(train, open, takes) {
   }
   if (!sound || context.state !== 'running') { play('doors', name); return 0; }
   if (playing.has('doors')) return 0;
-  if (name === WITH_DOORS) { begin('doors', sound); return 0; }
+  if (WITH_DOORS.has(name)) { begin('doors', sound); return 0; }
   const ahead = sound.length + (context.outputLatency || context.baseLatency || 0) - takes;
   begin('doors', sound, Math.max(0, -ahead));
   return Math.max(0, ahead);

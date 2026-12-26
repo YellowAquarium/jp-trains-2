@@ -35,7 +35,7 @@ A web page that shows every model in this repo in 3D: one car at a time, or coup
 - **Loudness:** all the files are equally loud, at -30.8 LUFS. A new one should come at that level too.
 - **Volume:** the slider under the buttons at the top right, or in the settings on phones, for all sounds. It starts at 25%, goes down to silence, works at once on a sound that is playing, and is remembered on that device.
 - **Doors:** they have a sound as they open and as they close, and it ends as they come to rest. When it is longer than the doors take, they set off after it; when it is shorter, it starts after them. While one still plays there is no second one, and the doors move at once.
-  - Limited expresses and every Shinkansen: `ltd-door`. This one starts together with the doors instead.
+  - Limited expresses and every Shinkansen: `ltd-door-open` and `ltd-door-close`. These start together with the doors instead, and ring on for a few seconds after them.
   - Other trains of JR East: `door-open` and `door-close`.
   - All others: `door-chime`.
 - **Touch:** one finger turns, two fingers move and zoom, and a double tap goes back to the opening view. Phones and tablets also have:
