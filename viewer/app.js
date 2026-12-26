@@ -11,7 +11,7 @@ import { layOut } from './formation.js';
 import { Stage } from './stage.js';
 import { Board } from './board.js';
 import { pictogram, staff, signsOf } from './icons.js';
-import { strip, rows, announcement, heading, coloursOf } from './signs.js';
+import { strip, rows, announcement, groups, coloursOf } from './signs.js';
 import * as sounds from './sounds.js';
 
 const FIRST = 'e231-1000'; // the train on show when the address names none
@@ -59,29 +59,36 @@ const press = (group, key, value) => { for (const b of $(group).querySelectorAll
 // ---------------------------------------------------------------- the list
 
 /** Words to compare: no capitals or accents, and every way to write a long vowel (Tōkaidō, Toukaidou) made short. */
-const simple = (s) => s.toLowerCase().normalize('NFKD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9\u3040-\u9fff]+/g, ' ').replace(/o[ou]/g, 'o').replace(/uu/g, 'u').replace(/ヶ/g, 'ケ').trim();
+const simple = (s) => s.toLowerCase().replace(/['’]/g, '').normalize('NFKD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9\u3040-\u9fff]+/g, ' ').replace(/o[ou]/g, 'o').replace(/uu/g, 'u').replace(/ヶ/g, 'ケ').trim();
 const lineWords = (ids) => simple(ids.flatMap((id) => lines[id] ?? [id]).join(' '));
 
 function drawList() {
-  let group = null, body = null;
-  for (const t of trains) {
-    if (t.group !== group) {
-      group = t.group;
-      body = make('section', {}, make('h2', {}, make('b', { lang: 'ja', textContent: heading(t.kind, group)[0] }), heading(t.kind, group)[1]));
-      $('trains').append(body);
-    }
-    const b = make('button', { type: 'button', className: `train ${t.kind}` }, make('span', { className: 'name', textContent: t.name }), make('span', { className: 'count', textContent: countOf(t) }));
-    t.remark = make('span', { className: 'note' });
-    t.edge = make('i', { className: 'edge' });
-    b.append(t.remark, t.edge);
-    colour(t.edge, coloursOf(t, t.liveries[0]));
-    b.addEventListener('click', () => take(t, address(t, t.found)));
-    body.append(b);
-    t.button = b;
-    t.words = `${simple([t.name, t.note, t.search, t.id, t.group, t.kind].join(' '))} ${lineWords(t.lines ?? [])}`;
-    for (const l of t.liveries) l.words = `${simple([l.name, l.about].join(' '))} ${lineWords(l.lines)}`;
-    remark(t);
+  for (const [jp, name, all] of groups(trains)) {
+    const fold = make('button', { type: 'button', className: 'fold' }, make('b', { lang: 'ja', textContent: jp }), make('span', { textContent: name }), make('small'));
+    const body = make('section', {}, make('h2', {}, fold));
+    fold.setAttribute('aria-expanded', 'true');
+    fold.addEventListener('click', () => {
+      fold.setAttribute('aria-expanded', String(!body.classList.toggle('shut')));
+      if (fold.getBoundingClientRect().top <= $('trains').getBoundingClientRect().top + 1) body.scrollIntoView({ block: 'start' }); // its heading was held at the top
+    });
+    $('trains').append(body);
+    for (const t of all) drawTrain(t, body);
   }
+  filter();
+}
+
+function drawTrain(t, body) {
+  const b = make('button', { type: 'button', className: `train ${t.kind}` }, make('span', { className: 'name', textContent: t.name }), make('span', { className: 'count', textContent: countOf(t) }));
+  t.remark = make('span', { className: 'note' });
+  t.edge = make('i', { className: 'edge' });
+  b.append(t.remark, t.edge);
+  colour(t.edge, coloursOf(t, t.liveries[0]));
+  b.addEventListener('click', () => take(t, address(t, t.found)));
+  body.append(b);
+  t.button = b;
+  t.words = `${simple([t.name, t.note, t.search, t.id, t.group, t.kind, ...t.services].join(' '))} ${lineWords(t.lines ?? [])}`;
+  for (const l of t.liveries) l.words = `${simple([l.name, l.about].join(' '))} ${lineWords(l.lines)}`;
+  remark(t);
 }
 
 /** Shows a train that was picked in the list, or in the menu that the list is at first. */
@@ -184,7 +191,13 @@ function filter() {
     t.button.hidden = !on;
     any ||= on;
   }
-  for (const s of $('trains').children) s.hidden = ![...s.querySelectorAll('button')].some((b) => !b.hidden);
+  $('trains').classList.toggle('found', words.length > 0); // a search looks into the folded groups as well
+  for (const s of $('trains').children) {
+    const n = [...s.querySelectorAll('.train')].filter((b) => !b.hidden).length;
+    s.hidden = !n;
+    s.querySelector('small').textContent = n;
+    s.querySelector('.fold').disabled = words.length > 0;
+  }
   $('none').hidden = any;
   $('trains').scrollTop = 0;
 }
@@ -631,6 +644,8 @@ async function start() {
       return answer.json();
     }));
     lines = liveries.lines;
+    for (const t of trains) t.services = [];
+    for (const [names, ids] of liveries.services) for (const t of trains) if (ids.includes(t.id)) t.services.push(...names);
     for (const t of trains) { t.liveries = liveries.trains[t.id] ?? []; t.lines ??= liveries.others[t.id]; }
   } catch {
     page.classList.remove('menu');

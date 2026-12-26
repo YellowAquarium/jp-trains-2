@@ -73,8 +73,29 @@ const CITIES = {
   Okinawa: '沖縄', Sapporo: '札幌', Takamatsu: '高松', Tohoku: '東北', Tokyo: '東京',
 };
 
-/** A heading of the list, [Japanese, English]. */
-export const heading = (kind, group) => (kind === 'placeholder' ? [CITIES[group] ?? '', `Placeholders: ${group}`] : ['完成車両', group]);
+// The headings for the detailed sets, by railway and region, in the order of the list: [Japanese, English, the ids that go under it]
+const SETS = [
+  ['房総', 'JR East: Boso area', /^(209-2100|255|e131-0|e257-500)$/],
+  ['地方', 'JR East: Nagano, Tochigi, Sendai', /^e131-(200|600|800)$/],
+  ['首都圏', 'JR East: Tokyo area', /^(209|e\d{3})(-|$)/],
+  ['JR東海', 'JR Central', /^n700/],
+  ['近畿', 'JR West: Kansai', /^223-(?!5000)/],
+  ['岡山', 'JR West: Okayama', /^(223-5000|jnr-381)$/],
+  ['私鉄', 'Private railways: Tokyo area', /^(keikyu|odakyu)-/],
+];
+const ORDER = [2, 0, 1, 3, 4, 5, 6]; // the list opens with the biggest group, but an id counts for the first one above that fits
+const OTHER = ['完成車両', 'Other detailed sets'];
+
+/** The headings of the list with their trains, [Japanese, English, trains]: the detailed sets, then the placeholders by region. */
+export function groups(trains) {
+  const detailed = SETS.map(() => []), rest = [], regions = new Map();
+  for (const t of trains) {
+    if (t.kind === 'placeholder') { if (!regions.has(t.group)) regions.set(t.group, []); regions.get(t.group).push(t); continue; }
+    (detailed[SETS.findIndex(([, , ids]) => ids.test(t.id))] ?? rest).push(t);
+  }
+  return [...ORDER.map((i) => [SETS[i][0], SETS[i][1], detailed[i]]), [...OTHER, rest],
+    ...[...regions].map(([name, all]) => [CITIES[name] ?? '', `Placeholders: ${name}`, all])].filter(([, , all]) => all.length);
+}
 
 const linesOf = (train, livery) => (livery?.lines.length ? livery.lines : train.liveries[0]?.lines ?? train.lines ?? []);
 const plainName = (name) => name.replace(/ \d{4}[A-Z]{2}(\/[A-Z]{2})*$/, ''); // the mod's codes for tracks, behind the names of placeholders

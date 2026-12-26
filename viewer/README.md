@@ -2,7 +2,7 @@
 
 A web page that shows every model in this repo in 3D: one car at a time, or coupled up as a full consist. It is at https://jptrains-viewer.pages.dev/
 
-- **Trains:** the list on the left has every detailed set and every placeholder, with a search box. It finds names, lines, cities and the mod's own names and ids. Placeholders are marked as placeholders.
+- **Trains:** the list on the left has every detailed set and every placeholder, with a search box. It finds names, lines, services, cities and the mod's own names and ids. The detailed sets stand under their railway and region, the placeholders under their region, and a click on a heading folds its group up or out again. A search looks into the folded groups too. Placeholders are marked as placeholders.
 - **Menu:** the page opens with that list over the whole window and loads no train before one is picked. A link to a train puts it at the top of the menu, in its livery. Browsers keep a page silent until the first click, so this way even the first train arrives with its sound.
 - **Station sign:** the name of the train stands on a sign like those over the platforms: the railway line and a block in the colours of the livery, then rows of lights with the type of service, the number of cars and the length, in Japanese and English in turn. While a train loads, the announcement of JR East for an arriving train runs across: "まもなく、4番線に、蘇我行きがまいります。危ないですから、黄色い線までお下がりください。" The destination is an end of the train's own line; the track number is made up. For visitors whose device asks for less movement, nothing runs or changes. A platform clock at the end of the board shows the time of your own device; where there is no room for it, the time stands in the lights.
 - **About:** the question mark in the search box opens a note about the site, under the mouse, with the keyboard or on a tap. It counts the detailed sets by itself. "Changes to the site" opens a list by date, newest first, written by hand in `index.html`: a line for each change to the site itself, none for the models. Its last line is a small count of the visits, in all and this month, on the public site only.
@@ -42,7 +42,7 @@ A web page that shows every model in this repo in 3D: one car at a time, or coup
   - a button for the doors, on trains that have some.
   - on phones, a back button, which leads to the menu. The phone's own way back does the same, and leads on from there to the train.
 - **Liveries:** the models in this repo have grey stripes; the page paints them in the colours of the real trains. A train that wore several liveries has a button for each under its name, and the grey of the files comes after them.
-- **Search:** by name, series, city or railway line, in English or Japanese ("tokaido", "Tōkaidō" and "東海道" find the same trains). When the line belongs to one livery of a train, the train opens in that livery.
+- **Search:** by name, series, city, railway line or the name of a service, such as Shonan, Sazanami or Nozomi, in English or Japanese ("tokaido", "Tōkaidō" and "東海道" find the same trains). When the line belongs to one livery of a train, the train opens in that livery.
 - **Scroll bars:** E231-1000 trains. Under the row of cars, from the side: the ten-car basic set, with car 1 on the left and the two double-deck Green Cars. Beside the list, from above: two cab cars, short enough for the list to scroll gently. Each train stretches or squashes to the length of its bar. Firefox shows plain bars.
 - **Light and dark:** the button beside Reset view switches between light and dark mode, for the page and the scene round the train. The page opens in dark mode, in the colours of the game (near black, dark grey, white and orange), and remembers the choice on that device.
 - **Links:** the address in the browser names what is on show, so it can be copied, for example `#e231-1000` or `#e231-1000/car04_saro_e230_1000`. A livery other than the first goes behind an @, for example `#209-500@keihin-tohoku`, or `@grey`.
@@ -52,6 +52,8 @@ A web page that shows every model in this repo in 3D: one car at a time, or coup
 `liveries.json` holds, for each detailed set, one entry for each livery: its name, a line of text, its railway lines and its colours. A colour belongs to a material of the .glb files whose name starts with `livery_` (`stripe` stands for `livery_stripe`). A list of colours is for files with several materials of that name, in the order of the file. A name that a file does not have is passed over, and a material without a colour stays grey, so a changed model still shows.
 
 Only the colours change, so a livery is listed only when its stripes sit in the same places as on the model. Left out for that reason: the Musashino Line 209-500 (orange with thin white and brown lines) and the Tokaido Line E217 (two broad stripes, orange over green). The first livery of a train is the one that it opens in.
+
+`services` holds the names of the trains' services, such as Odoriko and 踊り子, each with the ids of the trains that run or ran under it. Only services that the Japanese Wikipedia articles of the series or their lines give are listed.
 
 `lines` holds the names of the railway lines that the search knows, and `others` the lines of the trains without liveries, placeholders included. The placeholders' lines come from the descriptions in the mod; a placeholder whose description names no line is found by its name and city only.
 
@@ -75,7 +77,7 @@ The number painted on a car stays as it is in its file. Orders and types come fr
 |---|---|
 | New .glb files or a new `formation.json` in a set that is already listed | Nothing, unless the set is in `formations.json`: then check its entry there. The page reads the files straight from `models/`. |
 | A set or placeholder added, renamed or taken away, or a README's car table changed | Run `python viewer/build_list.py` and commit `viewer/trains.json`. The public site has only the trains listed there. |
-| A set or placeholder added or renamed | Check in `sounds.js` that `arrivalsOf` and `doorsOf` give it the right sounds: they go by the id, the name and the lines, with a list of the limited expresses whose names do not say so. |
+| A set or placeholder added or renamed | Add its id to its services in `liveries.json`. Check in `signs.js` that `SETS` puts a new detailed set under the right heading. Check in `sounds.js` that `arrivalsOf` and `doorsOf` give it the right sounds: they go by the id, the name and the lines, with a list of the limited expresses whose names do not say so. |
 | A new Japanese name in `signs.js` or `liveries.json` | Run `python viewer/make_dots.py` with the path of the DotGothic16 font file, then `stamp.py`. It needs Pillow. |
 | `style.css` or a `.js` file of the viewer changed | Run `python viewer/stamp.py` and commit `viewer/index.html`. |
 | A sign, icon or letter of the page changed, in `icons.js`, `index.html`, `style.css`, `dots.js` or `ends.js` | Run `node viewer/make_signage.mjs` and commit `viewer/signage/`. |
@@ -116,9 +118,9 @@ It needs only Python 3, and [Cloudflare Pages](https://developers.cloudflare.com
 | `controls.js` | Moving, turning and zooming with the mouse, the fingers or the keys |
 | `formation.js` | Couples the cars up from `formation.json`: order, direction, gaps and lengths |
 | `formations.json` | The real trains of the liveries that differ from the set in the models folder, see above |
-| `liveries.json` | The liveries, their colours and the names of the railway lines, see below |
+| `liveries.json` | The liveries, their colours, and the names of the railway lines and services, see above |
 | `icons.js` | The pictograms, and which cars have a toilet or a wheelchair space |
-| `signs.js`, `board.js` | The station sign: its words, with one end of each railway line, and its lights |
+| `signs.js`, `board.js` | The headings of the list, and the station sign: its words, with one end of each railway line, and its lights |
 | `dots.js` | The letters of the lights, written by `make_dots.py` |
 | `sounds.js` | Which sounds a train and its doors have, and playing them |
 | `sounds/` | The sounds. The page fetches each one when it is first needed. They are recordings from elsewhere and not covered by the licences of this repo. |

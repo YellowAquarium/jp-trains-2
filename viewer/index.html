@@ -19,9 +19,9 @@
 // The viewer has moved: links to the old address go to the same train at the new one
 if (location.hostname === 'yellowaquarium.github.io') location.replace('https://jptrains-viewer.pages.dev/' + location.hash);
 </script>
-<link rel="stylesheet" href="style.css?v=5cbd55ed">
-<script type="importmap">{"imports": {"three": "./lib/three/three.module.js?v=39285d39", "./board.js": "./board.js?v=2d2a59dd", "./controls.js": "./controls.js?v=322b0c8d", "./dots.js": "./dots.js?v=c165f128", "./ends.js": "./ends.js?v=243e6e58", "./formation.js": "./formation.js?v=35b25d74", "./icons.js": "./icons.js?v=8ca8286f", "./lib/three/loaders/GLTFLoader.js": "./lib/three/loaders/GLTFLoader.js?v=717f7027", "./lib/three/three.core.js": "./lib/three/three.core.js?v=d1b39908", "./lib/three/three.module.js": "./lib/three/three.module.js?v=39285d39", "./lib/three/utils/BufferGeometryUtils.js": "./lib/three/utils/BufferGeometryUtils.js?v=fd5a27dc", "./lib/three/utils/SkeletonUtils.js": "./lib/three/utils/SkeletonUtils.js?v=b1632a70", "./signs.js": "./signs.js?v=47c5c702", "./sounds.js": "./sounds.js?v=fe381306", "./stage.js": "./stage.js?v=680bad69"}}</script>
-<script type="module" src="app.js?v=caecc3f2"></script>
+<link rel="stylesheet" href="style.css?v=334f129f">
+<script type="importmap">{"imports": {"three": "./lib/three/three.module.js?v=39285d39", "./board.js": "./board.js?v=2d2a59dd", "./controls.js": "./controls.js?v=322b0c8d", "./dots.js": "./dots.js?v=c165f128", "./ends.js": "./ends.js?v=243e6e58", "./formation.js": "./formation.js?v=35b25d74", "./icons.js": "./icons.js?v=8ca8286f", "./lib/three/loaders/GLTFLoader.js": "./lib/three/loaders/GLTFLoader.js?v=717f7027", "./lib/three/three.core.js": "./lib/three/three.core.js?v=d1b39908", "./lib/three/three.module.js": "./lib/three/three.module.js?v=39285d39", "./lib/three/utils/BufferGeometryUtils.js": "./lib/three/utils/BufferGeometryUtils.js?v=fd5a27dc", "./lib/three/utils/SkeletonUtils.js": "./lib/three/utils/SkeletonUtils.js?v=b1632a70", "./signs.js": "./signs.js?v=be39b678", "./sounds.js": "./sounds.js?v=fe381306", "./stage.js": "./stage.js?v=680bad69"}}</script>
+<script type="module" src="app.js?v=a6a0ab98"></script>
 </head>
 <body>
 <aside class="list" id="list" aria-label="Trains">
@@ -39,10 +39,14 @@ if (location.hostname === 'yellowaquarium.github.io') location.replace('https://
           <p>Japanese Trains 2 is a collection of low-poly 3D models of real Japanese trains, made for Subway Builder. Turn each one round here, as a single car or a whole consist.</p>
           <p><span id="built">Some</span> sets are detailed so far. The rest are plain placeholders at true size until they're built.</p>
           <p>Made by YellowAquarium and community contributors. A fan project, not connected to any railway or model company.</p>
+          <p>For requests or corrections, reach me on <a href="https://discord.gg/MYmHjZqAjP" target="_blank" rel="noopener">Discord</a> in the Japanese Trains thread.</p>
           <details class="changes">
             <summary>Changes to the site</summary>
             <h3><time datetime="2026-12-26">26 December 2026</time></h3>
             <ul>
+              <li>The detailed sets are grouped by railway and region, and every group folds up with a click on its heading.</li>
+              <li>The search finds trains by the names of their services as well, such as Shonan, Sazanami or しおさい.</li>
+              <li>A way to reach me for requests and corrections, in this note.</li>
               <li>On touch screens: a thumb stick that moves the camera, the faster the further it is pushed, and a button for the doors.</li>
               <li>On phones: a back button that leads from a train to the page where it was picked. The phone's own way back does the same.</li>
               <li>A double click or double tap resets the view.</li>
@@ -147,7 +151,7 @@ if (location.hostname === 'yellowaquarium.github.io') location.replace('https://
   <div class="foot">
     <p class="car" id="car"></p>
     <div class="lines">
-      <p class="hint mouse">Left-drag moves, right-drag <span id="turns">turns round the train (C: first person)</span>, wheel zooms, middle button resets. WASD moves, Q down, E up, Shift 3x. Space: doors.</p>
+      <p class="hint mouse">Left-drag moves, right-drag <span id="turns">turns round the train (C: first person)</span>, wheel zooms, mmb click resets view. WASD moves, Q down, E up, Shift 3x. Space: doors.</p>
       <p class="hint touch">One finger turns, two move and zoom, a double tap resets the view. The stick moves the camera.</p>
       <p class="rights">Models © 2026 YellowAquarium — <a href="https://github.com/YellowAquarium/jp-trains-2/blob/main/ASSETS-LICENSE.md">All Rights Reserved</a> (Personal viewing &amp; mod use only).</p>
     </div>
