@@ -1,12 +1,11 @@
-// The sounds of the page: the chime of the doors, and one for the train that the station sign announces.
+// The sounds of the page: those of the doors, and one for the train that the station sign announces.
 //
 // All the files are equally loud (-30.8 LUFS), so that none needs a level of its own here.
-// Each file in sounds/ is fetched when it is first needed. Two chimes never play at once, nor do two arrival sounds: one that is asked for
-// while another is still playing is dropped. A chime and an arrival sound may overlap. Browsers keep a page silent until the visitor has
+// Each file in sounds/ is fetched when it is first needed. Two door sounds never play at once, nor do two arrival sounds: one that is asked for
+// while another is still playing is dropped. A door sound and an arrival sound may overlap. Browsers keep a page silent until the visitor has
 // clicked or pressed a key; a sound that cannot play is left out without a word.
 
 const FOLDER = new URL('sounds/', import.meta.url);
-const CHIME = 'door-chime';
 const FULL = 0.6; // of the level of the files, at full volume: a chime and an arrival sound together stay below full scale
 const FADE = 0.4; // seconds
 const QUIET = 0.0115; // the silence at both ends of a file is anything below this share of its loudest point
@@ -40,6 +39,13 @@ export function arrivalsOf({ id, name, search = '', lines = [] }, livery = null)
   return [['station-notification-3', 40]];
 }
 
+/** The sounds of a train's doors: as they open, and as they close. */
+export function doorsOf({ id, name, search = '' }) {
+  const names = `${name} ${search}`;
+  if (LIMITED.has(id) || /limited express|shinkansen/i.test(names) || [EAST_SHINKANSEN, TOKAIDO_SHINKANSEN, WEST_SHINKANSEN].some((s) => s.test(id))) return ['ltd-door', 'ltd-door'];
+  return /^JRE /.test(name) || EAST.test(id) ? ['door-open', 'door-close'] : ['door-chime', 'door-chime'];
+}
+
 const LONGEST = { 'bell-a': 3.5 }; // seconds: a bell that would ring on
 
 let context = null;
@@ -47,7 +53,7 @@ let out = null; // every sound goes through this gain
 let level = 0; // the volume, from 0 to 1
 const files = new Map(); // name: promise of the sound
 const ready = new Map(); // name: the sound, once it is here
-const playing = new Set(); // 'doors', 'arrival'
+const playing = new Map(); // 'doors' or 'arrival': what plays, and when it starts
 
 /** Starts the sound of the browser, or wakes it up again. Safari allows that only during a click or key press. */
 function wake() {
@@ -93,20 +99,19 @@ function load(name) {
   return files.get(name);
 }
 
-/** Plays a sound at once, from where it can be heard. */
-function begin(kind, { buffer, from, length, cut }) {
-  const source = new AudioBufferSourceNode(context, { buffer }), fade = new GainNode(context);
+/** Plays a sound from where it can be heard, at once or after some seconds. */
+function begin(kind, { buffer, from, length, cut }, after = 0) {
+  const source = new AudioBufferSourceNode(context, { buffer }), fade = new GainNode(context), starts = context.currentTime + after;
   source.connect(fade).connect(out);
-  source.onended = () => playing.delete(kind);
-  playing.add(kind);
-  const now = context.currentTime;
-  if (cut) fade.gain.setValueAtTime(1, now + length - FADE).linearRampToValueAtTime(0, now + length);
-  source.start(now, from, length);
+  source.onended = () => { if (playing.get(kind)?.source === source) playing.delete(kind); };
+  playing.set(kind, { source, starts });
+  if (cut) fade.gain.setValueAtTime(1, starts + length - FADE).linearRampToValueAtTime(0, starts + length);
+  source.start(starts, from, length);
 }
 
 async function play(kind, name) {
   if (playing.has(kind)) return;
-  playing.add(kind); // from now on, not only once the file is here
+  playing.set(kind, {}); // from now on, not only once the file is here
   try {
     const asked = performance.now();
     wake();
@@ -124,19 +129,42 @@ function draw(chances) {
   return null;
 }
 
+let loops = [], last = null;
+
+/** The next one for JR West: all four in a mixed order, then all four again in another one, and never the same one twice in a row. */
+function loop() {
+  if (!loops.length) {
+    loops = OSAKA.map(([name]) => [Math.random(), name]).sort((a, b) => a[0] - b[0]).map(([, name]) => name);
+    if (loops[0] === last) loops.push(loops.shift());
+  }
+  return (last = loops.shift());
+}
+
 /** The sound of a train that comes in. */
 export function arrive(train, livery) {
-  const name = draw(arrivalsOf(train, livery));
+  if (playing.has('arrival')) return;
+  const chances = arrivalsOf(train, livery), name = chances === OSAKA ? loop() : draw(chances);
   if (name) play('arrival', name);
 }
 
-/** The chime of doors that open. */
-export const opening = () => { play('doors', CHIME); };
+/** Fetches the door sounds of a train, so that they are here when its doors move. */
+export function prepare(train) {
+  if (context) for (const name of doorsOf(train)) load(name).catch(() => {});
+}
 
-/** The chime of doors that close: how many seconds from now its end is heard, or 0 where it does not play. */
-export function closing() {
-  const sound = ready.get(CHIME);
-  if (!sound || playing.has('doors') || context.state !== 'running') return 0;
-  begin('doors', sound);
-  return sound.length + (context.outputLatency || context.baseLatency || 0);
+/**
+ * The sound of doors that open or close, which ends as they come to rest. `takes` is how many seconds they are on the move.
+ * Returns how many seconds they have to wait before they set off: a sound shorter than that starts after them instead.
+ */
+export function doors(train, open, takes) {
+  const name = doorsOf(train)[open ? 0 : 1], sound = ready.get(name), before = playing.get('doors');
+  if (before?.source && context.currentTime < before.starts) { // called back before it was heard
+    before.source.stop();
+    playing.delete('doors');
+  }
+  if (!sound || context.state !== 'running') { play('doors', name); return 0; }
+  if (playing.has('doors')) return 0;
+  const ahead = sound.length + (context.outputLatency || context.baseLatency || 0) - takes;
+  begin('doors', sound, Math.max(0, -ahead));
+  return Math.max(0, ahead);
 }

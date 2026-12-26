@@ -8,7 +8,7 @@ A web page that shows every model in this repo in 3D: one car at a time, or coup
 - **About:** the question mark in the search box opens a note about the site, under the mouse, with the keyboard or on a tap. It counts the detailed sets by itself. "Changes to the site" opens a list by date, newest first, written by hand in `index.html`: a line for each change to the site itself, none for the models. Its last line is a small count of the visits, in all and this month, on the public site only.
 - **Pictograms:** the buttons carry framed signs like those on a station map, and messages come with the station staff sign. Each car has its number on a white plate over the colours of the livery. Small signs mark Green Cars, toilets and wheelchair spaces, only where a model, its notes or the Wikipedia article of the series confirms them: a car without a sign may still have one.
 - **Single car or consist:** the switch at the top. A consist opens with car 1 at the front, whichever way round `formation.json` lists it. The opening view fits the first five cars or so beside the station sign, a little above the middle.
-- **Cars:** the row at the bottom. In a consist, a car's button moves the view along to it; in the single car view, it shows that car.
+- **Cars:** the row at the bottom. In a consist, a car's button moves the view along to it, and a second press goes back to the whole train; in the single car view, it shows that car.
 - **Wireframe:** the last choice in the row of colours, for every train. It shows every line of the mesh over a plain, shaded body, with the glass solid as well, so that only the near side shows. The lines get fainter where they crowd together, far away or on faces seen at a flat angle. It stays picked from train to train until a colour is picked, and leaves the colours and textures as they were. Meanwhile the station sign and the cars go on following the livery picked last.
 - **Mouse:** everything follows the cursor directly, with no smoothing.
   - Left button and drag: move. The spot you take hold of stays under the cursor.
@@ -29,11 +29,14 @@ A web page that shows every model in this repo in 3D: one car at a time, or coup
   - Shinkansen of JR East and JR Hokkaido: the first 3.5 seconds of `bell-a`.
   - Shinkansen of the Tokaido, Sanyo and Kyushu lines, whichever railway runs them: `4tone-tokai-1` or `4tone-tokai-2`.
   - Other trains of JR East: `station-notification` four times in ten, and one of the six `sh-` melodies for the rest. On the urban lines, such as the Yamanote, Chuo-Sobu, Keihin-Tohoku and Nambu lines: `station-notification` twice in ten, `pirara` twice, and an `sh-` melody for the rest. The livery on show decides which line it is.
-  - Trains of JR West: one of `osaka-loop-1` to `osaka-loop-4`, at random.
+  - Trains of JR West: `osaka-loop-1` to `osaka-loop-4` in a mixed order, never the same one twice in a row.
   - All others: `station-notification-3` four times in ten, or else no sound.
 - **Loudness:** all the files are equally loud, at -30.8 LUFS. A new one should come at that level too.
 - **Volume:** the slider under the buttons at the top right, or over them on phones, for all sounds. It starts at 25%, goes down to silence, works at once on a sound that is playing, and is remembered on that device.
-- **Door chime:** plays when doors open and when they close. It is a little longer than the doors take to close, so they set off after it and are shut as it ends. While a chime still plays there is no second one, and the doors move at once.
+- **Doors:** they have a sound as they open and as they close, and it ends as they come to rest. When it is longer than the doors take, they set off after it; when it is shorter, it starts after them. While one still plays there is no second one, and the doors move at once.
+  - Limited expresses and every Shinkansen: `ltd-door`.
+  - Other trains of JR East: `door-open` and `door-close`.
+  - All others: `door-chime`.
 - **Touch:** one finger turns, two fingers move and zoom.
 - **Liveries:** the models in this repo have grey stripes; the page paints them in the colours of the real trains. A train that wore several liveries has a button for each under its name, and the grey of the files comes after them.
 - **Search:** by name, series, city or railway line, in English or Japanese ("tokaido", "Tōkaidō" and "東海道" find the same trains). When the line belongs to one livery of a train, the train opens in that livery.
@@ -69,7 +72,7 @@ The number painted on a car stays as it is in its file. Orders and types come fr
 |---|---|
 | New .glb files or a new `formation.json` in a set that is already listed | Nothing, unless the set is in `formations.json`: then check its entry there. The page reads the files straight from `models/`. |
 | A set or placeholder added, renamed or taken away, or a README's car table changed | Run `python viewer/build_list.py` and commit `viewer/trains.json`. The public site has only the trains listed there. |
-| A set or placeholder added or renamed | Check in `sounds.js` that `arrivalsOf` gives it the right sound: it goes by the id, the name and the lines, with a list of the limited expresses whose names do not say so. |
+| A set or placeholder added or renamed | Check in `sounds.js` that `arrivalsOf` and `doorsOf` give it the right sounds: they go by the id, the name and the lines, with a list of the limited expresses whose names do not say so. |
 | A new Japanese name in `signs.js` or `liveries.json` | Run `python viewer/make_dots.py` with the path of the DotGothic16 font file, then `stamp.py`. It needs Pillow. |
 | `style.css` or a `.js` file of the viewer changed | Run `python viewer/stamp.py` and commit `viewer/index.html`. |
 | A sign, icon or letter of the page changed, in `icons.js`, `index.html`, `style.css`, `dots.js` or `ends.js` | Run `node viewer/make_signage.mjs` and commit `viewer/signage/`. |
@@ -114,7 +117,7 @@ It needs only Python 3, and [Cloudflare Pages](https://developers.cloudflare.com
 | `icons.js` | The pictograms, and which cars have a toilet or a wheelchair space |
 | `signs.js`, `board.js` | The station sign: its words, with one end of each railway line, and its lights |
 | `dots.js` | The letters of the lights, written by `make_dots.py` |
-| `sounds.js` | Which sound a train arrives with, the door chime, and playing them |
+| `sounds.js` | Which sounds a train and its doors have, and playing them |
 | `sounds/` | The sounds. The page fetches each one when it is first needed. They are recordings from elsewhere and not covered by the licences of this repo. |
 | `signage/` | The signs and icons of the page as .svg files of their own, free to use, see its [README](signage/README.md). The page does not load them. |
 | `make_signage.mjs` | Writes `signage/` |

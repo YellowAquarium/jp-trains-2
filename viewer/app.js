@@ -296,6 +296,7 @@ async function open() {
   clearTimeout(wait);
   if (!shown || open.turn !== turn) return; // something else has been picked meanwhile
   $('status').textContent = '';
+  if (stage.hasDoors) sounds.prepare(train);
   lights();
   stage.home({ consist: now.view === 'consist', edge: edge(), sign: sign() });
 }
@@ -409,6 +410,7 @@ function wheelCars(e) {
 
 function pick(i) {
   if (now.view === 'car') { location.hash = address(now.train, now.livery, keyOf(now.singles[i])); return; }
+  if ($('cars').children[i].getAttribute('aria-pressed') === 'true') { reset(); return; } // a second press goes back to the whole train
   [...$('cars').children].forEach((b, k) => b.setAttribute('aria-pressed', String(k === i)));
   tell(now.set.cars[i]);
   stage.visit(i, { edge: edge(), smooth: !still.matches });
@@ -422,16 +424,11 @@ function change(view) {
   location.hash = address(now.train, now.livery, view === 'car' ? file : '');
 }
 
-/**
- * Opens or closes the doors, with their chime. The chime is the longer of the two: doors that close set off a little after it, so that
- * they are shut as it ends. Where it does not play, or the visitor wants no movement, they do not wait.
- */
+/** Opens or closes the doors, with their sound: the two end together. Doors that the visitor wants without movement do not wait for it. */
 function doors() {
   if (!stage.hasDoors) return;
-  let wait = 0;
-  if (stage.doors.open) wait = Math.max(0, sounds.closing() - stage.closing);
-  else sounds.opening();
-  stage.swing(undefined, !still.matches, wait);
+  const open = !stage.doors.open, wait = sounds.doors(now.train, open, still.matches ? 0 : open ? stage.opening : stage.closing);
+  stage.swing(open, !still.matches, wait);
 }
 
 /** Back to the view that this train or car opened with. */

@@ -468,7 +468,10 @@ export class Stage {
   /** Whether anything on show has doors that open: a placeholder has none. */
   get hasDoors() { return !!this.train && this.shown.some((file) => this.clips.get(file)?.length); }
 
-  /** How many seconds the doors take to close from where they are. */
+  /** How many seconds the doors take to open from where they are. */
+  get opening() { return OPENING - this.doors.at; }
+
+  /** How many seconds they take to close from there. */
   get closing() { return (this.doors.at * CLOSING) / OPENING; }
 
   /**
@@ -496,8 +499,8 @@ export class Stage {
   /** The next step of doors that are on the move. They close by the same way as they open, a little slower, as in the cars' own clips. */
   #slide(now) {
     const d = this.doors, end = d.open ? OPENING : 0, pace = d.open ? 1 : -OPENING / CLOSING;
-    if (now < d.last) return; // they wait for the chime
-    const gap = Math.max(0, now - (d.last ?? now)) / 1000, time = Math.min(d.timed ? 1 : 0.1, gap); // with the chime they keep to the clock, also where the pictures come slowly
+    if (now < d.last) return; // they wait for their sound
+    const gap = Math.max(0, now - (d.last ?? now)) / 1000, time = Math.min(d.timed ? 1 : 0.1, gap); // with the sound they keep to the clock, also where the pictures come slowly
     d.last = now;
     if (!d.pace) d.pace = pace; // the clips start and end gently by themselves
     d.pace += Math.min(TURN * time, Math.max(-TURN * time, pace - d.pace)); // turning back on the way

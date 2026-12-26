@@ -20,8 +20,8 @@
 if (location.hostname === 'yellowaquarium.github.io') location.replace('https://jptrains-viewer.pages.dev/' + location.hash);
 </script>
 <link rel="stylesheet" href="style.css?v=80ef0943">
-<script type="importmap">{"imports": {"three": "./lib/three/three.module.js?v=39285d39", "./board.js": "./board.js?v=2d2a59dd", "./controls.js": "./controls.js?v=8b462799", "./dots.js": "./dots.js?v=c165f128", "./ends.js": "./ends.js?v=243e6e58", "./formation.js": "./formation.js?v=35b25d74", "./icons.js": "./icons.js?v=7fafca72", "./lib/three/loaders/GLTFLoader.js": "./lib/three/loaders/GLTFLoader.js?v=717f7027", "./lib/three/three.core.js": "./lib/three/three.core.js?v=d1b39908", "./lib/three/three.module.js": "./lib/three/three.module.js?v=39285d39", "./lib/three/utils/BufferGeometryUtils.js": "./lib/three/utils/BufferGeometryUtils.js?v=fd5a27dc", "./lib/three/utils/SkeletonUtils.js": "./lib/three/utils/SkeletonUtils.js?v=b1632a70", "./signs.js": "./signs.js?v=47c5c702", "./sounds.js": "./sounds.js?v=72c5ef46", "./stage.js": "./stage.js?v=62f80687"}}</script>
-<script type="module" src="app.js?v=84896f04"></script>
+<script type="importmap">{"imports": {"three": "./lib/three/three.module.js?v=39285d39", "./board.js": "./board.js?v=2d2a59dd", "./controls.js": "./controls.js?v=8b462799", "./dots.js": "./dots.js?v=c165f128", "./ends.js": "./ends.js?v=243e6e58", "./formation.js": "./formation.js?v=35b25d74", "./icons.js": "./icons.js?v=7fafca72", "./lib/three/loaders/GLTFLoader.js": "./lib/three/loaders/GLTFLoader.js?v=717f7027", "./lib/three/three.core.js": "./lib/three/three.core.js?v=d1b39908", "./lib/three/three.module.js": "./lib/three/three.module.js?v=39285d39", "./lib/three/utils/BufferGeometryUtils.js": "./lib/three/utils/BufferGeometryUtils.js?v=fd5a27dc", "./lib/three/utils/SkeletonUtils.js": "./lib/three/utils/SkeletonUtils.js?v=b1632a70", "./signs.js": "./signs.js?v=47c5c702", "./sounds.js": "./sounds.js?v=fe381306", "./stage.js": "./stage.js?v=680bad69"}}</script>
+<script type="module" src="app.js?v=a97d6512"></script>
 </head>
 <body>
 <aside class="list" id="list" aria-label="Trains">
@@ -43,6 +43,11 @@ if (location.hostname === 'yellowaquarium.github.io') location.replace('https://
             <summary>Changes to the site</summary>
             <h3><time datetime="2026-12-26">26 December 2026</time></h3>
             <ul>
+              <li>A second press on a car's button goes back to the whole train.</li>
+              <li>The commuter trains of JR East have door sounds of their own, one for opening and one for closing.</li>
+              <li>Limited expresses and the Shinkansen have another door sound too.</li>
+              <li>Opening doors come to rest as their sound ends, as closing ones already did.</li>
+              <li>The four arrival sounds of JR West take turns in a mixed order, never the same one twice in a row.</li>
               <li>More arrival sounds for the trains of JR East: six melodies beside the first one, and another for the urban lines such as the Yamanote and Chuo-Sobu lines.</li>
               <li>The Shinkansen of the Tokaido, Sanyo and Kyushu lines have an arrival sound of their own, in two versions.</li>
               <li>The bell of the JR East and JR Hokkaido Shinkansen is a second shorter.</li>
