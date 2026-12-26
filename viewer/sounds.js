@@ -28,16 +28,31 @@ const COMMUTER = [['station-notification', 40], ...SH];
 const COMMUTER_URBAN = [['station-notification', 20], ['pirara', 20], ...SH];
 const OSAKA = ['osaka-loop-1', 'osaka-loop-2', 'osaka-loop-3', 'osaka-loop-4'].map((name) => [name, 25]);
 
+const TONES = [['4tone-tokai-1', 50], ['4tone-tokai-2', 50]];
+const OTHERS = [['station-notification-3', 40]];
+
+/** The groups of trains whose sound is picked at random, for the page to list: [Japanese, English, the trains, the sounds]. A list in place of the trains names railway lines. */
+export const PLAYLISTS = [
+  ['JR東日本', 'JR East: urban lines', [...URBAN], COMMUTER_URBAN],
+  ['JR東日本', 'JR East: other lines', 'Commuter and regional trains on all its other lines', COMMUTER],
+  ['新幹線', 'Tokaido, Sanyo and Kyushu Shinkansen', 'All of their trains, whichever railway runs them', TONES],
+  ['JR西日本', 'JR West', 'Commuter and regional trains, and the W7 Shinkansen', OSAKA],
+  ['その他', 'All other trains', 'The other JR companies, private railways, subways, trams and freight, but no limited expresses', OTHERS],
+];
+
+/** What a sound is called on the page. */
+export const titleOf = (name) => (name.startsWith('sh-') ? name.toUpperCase() : name.replaceAll('-', ' ').replace(/\b[a-z]/g, (c) => c.toUpperCase()));
+
 /** The sounds that a train can arrive with, each with its chance out of 100; what is left over is silence. The first group that fits counts.
  * draw() has the last two arrivals in mind as well. */
 export function arrivalsOf({ id, name, search = '', lines = [] }, livery = null) {
   const names = `${name} ${search}`, on = livery?.lines?.length ? livery.lines : lines ?? [];
   if (LIMITED.has(id) || /limited express/i.test(names)) return [['tr1', 100]];
   if (EAST_SHINKANSEN.test(id)) return [['bell-a', 100]];
-  if (TOKAIDO_SHINKANSEN.test(id)) return [['4tone-tokai-1', 50], ['4tone-tokai-2', 50]];
+  if (TOKAIDO_SHINKANSEN.test(id)) return TONES;
   if (/^JRE /.test(name) || EAST.test(id)) return URBAN.has(on[0]) || /\burban\b/i.test(names) ? COMMUTER_URBAN : COMMUTER; // the first line is the main one
   if (/^(JRW|JR West) /.test(name) || WEST_SHINKANSEN.test(id)) return OSAKA;
-  return [['station-notification-3', 40]];
+  return OTHERS;
 }
 
 /** The sounds of a train's doors: as they open, and as they close. */
@@ -126,17 +141,39 @@ async function play(kind, name) {
 
 let heard = []; // the last two arrivals, whichever trains they were of: the names of their sounds, or null for silence
 
+/** What is left of a list after the last two arrivals, and the sum of its chances. */
+function remaining(chances, last) {
+  if (chances.length < 2) return [chances, 100];
+  let from = chances.filter(([name]) => !last.includes(name));
+  if (!from.length) from = chances.filter(([name]) => name !== last[0]);
+  return [from, from.reduce((sum, [, chance]) => sum + chance, 0)];
+}
+
+/** How often each sound of a list comes up in the long run, in per cent, when only trains with that list arrive: [[name, share]]. Silence is null. */
+export function shares(chances) {
+  let now = new Map([['|', [[null, null], 1]]]), sum = new Map();
+  for (let turn = 0; turn < 90; turn++) { // it settles long before
+    const next = new Map();
+    sum = new Map();
+    for (const [last, share] of now.values()) {
+      const [from, all] = remaining(chances, last), rest = all - from.reduce((s, [, chance]) => s + chance, 0);
+      for (const [name, chance] of rest > 0 ? [...from, [null, rest]] : from) {
+        const part = (share * chance) / all, key = `${name}|${last[0]}`;
+        sum.set(name, (sum.get(name) ?? 0) + 100 * part);
+        if (next.has(key)) next.get(key)[1] += part; else next.set(key, [[name, last[0]], part]);
+      }
+    }
+    now = next;
+  }
+  return [...chances.map(([name]) => name), null].filter((name) => sum.has(name)).map((name) => [name, sum.get(name)]);
+}
+
 /**
  * One of the sounds of a list like those above, by their chances, but none that one of the last two arrivals had. Where that leaves none, as with
  * only two to choose from, it is the one that is longer ago. A sound that is alone in its list has its chance every time.
  */
 function draw(chances) {
-  let from = chances, all = 100;
-  if (chances.length > 1) {
-    from = chances.filter(([name]) => !heard.includes(name));
-    if (!from.length) from = chances.filter(([name]) => name !== heard[0]);
-    all = from.reduce((sum, [, chance]) => sum + chance, 0);
-  }
+  const [from, all] = remaining(chances, heard);
   let left = all * Math.random(), name = null;
   for (const [one, chance] of from) if ((left -= chance) < 0) { name = one; break; }
   heard = [name, heard[0] ?? null];

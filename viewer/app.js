@@ -490,7 +490,7 @@ function pick(i) {
 /** The left and right arrow keys go from car to car, and round at the ends; from the whole train to the first car. */
 function stepCars(e) {
   const by = { ArrowLeft: -1, ArrowRight: 1 }[e.key], row = [...$('cars').children];
-  if (!by || e.defaultPrevented || e.ctrlKey || e.altKey || e.metaKey || !picked || sheet.on || row.length < 2 || e.target?.closest?.('input, .leaflet')) return;
+  if (!by || e.defaultPrevented || e.ctrlKey || e.altKey || e.metaKey || !picked || sheet.on || row.length < 2 || e.target?.closest?.('input, .leaflet, dialog')) return;
   e.preventDefault(); // the row would scroll by itself
   if (e.repeat) return;
   const k = row.findIndex((b) => b.getAttribute('aria-pressed') === 'true'), to = k < 0 ? 0 : (k + by + row.length) % row.length;
@@ -753,6 +753,49 @@ function volume() {
   });
 }
 
+// ---------------------------------------------------------------- windows of their own, opened from the note about the site
+
+/** The playlists and the changes to the site. Close, Escape, a tap beside them and the phone's own way back close them, and lead back to the note. */
+function popups(note) {
+  let held = false; // whether the open one has a place among the pages to go back to
+  for (const from of $('note').querySelectorAll('[data-popup]')) {
+    const box = $(from.dataset.popup);
+    from.addEventListener('click', () => {
+      if (box.id === 'playlists' && !$('groups').children.length) drawPlaylists();
+      note(false);
+      box.showModal();
+      box.querySelector('.inside').scrollTop = 0;
+      stage.controls?.pause(true);
+      held = narrow.matches;
+      if (held) history.pushState(null, '', location.href);
+    });
+    box.querySelector('[data-shut]').addEventListener('click', () => box.close());
+    let beside = false; // a press that starts in the text and ends beside it is a selection
+    box.addEventListener('pointerdown', (e) => { beside = e.target === box; });
+    box.addEventListener('click', (e) => { if (beside && e.target === box) box.close(); });
+    box.addEventListener('close', () => {
+      stage.controls?.pause(!picked || sheet.on);
+      note(true);
+      from.focus({ preventScroll: true });
+      if (held) { held = false; history.back(); }
+    });
+  }
+  addEventListener('popstate', () => { held = false; document.querySelector('dialog[open]')?.close(); });
+}
+
+/** The groups of trains whose arrival sound is picked at random, straight from what sounds.js picks from. */
+function drawPlaylists() {
+  const per = (share) => `${Math.round(share * 10) / 10}%`;
+  $('groups').append(...sounds.PLAYLISTS.map(([jp, name, who, chances]) => make('section', {},
+    make('h3', {}, make('b', { lang: 'ja', textContent: jp }), ` ${name}`),
+    make('p', { textContent: Array.isArray(who) ? who.map((id) => lines[id][0]).join(', ') : who }),
+    make('ul', {}, ...sounds.shares(chances).map(([sound, share]) => {
+      const row = make('li', {}, make('span', { textContent: sound ? sounds.titleOf(sound) : 'No sound' }), make('b', { textContent: per(share) }));
+      row.style.setProperty('--share', `${share}%`);
+      return row;
+    })))));
+}
+
 // ---------------------------------------------------------------- start
 
 /** The note about the site: opens under a mouse, with the keyboard's focus or on a tap. */
@@ -769,6 +812,7 @@ function aboutNote() {
   ask.addEventListener('click', (e) => show(finger || !e.detail ? $('note').hidden : true)); // a mouse has opened it already
   addEventListener('pointerdown', (e) => { if (!about.contains(e.target)) show(false); });
   addEventListener('keydown', (e) => { if (e.key === 'Escape' && !$('note').hidden) { show(false); e.stopImmediatePropagation(); } }, true);
+  popups(show);
 }
 
 /** The count at the end of the note: visits in all and this month, kept by functions/visits.js. Without an answer the line stays hidden. */
@@ -858,7 +902,7 @@ async function start() {
   $('doors').addEventListener('click', doors);
   touch();
   aboutNote();
-  addEventListener('keydown', (e) => { if (e.key === 'Escape' && (sheet.on || (!picked && now.train))) close(); });
+  addEventListener('keydown', (e) => { if (e.key === 'Escape' && !document.querySelector('dialog[open]') && (sheet.on || (!picked && now.train))) close(); });
   addEventListener('keydown', stepCars);
   addEventListener('hashchange', moved);
   requestAnimationFrame(stage.frame);

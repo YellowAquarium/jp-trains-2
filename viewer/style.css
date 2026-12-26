@@ -246,6 +246,28 @@ a { color: var(--link); text-decoration: underline; text-decoration-color: var(-
 #reset { padding: 0 12px 0 8px; }
 .search { position: relative; }
 
+/* The windows that open from the note about the site */
+.popup { width: min(480px, calc(100% - 24px)); max-width: none; max-height: calc(100dvh - 24px); margin: auto; padding: 0; background: var(--paper); color: var(--ink); border: 1px solid var(--line); box-shadow: 0 6px 24px rgb(0 0 0 / 0.35); font-size: 14px; line-height: 1.45; }
+.popup[open] { display: flex; flex-direction: column; }
+.popup::backdrop { background: rgb(0 0 0 / 0.5); }
+.popup header { display: flex; flex: none; background: var(--strip); border-left: 8px solid var(--accent); color: #ffffff; }
+.popup h2 { flex: 1; align-self: center; display: flex; flex-wrap: wrap; align-items: baseline; column-gap: 10px; padding: 6px 10px; font-size: 14px; font-weight: 500; }
+.popup h2 b { font-size: 17px; font-weight: 700; }
+.popup header .plain { min-height: 44px; background: none; border: 0; border-left: 1px solid rgb(0 0 0 / 0.35); color: inherit; }
+.popup header .plain:hover { box-shadow: inset 0 -2px var(--accent); }
+.popup header .plain:focus-visible { outline-color: #ffffff; outline-offset: -3px; }
+.inside { min-height: 0; overflow-y: auto; overscroll-behavior: contain; padding: 4px 14px 16px; }
+.inside p { margin-top: 10px; }
+.inside ul { margin: 6px 0 0; padding: 0; list-style: none; }
+.inside h3 { margin-top: 18px; font-size: 14px; font-weight: 600; }
+#groups h3 { padding: 5px 10px; background: var(--panel); border-left: 8px solid var(--accent); }
+#groups h3 b { margin-right: 6px; font-weight: 700; }
+#groups p { margin-top: 6px; color: var(--soft); }
+#groups li { display: flex; justify-content: space-between; gap: 12px; padding: 5px 0 6px; background: linear-gradient(var(--accent), var(--accent)) 0 100% / var(--share) 3px no-repeat, linear-gradient(var(--line), var(--line)) 0 100% / 100% 1px no-repeat; }
+#groups li b { font-weight: 600; font-variant-numeric: tabular-nums; }
+#changes ul { padding-left: 16px; list-style: disc; }
+#changes li { margin-top: 5px; }
+
 /* The question mark in the search box, and the note about the site that it opens */
 .guide { position: absolute; top: 0; left: 0; z-index: 3; }
 #ask { display: flex; width: 40px; height: 40px; padding: 0; background: none; border: 0; }
@@ -256,11 +278,8 @@ a { color: var(--link); text-decoration: underline; text-decoration-color: var(-
 .leaflet p { padding: 10px 14px 0; }
 .leaflet .vision { font-size: 16px; font-weight: 600; line-height: 1.4; }
 .leaflet:focus { outline: none; } /* takes the focus only so that a click inside does not close it */
-.changes { margin: 12px 14px 0; border-top: 1px solid var(--line); padding-top: 10px; }
-.changes summary { width: fit-content; font-weight: 600; cursor: pointer; }
-.changes h3 { margin: 10px 0 0; color: var(--soft); font-size: 12px; font-weight: 600; }
-.changes ul { margin: 4px 0 0; padding: 0 0 0 16px; font-size: 13px; }
-.changes li { margin-top: 4px; }
+.more { display: flex; flex-wrap: wrap; gap: 8px; }
+.leaflet .plain { font-size: 14px; }
 .leaflet .visits { color: var(--soft); font-size: 12px; }
 .guide::after { content: ""; position: absolute; top: 40px; left: 0; width: 40px; height: 6px; } /* so that the pointer does not leave on its way down */
 .search input { padding-left: 42px; }
@@ -299,7 +318,7 @@ a { color: var(--link); text-decoration: underline; text-decoration-color: var(-
   #ask { width: 44px; height: 44px; }
   .switch button, .switch.small button, .close, .fold { min-height: 44px; }
   .fold { align-items: center; }
-  .changes summary { padding: 11px 0; }
+  .leaflet .plain { min-height: 44px; }
   .train { padding-top: 11px; padding-bottom: 11px; }
   .open { display: flex; align-items: center; justify-content: center; gap: 2px; padding: 0; position: absolute; z-index: 1; top: 1px; left: 13px; width: 78px; height: 46px; border: 0; }
   .top { top: 12px; left: 0; right: 0; z-index: 2; gap: 10px; }

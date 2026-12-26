@@ -19,9 +19,9 @@
 // The viewer has moved: links to the old address go to the same train at the new one
 if (location.hostname === 'yellowaquarium.github.io') location.replace('https://jptrains-viewer.pages.dev/' + location.hash);
 </script>
-<link rel="stylesheet" href="style.css?v=a847463d">
-<script type="importmap">{"imports": {"three": "./lib/three/three.module.js?v=39285d39", "./board.js": "./board.js?v=2d2a59dd", "./controls.js": "./controls.js?v=322b0c8d", "./dots.js": "./dots.js?v=c165f128", "./ends.js": "./ends.js?v=243e6e58", "./formation.js": "./formation.js?v=35b25d74", "./icons.js": "./icons.js?v=f25a4ea0", "./lib/three/loaders/GLTFLoader.js": "./lib/three/loaders/GLTFLoader.js?v=717f7027", "./lib/three/three.core.js": "./lib/three/three.core.js?v=d1b39908", "./lib/three/three.module.js": "./lib/three/three.module.js?v=39285d39", "./lib/three/utils/BufferGeometryUtils.js": "./lib/three/utils/BufferGeometryUtils.js?v=fd5a27dc", "./lib/three/utils/SkeletonUtils.js": "./lib/three/utils/SkeletonUtils.js?v=b1632a70", "./signs.js": "./signs.js?v=be39b678", "./sounds.js": "./sounds.js?v=285aa46a", "./stage.js": "./stage.js?v=680bad69"}}</script>
-<script type="module" src="app.js?v=ebf497b4"></script>
+<link rel="stylesheet" href="style.css?v=440b5590">
+<script type="importmap">{"imports": {"three": "./lib/three/three.module.js?v=39285d39", "./board.js": "./board.js?v=2d2a59dd", "./controls.js": "./controls.js?v=322b0c8d", "./dots.js": "./dots.js?v=c165f128", "./ends.js": "./ends.js?v=243e6e58", "./formation.js": "./formation.js?v=35b25d74", "./icons.js": "./icons.js?v=f25a4ea0", "./lib/three/loaders/GLTFLoader.js": "./lib/three/loaders/GLTFLoader.js?v=717f7027", "./lib/three/three.core.js": "./lib/three/three.core.js?v=d1b39908", "./lib/three/three.module.js": "./lib/three/three.module.js?v=39285d39", "./lib/three/utils/BufferGeometryUtils.js": "./lib/three/utils/BufferGeometryUtils.js?v=fd5a27dc", "./lib/three/utils/SkeletonUtils.js": "./lib/three/utils/SkeletonUtils.js?v=b1632a70", "./signs.js": "./signs.js?v=be39b678", "./sounds.js": "./sounds.js?v=ceb25b9f", "./stage.js": "./stage.js?v=680bad69"}}</script>
+<script type="module" src="app.js?v=56518aea"></script>
 </head>
 <body>
 <div class="scrim" id="scrim"></div>
@@ -41,65 +41,8 @@ if (location.hostname === 'yellowaquarium.github.io') location.replace('https://
           <p>Japanese Trains 2 is a collection of low-poly 3D models of real Japanese trains, made for Subway Builder. Turn each one round here, as a single car or a whole consist.</p>
           <p><span id="built">Some</span> sets are detailed so far. The rest are plain placeholders at true size until they're built.</p>
           <p>Made by YellowAquarium and community contributors. A fan project, not connected to any railway or model company.</p>
-          <p>For requests or corrections, reach me on <a href="https://discord.gg/MYmHjZqAjP" target="_blank" rel="noopener">Discord</a> in the Japanese Trains thread.</p>
-          <details class="changes">
-            <summary>Changes to the site</summary>
-            <h3><time datetime="2026-12-26">26 December 2026</time></h3>
-            <ul>
-              <li>On phones: a tap on the name of the train opens the list as a sheet, with the train still in view.</li>
-              <li>On phones: the groups of the list are folded up at first, all but the one with the train on show.</li>
-              <li>On phones: the last few trains are at the top of the list, in the colours they were seen in.</li>
-              <li>On phones: arrows beside the name lead to the next train of the group and the one before.</li>
-              <li>No arrival sound picked at random repeats one of the last two arrivals, whichever trains they were.</li>
-              <li>Clearer words for the mouse controls.</li>
-              <li>On phones: a button hides everything but the train and the stick, and brings it back.</li>
-              <li>On phones: the colours, the volume and the light and dark mode have moved into Settings.</li>
-              <li>A layout for phones held sideways.</li>
-              <li>On phones: larger and stronger lettering under the train, and larger buttons.</li>
-              <li>The door sound of limited expresses and the Shinkansen starts together with the doors.</li>
-              <li>The detailed sets are grouped by railway and region, and every group folds up with a click on its heading.</li>
-              <li>The search finds trains by the names of their services as well, such as Shonan, Sazanami or しおさい.</li>
-              <li>A way to reach me for requests and corrections, in this note.</li>
-              <li>On touch screens: a thumb stick that moves the camera, the faster the further it is pushed, and a button for the doors.</li>
-              <li>On phones: a back button that leads from a train to the page where it was picked. The phone's own way back does the same.</li>
-              <li>A double click or double tap resets the view.</li>
-              <li>A second press on a car's button goes back to the whole train.</li>
-              <li>The commuter trains of JR East have door sounds of their own, one for opening and one for closing.</li>
-              <li>Limited expresses and the Shinkansen have another door sound too.</li>
-              <li>Opening doors come to rest as their sound ends, as closing ones already did.</li>
-              <li>The four arrival sounds of JR West take turns in a mixed order, never the same one twice in a row.</li>
-              <li>More arrival sounds for the trains of JR East: six melodies beside the first one, and another for the urban lines such as the Yamanote and Chuo-Sobu lines.</li>
-              <li>The Shinkansen of the Tokaido, Sanyo and Kyushu lines have an arrival sound of their own, in two versions.</li>
-              <li>The bell of the JR East and JR Hokkaido Shinkansen is a second shorter.</li>
-              <li>The sound for all the other trains plays only now and then.</li>
-              <li>All sounds are equally loud, and much softer.</li>
-              <li>A volume slider. It starts at 25%, and this device remembers where it is put.</li>
-              <li>The doors have their chime. When they close, they are shut as it ends.</li>
-              <li>Every arriving train has its sound: one for limited expresses, one for the Shinkansen of JR East and JR Hokkaido, one for the other trains of JR East, one of four for JR West, and one for all the rest.</li>
-              <li>The page opens with a menu and loads no train before one is picked. A link to a train puts that one at the top.</li>
-              <li>The search bar says that it finds lines as well as trains.</li>
-            </ul>
-            <h3><time datetime="2026-12-25">25 December 2026</time></h3>
-            <ul>
-              <li>The signs and icons of the site are free to use, as drawings in the repo on GitHub.</li>
-              <li>The lights of the station sign show 仮モデル in full for the placeholders.</li>
-              <li>The viewer has its own address, jptrains-viewer.pages.dev. Links to the old one still open the same train.</li>
-              <li>Lighter: the first visit loads less than a third of what it did.</li>
-              <li>A small count of the visits at the end of this note.</li>
-              <li>Buffer stops at both ends of a longer track.</li>
-              <li>W, A, S, D, Q and E move the camera, C swaps to first person and Space works the doors.</li>
-              <li>A higher opening view.</li>
-              <li>No more flickering stripes on the fronts of long trains.</li>
-              <li>A refresh always shows the newest trains.</li>
-              <li>Wireframe, beside the colours of every train.</li>
-              <li>Each livery has the number of cars that its own line runs.</li>
-              <li>Pictograms, car numbers on the colours of the livery, and this note.</li>
-              <li>A station sign with a departure board, the arrival announcement and a platform clock.</li>
-              <li>The scroll bars are E231-1000 trains.</li>
-              <li>Real liveries, with a choice where a train wore several, and search by railway line in English or Japanese.</li>
-              <li>The first version: every train as a single car or a whole consist, in light and dark.</li>
-            </ul>
-          </details>
+          <p>For requests or corrections, contact YellowAquarium on <a href="https://discord.gg/MYmHjZqAjP" target="_blank" rel="noopener">Discord</a> in the Japanese Trains thread.</p>
+          <p class="more"><button class="plain" type="button" data-popup="playlists" aria-haspopup="dialog">Playlists</button><button class="plain" type="button" data-popup="changes" aria-haspopup="dialog">Changes to the site</button></p>
           <p class="visits" id="visits" hidden></p>
         </div>
       </div>
@@ -117,6 +60,79 @@ if (location.hostname === 'yellowaquarium.github.io') location.replace('https://
   <div class="trains" id="trains"></div>
   <footer><a data-pict="locker" href="https://github.com/YellowAquarium/jp-trains-2">Models and source on GitHub</a></footer>
 </aside>
+
+<dialog class="popup" id="playlists" aria-labelledby="playlists-title">
+  <header><h2 id="playlists-title"><b lang="ja">到着音</b> Playlists</h2><button class="plain" type="button" data-shut>Close</button></header>
+  <div class="inside">
+    <p>These trains arrive with a sound picked at random. A sound does not come back until two other arrivals have passed, whichever trains they were. The two sounds of the Shinkansen take turns, and Station Notification 3 has no other to change with.</p>
+    <p>The chances are for trains of the same kind arriving one after another.</p>
+    <div id="groups"></div>
+  </div>
+</dialog>
+
+<dialog class="popup" id="changes" aria-labelledby="changes-title">
+  <header><h2 id="changes-title"><b lang="ja">更新履歴</b> Changes to the site</h2><button class="plain" type="button" data-shut>Close</button></header>
+  <div class="inside">
+      <h3><time datetime="2026-12-26">26 December 2026</time></h3>
+      <ul>
+        <li>Playlists: a list of the arrival sounds that are picked at random, with their chances. It opens from the note about the site.</li>
+        <li>These changes have a window of their own, no longer in the note about the site.</li>
+        <li>The note says who to contact: YellowAquarium.</li>
+        <li>On phones: a tap on the name of the train opens the list as a sheet, with the train still in view.</li>
+        <li>On phones: the groups of the list are folded up at first, all but the one with the train on show.</li>
+        <li>On phones: the last few trains are at the top of the list, in the colours they were seen in.</li>
+        <li>On phones: arrows beside the name lead to the next train of the group and the one before.</li>
+        <li>No arrival sound picked at random repeats one of the last two arrivals, whichever trains they were.</li>
+        <li>Clearer words for the mouse controls.</li>
+        <li>On phones: a button hides everything but the train and the stick, and brings it back.</li>
+        <li>On phones: the colours, the volume and the light and dark mode have moved into Settings.</li>
+        <li>A layout for phones held sideways.</li>
+        <li>On phones: larger and stronger lettering under the train, and larger buttons.</li>
+        <li>The door sound of limited expresses and the Shinkansen starts together with the doors.</li>
+        <li>The detailed sets are grouped by railway and region, and every group folds up with a click on its heading.</li>
+        <li>The search finds trains by the names of their services as well, such as Shonan, Sazanami or しおさい.</li>
+        <li>A way to contact YellowAquarium for requests and corrections, in the note about the site.</li>
+        <li>On touch screens: a thumb stick that moves the camera, the faster the further it is pushed, and a button for the doors.</li>
+        <li>On phones: a back button that leads from a train to the page where it was picked. The phone's own way back does the same.</li>
+        <li>A double click or double tap resets the view.</li>
+        <li>A second press on a car's button goes back to the whole train.</li>
+        <li>The commuter trains of JR East have door sounds of their own, one for opening and one for closing.</li>
+        <li>Limited expresses and the Shinkansen have another door sound too.</li>
+        <li>Opening doors come to rest as their sound ends, as closing ones already did.</li>
+        <li>The four arrival sounds of JR West take turns in a mixed order, never the same one twice in a row.</li>
+        <li>More arrival sounds for the trains of JR East: six melodies beside the first one, and another for the urban lines such as the Yamanote and Chuo-Sobu lines.</li>
+        <li>The Shinkansen of the Tokaido, Sanyo and Kyushu lines have an arrival sound of their own, in two versions.</li>
+        <li>The bell of the JR East and JR Hokkaido Shinkansen is a second shorter.</li>
+        <li>The sound for all the other trains plays only now and then.</li>
+        <li>All sounds are equally loud, and much softer.</li>
+        <li>A volume slider. It starts at 25%, and this device remembers where it is put.</li>
+        <li>The doors have their chime. When they close, they are shut as it ends.</li>
+        <li>Every arriving train has its sound: one for limited expresses, one for the Shinkansen of JR East and JR Hokkaido, one for the other trains of JR East, one of four for JR West, and one for all the rest.</li>
+        <li>The page opens with a menu and loads no train before one is picked. A link to a train puts that one at the top.</li>
+        <li>The search bar says that it finds lines as well as trains.</li>
+      </ul>
+      <h3><time datetime="2026-12-25">25 December 2026</time></h3>
+      <ul>
+        <li>The signs and icons of the site are free to use, as drawings in the repo on GitHub.</li>
+        <li>The lights of the station sign show 仮モデル in full for the placeholders.</li>
+        <li>The viewer has its own address, jptrains-viewer.pages.dev. Links to the old one still open the same train.</li>
+        <li>Lighter: the first visit loads less than a third of what it did.</li>
+        <li>A small count of the visits at the end of the note about the site.</li>
+        <li>Buffer stops at both ends of a longer track.</li>
+        <li>W, A, S, D, Q and E move the camera, C swaps to first person and Space works the doors.</li>
+        <li>A higher opening view.</li>
+        <li>No more flickering stripes on the fronts of long trains.</li>
+        <li>A refresh always shows the newest trains.</li>
+        <li>Wireframe, beside the colours of every train.</li>
+        <li>Each livery has the number of cars that its own line runs.</li>
+        <li>Pictograms, car numbers on the colours of the livery, and the note about the site.</li>
+        <li>A station sign with a departure board, the arrival announcement and a platform clock.</li>
+        <li>The scroll bars are E231-1000 trains.</li>
+        <li>Real liveries, with a choice where a train wore several, and search by railway line in English or Japanese.</li>
+        <li>The first version: every train as a single car or a whole consist, in light and dark.</li>
+      </ul>
+  </div>
+</dialog>
 
 <main class="stage" id="stage">
   <canvas id="canvas" tabindex="0" aria-label="3D model. Drag with the left button to move, with the right button to turn, use the wheel to zoom, and the keys W, A, S, D, Q and E to move the camera. C swaps to first person and back, and Space opens or closes the doors."></canvas>
