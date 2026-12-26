@@ -2,6 +2,8 @@
 
 Thank you for helping. This page covers how to claim a train, what a model needs, who owns it and what to put in its README.
 
+Would you like help with the building? [BUILD-WITH-AN-LLM.md](BUILD-WITH-AN-LLM.md) is a guide to paste into your own LLM. It goes from the first photo to the pull request, with code and checks.
+
 ## 1. Claim a train first
 
 1. Open the [model status sheet](https://docs.google.com/spreadsheets/d/1URaLPjy6TpjeZTuXcceuxzoQgTTagWy5_R_2yymwy4w/edit) and find a train whose status is "Not started" and that has no name beside it.
@@ -43,6 +45,11 @@ A list of the cars from front to rear. Each car has:
 - **The train has more than one livery:** send a greyscale base livery. Paint each livery colour as a flat grey on its own material: `livery_stripe` (dark grey) for the main colour, then `livery_stripe_2` (mid grey) and so on. Keep livery colours out of any texture. Everything else keeps its real colour.
 - **The train has only ever had one livery:** keep its real colours.
 - **Destination and train number displays:** leave them as blank dark panels, each kind on its own material.
+
+**Textures**
+
+- Every car needs one: a single picture inside its .glb, with the fine lines and lettering, such as window rubbers, door frames, hatches, roof ribs, equipment box doors and the car's real number.
+- Draw it yourself, clean and crisp like the printing on a model train. No dirt and no pieces of photos.
 
 The main README has more under [Conventions](README.md#conventions) and [Liveries](README.md#liveries).
 

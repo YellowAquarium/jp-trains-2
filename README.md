@@ -13,6 +13,16 @@ Every model can be turned round in the browser, as a single car or as a full con
 
 The status of every model, and who is working on it, is tracked in the [model status sheet](https://docs.google.com/spreadsheets/d/1URaLPjy6TpjeZTuXcceuxzoQgTTagWy5_R_2yymwy4w/edit). Community contributors can use it to see which models are free and to claim one by adding their name.
 
+## Want to build a train? Start here
+
+**For anyone who would like to contribute a model, 3D experience or not.** [BUILD-WITH-AN-LLM.md](BUILD-WITH-AN-LLM.md) is a complete guide that you give to your own LLM, which then takes you through the whole job: measuring from photos and drawings, building and checking the cars, and opening the pull request.
+
+1. Claim a train in the [model status sheet](https://docs.google.com/spreadsheets/d/1URaLPjy6TpjeZTuXcceuxzoQgTTagWy5_R_2yymwy4w/edit).
+2. Open [the guide](BUILD-WITH-AN-LLM.md) and press the **Copy raw file** button at its top right.
+3. Paste it into your LLM and say which train you want to build.
+
+Prefer to work without an LLM? [CONTRIBUTING.md](CONTRIBUTING.md) has everything that a model needs.
+
 ## Contents
 
 | Folder | What it holds |
