@@ -46,6 +46,7 @@ export function doorsOf({ id, name, search = '' }) {
   return /^JRE /.test(name) || EAST.test(id) ? ['door-open', 'door-close'] : ['door-chime', 'door-chime'];
 }
 
+const WITH_DOORS = 'ltd-door'; // starts together with the doors; the other door sounds end with them
 const LONGEST = { 'bell-a': 3.5 }; // seconds: a bell that would ring on
 
 let context = null;
@@ -153,7 +154,8 @@ export function prepare(train) {
 }
 
 /**
- * The sound of doors that open or close, which ends as they come to rest. `takes` is how many seconds they are on the move.
+ * The sound of doors that open or close, which ends as they come to rest, or starts with them, see WITH_DOORS. `takes` is how many seconds
+ * they are on the move.
  * Returns how many seconds they have to wait before they set off: a sound shorter than that starts after them instead.
  */
 export function doors(train, open, takes) {
@@ -164,6 +166,7 @@ export function doors(train, open, takes) {
   }
   if (!sound || context.state !== 'running') { play('doors', name); return 0; }
   if (playing.has('doors')) return 0;
+  if (name === WITH_DOORS) { begin('doors', sound); return 0; }
   const ahead = sound.length + (context.outputLatency || context.baseLatency || 0) - takes;
   begin('doors', sound, Math.max(0, -ahead));
   return Math.max(0, ahead);

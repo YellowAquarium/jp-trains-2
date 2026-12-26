@@ -474,7 +474,7 @@ function change(view) {
   location.hash = address(now.train, now.livery, view === 'car' ? file : '');
 }
 
-/** Opens or closes the doors, with their sound: the two end together. Doors that the visitor wants without movement do not wait for it. */
+/** Opens or closes the doors, with their sound: the two end together, or start together, see sounds.js. Doors that the visitor wants without movement do not wait for it. */
 function doors() {
   if (!stage.hasDoors) return;
   const open = !stage.doors.open, wait = sounds.doors(now.train, open, still.matches ? 0 : open ? stage.opening : stage.closing);
