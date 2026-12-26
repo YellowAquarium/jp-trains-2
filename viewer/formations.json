@@ -26,5 +26,8 @@
   ],
   "223-5500": [
     {"turned": true, "cars": ["car02_kuha222_5500", "car01_kumoha223_5500"]}
+  ],
+  "e259": [
+    {"turned": true, "cars": ["car01_kuha_e258", "car02_moha_e258", "car03_moha_e259", "car04_moha_e258_500", "car05_moha_e259_500", "car06_kuro_e259"]}
   ]
 }

@@ -157,7 +157,7 @@ export function rows(train, livery, lines, about, { cars, length, car }) {
     : [row(kind?.[0], `${cars}両`, [['全長', 'orange'], [m, 'green']]), row(kind?.[1], `${cars} CAR${cars === 1 ? '' : 'S'}`, [[m, 'green']])];
   const line = lines[linesOf(train, livery)[0]]?.[0], more = about.replace(/,? ?(\d+-car )?([A-Z]{1,2} )?set( \w+)?$|^\d+ cars?$/, '');
   const second = jp.length || train.kind === 'detailed'
-    ? [[...[3, 2, 1].filter((n) => n <= jp.length).map((n) => `${jp.slice(0, n).join('・')}の車両です`), jp[0]], [more, line && `${line} train`, line, line?.split(' ').slice(-3).join(' ')]]
+    ? [[...[3, 2, 1].filter((n) => n <= jp.length).map((n) => `${jp.slice(0, n).join('・')}の車両です`), jp[0]], [more, line && `${line} train`, line, line?.split(' ').slice(-3).join(' '), line?.replace(/ Shinkansen$/, '')]]
     : [['仮モデル'], ['PLACEHOLDER MODEL']];
   return first.map((row, i) => [row, second[i].filter(Boolean).map((s) => [[capitals(s), 'green']])]);
 }

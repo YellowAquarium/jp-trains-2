@@ -84,8 +84,9 @@ The number painted on a car stays as it is in its file. Orders and types come fr
 - `front` and `rear`: the ids of the two trains, the one with car 1 at the front first. The same id twice stands for two sets of one kind.
 - `gap`: metres left free between them, on top of the usual spacing, so that the couplers meet. Less than nothing for the E5 and E6, whose open noses reach into one another.
 - `about`: a line of text for the lights of the station sign.
+- `second`: the cars of the second set, written as in `formations.json`, where they have files of their own, as those of the E259 do.
 
-A train has one partner at most. Sets that `formation.json` already has as one long train, such as the E231-1000 with 10 + 5 cars, need no entry. A model with a nose cover needs a clip called `nose_open`.
+A train has one partner at most. Sets that `formation.json` already has as one long train, such as the E231-1000 with 10 + 5 cars, need no entry. The E259 has one all the same: `formations.json` makes it start as one set of 6 cars. A model with a nose cover needs a clip called `nose_open`.
 
 ## After a change to the models
 

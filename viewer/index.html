@@ -20,8 +20,8 @@
 if (location.hostname === 'yellowaquarium.github.io') location.replace('https://jptrains-viewer.pages.dev/' + location.hash);
 </script>
 <link rel="stylesheet" href="style.css?v=5c2fb54c">
-<script type="importmap">{"imports": {"three": "./lib/three/three.module.js?v=39285d39", "./board.js": "./board.js?v=69d5548d", "./controls.js": "./controls.js?v=4e833228", "./dots.js": "./dots.js?v=c165f128", "./ends.js": "./ends.js?v=243e6e58", "./formation.js": "./formation.js?v=473f7a70", "./icons.js": "./icons.js?v=2766b36d", "./lib/three/loaders/GLTFLoader.js": "./lib/three/loaders/GLTFLoader.js?v=717f7027", "./lib/three/three.core.js": "./lib/three/three.core.js?v=d1b39908", "./lib/three/three.module.js": "./lib/three/three.module.js?v=39285d39", "./lib/three/utils/BufferGeometryUtils.js": "./lib/three/utils/BufferGeometryUtils.js?v=fd5a27dc", "./lib/three/utils/SkeletonUtils.js": "./lib/three/utils/SkeletonUtils.js?v=b1632a70", "./routes.js": "./routes.js?v=7aa1c990", "./signs.js": "./signs.js?v=77e35edf", "./sounds.js": "./sounds.js?v=f1561329", "./stage.js": "./stage.js?v=26937be5"}}</script>
-<script type="module" src="app.js?v=d6e80c10"></script>
+<script type="importmap">{"imports": {"three": "./lib/three/three.module.js?v=39285d39", "./board.js": "./board.js?v=69d5548d", "./controls.js": "./controls.js?v=4e833228", "./dots.js": "./dots.js?v=c165f128", "./ends.js": "./ends.js?v=243e6e58", "./formation.js": "./formation.js?v=473f7a70", "./icons.js": "./icons.js?v=2766b36d", "./lib/three/loaders/GLTFLoader.js": "./lib/three/loaders/GLTFLoader.js?v=717f7027", "./lib/three/three.core.js": "./lib/three/three.core.js?v=d1b39908", "./lib/three/three.module.js": "./lib/three/three.module.js?v=39285d39", "./lib/three/utils/BufferGeometryUtils.js": "./lib/three/utils/BufferGeometryUtils.js?v=fd5a27dc", "./lib/three/utils/SkeletonUtils.js": "./lib/three/utils/SkeletonUtils.js?v=b1632a70", "./routes.js": "./routes.js?v=7aa1c990", "./signs.js": "./signs.js?v=07e86443", "./sounds.js": "./sounds.js?v=f1561329", "./stage.js": "./stage.js?v=26937be5"}}</script>
+<script type="module" src="app.js?v=8f30894a"></script>
 </head>
 <body>
 <div class="scrim" id="scrim"></div>
@@ -73,9 +73,9 @@ if (location.hostname === 'yellowaquarium.github.io') location.replace('https://
   <header><h2 id="changes-title"><b lang="ja">更新履歴</b> Changes to the site</h2><button class="plain" type="button" data-shut>Close</button></header>
   <div class="inside">
       <ul id="log">
-        <li><time datetime="2026-12-26T20:10Z"></time><span>Trains that run coupled can be coupled up, such as the E5 and E6: a button over the row of cars brings the other one in, with its arrival sound.</span></li>
-        <li><time datetime="2026-12-26T19:38Z"></time><span>All Shinkansen are under one heading in the list.</span></li>
-        <li><time datetime="2026-12-26T19:38Z"></time><span>Space, or the Doors button on a touch screen, works everything that moves: the nose covers of the E5 and E6 open and shut with the doors.</span></li>
+        <li><time datetime="2026-12-26T19:55Z"></time><span>Trains that run coupled can be coupled up, such as the E5 and E6 or two sets of the Narita Express: a button over the row of cars brings the other one in, with its arrival sound.</span></li>
+        <li><time datetime="2026-12-26T19:55Z"></time><span>All Shinkansen are under one heading in the list.</span></li>
+        <li><time datetime="2026-12-26T19:55Z"></time><span>Space, or the Doors button on a touch screen, works everything that moves: the nose covers of the E5 and E6 open and shut with the doors.</span></li>
         <li><time datetime="2026-12-26T19:31Z"></time><span>The note about the site is rewritten, with a link to the status sheet: what's done and who's building what.</span></li>
         <li><time datetime="2026-12-26T19:31Z"></time><span>The hint under the train says what Shift does.</span></li>
         <li><time datetime="2026-12-26T18:41Z"></time><span>No arrival sound picked at random repeats one of the last two played, also when trains are switched quickly or the replay button plays one for the first time.</span></li>
@@ -217,7 +217,7 @@ if (location.hostname === 'yellowaquarium.github.io') location.replace('https://
   <div class="foot">
     <div class="what-is"><p class="car" id="car"></p><button class="plain" id="couple" type="button" data-pict="couple" hidden><span></span></button></div>
     <div class="lines">
-      <p class="hint mouse">Left drag to move, right drag to pan (C: <span id="turns">first person</span>), mouse wheel to zoom, mmb click resets view. WASD moves, Q down, E up. Hold Shift to move and zoom 3x faster. Space: doors and all other moving parts.</p>
+      <p class="hint mouse">Left drag to move, right drag to pan (C: <span id="turns">first person</span>), mouse wheel to zoom, mmb click resets view. WASD moves, Q down, E up. Hold Shift to move and zoom 3x faster. Space: doors and moving parts.</p>
       <p class="hint touch">One finger turns, two move and zoom, a double tap resets the view. The stick moves the camera.</p>
       <p class="rights">Models © 2026 YellowAquarium — <a href="https://github.com/YellowAquarium/jp-trains-2/blob/main/ASSETS-LICENSE.md">All Rights Reserved</a> (Personal viewing &amp; mod use only).</p>
     </div>

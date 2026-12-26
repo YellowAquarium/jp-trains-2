@@ -366,7 +366,7 @@ async function open() {
     try {
       const answer = mate === train ? null : await fetch(new URL(`${mate.path}/formation.json`, root), { cache: 'no-cache' });
       if (answer && !answer.ok) throw new Error(answer.status);
-      const pair = pairOf(train), other = answer ? layOut(await answer.json(), realOf(mate)) : layOut(now.formation, real);
+      const pair = pairOf(train), other = answer ? layOut(await answer.json(), realOf(mate)) : layOut(now.formation, pair.second ?? real);
       if (open.turn !== turn) return;
       other.cars = other.cars.map((c) => ({ ...c, of: mate, guest: mate !== train }));
       const set = pair.front === train ? coupleUp(now.base, other, pair.gap, now.base) : coupleUp(other, now.base, pair.gap, now.base);
