@@ -774,6 +774,7 @@ function popups(note) {
     box.addEventListener('pointerdown', (e) => { beside = e.target === box; });
     box.addEventListener('click', (e) => { if (beside && e.target === box) box.close(); });
     box.addEventListener('close', () => {
+      hush();
       stage.controls?.pause(!picked || sheet.on);
       note(true);
       from.focus({ preventScroll: true });
@@ -783,6 +784,38 @@ function popups(note) {
   addEventListener('popstate', () => { held = false; document.querySelector('dialog[open]')?.close(); });
 }
 
+let sampled = null; // the button in the playlists whose sound plays
+
+/** Stops the sound that one of those buttons plays. */
+function hush() {
+  if (!sampled) return;
+  sounds.stop();
+  face(sampled, false);
+  sampled = null;
+}
+
+/** What such a button shows and says. */
+function face(button, on) {
+  button.classList.toggle('on', on);
+  button.setAttribute('aria-label', `${on ? 'Stop' : 'Play'} ${button.title}`);
+  button.innerHTML = pictogram(on ? 'stop' : 'play');
+}
+
+/** A button that plays a sound of the playlists, and stops it when pressed again. Another one takes over from it. */
+function player(sound) {
+  const button = make('button', { type: 'button', className: 'player', title: sounds.titleOf(sound) });
+  face(button, false);
+  button.addEventListener('click', () => {
+    const again = sampled === button;
+    hush();
+    if (again) return;
+    sampled = button;
+    face(button, true);
+    sounds.sample(sound, () => { if (sampled === button) { face(button, false); sampled = null; } });
+  });
+  return button;
+}
+
 /** The groups of trains whose arrival sound is picked at random, straight from what sounds.js picks from. */
 function drawPlaylists() {
   const per = (share) => `${Math.round(share * 10) / 10}%`;
@@ -790,7 +823,7 @@ function drawPlaylists() {
     make('h3', {}, make('b', { lang: 'ja', textContent: jp }), ` ${name}`),
     make('p', { textContent: Array.isArray(who) ? who.map((id) => lines[id][0]).join(', ') : who }),
     make('ul', {}, ...sounds.shares(chances).map(([sound, share]) => {
-      const row = make('li', {}, make('span', { textContent: sound ? sounds.titleOf(sound) : 'No sound' }), make('b', { textContent: per(share) }));
+      const row = make('li', {}, sound ? player(sound) : '', make('span', { textContent: sound ? sounds.titleOf(sound) : 'No sound' }), make('b', { textContent: per(share) }));
       row.style.setProperty('--share', `${share}%`);
       return row;
     })))));

@@ -246,6 +246,10 @@ a { color: var(--link); text-decoration: underline; text-decoration-color: var(-
 #reset { padding: 0 12px 0 8px; }
 .search { position: relative; }
 
+/* Every button that closes something is red, in both modes */
+.plain.close, .popup header .plain { background: #c4122d; border-color: #c4122d; color: #ffffff; font-weight: 600; }
+.plain.close:hover, .plain.close:focus-visible, .popup header .plain:hover, .popup header .plain:focus-visible { background: #dd1c3a; border-color: #dd1c3a; }
+
 /* The windows that open from the note about the site */
 .popup { width: min(480px, calc(100% - 24px)); max-width: none; max-height: calc(100dvh - 24px); margin: auto; padding: 0; background: var(--paper); color: var(--ink); border: 1px solid var(--line); box-shadow: 0 6px 24px rgb(0 0 0 / 0.35); font-size: 14px; line-height: 1.45; }
 .popup[open] { display: flex; flex-direction: column; }
@@ -253,8 +257,7 @@ a { color: var(--link); text-decoration: underline; text-decoration-color: var(-
 .popup header { display: flex; flex: none; background: var(--strip); border-left: 8px solid var(--accent); color: #ffffff; }
 .popup h2 { flex: 1; align-self: center; display: flex; flex-wrap: wrap; align-items: baseline; column-gap: 10px; padding: 6px 10px; font-size: 14px; font-weight: 500; }
 .popup h2 b { font-size: 17px; font-weight: 700; }
-.popup header .plain { min-height: 44px; background: none; border: 0; border-left: 1px solid rgb(0 0 0 / 0.35); color: inherit; }
-.popup header .plain:hover { box-shadow: inset 0 -2px var(--accent); }
+.popup header .plain { min-height: 44px; border-width: 0; }
 .popup header .plain:focus-visible { outline-color: #ffffff; outline-offset: -3px; }
 .inside { min-height: 0; overflow-y: auto; overscroll-behavior: contain; padding: 4px 14px 16px; }
 .inside p { margin-top: 10px; }
@@ -263,7 +266,12 @@ a { color: var(--link); text-decoration: underline; text-decoration-color: var(-
 #groups h3 { padding: 5px 10px; background: var(--panel); border-left: 8px solid var(--accent); }
 #groups h3 b { margin-right: 6px; font-weight: 700; }
 #groups p { margin-top: 6px; color: var(--soft); }
-#groups li { display: flex; justify-content: space-between; gap: 12px; padding: 5px 0 6px; background: linear-gradient(var(--accent), var(--accent)) 0 100% / var(--share) 3px no-repeat, linear-gradient(var(--line), var(--line)) 0 100% / 100% 1px no-repeat; }
+#groups li { display: flex; align-items: center; gap: 8px; min-height: 47px; padding-bottom: 3px; background: linear-gradient(var(--accent), var(--accent)) 0 100% / var(--share) 3px no-repeat, linear-gradient(var(--line), var(--line)) 0 100% / 100% 1px no-repeat; }
+.player { flex: none; display: grid; place-items: center; width: 44px; height: 44px; margin-left: -8px; padding: 0; background: none; border: 0; }
+.player:hover .pict { box-shadow: 0 0 0 2px var(--accent); }
+.player.on .pict { background: var(--accent); }
+.player:focus-visible { outline-offset: -4px; }
+#groups li span { flex: 1; }
 #groups li b { font-weight: 600; font-variant-numeric: tabular-nums; }
 #changes ul { padding-left: 16px; list-style: disc; }
 #changes li { margin-top: 5px; }

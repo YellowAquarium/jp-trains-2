@@ -117,26 +117,48 @@ function load(name) {
 }
 
 /** Plays a sound from where it can be heard, at once or after some seconds. */
-function begin(kind, { buffer, from, length, cut }, after = 0) {
+function begin(kind, { buffer, from, length, cut }, after = 0, ended = null) {
   const source = new AudioBufferSourceNode(context, { buffer }), fade = new GainNode(context), starts = context.currentTime + after;
   source.connect(fade).connect(out);
-  source.onended = () => { if (playing.get(kind)?.source === source) playing.delete(kind); };
+  source.onended = () => {
+    if (playing.get(kind)?.source !== source) return; // stopped before
+    playing.delete(kind);
+    ended?.();
+  };
   playing.set(kind, { source, starts });
   if (cut) fade.gain.setValueAtTime(1, starts + length - FADE).linearRampToValueAtTime(0, starts + length);
   source.start(starts, from, length);
 }
 
-async function play(kind, name) {
+async function play(kind, name, ended = null) {
   if (playing.has(kind)) return;
-  playing.set(kind, {}); // from now on, not only once the file is here
+  const mine = {};
+  playing.set(kind, mine); // from now on, not only once the file is here
   try {
     const asked = performance.now();
     wake();
     const sound = await load(name);
     while (context.state !== 'running' && performance.now() - asked < 500) await new Promise((r) => setTimeout(r, 20));
     if (context.state !== 'running' || performance.now() - asked > 1000 * LATE[kind]) throw new Error('too late');
-    begin(kind, sound);
-  } catch { playing.delete(kind); }
+    if (playing.get(kind) === mine) begin(kind, sound, 0, ended);
+  } catch {
+    if (playing.get(kind) !== mine) return;
+    playing.delete(kind);
+    ended?.();
+  }
+}
+
+/** Plays one sound from the list on the page, in place of whatever arrival sound is on. It does not count as an arrival. `ended` hears when it is over, unless stop() was first. */
+export function sample(name, ended) {
+  stop();
+  play('arrival', name, ended);
+}
+
+/** Stops the arrival sound that plays, or that is still on its way. */
+export function stop() {
+  const { source } = playing.get('arrival') ?? {};
+  playing.delete('arrival');
+  source?.stop();
 }
 
 let heard = []; // the last two arrivals, whichever trains they were of: the names of their sounds, or null for silence

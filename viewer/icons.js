@@ -15,6 +15,9 @@ const SHAPES = {
   doors: `<path fill="${INK}" fill-rule="evenodd" d="M2.8 4.200H9V19.800H2.800zM4.4 6.200V12H7.400V6.200zM15 4.200H21.200V19.800H15zM16.6 6.200V12H19.600V6.200z"/><path fill="${INK}" d="M11.5 8.800V10.800H12.500V8.800L14.3 10.800L12.5 12.800V12H11.500V12.800L9.7 10.800zM10.3 16h3.400v1.600h-3.400z"/>`,
   // three sliders
   gear: `<path fill="none" stroke="${INK}" stroke-width="1.6" d="M3.6 6.6H20.4M3.6 12H20.4M3.6 17.4H20.4"/><path fill="${INK}" d="M13.6 4H17.2V9.2H13.6zM6.6 9.4H10.2V14.6H6.6zM12 14.8H15.6V20H12z"/>`,
+  // to play a sound, and to stop it
+  play: `<path fill="${INK}" d="M7.4 4.6L19 12L7.4 19.4z"/>`,
+  stop: `<path fill="${INK}" d="M6 6H18V18H6z"/>`,
   // an eye, and one with a stroke through it
   show: `<path fill="none" stroke="${INK}" stroke-width="1.7" d="${EYE}"/><circle cx="12" cy="12" r="3" fill="${INK}"/>`,
   hide: `<path fill="none" stroke="${INK}" stroke-width="1.7" d="${EYE}"/><circle cx="12" cy="12" r="3" fill="${INK}"/><path stroke="#ffffff" stroke-width="4.6" d="M5.4 18.6L18.6 5.4"/><path stroke="${INK}" stroke-width="1.9" d="M4.6 19.4L19.4 4.6"/>`,
