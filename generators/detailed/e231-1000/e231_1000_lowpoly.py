@@ -100,7 +100,7 @@ def interior(M, x0, doors, wins, cab, semi=False, toilet=False):
 def build_cab(M, lights):
     """lights: "head" (leading: headlights lit), "tail" (trailing: tail lamps lit) or "off" (cab in the middle)."""
     xf, GL, LB, D = S.xf, S.GL, S.LB, S.GLASS_IN
-    S.shell(M, STRIPES)
+    S.shell(M, STRIPES, slab=True)
     # glazed area: dark glass, with the panel under the windscreen and the desk behind it
     M.holes("cabgl", GL, [], lambda u, v: A(xf(v) + D, u, v))
     M.holes("black", clipz(GL, zmax=2.14), [], lambda u, v: A(xf(v) + D + 0.05, u, v))
