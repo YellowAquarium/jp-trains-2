@@ -37,6 +37,7 @@ The status of every model, and who is working on it, is tracked in the [model st
 | 209-1000 (Chuo Line rapid, 10 cars, livery in grey) | none yet (JPT2 name JRE 209-1000) | 1,067 mm |
 | 209-2100 (Boso area, 6 cars, livery in grey) | JRE 209 Chiba (`tyo-209-chiba`) | 1,067 mm |
 | 209-3000 (Hachiko and Kawagoe lines, 4 cars, livery in grey) | none yet (JPT2 name JRE 209-3000) | 1,067 mm |
+| E217 (Yokosuka and Sobu Rapid lines, 11 + 4 cars, livery in grey) | JRE E217 Commuter (`tyo-e217-commuter`) | 1,067 mm |
 | E131-0 (Boso area, 2 cars, livery in grey) | none yet (JPT2 name E131-0) | 1,067 mm |
 | E131-500 (Sagami line, 4 cars, livery in grey) | JRE E131-500 Sagami (`jre-e131-500-sagami`) | 1,067 mm |
 | E131-600 (Utsunomiya and Nikko lines, 3 cars, livery in grey) | none yet (JPT2 name E131-600) | 1,067 mm |
@@ -50,11 +51,20 @@ The status of every model, and who is working on it, is tracked in the [model st
 | JR West 223-5000 (Marine Liner, 2 cars, livery in grey) | none yet (JPT2 name JRW 223-5000) | 1,067 mm |
 | JR West 223-5500 (Fukuchiyama area, 2 cars, livery in grey) | none yet (JPT2 name JRW 223-5500) | 1,067 mm |
 | E231-500 (11 cars, stripe in grey) | JRE E231-500 6 Door (`tyo-e231-500-6-door`) | 1,067 mm |
+| E233-0 (Chuo Line Rapid, 12 cars, livery in grey) | none yet (JPT2 name JRE E233-0) | 1,067 mm |
 | E233-1000 (Keihin-Tohoku and Negishi lines, 10 cars, livery in grey) | JRE E233 Urban (`tyo-e233-urban`) | 1,067 mm |
+| E233-2000 (Joban Line local trains, through to the Chiyoda and Odakyu lines, 10 cars, livery in grey) | JRE E233-2000 Joban (`tyo-e233-2000`) | 1,067 mm |
 | E233-3000 (15 cars, stripes in grey) | JRE E233 Commuter (`tyo-e233-commuter`) | 1,067 mm |
+| E233-5000 (Keiyo Line, 10 cars, livery in grey) | none yet (JPT2 name JRE E233-5000) | 1,067 mm |
+| E233-6000 (Yokohama Line, 8 cars, livery in grey) | none yet (JPT2 name JRE E233-6000) | 1,067 mm |
+| E233-7000 (Saikyo, Kawagoe, Rinkai and Sotetsu lines, 10 cars, livery in grey) | none yet (JPT2 name JRE E233-7000) | 1,067 mm |
+| E233-8000 (Nambu Line, 6 cars, livery in grey) | none yet (JPT2 name JRE E233-8000) | 1,067 mm |
+| E233-8500 (Nambu Line, set N36, 6 cars, livery in grey) | none yet (JPT2 name JRE E233-8500) | 1,067 mm |
 | E235-0 (Yamanote Line, 11 cars, livery in grey) | JRE E235-0 (`tyo-e235-yamanote`) | 1,067 mm |
 | E235-1000 (Yokosuka Line, 11 + 4 cars, livery in grey) | JRE E235-1000 (`tyo-e235-1000`) | 1,067 mm |
 | E531 (Joban Line, 10 + 5 cars) | JRE E531 Commuter (`tyo-e531-commuter`) | 1,067 mm |
+| E257-500 (Boso express, 5 cars, livery in grey) | none yet (JPT2 name JRE E257-500) | 1,067 mm |
+| E257-2000 (Odoriko, 9 cars, livery in grey) | JRE E257 Limited Express (`tyo-e257-limited-express`) | 1,067 mm |
 | E259 (Narita Express, 6 + 6 cars) | JRE E259 Narita Express (`tyo-e259-narita-express`) | 1,067 mm |
 | 255 (Boso View Express, 9 cars) | JRE 255 Limited Express (`tyo-255-limited-express`) | 1,067 mm |
 | Odakyu 4000 (10 cars) | ODQ 4000 EMU (`odq-4000-emu`) | 1,067 mm |
@@ -67,6 +77,8 @@ The E231-500 set has the standard four door cars; it is mapped to the E231-500 e
 The E235-0 set has the 11 cars of the Yamanote Line. The Chuo-Sobu Line runs it with 10 cars, without car 10 and the other way round.
 
 The E233-1000 set has the 10 cars of the Keihin-Tohoku Line; the mod's E233 Urban entry allows up to 12 cars. It is mapped to that entry because the mod has no separate Keihin-Tohoku E233.
+
+The mod's E217 Commuter, E233-2000 Joban and E257 Limited Express entries have placeholders too, which are left as they are. The E257 entry allows 2 to 14 cars and is mapped to the 9-car E257-2000.
 
 The Keikyu New 1000 set is an 8-car stainless set in the red film livery; the mod's KQ New 1000 entry allows 4 to 12 cars.
 
@@ -88,8 +100,8 @@ The six JR West 223 sets share one generator (`generators/detailed/jrw223/`). Th
 
 Same as the detailed sets:
 
-- Units are metres. Each car runs along +X from x = 0 (front coupler face) to x = car length, centred across Y, with Y up in the .glb.
-- The rail top (or running surface) is at height 0.
+- Units are metres. In the .glb files X runs along the car, Y is up and Z runs across the track. Each car lies along +X, centred across Z: the front coupler face is at X = 0 and the rear one at X = car length.
+- The rail top (or running surface) is at Y = 0.
 - `formation.json` lists the cars front to rear as `file`, `flip` (car turned round), `gap` (extra space in front of the car) and `length`.
 - Every passenger door leaf is its own node (`door_L1a`, `door_R2` and so on), with `extras.door` giving its side and `openOffset`. Every car has six clips: `doors_open_left`, `doors_open_right`, `doors_open_both` and the matching `doors_close_*`. Crew doors stay shut. Each set's README explains the details.
 
