@@ -337,15 +337,15 @@ def nose_window(M, s, w):
     """A window where the nose still curves: the glass is a piece of the same surface, the reveal runs along the cut edge itself"""
     P = nose_hole(w); N.lay(M, "glass", P, s, lambda x, t, p: p - np.array([0, .012, 0])); L = [N.at(*q) for q in split(list(P.exterior.coords))]; M.ring_wall("reveal", [A(x, s * y, z) for x, y, z in L[:-1]], [A(x, s * LIN, z) for x, _, z in L[:-1]])
 
-# ---------------- the coupler cover: the whole of it moves forward, then its halves part, turn and go back inside the nose, where they lie along the side walls with their edges a little ahead of the rim
-PIVOT = (.72, .86); WAY = ((0, 0, 0, 0), (.14, -.12, 0, 0), (.30, -.12, 0, -9), (.46, -.06, -.10, -30), (.80, .78, -.10, -34), (1, .98, 0.10, -40))          # share of the way, back, outwards, turn
+# ---------------- the coupler cover: two halves that go back into the nose and turn at the same time, in one motion, until they lie along its side walls with their edges a little ahead of the rim
+PIVOT, SHIFT, TURN = (.72, .86), (.98, .10), -40.0
 def seam_ring(k=1.0, back=0.0):
     """points of the cover's edge, drawn in by the factor k towards the middle of the opening"""
     P = [N.at(x, t) for x, t in SEAM]; return [np.array([x + back, y * k, 1.14 + (z - 1.14) * k]) for x, y, z in P]
 def coupler_cover(M, layers):
     fr = lambda x, t, p: np.array([min(p[0] + .022, .74), p[1] * .972, 1.14 + (p[2] - 1.14) * .965])
     for s, nm in ((-1, "nose_cover_L"), (1, "nose_cover_R")):
-        with M.part(nm, kind="nose", ref=A(PIVOT[0], s * PIVOT[1], 1.15), way=[(q, x, s * y, 0, s * a) for q, x, y, a in WAY]):
+        with M.part(nm, kind="nose", ref=A(PIVOT[0], s * PIVOT[1], 1.15), shift=A(SHIFT[0], s * SHIFT[1], 0), turn=s * TURN):
             N.paint(M, [q for q in layers if q[0] in ("white", "akane")], s, COVER.intersection(sbox(XS[0], 0, 2, SURF.nt))); N.lay(M, "hollow", COVER.intersection(sbox(XS[0], 0, 2, SURF.nt)), s, fr)
             h = N.G[0]; c = A(XS[0] - .010, 0, S.LINE)
             for j, (a, b) in enumerate(zip(h, h[1:])): M.tri("akane" if j < T_A else "white", c, *[A(XS[0], s * y, z) for y, z in ((a, b) if s < 0 else (b, a))])

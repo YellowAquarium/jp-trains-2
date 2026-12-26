@@ -408,13 +408,6 @@ def lin(c):
 
 def _gl(p): return [float(p[0]), float(p[2]), float(-p[1])]          # build space (Z up) to glTF (Y up)
 
-def cover_way(way, e):
-    """Where a cover half is at the shares e of its way: smooth through the given places, each (share, x, y, z, turn in degrees)"""
-    w = np.array(way, float); s, V = w[:, 0], w[:, 1:]; h = np.diff(s)[:, None]; d = np.diff(V, axis=0) / h; m = np.zeros_like(V)
-    k = d[:-1] * d[1:] > 0; m[1:-1][k] = (2 * d[:-1] * d[1:] / np.where(k, d[:-1] + d[1:], 1))[k]                # no overshoot past a place
-    i = np.clip(np.searchsorted(s, e, side="right") - 1, 0, len(h) - 1); q = ((e - s[i]) / h[i, 0])[:, None]
-    return V[i] * (1 + 2 * q) * (1 - q) ** 2 + m[i] * h[i] * q * (1 - q) ** 2 + V[i + 1] * q * q * (3 - 2 * q) + m[i + 1] * h[i] * q * q * (q - 1)
-
 def write_glb(M, path, name, generator="JP Trains 2 builder"):
     """Writes the car: the fixed body as one mesh with one primitive per material (flat shading, face normals), and
     each passenger door leaf as a child node with its own mesh, pivot at the middle of the leaf. Adds the door clips
@@ -488,7 +481,7 @@ def write_glb(M, path, name, generator="JP Trains 2 builder"):
         I = P["info"]
         if I.get("kind") != "nose": continue
         meshes.append(dict(name=key, primitives=mesh(P["t"], I["ref"])))
-        nodes.append(dict(name=key, mesh=len(meshes) - 1, translation=_gl(I["ref"]), extras=dict(nose=dict(side="left" if I["ref"][1] < 0 else "right", openOffset=[round(v, 4) for v in _gl(I["way"][-1][1:4])], openTurn=round(I["way"][-1][4], 2)))))
+        nodes.append(dict(name=key, mesh=len(meshes) - 1, translation=_gl(I["ref"]), extras=dict(nose=dict(side="left" if I["ref"][1] < 0 else "right", openOffset=[round(v, 4) for v in _gl(I["shift"])], openTurn=round(I["turn"], 2)))))
         turns.append((len(nodes) - 1, I))
     slides = []                                        # the coupler: drawn in at rest, slides forward once the cover is open
     for key, P in M.parts.items():
@@ -520,7 +513,7 @@ def write_glb(M, path, name, generator="JP Trains 2 builder"):
         for verb, secs in (("open", NOSE_OPEN_S), ("close", NOSE_CLOSE_S)):
             u = np.linspace(0, 1, 25); e = u * u * (3 - 2 * u); e = e if verb == "open" else 1 - e; tk = add((u * COVER_S + (0 if verb == "open" else SLIDE_S)).reshape(-1, 1), typ="SCALAR", target=None, minmax=True); chans, samps = [], []
             for ni, I in turns:
-                w = cover_way(I["way"], e); pos = np.array([_gl(np.asarray(I["ref"]) + q[:3]) for q in w], np.float32); a = np.radians(w[:, 3]) / 2
+                w = np.c_[e, e ** 2, e, e ** 1.2] * np.r_[I["shift"], I["turn"]]; pos = np.array([_gl(np.asarray(I["ref"]) + q[:3]) for q in w], np.float32); a = np.radians(w[:, 3]) / 2
                 rot = np.c_[0 * a, np.sin(a), 0 * a, np.cos(a)].astype(np.float32)
                 for arr, typ, pth in ((pos, "VEC3", "translation"), (rot, "VEC4", "rotation")):
                     samps.append(dict(input=tk, output=add(arr, typ=typ, target=None), interpolation="LINEAR")); chans.append(dict(sampler=len(samps) - 1, target=dict(node=ni, path=pth)))
