@@ -1,7 +1,7 @@
 # jp-trains-2
 Japanese Trains 2
 
-3D models for every train in the Japanese Trains mod for Subway Builder (version 5.7.3, 284 trains). Each train has either a detailed low poly set or a plain placeholder model at true size, with its wheels on the right track gauge.
+3D models for every train in the Japanese Trains mod for Subway Builder (version 5.7.3, 284 trains). Each train has either a detailed set or a plain placeholder model at true size, with its wheels on the right track gauge.
 
 ![The detailed sets in the depot, nearest first: N700S, then the JR suburban and limited express sets, then the JR urban sets, then the Odakyu 4000](showcase/showcase_main.png)
 
@@ -27,7 +27,7 @@ Prefer to work without an LLM? [CONTRIBUTING.md](CONTRIBUTING.md) has everything
 
 | Folder | What it holds |
 |---|---|
-| `models/detailed/` | The detailed low poly sets, one folder per set. Each folder has the car .glb files, `formation.json` and the set's own README. |
+| `models/detailed/` | The detailed sets, one folder per set. Each folder has the car .glb files, `formation.json` and the set's own README. |
 | `models/placeholders/<city>/<train id>/` | One placeholder per train: `<train id>.glb` and `formation.json`. The city folders match the mod's `src/data/trains/cities/` files. |
 | `models/trains.csv` | Every train in the mod: which model it uses, its track gauge and where the gauge came from, car length, width and height, car counts and the wheel layout used. |
 | `generators/detailed/` | The Python generators for the detailed sets (with the shared `lowpoly_kit.py`), and `texkit/`, the texture kit, which draws the picture on the sets that have one. |
