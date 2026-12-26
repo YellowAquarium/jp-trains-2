@@ -12,6 +12,6 @@ def car(f):
     n = int(f[3:5]); no = "E-03" if n < 11 else "E-53"
     if n in (4, 5): return dict(number=str(n), type_no=TYPES[n - 1], set=no, plates={-1: (2.99, 16.97), 1: (3.03, 17.01)}, hatches=(2.02, 17.98), ac=dict(mesh=.42, fans=1, mesh_end="outer"), tall=3.525, type_at=(2.98, 1.27), buttons="outer", density=235, edge_strip=False,
                                 marks=[q for k in (1, -1) for q in (("number", 10 - k * 5.20, 2.90, .065), ("green_car", 10 - k * 4.94, 2.84, .135), ("panel", 10 - k * 4.94, 1.20, 0))])
-    return T.car(f, n, TYPES[n - 1], no, [("wheelchair", 17.98, 2.68, .12)] if n in (1, 10, 11, 15) else ())
+    return T.car(f, n, TYPES[n - 1], no, T.signs(18.02) if n in (1, 10, 11, 15) else ())
 SPEC = T.spec({"sgreen": K.GREY1, "orange": K.GREY2}, {f[0]: car(f[0]) for f in D.FORMATION})
 if __name__ == "__main__": S.run(SPEC, sys.argv)

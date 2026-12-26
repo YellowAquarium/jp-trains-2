@@ -9,6 +9,6 @@ import e233_5000_lowpoly as D
 # numbers of set 514 (4gousya.net)
 TYPES = "E232-5014 E232-5214 E233-5214 E232-5014 E233-5014 E233-5514 E233-5014 E232-5414 E233-5414 E233-5014".split()
 def car(f):
-    n = int(f[3:5]); return T.car(f, n, TYPES[n - 1], "514", [("wheelchair", 17.98, 2.68, .12)] if n in (1, len(TYPES)) else ())
+    n = int(f[3:5]); return T.car(f, n, TYPES[n - 1], "514", T.signs(18.02) if n in (1, len(TYPES)) else ())
 SPEC = T.spec({"sgreen": K.GREY1}, {f: car(f) for f, *_ in D.FORMATION})
 if __name__ == "__main__": S.run(SPEC, sys.argv)

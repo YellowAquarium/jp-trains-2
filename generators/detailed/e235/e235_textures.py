@@ -107,14 +107,15 @@ def face(c, car):
     c.rect(-9, 0, 9, 9, (22, 24, 28)); c.unlivery(-9, 0, 9, 9); c.im.paste(g, (0, 0), m)
     if car.get("set"): c.text(-1.245, 2.335, car["set"], .070, INTER % "Medium", (232, 235, 239), "lm")
 
+SIGN = .078                                                # half width of the square signs beside the doors, 0.178 from one centre to the next
 def car(f, n, type_no, set_, wheelchair=(), **k):
     """n: car number; signs and hatches stand in different places on the two sides"""
     cab = "kuha" in f; X = 0 if cab else .27; m = lambda x: 20.0 - x; pl = E.PLATES["cab" if cab else "mid"]; c = 9.75 if cab else 10.0
     d = dict(number=str(n), type_no=type_no, set=set_, buttons=0, plates=(), type_at=(c, 1.180), ac=dict(mesh_end="rear"), edge_strip=False)
     sm = {-1: [("hatch", x, 1.265, .12) for x in ((5.53, 14.04) if cab else (4.22, 14.04))], 1: [("hatch", x, 1.265, .12) for x in ((5.55, 15.42) if cab else (6.05, 15.83))]}
     marks = [(plate, x, 3.190, 0) for x in pl] + [(lamp, c - .72, 3.150, 0), (lamp, c + .72, 3.150, 0)]
-    if cab: marks += [("number", 18.06, 2.870, .062), ("pushchair", 18.06, 2.715, .068), ("wheelchair", 18.205, 2.715, .068)]
-    else: marks += [("number", 1.755, 2.870, .062), ("pushchair", 18.335, 2.870, .068), ("wheelchair", 18.48, 2.870, .068)]
+    if cab: marks += [("number", 18.02, 2.832, SIGN), ("wheelchair", 18.02, 2.654, SIGN), ("pushchair", 18.198, 2.654, SIGN)]
+    else: marks += [("number", 1.73, 2.832, SIGN), ("wheelchair", 18.27, 2.832, SIGN), ("pushchair", 18.448, 2.832, SIGN)]
     a0, a1 = E.AC["cab" if cab else "mid"]; e0 = 2.20 if cab else 1.20
     d.update(marks=marks, side_marks=sm, pads=((e0, a0 - .60), (a1 + .80, 18.4))); d.update(k); return d
 def surface(car, sp):

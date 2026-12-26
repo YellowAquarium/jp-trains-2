@@ -18,8 +18,8 @@ def car(f):
     cab = "kuha" in f; doors = E.CAB_DOORS if cab else E.DOORS; d = T.car(f, num, TYPES[f], no)
     d["marks"] = [(T.plate_on, m[1], 3.1565, 0) if m[0] is T.plate else m for m in d["marks"] if m[0] is not T.lamp]
     for k in (-1, 1): d["side_marks"][k] = d["side_marks"][k] + [(T.button, x - k * .80, 2.075, 0) for x in doors]      # to the right of each door
-    if plus: d["marks"] = [(T.number_plus, m[1] + .02, *m[2:]) if m[0] == "number" else m for m in d["marks"]]
-    if n == 6: d["marks"] = [m for m in d["marks"] if m[0] not in ("pushchair", "wheelchair")] + [("pushchair", 1.610, 2.715, .068), ("wheelchair", 1.755, 2.715, .068)]
+    if plus: d["marks"] = [(T.number_plus, m[1] + (.045 if m[1] > 10 else -.045), *m[2:]) if m[0] == "number" else m for m in d["marks"]]
+    if n == 6: d["marks"] = [m for m in d["marks"] if m[0] not in ("pushchair", "wheelchair")] + [("pushchair", 1.552, 2.654, T.SIGN), ("wheelchair", 1.73, 2.654, T.SIGN)]
     return d
 SPEC = T.spec({"frame": K.GREY1, "blue": K.GREY1, "cream": K.GREY2}, {f[0]: car(f[0]) for f in D.FORMATION})
 if __name__ == "__main__": S.run(SPEC, sys.argv)

@@ -46,9 +46,9 @@ def face(c, car):
     c.text(-.179, 2.960, SET, .105, INTER % "SemiBold", (24, 28, 36), "mm"); c.text(-1.03, 2.222, SET, .062, INTER % "Medium", (226, 230, 234), "mm")
 
 def car(f):
-    n = int(f[3:5]); wc = lambda x: [("wheelchair", x, 2.665, .12)] if n in (2, 9) else []
-    if "kuha" in f: d = dict(plates=(5.15, 14.74), ribs_from=.62, hatches=(5.97, 15.54), type_at=(9.95, 1.235), ac=dict(mesh_end="rear"), marks=[("number", 18.04, 2.83, .075), *wc(18.04)])
-    else: d = dict(plates=(5.20, 14.79), hatches=(6.02, 15.60), type_at=(10.0, 1.235), ac=dict(mesh_end="front"), marks=[("number", 18.10, 2.83, .075), *wc(18.10)])
+    n = int(f[3:5]); wc = lambda x: [("wheelchair", x, 2.652, .078)] if n in (2, 9) else []
+    if "kuha" in f: d = dict(plates=(5.15, 14.74), ribs_from=.62, hatches=(5.97, 15.54), type_at=(9.95, 1.235), ac=dict(mesh_end="rear"), marks=[("number", 18.04, 2.83, .078), *wc(18.04)])
+    else: d = dict(plates=(5.20, 14.79), hatches=(6.02, 15.60), type_at=(10.0, 1.235), ac=dict(mesh_end="front"), marks=[("number", 18.10, 2.83, .078), *wc(18.10)])
     d.update(number=str(n), type_no=TYPES[n - 1], set=SET, buttons=0); return d
 SPEC = K.Spec(livery={"emerald": K.GREY1}, cars={f: car(f) for f, *_ in D.FORMATION}, nose=("cabwhite", "white", "lowface"), shoulder_from=3.34, plate_w=.28, base={"cabwhite": PALE, "white": WHITE, "lowface": STEEL, "cap": (60, 62, 68)},
               fac={"cabwhite": (250, 250, 248), "white": (250, 250, 248), "lowface": (250, 250, 248), "cap": (84, 87, 94)}, face=face, face_box=(-1.40, 1.40, .84, 3.60), face_depth=.40, bars=lambda w, h: (.36,) if w > 1.5 else (), taper=lambda x: np.where(np.asarray(x, float) < C.XW - 1e-6, 1., D.S / 1.475))

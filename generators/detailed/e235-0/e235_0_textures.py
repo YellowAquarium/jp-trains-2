@@ -10,7 +10,7 @@ import e235_0_lowpoly as D
 TYPES = "E234-31 E234-93 E235-93 E235-31 E234-92 E235-92 E234-31 E234-91 E235-91 E235-4634 E235-31".split()
 def car(f):
     n = int(f[3:5]); k = {}
-    if n == 10: k = dict(marks=[(T.plate, 5.08, 3.190, 0), (T.plate, 14.60, 3.190, 0), (T.lamp, 9.28, 3.150, 0), (T.lamp, 10.72, 3.150, 0), ("number", 1.755, 2.870, .062), ("pushchair", 17.60, 2.870, .068), ("wheelchair", 17.745, 2.870, .068)])
+    if n == 10: k = dict(marks=[(T.plate, 5.08, 3.190, 0), (T.plate, 14.60, 3.190, 0), (T.lamp, 9.28, 3.150, 0), (T.lamp, 10.72, 3.150, 0), ("number", 1.73, 2.832, T.SIGN), ("wheelchair", 17.535, 2.832, T.SIGN), ("pushchair", 17.713, 2.832, T.SIGN)])
     return T.car(f, n, TYPES[n - 1], "31", **k)
 SPEC = T.spec({"frame": K.GREY1}, {f[0]: car(f[0]) for f in D.FORMATION})
 if __name__ == "__main__": S.run(SPEC, sys.argv)

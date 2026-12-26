@@ -23,7 +23,7 @@ def skyline(c, x, z, k, car):
     c.text(x - .05, z0 + .225, "NAMBU LINE", .072, FONT, G)
 GRAPHICS = [(emblem, D.EX, D.EZ, .22), (skyline, 9.75, 1.475, .1)]
 def car(f, types, set_, chairs):
-    n = int(f[3:5]); return T.car(f, n, types[n - 1], set_, [*([("wheelchair", 17.98, 2.68, .12)] if n in chairs else ()), *(GRAPHICS if "kuha" in f else ())])
+    n = int(f[3:5]); return T.car(f, n, types[n - 1], set_, [*(T.signs(18.02, True) if n in chairs else ()), *(GRAPHICS if "kuha" in f else ())])
 LIVERY = {"nyellow": K.GREY1, "norange": K.GREY2, "nbrown": ("livery_stripe_3", (30, 30, 30)), "ngreen": ("livery_emblem", (170, 170, 170))}
 # numbers of set N1
 TYPES = "E233-8001 E233-8001 E232-8001 E233-8201 E232-8201 E232-8001".split()

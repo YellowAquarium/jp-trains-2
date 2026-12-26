@@ -31,10 +31,15 @@ def face(c, car):
     c.im.paste(g, (0, 0), m)
     if "im" not in c.text.__code__.co_varnames: c.text(*SET_AT, car["set"], .085, INTER % "Medium", (226, 230, 234), "lm")
 
+SIGN, PITCH = .078, .178                                   # half width of the square signs beside the last door, and from one centre to the next: a gap of 2 cm
+def signs(x, pushchair=False, z=2.822):
+    """wheelchair sign under the car number, with the pushchair sign beside it on the window's side. z: middle of the car number"""
+    return [("wheelchair", x, z - PITCH, SIGN)] + ([("pushchair", x + PITCH, z - PITCH, SIGN)] if pushchair else [])
+
 def car(f, n, type_no, set_, marks=(), buttons=0, **k):
     """n: car number shown inside the windows' line; x of the marks from the front of the car"""
-    if "kuha" in f: d = dict(plates=(5.53, 14.70), ribs_from=.62, hatches=(5.43, 15.50), type_at=(9.755, 1.235), ac=dict(mesh_end="rear"), marks=[("number", 17.98, 2.86, .075), *marks])
-    else: d = dict(plates=(5.08, 14.97), hatches=(5.92, 15.80), type_at=(10.0, 1.235), ac=dict(mesh_end="front"), marks=[("number", 18.27, 2.86, .075), *marks])
+    if "kuha" in f: d = dict(plates=(5.53, 14.70), ribs_from=.62, hatches=(5.43, 15.50), type_at=(9.755, 1.235), ac=dict(mesh_end="rear"), marks=[("number", 18.02, 2.822, SIGN), *marks])
+    else: d = dict(plates=(5.08, 14.97), hatches=(5.92, 15.80), type_at=(10.0, 1.235), ac=dict(mesh_end="front"), marks=[("number", 18.27, 2.822, SIGN), *marks])
     d.update(number=str(n), type_no=type_no, set=set_, buttons=buttons, **k); return d
 def surface(car, sp):
     """the lip, the corner recesses and the skirt shade as one soft surface"""
