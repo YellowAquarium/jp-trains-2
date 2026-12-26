@@ -1,5 +1,6 @@
 // The sounds of the page: the chime of the doors, and one for the train that the station sign announces.
 //
+// All the files are equally loud (-30.8 LUFS), so that none needs a level of its own here.
 // Each file in sounds/ is fetched when it is first needed. Two chimes never play at once, nor do two arrival sounds: one that is asked for
 // while another is still playing is dropped. A chime and an arrival sound may overlap. Browsers keep a page silent until the visitor has
 // clicked or pressed a key; a sound that cannot play is left out without a word.
@@ -8,7 +9,7 @@ const FOLDER = new URL('sounds/', import.meta.url);
 const CHIME = 'door-chime';
 const FULL = 0.6; // of the level of the files, at full volume: a chime and an arrival sound together stay below full scale
 const FADE = 0.4; // seconds
-const QUIET = 0.005; // the silence at both ends of a file is anything below this, out of 1
+const QUIET = 0.0115; // the silence at both ends of a file is anything below this share of its loudest point
 const LATE = { doors: 1, arrival: 4 }; // seconds: a sound that takes longer than this to load no longer fits what is on show
 
 // Limited expresses whose names in trains.json do not say so
@@ -16,20 +17,30 @@ const LIMITED = new Set(['e257-500', 'e257-2000', 'e259', 'jp-261-hokkaido', 'jp
   'jp-385-shinano', 'jp-683-thunderbird', 'jp-8600-shikoku', 'jrs-2600-dmu', 'osa-nankai-50000-rapit', 'tyo-keisei-ae-skyliner', 'tyo-odakyu-70000-gse',
   'tyo-seibu-001-laview', 'tyo-seibu-10000-new-red-arrow', 'tyo-tobu-100-spacia', 'tyo-tobu-500-revaty', 'tyo-tobu-n100-spacia-x']);
 const EAST_SHINKANSEN = /^(jp-)?(200|400|e[1-8]|e956|h5)(-|$)/; // JR East and JR Hokkaido
-const WEST_SHINKANSEN = /^(jp-)?(500|700-rail-star|n700-7000|w7)(-|$)/; // those that only JR West runs
+const TOKAIDO_SHINKANSEN = /^jp-(0|100|300|500|700|800|923)-|^(jp-)?n700/; // Tokaido, Sanyo and Kyushu, whichever railway runs the train
+const WEST_SHINKANSEN = /^(jp-)?w7(-|$)/; // the other one of JR West
 const EAST = /^(209|e\d{3})(-|$)/; // the detailed sets of JR East, by their series
 
-/** The sounds that a train can arrive with. The first group that fits counts. */
-export function arrivalsOf({ id, name, search = '' }) {
-  const names = `${name} ${search}`;
-  if (LIMITED.has(id) || /limited express/i.test(names)) return ['tr1'];
-  if (EAST_SHINKANSEN.test(id)) return ['bell-a'];
-  if (/^JRE /.test(name) || EAST.test(id)) return ['station-notification'];
-  if (/^(JRW|JR West) /.test(name) || WEST_SHINKANSEN.test(id)) return ['osaka-loop-1', 'osaka-loop-2', 'osaka-loop-3', 'osaka-loop-4'];
-  return ['station-notification-3'];
+// The lines of JR East in and round Tokyo that the commuter trains with four doors run on, by their ids in liveries.json
+const URBAN = new Set(['yamanote', 'keihin-tohoku', 'negishi', 'chuo-rapid', 'chuo-sobu', 'joban-rapid', 'joban-local', 'saikyo', 'keiyo', 'musashino', 'nambu', 'yokohama', 'tsurumi']);
+
+const SH = ['sh-1', 'sh-1-1', 'sh-2', 'sh-2-1', 'sh-3', 'sh-3-1'].map((name) => [name, 10]);
+const COMMUTER = [['station-notification', 40], ...SH];
+const COMMUTER_URBAN = [['station-notification', 20], ['pirara', 20], ...SH];
+const OSAKA = ['osaka-loop-1', 'osaka-loop-2', 'osaka-loop-3', 'osaka-loop-4'].map((name) => [name, 25]);
+
+/** The sounds that a train can arrive with, each with its chance out of 100; what is left over is silence. The first group that fits counts. */
+export function arrivalsOf({ id, name, search = '', lines = [] }, livery = null) {
+  const names = `${name} ${search}`, on = livery?.lines?.length ? livery.lines : lines ?? [];
+  if (LIMITED.has(id) || /limited express/i.test(names)) return [['tr1', 100]];
+  if (EAST_SHINKANSEN.test(id)) return [['bell-a', 100]];
+  if (TOKAIDO_SHINKANSEN.test(id)) return [['4tone-tokai-1', 50], ['4tone-tokai-2', 50]];
+  if (/^JRE /.test(name) || EAST.test(id)) return URBAN.has(on[0]) || /\burban\b/i.test(names) ? COMMUTER_URBAN : COMMUTER; // the first line is the main one
+  if (/^(JRW|JR West) /.test(name) || WEST_SHINKANSEN.test(id)) return OSAKA;
+  return [['station-notification-3', 40]];
 }
 
-const LONGEST = { 'bell-a': 4.5 }; // seconds: a bell that would ring on
+const LONGEST = { 'bell-a': 3.5 }; // seconds: a bell that would ring on
 
 let context = null;
 let out = null; // every sound goes through this gain
@@ -68,9 +79,11 @@ function load(name) {
       const answer = await fetch(new URL(`${name}.mp3`, FOLDER));
       if (!answer.ok) throw new Error(answer.status);
       const buffer = await context.decodeAudioData(await answer.arrayBuffer()), wave = buffer.getChannelData(0);
-      let from = 0, to = wave.length;
-      while (from < to && Math.abs(wave[from]) < QUIET) from++;
-      while (to > from && Math.abs(wave[to - 1]) < QUIET) to--;
+      let from = 0, to = wave.length, quiet = 0;
+      for (const v of wave) if (Math.abs(v) > quiet) quiet = Math.abs(v);
+      quiet *= QUIET;
+      while (from < to && Math.abs(wave[from]) < quiet) from++;
+      while (to > from && Math.abs(wave[to - 1]) < quiet) to--;
       const sound = { buffer, from: from / buffer.sampleRate, length: Math.min((to - from) / buffer.sampleRate, LONGEST[name] ?? Infinity), cut: name in LONGEST };
       ready.set(name, sound);
       return sound;
@@ -104,10 +117,17 @@ async function play(kind, name) {
   } catch { playing.delete(kind); }
 }
 
+/** One of the sounds of a list like those above, or nothing. */
+function draw(chances) {
+  let left = 100 * Math.random();
+  for (const [name, chance] of chances) if ((left -= chance) < 0) return name;
+  return null;
+}
+
 /** The sound of a train that comes in. */
-export function arrive(train) {
-  const names = arrivalsOf(train);
-  play('arrival', names[Math.floor(Math.random() * names.length)]);
+export function arrive(train, livery) {
+  const name = draw(arrivalsOf(train, livery));
+  if (name) play('arrival', name);
 }
 
 /** The chime of doors that open. */

@@ -276,7 +276,7 @@ async function open() {
   const wait = setTimeout(() => {
     if (open.turn !== turn) return;
     board?.arrive(announcement(train, now.livery));
-    sounds.arrive(train);
+    sounds.arrive(train, livery);
     $('status').textContent = `Loading ${train.name}`;
   }, 80);
   stage.wire = wired; // from the new cars on: those still on show keep their looks until then

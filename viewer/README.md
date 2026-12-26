@@ -26,10 +26,12 @@ A web page that shows every model in this repo in 3D: one car at a time, or coup
   - Space: opens the doors of every car on show, on both sides, and closes them again. Pressed while they move, it turns them back. They start closed whenever another train, car or livery is picked. The placeholders have no doors.
 - **Sounds:** a train plays one sound when the announcement of its arrival comes up, by the first line that fits. While one still plays, the next train's is left out.
   - Limited expresses: `tr1`.
-  - Shinkansen of JR East and JR Hokkaido: the first 4.5 seconds of `bell-a`.
-  - Other trains of JR East: `station-notification`.
+  - Shinkansen of JR East and JR Hokkaido: the first 3.5 seconds of `bell-a`.
+  - Shinkansen of the Tokaido, Sanyo and Kyushu lines, whichever railway runs them: `4tone-tokai-1` or `4tone-tokai-2`.
+  - Other trains of JR East: `station-notification` four times in ten, and one of the six `sh-` melodies for the rest. On the urban lines, such as the Yamanote, Chuo-Sobu, Keihin-Tohoku and Nambu lines: `station-notification` twice in ten, `pirara` twice, and an `sh-` melody for the rest. The livery on show decides which line it is.
   - Trains of JR West: one of `osaka-loop-1` to `osaka-loop-4`, at random.
-  - All others: `station-notification-3`.
+  - All others: `station-notification-3` four times in ten, or else no sound.
+- **Loudness:** all the files are equally loud, at -30.8 LUFS. A new one should come at that level too.
 - **Volume:** the slider under the buttons at the top right, or over them on phones, for all sounds. It starts at 25%, goes down to silence, works at once on a sound that is playing, and is remembered on that device.
 - **Door chime:** plays when doors open and when they close. It is a little longer than the doors take to close, so they set off after it and are shut as it ends. While a chime still plays there is no second one, and the doors move at once.
 - **Touch:** one finger turns, two fingers move and zoom.
@@ -67,7 +69,7 @@ The number painted on a car stays as it is in its file. Orders and types come fr
 |---|---|
 | New .glb files or a new `formation.json` in a set that is already listed | Nothing, unless the set is in `formations.json`: then check its entry there. The page reads the files straight from `models/`. |
 | A set or placeholder added, renamed or taken away, or a README's car table changed | Run `python viewer/build_list.py` and commit `viewer/trains.json`. The public site has only the trains listed there. |
-| A set or placeholder added or renamed | Check in `sounds.js` that `arrivalsOf` gives it the right sound: it goes by the id and the name, with a list of the limited expresses whose names do not say so. |
+| A set or placeholder added or renamed | Check in `sounds.js` that `arrivalsOf` gives it the right sound: it goes by the id, the name and the lines, with a list of the limited expresses whose names do not say so. |
 | A new Japanese name in `signs.js` or `liveries.json` | Run `python viewer/make_dots.py` with the path of the DotGothic16 font file, then `stamp.py`. It needs Pillow. |
 | `style.css` or a `.js` file of the viewer changed | Run `python viewer/stamp.py` and commit `viewer/index.html`. |
 | A sign, icon or letter of the page changed, in `icons.js`, `index.html`, `style.css`, `dots.js` or `ends.js` | Run `node viewer/make_signage.mjs` and commit `viewer/signage/`. |
