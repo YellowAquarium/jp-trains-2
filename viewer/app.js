@@ -133,6 +133,7 @@ function leaveMenu() {
 /** Back to the menu. The train stays loaded behind it. */
 function showMenu() {
   picked = false;
+  if (stage.roll) { sounds.hush(); sounds.stop(); stage.arrive(); } // nothing goes on moving behind the menu
   page.classList.add('menu', 'again');
   $('stage').inert = true;
   stage.controls?.pause(true);
@@ -318,6 +319,7 @@ async function open() {
     return;
   }
   const turn = (open.turn = {});
+  if (stage.roll) { sounds.hush(); sounds.stop(); } // whatever was on the move makes way
   // Another train couples up with the one on show, or draws away from it: both move, unless they are on the move already
   const change = train === now.train && real === now.real && !file && now.view === 'consist' && !mate !== !now.mate && !stage.roll;
   const joins = change && !!mate, parts = change && !mate, moves = change && !still.matches;
@@ -330,8 +332,7 @@ async function open() {
   }
   if (parts && moves) {
     $('couple').disabled = true;
-    await new Promise((ended) => stage.couple(false, ended));
-    if (open.turn !== turn) return;
+    if (!await roll(false, turn)) return;
   }
 
   if (train !== now.train) {
@@ -408,7 +409,7 @@ async function open() {
       hold: all,
       colours: livery?.colours ?? null,
       guest: guestLivery()?.colours ?? null,
-      joint: now.view === 'consist' ? set.joint : null,
+      joint: now.view === 'consist' && set.joint ? { ...set.joint, apart: !!comes && moves } : null,
       outline: train.kind === 'placeholder',
     });
     if (shown) say('');
@@ -425,16 +426,32 @@ async function open() {
   remember(train, livery);
   if (stage.hasDoors) sounds.prepare(train);
   doorButton();
-  if (comes) sounds.again(); // as it sets off, every time
   if (comes && moves) {
     $('couple').disabled = true;
-    stage.couple(true, () => { lights(); coupleButton(); });
     stage.meet({ edge: edge() });
+    if (!await roll(true, turn)) return;
+    lights();
+    coupleButton();
+    sounds.fetched([sounds.LEAVING]); // for when they part
     return;
   }
+  if (comes) sounds.again();
   lights();
   if (parts && moves) return; // the view stays where it is
   stage.home({ consist: now.view === 'consist', edge: edge(), sign: sign() });
+}
+
+/** The other train comes in and couples up, or leaves, with its sounds: they are fetched first, as the movement goes by them. False when something else was picked meanwhile. */
+async function roll(joining, turn) {
+  const horn = sounds.hornOf(now.mate), met = sounds.contact();
+  await sounds.fetched(joining ? [sounds.BRAKE, horn, ...met.clips.map(([name]) => name)] : [horn, sounds.LEAVING], 3);
+  if (open.turn !== turn) return false;
+  if (joining) sounds.again(); // its arrival sound, as it sets off, every time
+  await new Promise((ended) => {
+    const at = stage.couple(joining, { horn: sounds.lasts(horn), pole: met.pole, lock: met.lock }, ended);
+    if (at) sounds.cue(joining ? [[sounds.BRAKE, at.brake], [horn, at.horn], ...met.clips.map(([name, after]) => [name, at.clip + after])] : [[horn, at.horn], [sounds.LEAVING, at.go]]);
+  });
+  return open.turn === turn;
 }
 
 /** The button that couples another train up, or lets it go: only for whole trains that run coupled, see couples.json. */
@@ -1111,14 +1128,14 @@ async function start() {
   } catch {
     // The list and the names still work, with an empty stage
     const no = 'This browser could not start 3D graphics (WebGL 2), which the viewer needs.';
-    stage = { setMode() {}, setWire() {}, resize() {}, frame() {}, clear() {}, paint() {}, home() {}, visit() {}, swing() {}, couple(joining, ended) { ended(); }, meet() {}, show: async () => { setTimeout(say, 0, no, '3D表示をご利用になれません'); return true; } };
+    stage = { setMode() {}, setWire() {}, resize() {}, frame() {}, clear() {}, paint() {}, home() {}, visit() {}, swing() {}, couple(joining, at, ended) { ended(); }, meet() {}, show: async () => { setTimeout(say, 0, no, '3D表示をご利用になれません'); return true; } };
     say(no, '3D表示をご利用になれません');
   }
   const size = () => stage.resize($('canvas').clientWidth, $('canvas').clientHeight, devicePixelRatio);
   new ResizeObserver(size).observe($('canvas'));
   size();
   board = new Board($('lights'), still);
-  stage.onRenew = () => board.renew();
+  stage.onRenew = () => { board.renew(); if (stage.roll) sounds.hush(); };
   const title = $('top').querySelector('.title'), frame = 14; // the frame round the lights, see .board and #lights
   const fit = () => {
     const { paddingLeft, paddingRight } = getComputedStyle(title);

@@ -1,6 +1,7 @@
-// The sounds of the page: those of the doors, and one for the train that the station sign announces.
+// The sounds of the page: those of the doors, one for the train that the station sign announces, and those of trains that couple up or part.
 //
-// All the files are equally loud (-30.8 LUFS), but short chimes sound softer than that beside a melody, see LOUDER.
+// The arrival and door sounds are equally loud (-30.8 LUFS), but short chimes sound softer than that beside a melody, see LOUDER. For the brake,
+// the horns and the couplers it is the loudest point that counts: it lies at 80% of where it usually is in the others (-20.4 dBFS). e217a is as it came.
 // Each file in sounds/ is fetched when it is first needed. Two door sounds never play at once, nor do two arrival sounds: one that is asked for
 // while another is still playing is dropped, or cuts it short if both are among WITH_DOORS. A door sound and an arrival sound may
 // overlap. Browsers keep a page silent until the visitor has clicked or pressed a key; a sound that cannot play is left out without a word.
@@ -61,6 +62,36 @@ export function doorsOf({ id, name, search = '' }) {
   const names = `${name} ${search}`;
   if (LIMITED.has(id) || /limited express|shinkansen/i.test(names) || [EAST_SHINKANSEN, TOKAIDO_SHINKANSEN, WEST_SHINKANSEN].some((s) => s.test(id))) return ['ltd-door-open', 'ltd-door-close'];
   return /^JRE /.test(name) || EAST.test(id) ? ['door-open', 'door-close'] : ['door-chime', 'door-chime'];
+}
+
+// Trains that couple up or part. The horn is that of the train that moves; the first line that fits counts
+const HORNS = [
+  ['horn-shinkansen', ({ id, names }) => /shinkansen/i.test(names) || [EAST_SHINKANSEN, TOKAIDO_SHINKANSEN, WEST_SHINKANSEN].some((s) => s.test(id))],
+  ['horn-e257', ({ id, names, east }) => east && (LIMITED.has(id) || /limited express/i.test(names))], // limited expresses of JR East
+  ['den-e231', ({ east }) => east], // the other trains of JR East
+  ['horn-103', ({ names }) => /\b(JRW|JR West) /.test(names)],
+  ['horn-e231', () => true],
+];
+export const BRAKE = 'brake', LEAVING = 'e217a'; // for every train
+const WHOLE = 0.6; // how often the couplers have a sound in one piece, and not one of two halves
+// Each with the seconds to its knock: the poles that go into the holes, and the lock that snaps in. `long`: where the second half joins on
+const COUPLERS = [{ name: 'couple-full-1', pole: 0.24, lock: 0.603 }, { name: 'couple-full-2', pole: 0.24, lock: 0.446 }, { name: 'couple-full-3', pole: 0.125, lock: 0.682 }];
+const POLES = [{ name: 'pole-insert-1', pole: 0.1, long: 0.485 }, { name: 'pole-insert-2', pole: 0.12, long: 0.392 }];
+const LOCKS = [{ name: 'latch-1', lock: 0.059 }, { name: 'latch-2', lock: 0.291 }];
+
+/** The horn of a train. */
+export function hornOf({ id, name, search = '' }) {
+  const names = `${name} ${search}`;
+  return HORNS.find(([, fits]) => fits({ id, names, east: /\bJRE /.test(names) || EAST.test(id) }))[0];
+}
+
+const any = (list) => list[Math.floor(Math.random() * list.length)];
+
+/** Draws the sound of couplers that meet: [[name, seconds from its start]], and where its two knocks are. Any of them can come twice in a row. */
+export function contact() {
+  if (Math.random() < WHOLE) { const { name, pole, lock } = any(COUPLERS); return { clips: [[name, 0]], pole, lock }; }
+  const first = any(POLES), second = any(LOCKS);
+  return { clips: [[first.name, 0], [second.name, first.long]], pole: first.pole, lock: first.long + second.lock };
 }
 
 const WITH_DOORS = new Set(['ltd-door-open', 'ltd-door-close']); // start together with the doors and ring on after them, unless the next one cuts them short; the other door sounds end with them
@@ -293,4 +324,45 @@ export function doors(train, open, takes) {
   const ahead = sound.length + (context.outputLatency || context.baseLatency || 0) - takes;
   begin('doors', name, sound, Math.max(0, -ahead));
   return Math.max(0, ahead);
+}
+
+// ---------------------------------------------------------------- trains that couple up or part
+
+let scene = null; // what plays with the movement: {gain, sources}
+
+/** Fetches sounds that are about to be needed. Waits for them, but no longer than `most` seconds. */
+export function fetched(names, most = 0) {
+  if (!context) return null;
+  const all = Promise.all(names.map((name) => load(name).catch(() => {})));
+  return Promise.race([all, new Promise((r) => setTimeout(r, 1000 * most))]);
+}
+
+/** How many seconds a sound is heard for. */
+export const lasts = (name) => { const s = ready.get(name); return s ? s.from + s.length : 1.5; };
+
+/** Plays sounds at their times: [[name, seconds from now]]. One that is still on its way joins in late, so that all keep to the movement. */
+export function cue(list) {
+  hush();
+  if (context?.state !== 'running') return;
+  const gain = new GainNode(context), sources = new Set(), mine = (scene = { gain, sources }), start = context.currentTime - (context.outputLatency || context.baseLatency || 0);
+  gain.connect(out);
+  for (const [name, at] of list) {
+    load(name).then(({ buffer }) => {
+      const late = Math.max(0, context.currentTime - start - at);
+      if (scene !== mine || late >= buffer.duration) return;
+      const source = new AudioBufferSourceNode(context, { buffer });
+      source.connect(gain);
+      source.start(Math.max(context.currentTime, start + at), late);
+      sources.add(source);
+    }).catch(() => {});
+  }
+}
+
+/** Fades those sounds out, and drops the ones still to come. */
+export function hush() {
+  if (!scene) return;
+  const { gain, sources } = scene, now = context.currentTime;
+  scene = null;
+  gain.gain.setValueAtTime(1, now).linearRampToValueAtTime(0, now + CUT);
+  for (const source of sources) source.stop(now + CUT);
 }

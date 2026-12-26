@@ -32,6 +32,11 @@ function shape(points, faces, material, uv) {
   return new Mesh(g, material);
 }
 
+/** The same for a piece of track that carries on from x, where another one ends, to a train at `to`. */
+export const lengthsOn = (x, to) => (to > x
+  ? { rails: [x + ROOM + BEHIND.rails, to + ROOM + BEHIND.rails], stones: [x + ROOM + BEHIND.stones, to + ROOM + BEHIND.stones] }
+  : { rails: [to - ROOM - BEHIND.rails, x - ROOM - BEHIND.rails], stones: [to - ROOM - BEHIND.stones, x - ROOM - BEHIND.stones] });
+
 /** The bed of stones: level on top from x0 to x1, with a slope all round that runs out at the baseboard, rounded at the corners. */
 export function bed(x0, x1, half, top, ground, run, material, texel) {
   const points = [], faces = [], corners = [[x1, half, 0], [x0, half, 1], [x0, -half, 2], [x1, -half, 3]], turns = 6;
@@ -119,7 +124,7 @@ function onGuideway(half, low, high, paint) {
   return g;
 }
 
-/** The buffer stops for a train from x0 to x1. */
+/** The buffer stops for a train from x0 to x1: [the one in front, the one behind]. */
 export function bufferStops(track, x0, x1, concrete) {
   const paint = {
     concrete,

@@ -3,10 +3,10 @@ import {
   Box3, BoxGeometry, BufferAttribute, BufferGeometry, Color, DataTexture, DirectionalLight, EdgesGeometry, FrontSide, Group,
   HemisphereLight, InstancedMesh, LineBasicMaterial, LineSegments, Matrix4, Mesh, MeshBasicMaterial, MeshStandardMaterial, NoToneMapping,
   PCFShadowMap, PerspectiveCamera, PlaneGeometry, PMREMGenerator, RepeatWrapping, Scene, ShaderMaterial, ShadowMaterial, SphereGeometry,
-  Quaternion, SRGBColorSpace, Vector3, WebGLRenderer, BackSide, DoubleSide, ShaderChunk,
+  AddEquation, ConstantAlphaFactor, CustomBlending, FramebufferTexture, OneMinusConstantAlphaFactor, OrthographicCamera, Quaternion, SRGBColorSpace, Vector3, WebGLRenderer, BackSide, DoubleSide, ShaderChunk,
 } from 'three';
 import { Controls } from './controls.js';
-import { RAIL_HEAD, bed, box, bufferStops, lengths } from './ends.js';
+import { RAIL_HEAD, bed, box, bufferStops, lengths, lengthsOn } from './ends.js';
 import { GLTFLoader } from './lib/three/loaders/GLTFLoader.js';
 
 // A long train gets few shadow points per metre along its length, and a surface that slopes away from the lamp within the points that
@@ -49,19 +49,66 @@ function moves(clips) {
 }
 const AT = new Vector3(), FACING = new Quaternion();
 
-// Two trains that couple up: the one that waits opens its nose first, the one that comes in follows on the way. It slows down over RUN metres, stops,
-// creeps closer, stops once more just short of the other, and closes up at a crawl until the couplers touch.
-// Apart they go the other way round: the one that leaves shuts its nose as it goes, then the one that stays.
-const RUN = 40, STOPS = [1.2, 0.3]; // metres
-const COMING = { slow: 6, stand: 0.7, creep: 1.6, wait: 0.6, close: 1.2, waits: [0, 3], comes: [2.2, 5.6] }, GOING = { all: 6.4, comes: [1.6, 4.6], waits: [2.8, 6] }; // seconds
+// Two trains that couple up. The one that waits opens its nose, the other one comes in, brakes to a full stop a short way off, sounds its horn and
+// closes up. The poles of the couplers go into the holes at the first knock of the sound, and the faces meet as the lock snaps in at the last one,
+// so the pace of the last centimetres depends on which sound was drawn. Then both couplers are pushed back on their dampers, and ease out again.
+// Apart: the horn, then the one that leaves draws away for as long as its sound lasts. It fades out on the way, and its track with it.
+const RUN = 46, STOP = 2.4, POLE = 0.15; // metres: how far off the train comes into sight and stops, and how far the poles stand out
+const SLOWS = 7.5, CLOSES = 4.2, SETTLES = 3, SHOWS = 1.6; // seconds: until it stops, from there to the poles, for the dampers, and for the track to come up
+const BRAKE = 2.7; // seconds: how long the brakes are heard before the stop
+const PUSH = 0.11, EASE = 4; // the dampers: how many metres they give, and how briskly they ease out
+const PULL = 2 / 3.6, LEAVES = 16, FADES = 9; // the E217 gains 2 km/h a second; seconds of its sound, and where the fading starts
+const AWAY = (PULL * LEAVES ** 2) / 2; // metres: how far the train gets in that time
 
-/** How far apart the trains are so many seconds into the coupling, or into the parting, and how far open the noses are, from 0 to 1: of the train that waits, and of the one that moves. */
-function between(t, joining) {
-  const share = ([from, to]) => Math.min(1, Math.max(0, (t - from) / (to - from)));
-  if (!joining) return { gap: RUN * Math.min(1, t / GOING.all) ** 2, open: [1 - share(GOING.waits), 1 - share(GOING.comes)], over: t >= GOING.all };
-  const { slow, stand, creep, wait, close, waits, comes } = COMING, [far, near] = STOPS, a = slow + stand, b = a + creep + wait, k = share([a, a + creep]), last = share([b, b + close]);
-  const gap = t < slow ? far + (RUN - far) * (1 - t / slow) ** 2 : last > 0 ? near * (1 - last) : far + (near - far) * k * k * (3 - 2 * k);
-  return { gap, open: [share(waits), share(comes)], over: last === 1 };
+/** When everything happens, in seconds from the start. horn: how long it sounds. pole and lock: where the two knocks are in the sound of the couplers. */
+function timesOf(joining, { horn, pole = 0, lock = 1 }) {
+  if (!joining) return { joining, horn: 0, go: horn + 0.25, end: horn + 0.25 + LEAVES };
+  const sounds = SLOWS + 0.5, close = sounds + horn + 0.3, clip = close + CLOSES - pole, touch = clip + lock;
+  return { joining, brake: SLOWS - BRAKE, horn: sounds, close, clip, touch, pace: POLE / (lock - pole), end: touch + SETTLES };
+}
+
+/**
+ * How things stand t seconds into the coupling, or into the parting. gap: metres between the trains. push: how far the couplers are pushed back.
+ * open: how far open the noses are, from 0 to 1, of the train that waits and of the one that moves. there: how much of the one that moves, and of its track, is to be seen.
+ */
+function between(t, at) {
+  const share = (from, to) => Math.min(1, Math.max(0, (t - from) / (to - from)));
+  if (!at.joining) {
+    const { go, end } = at, gone = Math.min(LEAVES, Math.max(0, t - go));
+    return { gap: (PULL * gone ** 2) / 2, push: 0, open: [1 - share(go + 4, go + 7.2), 1 - share(go + 2.4, go + 5.4)], there: 1 - share(go + FADES, end), over: t >= end };
+  }
+  const { close, touch, pace, end } = at, k = share(close, close + CLOSES), over = t >= end;
+  let gap = STOP + RUN * (1 - share(0, SLOWS)) ** 2, push = 0;
+  if (t >= touch) {
+    const full = (1.5 * PUSH) / pace, on = t - touch, m = on / full, back = EASE * (on - full); // the train runs into them at the pace it has, and is stopped
+    push = over ? 0 : m < 1 ? PUSH * (1.5 * m - 0.5 * m ** 3) : PUSH * (1 + back) * Math.exp(-back);
+    gap = -push;
+  } else if (k === 1) gap = pace * (touch - t);
+  else if (k > 0) gap = STOP - (STOP - POLE) * k * k * (3 - 2 * k) - pace * CLOSES * k * k * (k - 1);
+  return { gap, push, open: [share(0, 3), share(3.2, 6.8)], there: share(0, SHOWS), over };
+}
+
+/** Makes the coupler of a cab car a part of its own that can move, called `coupler`, where the file has it in one piece with the car: its head, and the shank behind it. */
+function freeCoupler(car) {
+  if (car.getObjectByName('coupler')) return;
+  const part = new Group(), found = [];
+  part.name = 'coupler';
+  car.traverse((o) => { if (o.isMesh && /^(coupler|dark)$/.test(o.material.name)) found.push(o); });
+  for (const o of found) {
+    const { attributes, index } = o.geometry, p = attributes.position, all = [[], []];
+    const inside = (i) => p.getX(i) < 1.05 && Math.abs(p.getZ(i)) < 0.27 && p.getY(i) > 0.65 && p.getY(i) < 1.01;
+    for (let i = 0; i < (index ?? p).count; i += 3) {
+      const three = [i, i + 1, i + 2].map((k) => (index ? index.getX(k) : k));
+      all[+three.every(inside)].push(...three);
+    }
+    if (!all[1].length) continue;
+    const cut = new BufferGeometry();
+    for (const [name, values] of Object.entries(attributes)) cut.setAttribute(name, values);
+    cut.setIndex(all[1]);
+    o.geometry.setIndex(all[0]);
+    part.add(Object.assign(new Mesh(cut, o.material), { castShadow: o.castShadow, receiveShadow: o.receiveShadow }));
+  }
+  car.add(part);
 }
 
 /**
@@ -171,9 +218,12 @@ function speckle(low, high, size = 128) {
   return t;
 }
 
-/** What a train from `from` to `to` stands on. Returns {group, ground, reach}: the height of the baseboard, and where the track ends. */
-function buildTrack(track, from, to) {
-  const g = new Group(), { rails: [x0, x1], stones: level } = lengths(from, to);
+/**
+ * What a train from `from` to `to` stands on. Returns {group, ground, reach, stops}: the height of the baseboard, where the track ends, and its buffer stops.
+ * on: instead, the piece that carries on from the end of such a track at `from`, for a train that ends at `to`, with one buffer stop.
+ */
+function buildTrack(track, from, to, on = false) {
+  const g = new Group(), { rails: [x0, x1], stones: level } = on ? lengthsOn(from, to) : lengths(from, to);
   const concrete = new MeshStandardMaterial({ color: 0xc9c7c1, roughness: 0.95 });
   const steel = new MeshStandardMaterial({ color: 0x8d857c, roughness: 0.4, metalness: 0.7 });
   let ground = -0.5;
@@ -214,9 +264,11 @@ function buildTrack(track, from, to) {
     for (let i = 0; i < n; i++) sleepers.setMatrixAt(i, m.makeTranslation(x0 + (i + 0.5) * pitch, -0.2, 0));
     g.add(sleepers);
   }
-  g.add(...bufferStops(track, from, to, concrete));
+  let stops = bufferStops(track, Math.min(from, to), Math.max(from, to), concrete);
+  if (on) stops = [stops[+(to > from)]];
+  g.add(...stops);
   g.traverse((o) => { if (o.isMesh) o.castShadow = o.receiveShadow = true; });
-  return { group: g, ground, reach: level };
+  return { group: g, ground, reach: level, stops };
 }
 
 function dispose(root) {
@@ -246,8 +298,9 @@ export class Stage {
     this.scene = new Scene();
     this.scene.environment = this.#sky();
     this.scene.add((this.glow = new HemisphereLight(0xf4f8ff, 0x77746f)));
-    this.sun = this.#lamp(0xfffaf2, 1);
-    this.overhead = this.#lamp(0xf1f6ff, 0.15); // the open sky above: makes it dark under the cars and in the gaps
+    // The sun, and the open sky above, which makes it dark under the cars and in the gaps. The second pair lights the train that stays, while another one fades, see draw()
+    this.lamps = [0, 1].map(() => [this.#lamp(0xfffaf2, 1), this.#lamp(0xf1f6ff, 0.15)]);
+    this.stale = [true, true]; // whether the shadows of either pair have to be drawn afresh
 
     this.ground = new Mesh(new PlaneGeometry(6000, 6000), new ShadowMaterial()); // shows nothing but the shadows
     this.ground.rotation.x = -Math.PI / 2;
@@ -260,7 +313,7 @@ export class Stage {
 
     this.camera = new PerspectiveCamera(FIELD_OF_VIEW, 1, 0.1, 5000);
     this.controls = new Controls(this.camera, canvas, {
-      scene: () => ({ box: this.box, solid: [this.train, this.track].filter(Boolean), ground: this.ground.position.y, farthest: this.farthest }),
+      scene: () => ({ box: this.box, solid: [this.train, this.track, this.more].filter(Boolean), ground: this.ground.position.y, farthest: this.farthest }),
       onChange: () => { this.dirty = true; },
       onStart: () => { this.flight = null; },
       onReset: () => this.onReset?.(), // the page puts its own buttons back as well, see app.js
@@ -277,7 +330,9 @@ export class Stage {
     this.clips = new WeakMap(); // loaded car: how its doors open, and whatever else moves, see load()
     this.leaves = new WeakMap(); // car on show: its door leaves
     this.joint = null; // where two trains are coupled, see show()
-    this.roll = null; // the trains that are on the move: {joining, start, ended}
+    this.more = null; // the track that the second of them needs beyond that of the first
+    this.there = 1; // how much of the second one is to be seen, and of its track: in between, it fades
+    this.roll = null; // the trains that are on the move: {at, start, ended}, see timesOf()
     this.guests = new Set(); // those of the loaded files that belong to a second train
     this.shown = []; // the loaded files that the train on show is made of
     this.old = new Set(); // those of them that are to go with it
@@ -296,12 +351,13 @@ export class Stage {
     this.onRenew?.();
     this.scene.environment = this.#sky();
     this.files.clear(); // to be fetched afresh, from the browser's cache
-    this.renderer.shadowMap.needsUpdate = true;
+    this.#shade();
     this.dirty = true;
     if (this.loading || !this.train) return; // show() is at it, and starts again by itself
     const doors = { ...this.doors, last: null, timed: false }, ended = this.roll?.ended;
     this.train.visible = false;
     const [cars, track, options] = this.asked;
+    if (options.joint) options.joint = { ...options.joint, apart: false };
     try {
       if (!await this.show(cars, track, { ...options, colours: this.colours, guest: this.guest })) return;
     } catch { /* without the cars that did not load */ }
@@ -313,8 +369,7 @@ export class Stage {
   /** 'light' or 'dark' */
   setMode(mode) {
     const l = LIGHT[mode], m = this.ground.material;
-    this.sun.intensity = l.sun;
-    this.overhead.intensity = l.overhead;
+    for (const [sun, overhead] of this.lamps) { sun.intensity = l.sun; overhead.intensity = l.overhead; }
     this.glow.intensity = l.glow;
     this.scene.environmentIntensity = l.sky;
     m.color.set(l.shadow);
@@ -454,7 +509,7 @@ export class Stage {
    * colours: the livery, see paint(). outline: draw the edges, for plain boxes that would otherwise run into one another.
    * hold: urls to keep loaded besides these, the other cars of the set. onProgress(done, all) counts the files.
    * joint: where two trains are coupled: {x, second, side}, with the place of the joint, the number of the first car behind it, counted from 0,
-   * and on which side the train is that comes and goes: -1 in front, 1 behind. The track runs on far enough for it. See also couple().
+   * on which side the train is that comes and goes: -1 in front, 1 behind, and `apart` if it is not to be seen yet. The track runs on far enough for it. See also couple().
    * Returns false when a later call has overtaken this one.
    */
   async show(cars, track, { hold = [], colours = null, guest = null, outline = false, joint = null, onProgress = () => {} } = {}) {
@@ -481,6 +536,7 @@ export class Stage {
 
     this.clear();
     this.shown = [...loaded.values()];
+    if (joint) for (const i of [joint.second - 1, joint.second]) { const car = loaded.get(cars[i].url); if (car) freeCoupler(car); }
     this.loading = false;
     this.guests = new Set(cars.filter((c) => c.guest).map((c) => loaded.get(c.url)));
     this.paint(this.colours, this.guest);
@@ -512,27 +568,55 @@ export class Stage {
     for (const p of this.places) if (p) b.union(p);
     if (b.isEmpty()) b.set(new Vector3(0, 0, -1.4), new Vector3(20, 3.6, 1.4));
     Object.assign(this.doors, { open: false, at: 0, pace: 0 });
-    this.joint = joint && { ...joint, open: [1, 1] };
-    const t = buildTrack(track, b.min.x - (joint?.side < 0 ? RUN : 0), b.max.x + (joint?.side > 0 ? RUN : 0));
+    this.joint = joint && { ...joint, open: joint.apart ? [0, 0] : [1, 1], push: 0 };
+    this.there = joint?.apart ? 0 : 1;
+    // The track of the train that stays is the one it has by itself. The other one stands on a piece that carries on from there, long enough for it to leave on
+    const own = b.clone();
+    if (joint) {
+      own.makeEmpty();
+      this.places.forEach((p, i) => { if (p && !this.#moves(i)) own.union(p); });
+      if (own.isEmpty()) own.copy(b);
+    }
+    const t = buildTrack(track, own.min.x, own.max.x);
     this.track = t.group;
     this.ground.position.y = t.ground;
+    if (joint) {
+      const [end, far] = joint.side > 0 ? [own.max.x, b.max.x + AWAY] : [own.min.x, b.min.x - AWAY], on = buildTrack(track, end, far, true);
+      this.more = on.group;
+      this.stop = t.stops[+(joint.side > 0)];
+      on.reach = [Math.min(on.reach[0], t.reach[0]), Math.max(on.reach[1], t.reach[1])];
+      this.#light(1, own, t, track);
+      this.#light(0, b, on, track);
+      this.scene.add(this.more);
+    } else this.#light(0, b, t, track);
     this.#dress();
     this.scene.add(train, this.track);
     this.bed = new Box3().setFromObject(this.track);
-
-    const lit = b.clone();
-    [lit.min.x, lit.max.x] = t.reach;
-    lit.min.y = t.ground;
-    lit.min.z = Math.min(lit.min.z, -3.3);
-    lit.max.z = Math.max(lit.max.z, 3.3);
-    lit.max.y += track.kind === 'girder' ? 2 : 0;
-    this.#aim(this.sun, new Vector3(-0.38, 0.59, 0.71), lit, 2.5);
-    this.#aim(this.overhead, new Vector3(0, 1, 0.12), lit, 9);
-    this.renderer.shadowMap.needsUpdate = true;
+    if (this.more) this.bed.union(new Box3().setFromObject(this.more));
+    this.#cast(this.there > 0);
+    this.#shade();
     this.farthest = Math.max(90, 2.2 * (b.max.x - b.min.x)); // metres from the train
     this.dirty = true;
     if (failed.length) throw Object.assign(new Error('Some cars did not load'), { failed });
     return true;
+  }
+
+  /** Points a pair of lamps at a train and its track. */
+  #light(pair, train, { ground, reach }, track) {
+    const lit = train.clone(), [sun, overhead] = this.lamps[pair];
+    [lit.min.x, lit.max.x] = reach;
+    lit.min.y = ground;
+    lit.min.z = Math.min(lit.min.z, -3.3);
+    lit.max.z = Math.max(lit.max.z, 3.3);
+    lit.max.y += track.kind === 'girder' ? 2 : 0;
+    this.#aim(sun, new Vector3(-0.38, 0.59, 0.71), lit, 2.5);
+    this.#aim(overhead, new Vector3(0, 1, 0.12), lit, 9);
+  }
+
+  /** Has the shadows drawn afresh with the next picture. */
+  #shade() {
+    this.stale = [true, true];
+    this.dirty = true;
   }
 
   #edges(geometry) {
@@ -544,8 +628,10 @@ export class Stage {
 
   clear() {
     if (this.train) this.scene.remove(this.train); // the cars themselves stay in this.files
-    if (this.track) { this.scene.remove(this.track); dispose(this.track); }
-    this.train = this.track = this.joint = this.roll = null;
+    for (const t of [this.track, this.more]) if (t) { this.scene.remove(t); dispose(t); }
+    this.train = this.track = this.more = this.joint = this.roll = null;
+    this.there = 1;
+    this.#single();
     this.shown = [];
     for (const car of this.old) dispose(car);
     this.old.clear();
@@ -582,8 +668,7 @@ export class Stage {
   #doorsStop() {
     this.doors.pace = 0;
     this.#pose();
-    this.renderer.shadowMap.needsUpdate = true;
-    this.dirty = true;
+    this.#shade();
   }
 
   /** The next step of doors that are on the move. They close by the same way as they open, a little slower, as in the cars' own clips. */
@@ -597,13 +682,13 @@ export class Stage {
     d.at = Math.min(OPENING, Math.max(0, d.at + d.pace * time));
     if (d.at === end) { this.#doorsStop(); return; }
     this.#pose();
-    if (gap < 0.03) this.renderer.shadowMap.needsUpdate = true; // a slow graphics card gets the new shadows at the end
+    if (gap < 0.03) this.#shade(); // a slow graphics card gets the new shadows at the end
     this.dirty = true;
   }
 
   /** Puts every door leaf, and every other part that moves, where it is at this moment of the opening. */
   #pose() {
-    const { second, side, open } = this.joint ?? {};
+    const { second, side, open, push } = this.joint ?? {};
     for (const car of this.train?.children ?? []) for (const body of car.children) {
       const met = second !== undefined && (car.userData.at === second || car.userData.at === second - 1); // its nose is at the joint, and does not follow the doors
       if (!this.leaves.has(body)) this.leaves.set(body, (this.clips.get(car.userData.file) ?? []).map((m) => ({ ...m, node: body.getObjectByName(m.name) })).filter((l) => l.node));
@@ -615,37 +700,52 @@ export class Stage {
         if (turns) node.quaternion.fromArray(values, 4 * i - 4).slerp(FACING.fromArray(values, 4 * i), k);
         else node.position.fromArray(values, 3 * i - 3).lerp(AT.fromArray(values, 3 * i), k);
       }
+      if (!met) continue;
+      const coupler = body.getObjectByName('coupler'); // pushed back into its own car. Where no clip moves it, it is at home at 0
+      if (coupler) coupler.position.x = (this.leaves.get(body).some((l) => l.node === coupler) ? coupler.position.x : 0) + push / 2;
     }
   }
 
   // -------------------------------------------------------------- coupling
 
-  /** Lets the second train come in and couple up, or draw away again when joining is false. Both are on show already, see show(). Calls ended() when they stand still. */
-  couple(joining, ended = () => {}) {
-    if (!this.joint) { ended(); return; }
-    this.roll = { joining, start: null, ended };
-    this.#roll(null);
+  /** Whether a car belongs to the train that comes and goes. */
+  #moves(at) { return at < this.joint.second === this.joint.side < 0; }
+
+  /**
+   * Lets the second train come in and couple up, or draw away again when joining is false. Both are on show already, see show(). Calls ended() when
+   * they stand still. Returns when each sound is due, in seconds from now, see timesOf() for these and for what it needs to know of the sounds.
+   */
+  couple(joining, sounds, ended = () => {}) {
+    if (!this.joint) { ended(); return null; }
+    const at = timesOf(joining, sounds);
+    this.roll = { at, start: performance.now(), ended };
+    this.#roll(this.roll.start);
+    return at;
   }
+
+  /** Has the trains on the move get there at once. */
+  arrive() { if (this.roll) this.#roll(Infinity); }
 
   /** The next step of trains that are on the move. They keep to the clock, as the sound does. */
   #roll(now) {
-    const { joint, roll } = this;
-    if (now !== null) roll.start ??= now;
-    const { gap, open, over } = between(now === null ? 0 : (now - roll.start) / 1000, roll.joining);
-    for (const car of this.train.children) if (car.userData.at < joint.second === joint.side < 0) car.position.x = car.userData.x + joint.side * gap;
-    if (String(open) !== String(joint.open)) { joint.open = open; this.#pose(); }
-    if (over || now === null || now - (roll.last ?? 0) < 40) this.renderer.shadowMap.needsUpdate = true; // a slow graphics card gets the new shadows at the end
+    const { joint, roll } = this, { gap, push, open, there, over } = between(Math.max(0, now - roll.start) / 1000, roll.at);
+    const moved = String([open, push]) !== String([joint.open, joint.push]);
+    for (const car of this.train.children) if (this.#moves(car.userData.at)) car.position.x = car.userData.x + joint.side * gap;
+    if (moved) { Object.assign(joint, { open, push }); this.#pose(); }
+    if (over || now - (roll.last ?? 0) < 40) { this.stale[0] = true; this.stale[1] ||= moved; } // a slow graphics card gets the new shadows at the end
     roll.last = now;
+    this.there = there;
     this.dirty = true;
-    if (over) { this.roll = null; roll.ended(); }
+    if (over) { this.roll = null; this.#shade(); roll.ended(); }
   }
 
-  /** Moves to the place where two trains couple up, seen from the side that the camera is on. */
+  /** Moves to the place where two trains couple up: over the end of the one that stays, looking along the track that the other one comes and goes on. From the side that the camera is on. */
   meet({ edge = [0.12, 0.05, 0.16, 0.05], smooth = true } = {}) {
     const { x, side } = this.joint, b = this.box.clone(), near = this.camera.position.z < 0 ? -1 : 1;
-    b.min.x = x - 13;
-    b.max.x = x + 13;
-    this.#go(this.#fit(b, new Vector3(-0.3 * side, 0.2, 0.85 * near).normalize(), edge), smooth);
+    const tall = this.camera.aspect < 0.9, [here, on] = tall ? [6, 30] : [7, 34]; // metres of either train
+    b.min.x = x - (side > 0 ? here : on);
+    b.max.x = x + (side > 0 ? on : here);
+    this.#go(this.#fit(b, (tall ? new Vector3(-0.85 * side, 0.35, 0.4 * near) : new Vector3(-0.66 * side, 0.24, 0.68 * near)).normalize(), edge), smooth);
   }
 
   // -------------------------------------------------------------- camera
@@ -780,7 +880,65 @@ export class Stage {
       c.far = near + size + 2500;
       c.updateProjectionMatrix();
     }
-    this.renderer.render(this.scene, c);
+    if (this.there > 0 && this.there < 1) { this.#blend(this.there); return; }
+    this.#picture(this.there > 0);
+    this.#single();
+  }
+
+  /** Puts the second of two trains and its track in the picture, or takes them out of it: then the first one is as it is by itself, with its own buffer stop. */
+  #cast(both) {
+    const { joint, train, more, stop, lamps } = this;
+    lamps.forEach((pair, i) => { for (const lamp of pair) lamp.visible = !both === !!i; });
+    if (!joint) return;
+    for (const car of train.children) if (this.#moves(car.userData.at)) car.visible = both;
+    more.visible = both;
+    stop.visible = !both;
+  }
+
+  #picture(both) {
+    this.#cast(both);
+    this.renderer.shadowMap.needsUpdate = this.stale[+!both];
+    this.stale[+!both] = false;
+    this.renderer.render(this.scene, this.camera);
+  }
+
+  /**
+   * A train that fades: one picture with both trains and one with the first alone, laid over one another, so that nothing shines through anything
+   * and the shadows fade as well. share: how much there is of the picture with both.
+   */
+  #blend(share) {
+    const r = this.renderer, { width, height } = r.domElement;
+    if (this.veil?.map.image.width !== width || this.veil.map.image.height !== height) {
+      this.#single();
+      const map = new FramebufferTexture(width, height), sheet = new ShaderMaterial({
+        uniforms: { map: { value: map } },
+        vertexShader: 'varying vec2 at; void main() { at = uv; gl_Position = vec4( position.xy, 0.0, 1.0 ); }',
+        fragmentShader: 'uniform sampler2D map; varying vec2 at; void main() { gl_FragColor = texture2D( map, at ); }', // the colours are ready for the screen
+        depthTest: false, depthWrite: false, transparent: true,
+        blending: CustomBlending, blendEquation: AddEquation, blendSrc: ConstantAlphaFactor, blendDst: OneMinusConstantAlphaFactor,
+      }), scene = new Scene(), all = new Mesh(new PlaneGeometry(2, 2), sheet);
+      all.frustumCulled = false;
+      scene.add(all);
+      this.veil = { map, sheet, scene, all, eye: new OrthographicCamera() };
+    }
+    const { map, sheet, scene, eye } = this.veil;
+    this.#picture(true);
+    r.copyFramebufferToTexture(map);
+    this.#picture(false);
+    sheet.blendAlpha = share;
+    r.autoClear = false;
+    r.render(scene, eye);
+    r.autoClear = true;
+  }
+
+  /** Lets go of what only a fading train needs. */
+  #single() {
+    if (!this.veil) return;
+    const { map, sheet, all } = this.veil;
+    map.dispose(); sheet.dispose(); all.geometry.dispose();
+    this.veil = null;
+    for (const { shadow } of this.lamps[this.there > 0 ? 1 : 0]) if (shadow.map) { shadow.map.dispose(); shadow.map = null; }
+    this.stale[this.there > 0 ? 1 : 0] = true;
   }
 
   frame(now = 0) {
