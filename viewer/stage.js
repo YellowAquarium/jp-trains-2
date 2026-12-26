@@ -3,7 +3,7 @@ import {
   Box3, BoxGeometry, BufferAttribute, BufferGeometry, Color, DataTexture, DirectionalLight, EdgesGeometry, FrontSide, Group,
   HemisphereLight, InstancedMesh, LineBasicMaterial, LineSegments, Matrix4, Mesh, MeshBasicMaterial, MeshStandardMaterial, NoToneMapping,
   PCFShadowMap, PerspectiveCamera, PlaneGeometry, PMREMGenerator, RepeatWrapping, Scene, ShaderMaterial, ShadowMaterial, SphereGeometry,
-  SRGBColorSpace, Vector3, WebGLRenderer, BackSide, DoubleSide, ShaderChunk,
+  Quaternion, SRGBColorSpace, Vector3, WebGLRenderer, BackSide, DoubleSide, ShaderChunk,
 } from 'three';
 import { Controls } from './controls.js';
 import { RAIL_HEAD, bed, box, bufferStops, lengths } from './ends.js';
@@ -40,7 +40,14 @@ const WIRE = {
 const LOW = 0.6; // the opening view: how much of the height left over goes under the train
 const OPENING = 2, CLOSING = 2.5; // seconds, as in the cars' own clips
 const TURN = 6; // how quickly doors that are called back slow down and turn, each second
-const AT = new Vector3();
+
+/** How the parts of a car move: from its doors_open_both clip and every other clip that ends in _open. All take as long as the doors, so that everything opens and shuts together. */
+function moves(clips) {
+  return clips.filter((c) => /^doors_open_both$|_open$/.test(c.name)).flatMap((c) => c.tracks.filter((t) => /\.(position|quaternion)$/.test(t.name)).map((t) => ({
+    name: t.name.slice(0, t.name.lastIndexOf('.')), turns: t.name.endsWith('.quaternion'), times: Array.from(t.times, (s) => (s * OPENING) / c.duration), values: t.values,
+  })));
+}
+const AT = new Vector3(), FACING = new Quaternion();
 
 /**
  * The contents of a car's file. The site has the cars packed with gzip under the same names (see build_site.py), and the repo has them plain:
@@ -252,7 +259,7 @@ export class Stage {
     this.train = null;
     this.places = [];
     this.doors = { open: false, at: 0, pace: 0, last: null, timed: false }; // at: seconds into the opening
-    this.clips = new WeakMap(); // loaded car: how its doors open, see load()
+    this.clips = new WeakMap(); // loaded car: how its doors open, and whatever else moves, see load()
     this.leaves = new WeakMap(); // car on show: its door leaves
     this.shown = []; // the loaded files that the train on show is made of
     this.old = new Set(); // those of them that are to go with it
@@ -391,7 +398,7 @@ export class Stage {
           for (const m of [].concat(o.material)) if (m.map) Object.assign(m.map, { anisotropy: 8, onUpdate: letGo });
         });
         g.scene.userData.livery = liveryParts(g);
-        this.clips.set(g.scene, (g.animations.find((a) => a.name === 'doors_open_both')?.tracks ?? []).filter((t) => t.name.endsWith('.position')));
+        this.clips.set(g.scene, moves(g.animations));
         return g.scene;
       });
       p.catch(() => this.files.delete(url)); // so that a second try fetches it again
@@ -520,7 +527,7 @@ export class Stage {
 
   // -------------------------------------------------------------- doors
 
-  /** Whether anything on show has doors that open: a placeholder has none. */
+  /** Whether anything on show has doors or other parts that open: a placeholder has none. */
   get hasDoors() { return !!this.train && this.shown.some((file) => this.clips.get(file)?.length); }
 
   /** How many seconds the doors take to open from where they are. */
@@ -530,7 +537,7 @@ export class Stage {
   get closing() { return (this.doors.at * CLOSING) / OPENING; }
 
   /**
-   * Opens the doors of all the cars on show, on both sides, or closes them. They turn back from where they are if they are moving.
+   * Opens the doors of all the cars on show, on both sides, and with them everything else that opens, such as the cover on a nose, or closes them. They turn back from where they are if they are moving.
    * They can wait some seconds before they set off.
    */
   swing(open = !this.doors.open, smooth = true, wait = 0) {
@@ -566,15 +573,16 @@ export class Stage {
     this.dirty = true;
   }
 
-  /** Puts every door leaf where it is at this moment of the opening. */
+  /** Puts every door leaf, and every other part that moves, where it is at this moment of the opening. */
   #pose() {
     for (const car of this.train?.children ?? []) for (const body of car.children) {
-      if (!this.leaves.has(body)) this.leaves.set(body, (this.clips.get(car.userData.file) ?? []).map((track) => ({ node: body.getObjectByName(track.name.slice(0, -9)), track })).filter((l) => l.node));
-      for (const { node, track: { times, values } } of this.leaves.get(body)) {
+      if (!this.leaves.has(body)) this.leaves.set(body, (this.clips.get(car.userData.file) ?? []).map((m) => ({ ...m, node: body.getObjectByName(m.name) })).filter((l) => l.node));
+      for (const { node, turns, times, values } of this.leaves.get(body)) {
         let i = 1;
         while (i < times.length - 1 && times[i] < this.doors.at) i++;
         const k = Math.min(1, Math.max(0, (this.doors.at - times[i - 1]) / (times[i] - times[i - 1])));
-        node.position.fromArray(values, 3 * i - 3).lerp(AT.fromArray(values, 3 * i), k);
+        if (turns) node.quaternion.fromArray(values, 4 * i - 4).slerp(FACING.fromArray(values, 4 * i), k);
+        else node.position.fromArray(values, 3 * i - 3).lerp(AT.fromArray(values, 3 * i), k);
       }
     }
   }

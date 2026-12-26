@@ -78,22 +78,28 @@ const SETS = [
   ['房総', 'JR East: Boso area', /^(209-2100|255|e131-0|e257-500)$/],
   ['地方', 'JR East: Nagano, Tochigi, Sendai', /^e131-(200|600|800)$/],
   ['首都圏', 'JR East: Tokyo area', /^(209|e\d{3})(-|$)/],
-  ['新幹線', 'JR East: Shinkansen', /^e[2-8]$/],
-  ['JR東海', 'JR Central', /^n700/],
+  ['新幹線', 'Shinkansen', /^$/], // by their lines, see below
   ['近畿', 'JR West: Kansai', /^223-(?!5000)/],
   ['岡山', 'JR West: Okayama', /^(223-5000|jnr-381)$/],
   ['私鉄', 'Private railways: Tokyo area', /^(keikyu|odakyu)-/],
 ];
-const ORDER = [2, 0, 1, 3, 4, 5, 6, 7]; // the list opens with the biggest group, but an id counts for the first one above that fits
+const ORDER = [2, 0, 1, 3, 4, 5, 6]; // the list opens with the biggest group, but an id counts for the first one above that fits
 const OTHER = ['完成車両', 'Other detailed sets'];
 
-/** The headings of the list with their trains, [Japanese, English, trains]: the detailed sets, then the placeholders by region. */
+// The Shinkansen of every railway share one heading, the placeholders among them
+const SHINKANSEN = 3;
+const isShinkansen = (train) => [...(train.lines ?? []), ...train.liveries.flatMap((l) => l.lines)].some((id) => id.endsWith('-shinkansen'));
+
+/** The headings of the list with their trains, [Japanese, English, trains]: the detailed sets and all Shinkansen, then the other placeholders by region. */
 export function groups(trains) {
   const detailed = SETS.map(() => []), rest = [], regions = new Map();
   for (const t of trains) {
+    if (isShinkansen(t)) { detailed[SHINKANSEN].push(t); continue; }
     if (t.kind === 'placeholder') { if (!regions.has(t.group)) regions.set(t.group, []); regions.get(t.group).push(t); continue; }
     (detailed[SETS.findIndex(([, , ids]) => ids.test(t.id))] ?? rest).push(t);
   }
+  const bare = (t) => t.name.replace(/^JP /, '');
+  detailed[SHINKANSEN].sort((a, b) => bare(a).localeCompare(bare(b), 'en', { numeric: true }));
   return [...ORDER.map((i) => [SETS[i][0], SETS[i][1], detailed[i]]), [...OTHER, rest],
     ...[...regions].map(([name, all]) => [CITIES[name] ?? '', `Placeholders: ${name}`, all])].filter(([, , all]) => all.length);
 }

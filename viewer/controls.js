@@ -10,7 +10,7 @@
 //   W, A, S, D               move the camera forwards (the way it looks), left, back and right
 //   Q, E                     straight down and straight up from the ground, however the camera is tilted; three times as fast with Shift, like W, A, S, D
 //   C                        swap between turning round the train and first person
-//   Space                    open or close the doors
+//   Space                    open or close the doors and everything else that moves
 import { Plane, Quaternion, Raycaster, Spherical, Vector2, Vector3, Matrix4 } from 'three';
 
 const CLOSEST = 0.9; // metres between the camera and what it looks at
