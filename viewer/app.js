@@ -286,6 +286,7 @@ async function open() {
   if (train === now.train && livery !== now.livery && real === now.real && (file ?? '') === (now.view === 'car' ? keyOf(now.singles[now.car]) : '')) {
     // Nothing but the livery changes: keep the view as it is
     now.livery = livery;
+    route.set();
     drawLiveries();
     lights();
     remember(train, livery);
@@ -327,6 +328,7 @@ async function open() {
     now = { ...now, real, set, singles: singles(train, set) };
   }
   now.livery = livery;
+  route.set();
   drawLiveries();
 
   const { set } = now;
@@ -343,7 +345,8 @@ async function open() {
   const wait = setTimeout(() => {
     if (open.turn !== turn) return;
     board?.arrive(announcement(train, now.livery));
-    $('again').disabled = !sounds.arrive(train, livery);
+    sounds.arrive(train, livery);
+    $('again').disabled = false;
     $('status').textContent = `Loading ${train.name}`;
   }, 80);
   stage.wire = wired; // from the new cars on: those still on show keep their looks until then
@@ -394,8 +397,8 @@ function lights() {
 /** Sets the clock to the time of the visitor's device. */
 function tick() {
   const now = new Date(), h = now.getHours(), m = now.getMinutes(), text = `${h}:${String(m).padStart(2, '0')}`;
-  $('hour').setAttribute('transform', `rotate(${(h % 12) * 30 + m / 2} 57.5 50)`);
-  $('minute').setAttribute('transform', `rotate(${m * 6} 57.5 50)`);
+  $('hour').setAttribute('transform', `rotate(${(h % 12) * 30 + m / 2} 50 50)`);
+  $('minute').setAttribute('transform', `rotate(${m * 6} 50 50)`);
   $('time').textContent = `The time is ${text}`;
   board.setTime($('board').classList.contains('wide') ? '' : text);
 }
@@ -543,7 +546,7 @@ function phones() {
   const arrange = () => {
     const phone = narrow.matches;
     for (const id of ['liveries', 'sound', 'mode']) if (phone) $(`for-${id}`).append($(id));
-    if (!phone) { $('top').append($('liveries')); $('reset').after($('mode'), $('sound')); }
+    if (!phone) { $('top').append($('liveries')); $('reset').after($('mode')); $('pair').after($('sound')); }
     clear(false);
     if (sheet.on) sheet.close();
     fold(now.train ?? named().train);
@@ -719,17 +722,145 @@ function touch() {
 
 function setMode(mode) { // the script at the top of index.html has picked the first one
   page.dataset.mode = mode;
-  $('mode').setAttribute('aria-pressed', String(mode === 'dark'));
+  $('mode').setAttribute('aria-checked', String(mode === 'dark'));
+  $('mode').classList.toggle('dark', mode === 'dark');
   $('mode').title = mode === 'dark' ? 'Switch to light mode' : 'Switch to dark mode';
-  $('other').textContent = mode === 'dark' ? 'Switch to light' : 'Switch to dark';
   stage?.setMode(mode);
 }
 
-function swapMode() {
-  const mode = page.dataset.mode === 'dark' ? 'light' : 'dark';
+function pickMode(mode) {
   try { localStorage.setItem('look', mode); } catch { /* storage switched off: it lasts until the page closes */ }
   setMode(mode);
 }
+
+/** The switch: light on the left, dark on the right. It can be dragged, and a click anywhere on it changes sides. */
+function modeSwitch() {
+  const slot = $('mode'), knob = slot.querySelector('.knob');
+  const isDark = () => page.dataset.mode === 'dark';
+  let from = null, at = 0, dragged = false;
+  knob.append(...[...slot.querySelectorAll('svg')].map((e) => e.cloneNode(true)));
+  slot.addEventListener('pointerdown', (e) => {
+    if (e.button || !e.isPrimary) return;
+    from = { x: e.clientX, at: isDark() ? 1 : 0 };
+    dragged = false;
+    slot.setPointerCapture(e.pointerId);
+  });
+  slot.addEventListener('pointermove', (e) => {
+    if (!from) return;
+    const by = e.clientX - from.x;
+    if (!dragged && Math.abs(by) < 4) return; // still a click
+    dragged = true;
+    at = Math.min(1, Math.max(0, from.at + by / (slot.clientWidth - knob.offsetWidth)));
+    slot.classList.add('held');
+    slot.classList.toggle('dark', at > 0.5);
+    slot.style.setProperty('--at', at);
+  });
+  const drop = (keep) => {
+    if (!from) return;
+    from = null;
+    slot.classList.remove('held');
+    slot.style.removeProperty('--at');
+    if (keep && dragged && at > 0.5 !== isDark()) pickMode(at > 0.5 ? 'dark' : 'light');
+    slot.classList.toggle('dark', isDark());
+  };
+  slot.addEventListener('pointerup', () => drop(true));
+  slot.addEventListener('pointercancel', () => drop(false));
+  slot.addEventListener('click', (e) => {
+    if (dragged && e.detail) return; // the end of a drag, not a click
+    pickMode(isDark() ? 'light' : 'dark');
+  });
+  setMode(page.dataset.mode);
+}
+
+// ---------------------------------------------------------------- route map
+
+/** Every line that a train serves, in any of its liveries: those of the livery on show first. */
+const linesOf = (train, livery) => [...new Set([...(livery?.lines ?? []), ...train.liveries.flatMap((l) => l.lines), ...(train.lines ?? [])])];
+
+const CREDIT = '<p class="credit">Map data: <a href="https://github.com/Seo-4d696b75/station_database" target="_blank" rel="noopener">station_database</a> (<a href="https://creativecommons.org/licenses/by-sa/4.0/" target="_blank" rel="noopener">CC BY-SA 4.0</a>), MLIT and <a href="https://github.com/dataofjapan/land" target="_blank" rel="noopener">GSI</a>, simplified</p>';
+
+const route = {
+  open: false,
+  drawn: null, // the train that the map shows
+
+  /** Another train or livery is on show. */
+  set() {
+    const none = !now.train || !linesOf(now.train, now.livery).length;
+    $('routes').disabled = none;
+    $('routes').title = none ? 'No lines are listed for this train yet' : '';
+    if (none) this.show(false); else if (this.open) this.draw();
+  },
+
+  show(on) {
+    if (on === this.open || (on && $('routes').disabled)) return;
+    this.open = on;
+    $('routes').setAttribute('aria-expanded', String(on));
+    $('dim').classList.toggle('on', on);
+    if (on) this.draw();
+    this.grow(on);
+  },
+
+  /** The map grows out of its button and shrinks back into it. */
+  grow(on) {
+    const box = $('map'), was = box.hidden ? null : getComputedStyle(box).clipPath; // from wherever the last one had got to
+    this.moving?.cancel();
+    box.hidden = false;
+    const from = $('routes').getBoundingClientRect(), to = box.getBoundingClientRect(), all = 'inset(0px)';
+    const button = `inset(${[from.top - to.top, to.right - from.right, to.bottom - from.bottom, from.left - to.left].map((v) => `${Math.max(0, v)}px`).join(' ')})`;
+    const start = was && was !== 'none' ? was : on ? button : all;
+    this.moving = box.animate({ clipPath: [start, on ? all : button] }, { duration: matchMedia('(prefers-reduced-motion: reduce)').matches ? 0 : on ? 260 : 180, easing: on ? 'cubic-bezier(0.2, 0.8, 0.2, 1)' : 'ease-in', fill: 'both' });
+    this.moving.onfinish = () => { this.moving.cancel(); this.moving = null; if (!this.open) box.hidden = true; };
+  },
+
+  async draw() {
+    const { train, livery } = now, key = `${train.id} ${livery?.id}`;
+    if (this.drawn === key) return;
+    this.drawn = key;
+    const box = $('map'), head = make('h2', { innerHTML: 'Route map <b lang="ja">路線図</b>' }, make('span', { textContent: train.name }));
+    head.prepend($('routes').querySelector('.lines-sign').cloneNode(true));
+    if (!box.firstChild) box.append(head, make('div', { className: 'map' }));
+    try {
+      const { show } = await import('./routes.js');
+      const map = make('div', { className: 'drawing' }), served = await show(map, train, linesOf(train, livery), CREDIT);
+      if (this.drawn !== key) return; // another train by now
+      box.replaceChildren(head, map, make('ul', {}, ...served.map(({ id, colour }) => {
+        const [english, japanese] = [lines[id][0], lines[id].find((n) => /[^\x00-\x7f]/.test(n)) ?? ''], sign = make('i');
+        sign.style.background = colour;
+        return make('li', {}, sign, make('b', { lang: 'ja', textContent: japanese }), make('span', { textContent: english }));
+      })));
+    } catch {
+      if (this.drawn !== key) return;
+      this.drawn = null;
+      box.replaceChildren(head, make('p', { textContent: 'The map could not be loaded.' }));
+    }
+  },
+
+  /** Under a mouse it opens and closes by itself; a tap, a click or a key does both as well. */
+  start() {
+    const all = $('route');
+    let later = 0, byHover = false;
+    all.addEventListener('pointerenter', (e) => {
+      if (e.pointerType !== 'mouse') return;
+      clearTimeout(later);
+      if (!this.open) later = setTimeout(() => { byHover = true; this.show(true); }, 80);
+    });
+    all.addEventListener('pointerleave', (e) => {
+      if (e.pointerType !== 'mouse') return;
+      clearTimeout(later);
+      if (byHover) later = setTimeout(() => { byHover = false; this.show(false); }, 220);
+    });
+    const press = (e) => {
+      clearTimeout(later);
+      const stays = byHover; // a click on what the mouse has opened keeps it open
+      byHover = false;
+      this.show(stays || !this.open);
+    };
+    $('routes').addEventListener('click', press);
+    $('map').addEventListener('click', (e) => { if (e.target.closest('h2')) press(e); else byHover = false; }); // its head lies where the button was
+    addEventListener('pointerdown', (e) => { if (this.open && !all.contains(e.target)) { byHover = false; this.show(false); } }, true);
+    addEventListener('keydown', (e) => { if (e.key === 'Escape' && this.open) { byHover = false; this.show(false); } });
+  },
+};
 
 // ---------------------------------------------------------------- volume
 
@@ -871,7 +1002,8 @@ async function start() {
   $('stage').inert = true; // under the menu
   for (const e of document.querySelectorAll('[data-pict]')) e.insertAdjacentHTML('afterbegin', pictogram(e.dataset.pict));
   notice($('none'), '該当する車両はありません', 'No train matches that search.');
-  $('mode').addEventListener('click', swapMode);
+  modeSwitch();
+  route.start();
   phones();
   try {
     stage = new Stage($('canvas'));
@@ -891,10 +1023,10 @@ async function start() {
     const { paddingLeft, paddingRight } = getComputedStyle(title);
     const room = title.clientWidth - (parseFloat(paddingLeft) || 0) - (parseFloat(paddingRight) || 0);
     const wide = board.resize(room - frame) + frame, tall = parseFloat($('lights').style.height) + frame + 46; // 46: the strip, see .sign
-    const face = Math.round(tall * 1.15), beside = wide + face <= room && !narrow.matches; // the clock is a little wider than it is tall
+    const beside = wide + tall <= room && !narrow.matches;
     $('board').classList.toggle('wide', beside);
-    $('board').style.width = `${beside ? wide + face : wide}px`;
-    $('clock').style.width = $('board').querySelector('.sign').style.marginRight = beside ? `${face}px` : '';
+    $('board').style.width = `${beside ? wide + tall : wide}px`;
+    $('clock').style.width = $('board').querySelector('.sign').style.marginRight = beside ? `${tall}px` : '';
     tick();
   };
   new ResizeObserver(fit).observe(title);

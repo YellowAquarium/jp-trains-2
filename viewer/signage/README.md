@@ -13,7 +13,6 @@ Every sign and icon of the [model viewer](https://jptrains-viewer.pages.dev/) as
 | `site-icon.svg` | The icon in the browser's tab |
 
 - **Letters:** the Japanese ones in `letters.svg` come from the font [DotGothic16](https://github.com/fontworks-fonts/DotGothic16) and stay under its own licence, the [SIL Open Font License](../lib/dotgothic16/OFL.txt). It is free to use as well. The capitals, digits and signs are drawn here.
-- **Platform clock:** the numbers are drawn from the font [Besley](https://github.com/indestructible-type/Besley), which is under the SIL Open Font License too.
 - **Station sign:** the words on the grey strip are ordinary text, so they take on a font of your own computer.
 - **Station staff:** `pictograms/station-staff.svg`, and the train beside the member of staff that `pictograms/single-car.svg` has too, follow the pictogram "Station office / Station staff" (駅事務室 / 駅係員) of the Foundation for Promoting Personal Mobility and Ecological Transportation in Japan, so the MIT License does not cover them. The foundation lets everyone [use its pictograms freely](https://www.ecomo.or.jp/barrierfree/pictogram/picto_about2021.html). It asks that they are not registered as a trademark or design, and recommends leaving the shape as it is.
 - **Models:** the trains of the 3D models are not part of this. They are under [ASSETS-LICENSE.md](../../ASSETS-LICENSE.md).

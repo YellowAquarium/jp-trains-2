@@ -13,6 +13,8 @@ const SHAPES = {
   meet: `<circle cx="12" cy="12" r="2.2" fill="${INK}"/><path fill="${INK}" d="M12 8.6L9.2 5.6H11V3H13V5.6H14.8zM12 15.4L14.8 18.4H13V21H11V18.4H9.2zM8.6 12L5.6 14.8V13H3V11H5.6V9.2zM15.4 12L18.4 9.2V11H21V13H18.4V14.8z"/>`,
   // sliding doors: two leaves on their way apart
   doors: `<path fill="${INK}" fill-rule="evenodd" d="M2.8 4.200H9V19.800H2.800zM4.4 6.200V12H7.400V6.200zM15 4.200H21.200V19.800H15zM16.6 6.200V12H19.600V6.200z"/><path fill="${INK}" d="M11.5 8.800V10.800H12.500V8.800L14.3 10.800L12.5 12.800V12H11.500V12.800L9.7 10.800zM10.3 16h3.400v1.600h-3.400z"/>`,
+  // a line with its stations
+  route: `<path fill="none" stroke="${INK}" stroke-width="2.2" d="M5.6 18.4H13.500L17.500 14.4V6"/><g fill="#ffffff" stroke="${INK}" stroke-width="1.7"><circle cx="5.600" cy="18.400" r="2.500"/><circle cx="17.500" cy="5.600" r="2.500"/><circle cx="16" cy="15.700" r="2.200"/></g>`,
   // three sliders
   gear: `<path fill="none" stroke="${INK}" stroke-width="1.6" d="M3.6 6.6H20.4M3.6 12H20.4M3.6 17.4H20.4"/><path fill="${INK}" d="M13.6 4H17.2V9.2H13.6zM6.6 9.4H10.2V14.6H6.6zM12 14.8H15.6V20H12z"/>`,
   // to play a sound, and to stop it

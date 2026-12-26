@@ -7,7 +7,7 @@
 
 const FOLDER = new URL('sounds/', import.meta.url);
 const FULL = 0.6; // of the level of the files, at full volume: a chime and an arrival sound together stay below full scale
-const FADE = 0.4; // seconds
+const FADE = 0.004; // seconds: the bell stops dead at its end, just softly enough not to click
 const CUT = 0.06; // seconds: the fade of a door sound that the next one cuts short, as a sudden stop would click
 const QUIET = 0.0115; // the silence at both ends of a file is anything below this share of its loudest point
 const LATE = { doors: 1, arrival: 4 }; // seconds: a sound that takes longer than this to load no longer fits what is on show
@@ -213,18 +213,25 @@ function draw(chances) {
   return name;
 }
 
-let latest = null; // the sound that the latest arrival with one had
-
-/** The sound of a train that comes in. Returns whether there is one to play again: of this train, or of the last one that had any. */
-export function arrive(train, livery) {
-  if (!playing.has('arrival')) { // else it is left out, and not counted among the last two
-    const name = draw(arrivalsOf(train, livery));
-    if (name) play('arrival', latest = name);
-  }
-  return latest !== null;
+/** One of the sounds of a list by their chances, never silence, and if possible none of the last two. */
+function oneOf(chances) {
+  const [from] = remaining(chances, heard);
+  let left = from.reduce((sum, [, chance]) => sum + chance, 0) * Math.random();
+  return (from.find(([, chance]) => (left -= chance) < 0) ?? from[0])[0];
 }
 
-/** Plays that very sound again, from its start. It does not count as an arrival. */
+let latest = null; // the sound of the train on show, for again()
+
+/** The sound of a train that comes in. One that comes in without gets one of its own all the same, for the button that plays it. */
+export function arrive(train, livery) {
+  const chances = arrivalsOf(train, livery);
+  let name = null;
+  if (!playing.has('arrival')) name = draw(chances); // else it is left out, and not counted among the last two
+  if (name) play('arrival', name);
+  latest = name ?? oneOf(chances);
+}
+
+/** Plays the sound of the train on show, from its start: the very one that it came in with, if it had one. It does not count as an arrival. */
 export function again() {
   if (latest) sample(latest);
 }

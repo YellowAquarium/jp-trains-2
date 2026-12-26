@@ -84,6 +84,7 @@ The number painted on a car stays as it is in its file. Orders and types come fr
 | A set or placeholder added, renamed or taken away, or a README's car table changed | Run `python viewer/build_list.py` and commit `viewer/trains.json`. The public site has only the trains listed there. |
 | A set or placeholder added or renamed | Add its id to its services in `liveries.json`. Check in `signs.js` that `SETS` puts a new detailed set under the right heading. Check in `sounds.js` that `arrivalsOf` and `doorsOf` give it the right sounds: they go by the id, the name and the lines, with a list of the limited expresses whose names do not say so. A new kind of random group needs an entry in `PLAYLISTS` there, which the page lists. |
 | A new Japanese name in `signs.js` or `liveries.json` | Run `python viewer/make_dots.py` with the path of the DotGothic16 font file, then `stamp.py`. It needs Pillow. |
+| A railway line added to `liveries.json` | Add it to `make_routes.py` and run that, then commit `routes.json` and `routes-close.json`. |
 | `style.css` or a `.js` file of the viewer changed | Run `python viewer/stamp.py` and commit `viewer/index.html`. |
 | A sign, icon or letter of the page changed, in `icons.js`, `index.html`, `style.css`, `dots.js` or `ends.js` | Run `node viewer/make_signage.mjs` and commit `viewer/signage/`. |
 
@@ -124,6 +125,8 @@ It needs only Python 3, and [Cloudflare Pages](https://developers.cloudflare.com
 | `formation.js` | Couples the cars up from `formation.json`: order, direction, gaps and lengths |
 | `formations.json` | The real trains of the liveries that differ from the set in the models folder, see above |
 | `liveries.json` | The liveries, their colours, and the names of the railway lines and services, see above |
+| `routes.js` | The route map: drawing it, zooming and moving |
+| `routes.json`, `routes-close.json` | The coast, railway lines and stations of the map, written by `make_routes.py`. The page fetches them when the map is opened and when somebody zooms in. Made from [station_database](https://github.com/Seo-4d696b75/station_database), with lines from MLIT and a coast from GSI, simplified: [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/), not MIT. |
 | `icons.js` | The pictograms, and which cars have a toilet or a wheelchair space |
 | `signs.js`, `board.js` | The headings of the list, and the station sign: its words, with one end of each railway line, and its lights |
 | `dots.js` | The letters of the lights, written by `make_dots.py` |
@@ -133,6 +136,7 @@ It needs only Python 3, and [Cloudflare Pages](https://developers.cloudflare.com
 | `make_signage.mjs` | Writes `signage/` |
 | `trains.json` | The list of trains, written by `build_list.py` |
 | `build_site.py` | Packs the public site, see above |
+| `make_routes.py` | Writes `routes.json` and `routes-close.json` from a copy of station_database and a map of Japan, see the top of the file |
 | `stamp.py` | Gives changed page files a new address, so that browsers fetch them at once |
 | `lib/dotgothic16/` | The licence of [DotGothic16](https://github.com/fontworks-fonts/DotGothic16) (SIL Open Font License), the font that the Japanese letters of the lights come from. The capitals and digits were drawn for this page. |
 | `lib/three/` | A copy of the parts of [three.js](https://threejs.org) 0.188.0 that the page uses, unchanged, with its MIT licence, so the page needs no other site |

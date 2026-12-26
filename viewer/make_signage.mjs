@@ -33,8 +33,8 @@ files['site-icon.svg'] = `${decodeURIComponent(only(page, /<link rel="icon" href
 
 // The clock, at eight minutes past ten
 const clock = only(page, /<svg class="clock"[^>]*>([\s\S]*?)<\/svg>/, 'the clock').replace(/\s*\n\s*/g, '')
-  .replace('id="hour"', 'transform="rotate(304 57.5 50)"').replace('id="minute"', 'transform="rotate(48 57.5 50)"');
-files['platform-clock.svg'] = svg('0 0 115 100', clock);
+  .replace('id="hour"', 'transform="rotate(304 50 50)"').replace('id="minute"', 'transform="rotate(48 50 50)"');
+files['platform-clock.svg'] = svg('0 0 100 100', clock);
 
 // The trains of the scroll bars: from the side and from above, and brighter for while they are held
 const style = read('style.css');
