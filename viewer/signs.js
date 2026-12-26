@@ -86,21 +86,22 @@ const SETS = [
 const ORDER = [2, 0, 1, 3, 4, 5, 6]; // the list opens with the biggest group, but an id counts for the first one above that fits
 const OTHER = ['完成車両', 'Other detailed sets'];
 
-// The Shinkansen of every railway share one heading, the placeholders among them
+// The Shinkansen of every railway share one heading, and their placeholders another
 const SHINKANSEN = 3;
 const isShinkansen = (train) => [...(train.lines ?? []), ...train.liveries.flatMap((l) => l.lines)].some((id) => id.endsWith('-shinkansen'));
 
-/** The headings of the list with their trains, [Japanese, English, trains]: the detailed sets and all Shinkansen, then the other placeholders by region. */
+/** The headings of the list with their trains, [Japanese, English, trains]: the detailed sets, then the placeholders, the Shinkansen first and the others by region. */
 export function groups(trains) {
   const detailed = SETS.map(() => []), rest = [], regions = new Map();
+  const later = []; // the placeholders of the Shinkansen
   for (const t of trains) {
-    if (isShinkansen(t)) { detailed[SHINKANSEN].push(t); continue; }
+    if (isShinkansen(t)) { (t.kind === 'placeholder' ? later : detailed[SHINKANSEN]).push(t); continue; }
     if (t.kind === 'placeholder') { if (!regions.has(t.group)) regions.set(t.group, []); regions.get(t.group).push(t); continue; }
     (detailed[SETS.findIndex(([, , ids]) => ids.test(t.id))] ?? rest).push(t);
   }
   const bare = (t) => t.name.replace(/^JP /, '');
-  detailed[SHINKANSEN].sort((a, b) => bare(a).localeCompare(bare(b), 'en', { numeric: true }));
-  return [...ORDER.map((i) => [SETS[i][0], SETS[i][1], detailed[i]]), [...OTHER, rest],
+  for (const all of [detailed[SHINKANSEN], later]) all.sort((a, b) => bare(a).localeCompare(bare(b), 'en', { numeric: true }));
+  return [...ORDER.map((i) => [SETS[i][0], SETS[i][1], detailed[i]]), [...OTHER, rest], ['新幹線', 'Placeholders: Shinkansen', later],
     ...[...regions].map(([name, all]) => [CITIES[name] ?? '', `Placeholders: ${name}`, all])].filter(([, , all]) => all.length);
 }
 
