@@ -44,10 +44,23 @@ const TURN = 6; // how quickly doors that are called back slow down and turn, ea
 /** How the parts of a car move: from its doors_open_both clip and every other clip that ends in _open. All take as long as the doors, so that everything opens and shuts together. */
 function moves(clips) {
   return clips.filter((c) => /^doors_open_both$|_open$/.test(c.name)).flatMap((c) => c.tracks.filter((t) => /\.(position|quaternion)$/.test(t.name)).map((t) => ({
-    name: t.name.slice(0, t.name.lastIndexOf('.')), turns: t.name.endsWith('.quaternion'), times: Array.from(t.times, (s) => (s * OPENING) / c.duration), values: t.values,
+    name: t.name.slice(0, t.name.lastIndexOf('.')), turns: t.name.endsWith('.quaternion'), nose: c.name === 'nose_open', times: Array.from(t.times, (s) => (s * OPENING) / c.duration), values: t.values,
   })));
 }
 const AT = new Vector3(), FACING = new Quaternion();
+
+// Two trains that couple up: the one that comes in slows down over RUN metres, stops a little short of the other, and closes up at a crawl.
+// Apart they go the other way round. The nose covers open on the way in, and shut once the trains are clear of each other.
+const RUN = 40, SHORT = 1.2; // metres
+const COMING = { slow: 6, stand: 0.6, close: 1.6, covers: [0.4, 3.4] }, GOING = { all: 6, covers: [1.8, 4.6] }; // seconds
+
+/** How far apart the trains are so many seconds into the coupling, or into the parting, and how far open the covers are, from 0 to 1. */
+function between(t, joining) {
+  const share = ([from, to]) => Math.min(1, Math.max(0, (t - from) / (to - from)));
+  if (!joining) return { gap: RUN * Math.min(1, t / GOING.all) ** 2, covers: 1 - share(GOING.covers), over: t >= GOING.all };
+  const { slow, stand, close, covers } = COMING, last = Math.min(1, Math.max(0, (t - slow - stand) / close));
+  return { gap: t < slow ? SHORT + (RUN - SHORT) * (1 - t / slow) ** 2 : SHORT * (1 - last ** 1.5), covers: share(covers), over: last === 1 };
+}
 
 /**
  * The contents of a car's file. The site has the cars packed with gzip under the same names (see build_site.py), and the repo has them plain:
@@ -261,6 +274,9 @@ export class Stage {
     this.doors = { open: false, at: 0, pace: 0, last: null, timed: false }; // at: seconds into the opening
     this.clips = new WeakMap(); // loaded car: how its doors open, and whatever else moves, see load()
     this.leaves = new WeakMap(); // car on show: its door leaves
+    this.joint = null; // where two trains are coupled, see show()
+    this.roll = null; // the trains that are on the move: {joining, start, ended}
+    this.guests = new Set(); // those of the loaded files that belong to a second train
     this.shown = []; // the loaded files that the train on show is made of
     this.old = new Set(); // those of them that are to go with it
     this.dirty = true;
@@ -281,14 +297,15 @@ export class Stage {
     this.renderer.shadowMap.needsUpdate = true;
     this.dirty = true;
     if (this.loading || !this.train) return; // show() is at it, and starts again by itself
-    const doors = { ...this.doors, last: null, timed: false };
+    const doors = { ...this.doors, last: null, timed: false }, ended = this.roll?.ended;
     this.train.visible = false;
     const [cars, track, options] = this.asked;
     try {
-      if (!await this.show(cars, track, { ...options, colours: this.colours })) return;
+      if (!await this.show(cars, track, { ...options, colours: this.colours, guest: this.guest })) return;
     } catch { /* without the cars that did not load */ }
     Object.assign(this.doors, doors);
     this.#pose();
+    ended?.(); // trains that were on the move have got there meanwhile
   }
 
   /** 'light' or 'dark' */
@@ -407,12 +424,14 @@ export class Stage {
     return this.files.get(url);
   }
 
-  /** Puts a livery on the cars on show, or takes it off again: null is the grey of the files. See liveries.json for the colours. */
-  paint(colours) {
+  /** Puts a livery on the cars on show, or takes it off again: null is the grey of the files. See liveries.json for the colours.
+   * guest: the colours of another train that is coupled to it, see `guest` in show(). */
+  paint(colours, guest = null) {
     this.colours = colours;
+    this.guest = guest;
     if (this.loading) return; // the cars on show are still the train before; show() paints the new ones
     for (const car of this.shown) for (const { material, name, nth, grey } of car.userData.livery) {
-      const c = [].concat(colours?.[name] ?? []);
+      const c = [].concat((this.guests.has(car) ? guest : colours)?.[name] ?? []);
       if (c.length) material.color.set(c[Math.min(nth, c.length - 1)]);
       else material.color.copy(grey);
     }
@@ -429,16 +448,19 @@ export class Stage {
   }
 
   /**
-   * Puts cars on the track. cars: [{url, x, flip, length}]; track: {kind, gauge, half, tyreBottom}.
+   * Puts cars on the track. cars: [{url, x, flip, length, guest}], guest for those of a second train with colours of its own; track: {kind, gauge, half, tyreBottom}.
    * colours: the livery, see paint(). outline: draw the edges, for plain boxes that would otherwise run into one another.
    * hold: urls to keep loaded besides these, the other cars of the set. onProgress(done, all) counts the files.
+   * joint: where two trains are coupled: {x, second, side}, with the place of the joint, the number of the first car behind it, counted from 0,
+   * and on which side the train is that comes and goes: -1 in front, 1 behind. The track runs on far enough for it. See also couple().
    * Returns false when a later call has overtaken this one.
    */
-  async show(cars, track, { hold = [], colours = null, outline = false, onProgress = () => {} } = {}) {
+  async show(cars, track, { hold = [], colours = null, guest = null, outline = false, joint = null, onProgress = () => {} } = {}) {
     const turn = (this.turn = {});
     this.loading = true;
     this.colours = colours;
-    this.asked = [cars, track, { hold, outline }];
+    this.guest = guest;
+    this.asked = [cars, track, { hold, outline, joint }];
     const urls = [...new Set(cars.map((c) => c.url))];
     this.keep(new Set([...urls, ...hold]));
     const loaded = new Map(), failed = [];
@@ -458,10 +480,11 @@ export class Stage {
     this.clear();
     this.shown = [...loaded.values()];
     this.loading = false;
-    this.paint(this.colours);
+    this.guests = new Set(cars.filter((c) => c.guest).map((c) => loaded.get(c.url)));
+    this.paint(this.colours, this.guest);
     const train = (this.train = new Group());
     const edges = [];
-    this.places = cars.map((c) => {
+    this.places = cars.map((c, i) => {
       const src = loaded.get(c.url);
       if (!src) return null;
       const car = new Group();
@@ -477,6 +500,8 @@ export class Stage {
       for (const o of edges.splice(0)) o.add(this.#edges(o.geometry));
       car.position.x = c.flip ? c.x + c.length : c.x;
       car.rotation.y = c.flip ? Math.PI : 0;
+      car.userData.x = car.position.x;
+      car.userData.at = i;
       train.add(car);
       car.updateMatrixWorld(true);
       return new Box3().setFromObject(car);
@@ -485,7 +510,8 @@ export class Stage {
     for (const p of this.places) if (p) b.union(p);
     if (b.isEmpty()) b.set(new Vector3(0, 0, -1.4), new Vector3(20, 3.6, 1.4));
     Object.assign(this.doors, { open: false, at: 0, pace: 0 });
-    const t = buildTrack(track, b.min.x, b.max.x);
+    this.joint = joint && { ...joint, open: 1 };
+    const t = buildTrack(track, b.min.x - (joint?.side < 0 ? RUN : 0), b.max.x + (joint?.side > 0 ? RUN : 0));
     this.track = t.group;
     this.ground.position.y = t.ground;
     this.#dress();
@@ -517,7 +543,7 @@ export class Stage {
   clear() {
     if (this.train) this.scene.remove(this.train); // the cars themselves stay in this.files
     if (this.track) { this.scene.remove(this.track); dispose(this.track); }
-    this.train = this.track = null;
+    this.train = this.track = this.joint = this.roll = null;
     this.shown = [];
     for (const car of this.old) dispose(car);
     this.old.clear();
@@ -575,16 +601,49 @@ export class Stage {
 
   /** Puts every door leaf, and every other part that moves, where it is at this moment of the opening. */
   #pose() {
+    const { second, open } = this.joint ?? {};
     for (const car of this.train?.children ?? []) for (const body of car.children) {
+      const met = second !== undefined && (car.userData.at === second || car.userData.at === second - 1); // its nose is at the joint, and does not follow the doors
       if (!this.leaves.has(body)) this.leaves.set(body, (this.clips.get(car.userData.file) ?? []).map((m) => ({ ...m, node: body.getObjectByName(m.name) })).filter((l) => l.node));
-      for (const { node, turns, times, values } of this.leaves.get(body)) {
+      for (const { node, turns, nose, times, values } of this.leaves.get(body)) {
+        const at = nose && met ? open * OPENING : this.doors.at;
         let i = 1;
-        while (i < times.length - 1 && times[i] < this.doors.at) i++;
-        const k = Math.min(1, Math.max(0, (this.doors.at - times[i - 1]) / (times[i] - times[i - 1])));
+        while (i < times.length - 1 && times[i] < at) i++;
+        const k = Math.min(1, Math.max(0, (at - times[i - 1]) / (times[i] - times[i - 1])));
         if (turns) node.quaternion.fromArray(values, 4 * i - 4).slerp(FACING.fromArray(values, 4 * i), k);
         else node.position.fromArray(values, 3 * i - 3).lerp(AT.fromArray(values, 3 * i), k);
       }
     }
+  }
+
+  // -------------------------------------------------------------- coupling
+
+  /** Lets the second train come in and couple up, or draw away again when joining is false. Both are on show already, see show(). Calls ended() when they stand still. */
+  couple(joining, ended = () => {}) {
+    if (!this.joint) { ended(); return; }
+    this.roll = { joining, start: null, ended };
+    this.#roll(null);
+  }
+
+  /** The next step of trains that are on the move. They keep to the clock, as the sound does. */
+  #roll(now) {
+    const { joint, roll } = this;
+    if (now !== null) roll.start ??= now;
+    const { gap, covers, over } = between(now === null ? 0 : (now - roll.start) / 1000, roll.joining);
+    for (const car of this.train.children) if (car.userData.at < joint.second === joint.side < 0) car.position.x = car.userData.x + joint.side * gap;
+    if (covers !== joint.open) { joint.open = covers; this.#pose(); }
+    if (over || now === null || now - (roll.last ?? 0) < 40) this.renderer.shadowMap.needsUpdate = true; // a slow graphics card gets the new shadows at the end
+    roll.last = now;
+    this.dirty = true;
+    if (over) { this.roll = null; roll.ended(); }
+  }
+
+  /** Moves to the place where two trains couple up, seen from the side that the camera is on. */
+  meet({ edge = [0.12, 0.05, 0.16, 0.05], smooth = true } = {}) {
+    const { x, side } = this.joint, b = this.box.clone(), near = this.camera.position.z < 0 ? -1 : 1;
+    b.min.x = x - 13;
+    b.max.x = x + 13;
+    this.#go(this.#fit(b, new Vector3(-0.3 * side, 0.2, 0.85 * near).normalize(), edge), smooth);
   }
 
   // -------------------------------------------------------------- camera
@@ -726,6 +785,7 @@ export class Stage {
     requestAnimationFrame(this.frame);
     this.controls.step(now, !!this.flight);
     if (this.flight) this.#fly(now);
+    if (this.roll) this.#roll(now);
     if (this.doors.pace || this.doors.at !== (this.doors.open ? OPENING : 0)) this.#slide(now);
     if (!this.dirty) return;
     this.dirty = false;

@@ -284,7 +284,10 @@ a { color: var(--link); text-decoration: underline; text-decoration-color: var(-
 .message { position: absolute; top: 45%; left: 50%; transform: translate(-50%, -50%); width: max-content; max-width: min(420px, 84%); padding: 12px 18px; background: var(--raised); border: 1px solid var(--accent); text-align: center; }
 
 .foot { position: absolute; left: 0; right: 0; bottom: 0; padding: 36px 24px 16px; pointer-events: none; background: linear-gradient(to top, rgb(var(--foot)) 55%, rgb(var(--foot) / 0.85) 78%, rgb(var(--foot) / 0)); }
+.what-is { display: flex; align-items: center; gap: 14px; }
 .car { font-weight: 550; }
+#couple { min-height: 34px; padding: 0 12px 0 6px; font-size: 13px; pointer-events: auto; }
+#couple:disabled { opacity: 0.45; border-color: var(--line); cursor: default; }
 .hint { color: var(--soft); font-size: 13px; }
 .hint.touch { display: none; }
 .lines { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; column-gap: 24px; }
@@ -434,7 +437,9 @@ a { color: var(--link); text-decoration: underline; text-decoration-color: var(-
   .sheetmap { position: fixed; top: auto; width: auto; bottom: calc(243px + env(safe-area-inset-bottom)); left: 12px; right: 12px; max-height: calc(100dvh - 255px - env(safe-area-inset-bottom)); overflow-y: auto; }
   .touch .stick { left: 12px; bottom: calc(245px + env(safe-area-inset-bottom)); }
   .foot { display: flex; flex-direction: column; padding: 20px 12px calc(10px + env(safe-area-inset-bottom)); }
-  .car { display: flex; align-items: flex-end; min-height: 42px; font-size: 15px; line-height: 1.3; }
+  .what-is { justify-content: space-between; align-items: flex-end; min-height: 42px; }
+  .car { font-size: 15px; line-height: 1.3; }
+  #couple { min-height: 42px; font-size: 15px; }
   .cars { margin: 8px -12px 0; padding: 3px 12px 6px; }
   .cars button { min-height: 52px; font-size: 15px; }
   .cars button span { color: var(--ink); }
@@ -525,7 +530,9 @@ a { color: var(--link); text-decoration: underline; text-decoration-color: var(-
   .tools { bottom: calc(100px + env(safe-area-inset-bottom)); left: auto; right: var(--right); }
   .touch .stick { left: var(--left); bottom: calc(122px + env(safe-area-inset-bottom)); width: 104px; height: 104px; }
   .foot { padding: 12px var(--right) calc(6px + env(safe-area-inset-bottom)) var(--left); }
-  .car { display: block; min-height: 0; max-width: calc(100% - 352px); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .what-is { min-height: 0; }
+  #couple { position: absolute; left: calc(var(--left) + 122px); bottom: calc(116px + env(safe-area-inset-bottom)); }
+  .car { display: block; max-width: calc(100% - 352px); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   .cars { margin: 3px calc(-1 * var(--right)) 0 calc(-1 * var(--left)); padding: 3px var(--right) 5px var(--left); scrollbar-width: none; }
   .cars::-webkit-scrollbar { display: none; }
   .rights { min-height: 19px; font-size: 12.5px; }

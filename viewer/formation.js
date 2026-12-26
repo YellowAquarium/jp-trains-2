@@ -61,6 +61,21 @@ function realCars(formation, { cars, turned = false, gaps = {}, names = {} }) {
   });
 }
 
+/**
+ * Two trains coupled into one, from their sets as layOut() gives them. `gap` is the room left between them in metres, less than nothing
+ * where two open noses reach into one another. The set `stays` keeps its place on the track. The numbers of the cars run on where both trains
+ * would start with car 1. Returns the cars of both, the length, and {x, second, side} for the place where they meet, see show() in stage.js.
+ */
+export function coupleUp(front, rear, gap, stays) {
+  const n = front.cars.length, move = front.length + gap, back = stays === rear ? move : 0;
+  const first = (set) => Number(set.cars[0].number ?? carNumber(set.cars[0].file)), on = first(front) === 1 && first(rear) === 1;
+  const cars = [
+    ...front.cars.map((c) => ({ ...c, x: c.x - back })),
+    ...rear.cars.map((c, i) => ({ ...c, x: c.x + move - back, ...(on && { number: String(n + i + 1) }) })),
+  ];
+  return { cars, length: move + rear.length, joint: { x: move - gap / 2 - back, second: n, side: stays === rear ? -1 : 1 } };
+}
+
 function place(cars) {
   let x = 0;
   for (const c of cars) {

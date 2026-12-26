@@ -3,15 +3,16 @@
 // The address holds what is on show, so that it can be sent to someone:
 //   #e231-1000                                 the whole consist
 //   #e231-1000/car04_saro_e230_1000            one car
+//   #e5+e6                                     two trains coupled up, see couples.json
 //   #209-500@keihin-tohoku                     another livery than the first one, or @grey for the grey of the files
 //
 // The page opens with the list alone, as a menu, and loads no train before one is picked. A train that the address names is on offer at the
 // top. Browsers keep a page silent until the first click, so this way even the first train arrives with its sound.
-import { layOut } from './formation.js';
+import { coupleUp, layOut } from './formation.js';
 import { Stage } from './stage.js';
 import { Board } from './board.js';
 import { pictogram, staff, signsOf } from './icons.js';
-import { strip, rows, announcement, groups, coloursOf } from './signs.js';
+import { strip, rows, announcement, groups, coloursOf, together } from './signs.js';
 import * as sounds from './sounds.js';
 
 const FIRST = 'e231-1000'; // the train on show when the address names none
@@ -26,9 +27,10 @@ const still = matchMedia('(prefers-reduced-motion: reduce)');
 let trains = [];
 let lines = {}; // the names of the railway lines, see liveries.json
 let formations = {}; // the real trains that differ from the sets in the models folder
+let couples = []; // the trains that couple up, see couples.json
 let stage;
 let board; // the lights of the station sign
-let now = { train: null, set: null, view: 'consist', car: 0, livery: null };
+let now = { train: null, set: null, view: 'consist', car: 0, livery: null, mate: null }; // mate: the train that is coupled to it
 
 const GREY = { id: 'grey', name: 'Grey', about: 'grey, as in the model files', colours: null, lines: [] };
 // The last choice in the row of colours. It lies over the livery, which the station sign and the cars go on following
@@ -155,17 +157,18 @@ function moved() {
 
 /** Puts the train that the address names at the top of the menu, in its livery. */
 function offer() {
-  const { train, livery, file } = named();
+  const { train, livery, file, mate } = named();
   $('linked').hidden = !train;
   fold(train ?? now.train);
   drawRecent();
   if (!train) return;
   const [number, name] = file ? nameOf(train, { file }) : [], car = train.cars?.[file] && (number ? `car ${number}, ${name}` : name); // a car that only this livery has stays unnamed
-  const about = [train.liveries.length > 1 && livery ? (livery === GREY ? 'in grey' : `${livery.name} livery`) : what(train), car].filter(Boolean).join(', ');
+  const pair = mate && pairOf(train), cars = pair && `${plural(countOf(train, livery, true) + countOf(mate, null, true), 'car')}`;
+  const about = pair ? pair.about : [train.liveries.length > 1 && livery ? (livery === GREY ? 'in grey' : `${livery.name} livery`) : what(train), car].filter(Boolean).join(', ');
   const edge = make('i', { className: 'edge' });
   colour(edge, coloursOf(train, livery));
-  const b = make('button', { type: 'button', className: `train ${train.kind}` }, make('span', { className: 'name', textContent: train.name }), make('span', { className: 'count', textContent: countOf(train, livery) }), make('span', { className: 'note', textContent: about, hidden: !about }), edge);
-  b.addEventListener('click', () => take(train, address(train, livery, file)));
+  const b = make('button', { type: 'button', className: `train ${train.kind}` }, make('span', { className: 'name', textContent: pair ? pair.face.name : train.name }), make('span', { className: 'count', textContent: cars || countOf(train, livery) }), make('span', { className: 'note', textContent: about, hidden: !about }), edge);
+  b.addEventListener('click', () => take(train, address(train, livery, file, mate)));
   $('linked').querySelector('button')?.remove();
   $('linked').append(b);
 }
@@ -176,8 +179,17 @@ const realOf = (train, livery) => {
   return formations[train.id]?.find((f) => !f.liveries || f.liveries.includes(id));
 };
 
+/** What a train couples up with, if anything: {mate, front, rear, gap, about}, and `face`, what the station sign calls the two. */
+function pairOf(train) {
+  const rule = couples.find((c) => c.front === train?.id || c.rear === train?.id);
+  if (!rule) return null;
+  const [front, rear] = [rule.front, rule.rear].map((id) => trains.find((t) => t.id === id));
+  return front && rear && { ...rule, front, rear, mate: front === train ? rear : front, face: together(train, front, rear) };
+}
+
 /** How many cars a train has, such as "10 or 11 cars" when that depends on the livery. */
-function countOf(train, livery) {
+function countOf(train, livery, bare = false) {
+  if (bare) return realOf(train, livery)?.cars.length ?? train.count;
   const all = (livery ? [livery] : train.liveries.length ? train.liveries : [null]).map((l) => realOf(train, l)?.cars.length ?? train.count);
   const counts = [...new Set(all)].sort((a, b) => a - b);
   return counts.length > 1 ? `${counts.join(' or ')} cars` : plural(counts[0], 'car');
@@ -237,11 +249,18 @@ function singles(train, set) {
 
 /** A car's number, type and note. The notes on which end is which hold only for the set as the models folder has it. */
 function nameOf(train, c) {
+  train = c.of ?? train; // a car of the train that is coupled to it
   const [number, name, note] = train.cars?.[c.file] ?? ['', train.kind === 'placeholder' ? train.name : c.file, ''];
   if (!c.number) return [number, name, note];
   return [c.number, ...(c.named ?? [name, c.round ? note.replace(/, (at the end away from car 1|\w+ end)$/, '') : note])];
 }
-const urlOf = (train, file) => new URL(`${train.path}/${encodeURIComponent(file)}.glb`, root).href;
+const urlOf = (train, c) => new URL(`${(c.of ?? train).path}/${encodeURIComponent(c.file)}.glb`, root).href;
+
+/** The livery of the train that is coupled to the one on show: grey goes with grey. */
+const guestLivery = () => (now.mate && (now.livery === GREY ? GREY : now.mate === now.train ? now.livery : now.mate.liveries[0])) ?? null;
+
+/** The colours of a car's number plate. */
+const plateOf = (c) => coloursOf(c.of ?? now.train, c.of ? guestLivery() : now.livery);
 
 /** Whether everything but the train and the stick is out of sight, on a phone. */
 const bare = () => narrow.matches && page.classList.contains('bare');
@@ -266,38 +285,53 @@ const sign = () => {
 };
 
 /** The part of the address after the #. The first livery is the one that a train opens in, so it needs no naming. */
-const address = (train, livery, file) => train.id + (livery && livery !== train.liveries[0] ? `@${livery.id}` : '') + (file ? `/${file}` : '');
+const address = (train, livery, file, mate) => train.id + (livery && livery !== train.liveries[0] ? `@${livery.id}` : '') + (mate ? `+${mate.id}` : '') + (file ? `/${file}` : '');
 
 /** The address of what is on show. */
-const shown = () => address(now.train, now.livery, now.view === 'car' ? keyOf(now.singles[now.car]) : '');
+const shown = () => address(now.train, now.livery, now.view === 'car' ? keyOf(now.singles[now.car]) : '', now.mate);
 
-/** What the address names: a train, its livery and the file of a car. */
+/** What the address names: a train, its livery, the file of a car, and the train that is coupled to it. */
 function named(otherwise) {
   let text = '';
   try { text = decodeURIComponent(location.hash.slice(1)); } catch { /* a broken address */ }
-  const [which, file] = text.split('/'), [id, colours] = which.split('@');
+  const [which, file] = text.split('/'), [alone, other] = which.split('+'), [id, colours] = alone.split('@');
   const train = trains.find((t) => t.id === id) ?? otherwise;
-  return { train, livery: train?.liveries.length ? [...train.liveries, GREY].find((l) => l.id === colours) ?? train.liveries[0] : null, file };
+  return { train, livery: train?.liveries.length ? [...train.liveries, GREY].find((l) => l.id === colours) ?? train.liveries[0] : null, file, mate: other && pairOf(train)?.mate.id === other ? pairOf(train).mate : null };
 }
 
 async function open() {
-  const { train, livery, file } = named(trains.find((t) => t.id === FIRST) ?? trains[0]);
+  const { train, livery, file, mate } = named(trains.find((t) => t.id === FIRST) ?? trains[0]);
   const real = realOf(train, livery);
-  if (train === now.train && livery !== now.livery && real === now.real && (file ?? '') === (now.view === 'car' ? keyOf(now.singles[now.car]) : '')) {
+  if (train === now.train && mate === now.mate && livery !== now.livery && real === now.real && (file ?? '') === (now.view === 'car' ? keyOf(now.singles[now.car]) : '')) {
     // Nothing but the livery changes: keep the view as it is
     now.livery = livery;
     route.set();
     drawLiveries();
     lights();
     remember(train, livery);
-    for (const p of $('cars').querySelectorAll('.plate')) colour(p, coloursOf(train, livery), true);
-    stage.paint(livery?.colours ?? null);
+    const row = now.view === 'consist' ? now.set.cars : now.singles;
+    [...$('cars').querySelectorAll('.plate')].forEach((p, i) => colour(p, plateOf(row[i]), true));
+    stage.paint(livery?.colours ?? null, guestLivery()?.colours ?? null);
     stage.setWire(wired);
     stage.swing(false, false);
     doorButton();
     return;
   }
   const turn = (open.turn = {});
+  // Another train couples up with the one on show, or draws away from it: both move, unless they are on the move already
+  const change = train === now.train && real === now.real && !file && now.view === 'consist' && !mate !== !now.mate && !stage.roll;
+  const joins = change && !!mate, parts = change && !mate, moves = change && !still.matches;
+  if (moves && stage.doors.at) { // the doors shut first
+    if (stage.doors.open) doors();
+    $('couple').disabled = true;
+    while (stage.doors.at) await new Promise(requestAnimationFrame);
+    if (open.turn !== turn) return;
+  }
+  if (parts && moves) {
+    $('couple').disabled = true;
+    await new Promise((ended) => stage.couple(false, ended));
+    if (open.turn !== turn) return;
+  }
 
   if (train !== now.train) {
     for (const t of trains) t.button.removeAttribute('aria-current');
@@ -322,12 +356,25 @@ async function open() {
       return;
     }
     if (open.turn !== turn) return;
-    now = { train, formation, real, set, singles: singles(train, set) };
-  } else if (real !== now.real) { // the same train on another line, with other cars
+    now = { train, formation, real, set, base: set, singles: singles(train, set), mate: null };
+  } else if (real !== now.real || mate !== now.mate) { // the same train on another line, with other cars, or by itself again
     const set = layOut(now.formation, real);
-    now = { ...now, real, set, singles: singles(train, set) };
+    now = { ...now, real, set, base: set, singles: singles(train, set), mate: null };
   }
   now.livery = livery;
+  if (mate && !now.mate) {
+    try {
+      const answer = mate === train ? null : await fetch(new URL(`${mate.path}/formation.json`, root), { cache: 'no-cache' });
+      if (answer && !answer.ok) throw new Error(answer.status);
+      const pair = pairOf(train), other = answer ? layOut(await answer.json(), realOf(mate)) : layOut(now.formation, real);
+      if (open.turn !== turn) return;
+      other.cars = other.cars.map((c) => ({ ...c, of: mate, guest: mate !== train }));
+      const set = pair.front === train ? coupleUp(now.base, other, pair.gap, now.base) : coupleUp(other, now.base, pair.gap, now.base);
+      now = { ...now, mate, set, singles: singles(train, set) };
+    } catch {
+      if (open.turn !== turn) return; // else the train goes on alone
+    }
+  }
   sounds.meet(train, livery);
   $('again').disabled = false;
   route.set();
@@ -341,10 +388,14 @@ async function open() {
   drawCars();
 
   const cars = now.view === 'consist' ? set.cars : [{ ...now.singles[now.car], x: 0, flip: false }];
-  const all = [...new Set(now.singles.map((c) => urlOf(train, c.file)))];
+  const all = [...new Set(now.singles.map((c) => urlOf(train, c)))], comes = joins && now.mate; // the train that is about to couple up
   let shown = true;
   // Files that are here already need no announcement
-  const wait = setTimeout(() => {
+  if (comes) {
+    sounds.expect(comes, guestLivery());
+    board?.arrive(announcement(comes, guestLivery()));
+  }
+  const wait = change ? null : setTimeout(() => {
     if (open.turn !== turn) return;
     board?.arrive(announcement(train, now.livery));
     sounds.arrive();
@@ -352,9 +403,11 @@ async function open() {
   }, 80);
   stage.wire = wired; // from the new cars on: those still on show keep their looks until then
   try {
-    shown = await stage.show(cars.map((c) => ({ ...c, url: urlOf(train, c.file) })), train.track, {
+    shown = await stage.show(cars.map((c) => ({ ...c, url: urlOf(train, c) })), train.track, {
       hold: all,
       colours: livery?.colours ?? null,
+      guest: guestLivery()?.colours ?? null,
+      joint: now.view === 'consist' ? set.joint : null,
       outline: train.kind === 'placeholder',
     });
     if (shown) say('');
@@ -366,17 +419,37 @@ async function open() {
   }
   clearTimeout(wait);
   if (!shown || open.turn !== turn) return; // something else has been picked meanwhile
+  coupleButton();
   $('status').textContent = '';
   remember(train, livery);
   if (stage.hasDoors) sounds.prepare(train);
   doorButton();
+  if (comes) sounds.again(); // as it sets off, every time
+  if (comes && moves) {
+    $('couple').disabled = true;
+    stage.couple(true, () => { lights(); coupleButton(); });
+    stage.meet({ edge: edge() });
+    return;
+  }
   lights();
+  if (parts && moves) return; // the view stays where it is
   stage.home({ consist: now.view === 'consist', edge: edge(), sign: sign() });
 }
 
+/** The button that couples another train up, or lets it go: only for whole trains that run coupled, see couples.json. */
+function coupleButton() {
+  const pair = pairOf(now.train), b = $('couple');
+  b.hidden = !pair || now.view !== 'consist';
+  b.disabled = !!stage.roll;
+  if (pair) b.lastElementChild.textContent = now.mate ? 'Uncouple' : pair.mate === now.train ? 'Couple a second set' : `Couple with ${pair.mate.name.replace(/^JR West /, '')}`;
+}
+
+/** What the station sign shows: the train, or the two under one name. */
+const faceOf = (train) => (now.mate && train === now.train ? pairOf(train).face : train);
+
 /** The strip of the station sign. */
 function drawSign(train, livery) {
-  const sign = strip(train, livery, lines), [jp, name] = sign.train;
+  const sign = strip(faceOf(train), livery, lines), [jp, name] = sign.train;
   $('line').hidden = !sign.line;
   $('line').children[0].textContent = sign.line?.[0] ?? '';
   $('line').children[1].textContent = sign.line?.[1] ?? '';
@@ -392,7 +465,7 @@ function drawSign(train, livery) {
 /** The lights of the station sign: what is on show. */
 function lights() {
   const { train, livery, set, view, singles } = now, car = view === 'car' ? singles[now.car] : null;
-  board?.show(rows(train, livery, lines, $('about').textContent, { cars: set.cars.length, length: car?.length ?? set.length, car: car && train.cars?.[car.file] && nameOf(train, car) }));
+  board?.show(rows(faceOf(train), livery, lines, $('about').textContent, { cars: set.cars.length, length: car?.length ?? set.length, car: car && (car.of ?? train).cars?.[car.file] && nameOf(train, car) }));
 }
 
 /** Sets the clock to the time of the visitor's device. */
@@ -411,7 +484,7 @@ function choose(l) {
   if (wired || l === now.livery) {
     drawLiveries();
     stage.setWire(wired);
-  } else location.hash = address(now.train, l, now.view === 'car' ? carIn(l) : ''); // open() does the rest
+  } else location.hash = address(now.train, l, now.view === 'car' ? carIn(l) : '', now.mate); // open() does the rest
 }
 
 /** The car on show, for a link to the train in another livery: car 1 where that train does not have it. */
@@ -425,7 +498,7 @@ function carIn(livery) {
 /** The line under the train's name, and the liveries to choose from. */
 function drawLiveries(train = now.train, livery = now.livery) {
   drawSign(train, livery);
-  $('about').textContent = (train.liveries.length > 1 || livery === GREY ? livery.about : what(train)) || countOf(train, livery);
+  $('about').textContent = (now.mate && train === now.train && pairOf(train).about) || (train.liveries.length > 1 || livery === GREY ? livery.about : what(train)) || countOf(train, livery);
   const all = [...(train.liveries.length ? [...train.liveries, GREY] : [null]), WIRE], picked = wired ? WIRE : livery; // null: the one look of a train without liveries
   $('liveries').hidden = false;
   if (drawLiveries.train === train) { // the same buttons, so that the keyboard keeps its place
@@ -453,9 +526,9 @@ function drawCars() {
   $('cars').replaceChildren(...row.map((c, i) => {
     const [number, name, note] = nameOf(train, c);
     const plate = make('i', { className: 'plate' }, make('b', { textContent: plain ? (view === 'consist' ? i + 1 : 1) : number || '予備' }));
-    colour(plate, coloursOf(train, now.livery), true);
+    colour(plate, plateOf(c), true);
     const about = make('span', { className: 'what' }, make('span', { textContent: plain ? 'Car' : name }));
-    const signs = plain ? '' : signsOf(train, [c.named?.[1] ? '' : train.cars?.[c.file]?.[0], name, note]);
+    const signs = plain ? '' : signsOf(c.of ?? train, [c.named?.[1] ? '' : (c.of ?? train).cars?.[c.file]?.[0], name, note]);
     if (signs) about.append(Object.assign(make('span', { className: 'signs' }), { innerHTML: signs }));
     const b = make('button', { type: 'button', title: note }, plate, about);
     b.setAttribute('aria-pressed', String(view === 'car' && i === now.car));
@@ -465,6 +538,7 @@ function drawCars() {
   $('cars').hidden = row.length < 2;
   $('cars').children[view === 'car' ? now.car : 0]?.scrollIntoView({ block: 'nearest', inline: 'center' });
   tell(view === 'car' ? row[now.car] : null);
+  coupleButton();
 }
 
 /** Names one car above the row, or the set when there is none. */
@@ -484,7 +558,7 @@ function wheelCars(e) {
 }
 
 function pick(i) {
-  if (now.view === 'car') { location.hash = address(now.train, now.livery, keyOf(now.singles[i])); return; }
+  if (now.view === 'car') { location.hash = address(now.train, now.livery, keyOf(now.singles[i]), now.mate); return; }
   if ($('cars').children[i].getAttribute('aria-pressed') === 'true') { reset(); return; } // a second press goes back to the whole train
   [...$('cars').children].forEach((b, k) => b.setAttribute('aria-pressed', String(k === i)));
   tell(now.set.cars[i]);
@@ -507,12 +581,12 @@ function change(view) {
   // From the consist, go to the car that was picked there, or to the leading one
   const k = [...$('cars').children].findIndex((b) => b.getAttribute('aria-pressed') === 'true');
   const file = keyOf(now.set.cars[k] ?? now.set.cars[0]);
-  location.hash = address(now.train, now.livery, view === 'car' ? file : '');
+  location.hash = address(now.train, now.livery, view === 'car' ? file : '', now.mate);
 }
 
 /** Opens or closes the doors, with their sound: the two end together, or start together, see sounds.js. Doors that the visitor wants without movement do not wait for it. */
 function doors() {
-  if (!stage.hasDoors) return;
+  if (!stage.hasDoors || stage.roll) return; // not while the trains are on the move
   const open = !stage.doors.open, wait = sounds.doors(now.train, open, still.matches ? 0 : open ? stage.opening : stage.closing);
   stage.swing(open, !still.matches, wait);
   doorButton();
@@ -1036,7 +1110,7 @@ async function start() {
   } catch {
     // The list and the names still work, with an empty stage
     const no = 'This browser could not start 3D graphics (WebGL 2), which the viewer needs.';
-    stage = { setMode() {}, setWire() {}, resize() {}, frame() {}, clear() {}, paint() {}, home() {}, visit() {}, swing() {}, show: async () => { setTimeout(say, 0, no, '3D表示をご利用になれません'); return true; } };
+    stage = { setMode() {}, setWire() {}, resize() {}, frame() {}, clear() {}, paint() {}, home() {}, visit() {}, swing() {}, couple(joining, ended) { ended(); }, meet() {}, show: async () => { setTimeout(say, 0, no, '3D表示をご利用になれません'); return true; } };
     say(no, '3D表示をご利用になれません');
   }
   const size = () => stage.resize($('canvas').clientWidth, $('canvas').clientHeight, devicePixelRatio);
@@ -1065,7 +1139,7 @@ async function start() {
   document.addEventListener('visibilitychange', tick);
   try {
     let liveries;
-    [trains, liveries, formations] = await Promise.all(['trains.json', 'liveries.json', 'formations.json'].map(async (file) => {
+    [trains, liveries, formations, couples] = await Promise.all(['trains.json', 'liveries.json', 'formations.json', 'couples.json'].map(async (file) => {
       const answer = await fetch(new URL(file, import.meta.url), { cache: 'no-cache' });
       if (!answer.ok) throw new Error(answer.status);
       return answer.json();
@@ -1094,6 +1168,7 @@ async function start() {
   const close = () => { if (sheet.on) sheet.close(); else location.hash = shown(); }; // moved() does the rest
   $('close').addEventListener('click', close);
   $('doors').addEventListener('click', doors);
+  $('couple').addEventListener('click', () => { location.hash = address(now.train, now.livery, '', now.mate ? null : pairOf(now.train).mate); });
   touch();
   aboutNote();
   addEventListener('keydown', (e) => { if (e.key === 'Escape' && !document.querySelector('dialog[open]') && (sheet.on || (!picked && now.train))) close(); });

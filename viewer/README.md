@@ -8,6 +8,7 @@ The web page where you can explore every train in this repo in 3D, car by car or
 - **About:** the question mark in the search box opens a note about the site, under the mouse, with the keyboard or on a tap. It counts the detailed sets by itself. "Playlists" opens a window with the arrival sounds that are picked at random and how often each comes up, straight from the lists in `sounds.js`, with a button beside each that plays it at the volume of the slider and stops it again. These do not count as arrivals. "Changes to the site" opens one with a list by date, newest first, written by hand in `index.html`: a line for each change to the site itself, with its time in UTC, none for the models. The page shows the days and times by the clock of the visitor's device. The last line of the note is a small count of the visits, in all and this month, on the public site only.
 - **Pictograms:** the buttons carry framed signs like those on a station map, and messages come with the station staff sign. Each car has its number on a white plate over the colours of the livery. Small signs mark Green Cars, toilets and wheelchair spaces, only where a model, its notes or the Wikipedia article of the series confirms them: a car without a sign may still have one.
 - **Single car or consist:** the switch at the top. A consist opens with car 1 at the front, whichever way round `formation.json` lists it. The opening view fits the first five cars or so beside the station sign, a little above the middle.
+- **Coupling:** trains that run coupled in real life have a button over the row of cars. It brings the other train in on the same track: its arrival sound plays as it sets off, every time and never as silence, the nose covers open, and it stops just short before it closes up. The view goes to the place where they meet, and Reset view goes back to the whole train. The second press lets the other train go again. The cars of both stand in the row, with their numbers running on, and the station sign has both names. Doors that are open shut first. While two trains are coupled, the covers between them stay open, whatever the doors do. People who want no movement get the coupled train at once, with the sound. `couples.json` lists the pairs, see below.
 - **Cars:** the row at the bottom. In a consist, a car's button moves the view along to it, and a second press goes back to the whole train; in the single car view, it shows that car.
 - **Wireframe:** the last choice in the row of colours, for every train. It shows every line of the mesh over a plain, shaded body, with the glass solid as well, so that only the near side shows. The lines get fainter where they crowd together, far away or on faces seen at a flat angle. It stays picked from train to train until a colour is picked, and leaves the colours and textures as they were. Meanwhile the station sign and the cars go on following the livery picked last.
 - **Mouse:** everything follows the cursor directly, with no smoothing.
@@ -50,7 +51,7 @@ The web page where you can explore every train in this repo in 3D, car by car or
 - **Scroll bars:** E231-1000 trains. Under the row of cars, from the side: the ten-car basic set, with car 1 on the left and the two double-deck Green Cars. Beside the list, from above: two cab cars, short enough for the list to scroll gently. Each train stretches or squashes to the length of its bar. Firefox shows plain bars.
 - **Light and dark:** the button beside Reset view, or in the settings on phones, switches between light and dark mode, for the page and the scene round the train. The page opens in dark mode, in the colours of the game (near black, dark grey, white and orange), and remembers the choice on that device.
 - **Phones:** windows up to 820 pixels wide, and touch screens up to 500 pixels high, get a layout of their own, with the list as a page before the train and as a sheet over it. Its groups are folded up at first, all but the one with the train on show, and the last five trains looked at stand at its top, in their liveries. The phone remembers them, and nobody else learns of them. Held sideways, a phone has the sign on the left and the buttons on the right. Tablets have the layout of computers.
-- **Links:** the address in the browser names what is on show, so it can be copied, for example `#e231-1000` or `#e231-1000/car04_saro_e230_1000`. A livery other than the first goes behind an @, for example `#209-500@keihin-tohoku`, or `@grey`.
+- **Links:** the address in the browser names what is on show, so it can be copied, for example `#e231-1000` or `#e231-1000/car04_saro_e230_1000`. A livery other than the first goes behind an @, for example `#209-500@keihin-tohoku`, or `@grey`. A train that is coupled up goes behind a +, for example `#e5+e6`.
 
 ## Liveries
 
@@ -75,6 +76,16 @@ A consist follows `formation.json` in the set's folder. Where the real train of 
 - `names`: the type and note of a car, by its number, where they differ from the table in the set's README.
 
 The number painted on a car stays as it is in its file. Orders and types come from the Wikipedia articles of the series and from 4gousya.net.
+
+## Coupled trains
+
+`couples.json` lists the trains that couple up, one entry for each pair:
+
+- `front` and `rear`: the ids of the two trains, the one with car 1 at the front first. The same id twice stands for two sets of one kind.
+- `gap`: metres left free between them, on top of the usual spacing, so that the couplers meet. Less than nothing for the E5 and E6, whose open noses reach into one another.
+- `about`: a line of text for the lights of the station sign.
+
+A train has one partner at most. Sets that `formation.json` already has as one long train, such as the E231-1000 with 10 + 5 cars, need no entry. A model with a nose cover needs a clip called `nose_open`.
 
 ## After a change to the models
 
@@ -122,8 +133,9 @@ It needs only Python 3, and [Cloudflare Pages](https://developers.cloudflare.com
 | `stage.js` | The 3D part: train, doors, wireframe, track, light, shadows and camera |
 | `ends.js` | The ends of the track: buffer stops and the bed of stones |
 | `controls.js` | Moving, turning and zooming with the mouse, the fingers or the keys |
-| `formation.js` | Couples the cars up from `formation.json`: order, direction, gaps and lengths |
+| `formation.js` | Couples the cars up from `formation.json`: order, direction, gaps and lengths, and two trains into one |
 | `formations.json` | The real trains of the liveries that differ from the set in the models folder, see above |
+| `couples.json` | The trains that couple up, see above |
 | `liveries.json` | The liveries, their colours, and the names of the railway lines and services, see above |
 | `routes.js` | The route map: drawing it, zooming and moving |
 | `routes.json`, `routes-close.json` | The coast, railway lines and stations of the map, written by `make_routes.py`. The page fetches them when the map is opened and when somebody zooms in. Made from [station_database](https://github.com/Seo-4d696b75/station_database), with lines from MLIT and a coast from GSI, simplified: [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/), not MIT. |

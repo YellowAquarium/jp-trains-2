@@ -109,10 +109,18 @@ const plainName = (name) => name.replace(/ \d{4}[A-Z]{2}(\/[A-Z]{2})*$/, ''); //
 
 /** "E231-1000" is called "E231系1000番台" on the railway. Nothing where that way of naming does not fit. */
 function seriesOf(train) {
+  if (train.series) return train.series;
   const own = { 'keikyu-1000': '京急新1000形', 'odakyu-4000': '小田急4000形' }[train.id];
   if (own) return own;
   const m = (train.kind === 'detailed' ? /^(?:JR West |JNR )?(E?\d{3}|E\d)(?:-(\d+))?$/ : /^J(?:P|NR|R[A-Z]) ((?!E956)[A-Z]?\d{1,3}|HB-E\d{3}|\d{4})(?:-(\d+))?(?= )/).exec(train.name);
   return m ? `${m[1]}系${m[2] ? `${m[2]}番台` : ''}` : '';
+}
+
+/** Two coupled trains under one name, for the station sign. The first one gives the rest: its lines and its kind. */
+export function together(train, front, rear) {
+  if (front === rear) return train;
+  const [a, b] = [front, rear].map(seriesOf), same = a.split('系')[0] === b.split('系')[0]; // 223系0・2500番台
+  return { ...train, name: `${front.name} + ${rear.name.replace(/^JR West /, '')}`, series: same ? `${a.replace(/番台$/, '')}・${b.split('系')[1]}` : `${a}・${b}` };
 }
 
 const KANA = { Ku: 'ク', Mo: 'モ', Sa: 'サ', Ki: 'キ', Ha: 'ハ', Ro: 'ロ', De: 'デ', To: 'ト' };

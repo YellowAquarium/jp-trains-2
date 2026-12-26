@@ -245,16 +245,29 @@ export function arrive() {
   if (pick) play('arrival', pick);
 }
 
-/** Plays the sound of the train on show, from its start: the very one that it came in with. If it came in silently, it gets one now. */
-export function again() {
+/** Makes sure that the train has a sound: one that would be silent gets one from its list. */
+function certain() {
   if (!pick) {
     const [from] = remaining(list.map(([name, chance]) => [name, (100 * chance) / list.reduce((sum, [, c]) => sum + c, 0)]), heard); // no silence
     let left = from.reduce((sum, [, chance]) => sum + chance, 0) * Math.random();
     pick = (from.find(([, chance]) => (left -= chance) < 0) ?? from[0])[0];
     counted = false;
   }
+}
+
+/** Plays the sound of the train on show, from its start: the very one that it came in with. If it came in silently, it gets one now. */
+export function again() {
+  certain();
   count();
   sample(pick);
+}
+
+/** Another train is about to couple up with the one on show: picks its sound, never silence, and fetches it. again() plays it as the train sets off. */
+export function expect(train, livery) {
+  list = arrivalsOf(train, livery);
+  choose();
+  certain();
+  if (context) load(pick).catch(() => {});
 }
 
 /** Fetches the door sounds of a train, so that they are here when its doors move. */
