@@ -42,7 +42,7 @@ The pantographs are on cars 3 and 8, each at the end away from car 1; the other 
 
 ## Cab front
 
-- White shell shared with the E231 sets: one smooth, even rim round the black glass that runs into the sides and the roof. The grey of the roof starts where the red top band starts.
+- White shell shared with the E231 sets: an even rim round the black glass and soft top corners. The shell is one slab: its back edge goes straight up from the side over the shoulder to the top, 2 to 3.5 cm proud of the roof, and the grey roof starts right behind it, on the same line as the red top band.
 - One-piece black glazing with a blue sun band, the train number display (left) and the destination display (middle) along its top, and two wipers.
 - A red band (1.42 to 1.765 m) running round the corners onto the sides, and a black lamp band under it (1.125 to 1.40 m) with a framed lamp box at each end: tail lamp outside, headlight inside.
 - Lower front: a small lamp box at each lower corner with a white plate beside it, the coupler, and a white skirt with a cut-out in the middle (top edge 0.66 m, cut-out down to 0.42 m). The space between the skirt and the cab is open, with only the coupler, its frame and the skirt brackets in it.

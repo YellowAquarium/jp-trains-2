@@ -12,7 +12,7 @@ FRONT = [(1.42, 1.765, "red")]
 LB = S.rounded(-1.33, 1.33, 1.125, 1.402, 0.08)
 
 def cab(M, lights):
-    S.shell(M, FRONT, lamp_band=LB)
+    S.shell(M, FRONT, lamp_band=LB, slab=True)
     C.glazing(M, dest=(-0.42, 0.42, 3.10, 3.33), number=(0.74, 1.14, 3.13, 3.29))
     C.lamp_band(M, LB, (0.62, 0.88, 1.185, 1.345, 0.025), (0.92, 1.19, 1.185, 1.345, 0.025), lights)
     # under the front: a small lamp box at each corner and the bracket that holds it

@@ -1,5 +1,5 @@
 """Cab shell of the E231 suburban and commuter family: a rim of even width round the black glass, soft top corners, and behind the rim
-one upright slab with a straight back edge (slab=True: E231-0, -500 and -1000) or a smooth domed roof (209-500). Shared shape; lamps,
+one upright slab with a straight back edge (slab=True: E231-0, -500, -1000 and 209-500) or a smooth domed roof. Shared shape; lamps,
 displays and stripes belong to each set.
 
 In a set's build_cab(M, ...):
@@ -65,7 +65,7 @@ def shell(M, stripes=(), glass=GL, lamp_band=LB, shell_mat="shell", roof_mat="ro
     """rim, corners and dome, then the front plate with its openings. notch: half width of the black cut-out for the coupler. base: the underside of the cab, seen through the gap over the skirt.
     lamp_band: one opening or a list of them. across: the glass opening may run over the bends of the front.
     slab: the shell is one slab with a straight, upright back edge at XN, from the foot over the shoulder to the top, a little proud of the roof
-    that starts right behind it (E231-0, -500 and -1000). Without it the roof colour runs forward to RIM_BACK behind the front edge."""
+    that starts right behind it (E231-0, -500, -1000 and 209-500). Without it the roof colour runs forward to RIM_BACK behind the front edge."""
     zs = set(KINKS) | {z for a, b, _ in stripes for z in (a, b)}; fine = _slab(); top = [(a, b) for a, b, _ in fine] if slab else TOP
     H = _split(LOW + top, zs); n = len(H); up = n - len(top) + 1       # from this point on the body behind is roof
     F = np.array([a for a, _ in H]); B = np.array([b for _, b in H]); D = np.linalg.norm(B - F, axis=1); dr = (B - F) / D[:, None]; x0 = np.array([xf(z) for z in F[:, 1]]); L = np.minimum(LIP, 0.6 * D); dep = XN - x0

@@ -9,7 +9,7 @@ The kit takes a set's finished cars (.glb) and gives each car one picture with t
 - `double_deck.py`: the body of a JR East double-deck Green car (see its own section below).
 - `check.py`: the checks. `render_tex.py`, `render.py`: pictures of textured cars. `gapcheck.py`: see-through points at an E231 type cab corner. `preview.py`: preview pictures with real shadows.
 - `e231_1000_textures.py`, in the E231-1000 generator folder: a complete set script. Start from a copy of it.
-- `e231_shell.py`, in the E231-1000 generator folder: the cab shell of the E231 family (rim, soft corners, dome, openings for the glass and the lamp band, skirt), for any set with that face. `slab=True` makes the shell one slab with a straight, upright back edge, a little proud of the roof, as on the E231-0, -500 and -1000. It needs the body section `HALF` of the E231-1000's `lowpoly_kit.py`.
+- `e231_shell.py`, in the E231-1000 generator folder: the cab shell of the E231 family (rim, soft corners, dome, openings for the glass and the lamp band, skirt), for any set with that face. `slab=True` makes the shell one slab with a straight, upright back edge, a little proud of the roof, as on the E231-0, -500, -1000 and 209-500. It needs the body section `HALF` of the E231-1000's `lowpoly_kit.py`.
 
 Needs python with numpy, scipy, pillow, moderngl, opencv-python-headless, and the Inter and IPAGothic fonts.
 
