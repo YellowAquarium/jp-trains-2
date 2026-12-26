@@ -49,17 +49,19 @@ function moves(clips) {
 }
 const AT = new Vector3(), FACING = new Quaternion();
 
-// Two trains that couple up: the one that comes in slows down over RUN metres, stops a little short of the other, and closes up at a crawl.
-// Apart they go the other way round. The nose covers open on the way in, and shut once the trains are clear of each other.
-const RUN = 40, SHORT = 1.2; // metres
-const COMING = { slow: 6, stand: 0.6, close: 1.6, covers: [0.4, 3.4] }, GOING = { all: 6, covers: [1.8, 4.6] }; // seconds
+// Two trains that couple up: the one that waits opens its nose first, the one that comes in follows on the way. It slows down over RUN metres, stops,
+// creeps closer, stops once more just short of the other, and closes up at a crawl until the couplers touch.
+// Apart they go the other way round: the one that leaves shuts its nose as it goes, then the one that stays.
+const RUN = 40, STOPS = [1.2, 0.3]; // metres
+const COMING = { slow: 6, stand: 0.7, creep: 1.6, wait: 0.6, close: 1.2, waits: [0, 3], comes: [2.2, 5.6] }, GOING = { all: 6.4, comes: [1.6, 4.6], waits: [2.8, 6] }; // seconds
 
-/** How far apart the trains are so many seconds into the coupling, or into the parting, and how far open the covers are, from 0 to 1. */
+/** How far apart the trains are so many seconds into the coupling, or into the parting, and how far open the noses are, from 0 to 1: of the train that waits, and of the one that moves. */
 function between(t, joining) {
   const share = ([from, to]) => Math.min(1, Math.max(0, (t - from) / (to - from)));
-  if (!joining) return { gap: RUN * Math.min(1, t / GOING.all) ** 2, covers: 1 - share(GOING.covers), over: t >= GOING.all };
-  const { slow, stand, close, covers } = COMING, last = Math.min(1, Math.max(0, (t - slow - stand) / close));
-  return { gap: t < slow ? SHORT + (RUN - SHORT) * (1 - t / slow) ** 2 : SHORT * (1 - last ** 1.5), covers: share(covers), over: last === 1 };
+  if (!joining) return { gap: RUN * Math.min(1, t / GOING.all) ** 2, open: [1 - share(GOING.waits), 1 - share(GOING.comes)], over: t >= GOING.all };
+  const { slow, stand, creep, wait, close, waits, comes } = COMING, [far, near] = STOPS, a = slow + stand, b = a + creep + wait, k = share([a, a + creep]), last = share([b, b + close]);
+  const gap = t < slow ? far + (RUN - far) * (1 - t / slow) ** 2 : last > 0 ? near * (1 - last) : far + (near - far) * k * k * (3 - 2 * k);
+  return { gap, open: [share(waits), share(comes)], over: last === 1 };
 }
 
 /**
@@ -510,7 +512,7 @@ export class Stage {
     for (const p of this.places) if (p) b.union(p);
     if (b.isEmpty()) b.set(new Vector3(0, 0, -1.4), new Vector3(20, 3.6, 1.4));
     Object.assign(this.doors, { open: false, at: 0, pace: 0 });
-    this.joint = joint && { ...joint, open: 1 };
+    this.joint = joint && { ...joint, open: [1, 1] };
     const t = buildTrack(track, b.min.x - (joint?.side < 0 ? RUN : 0), b.max.x + (joint?.side > 0 ? RUN : 0));
     this.track = t.group;
     this.ground.position.y = t.ground;
@@ -601,12 +603,12 @@ export class Stage {
 
   /** Puts every door leaf, and every other part that moves, where it is at this moment of the opening. */
   #pose() {
-    const { second, open } = this.joint ?? {};
+    const { second, side, open } = this.joint ?? {};
     for (const car of this.train?.children ?? []) for (const body of car.children) {
       const met = second !== undefined && (car.userData.at === second || car.userData.at === second - 1); // its nose is at the joint, and does not follow the doors
       if (!this.leaves.has(body)) this.leaves.set(body, (this.clips.get(car.userData.file) ?? []).map((m) => ({ ...m, node: body.getObjectByName(m.name) })).filter((l) => l.node));
       for (const { node, turns, nose, times, values } of this.leaves.get(body)) {
-        const at = nose && met ? open * OPENING : this.doors.at;
+        const at = nose && met ? open[+(car.userData.at < second === side < 0)] * OPENING : this.doors.at;
         let i = 1;
         while (i < times.length - 1 && times[i] < at) i++;
         const k = Math.min(1, Math.max(0, (at - times[i - 1]) / (times[i] - times[i - 1])));
@@ -629,9 +631,9 @@ export class Stage {
   #roll(now) {
     const { joint, roll } = this;
     if (now !== null) roll.start ??= now;
-    const { gap, covers, over } = between(now === null ? 0 : (now - roll.start) / 1000, roll.joining);
+    const { gap, open, over } = between(now === null ? 0 : (now - roll.start) / 1000, roll.joining);
     for (const car of this.train.children) if (car.userData.at < joint.second === joint.side < 0) car.position.x = car.userData.x + joint.side * gap;
-    if (covers !== joint.open) { joint.open = covers; this.#pose(); }
+    if (String(open) !== String(joint.open)) { joint.open = open; this.#pose(); }
     if (over || now === null || now - (roll.last ?? 0) < 40) this.renderer.shadowMap.needsUpdate = true; // a slow graphics card gets the new shadows at the end
     roll.last = now;
     this.dirty = true;

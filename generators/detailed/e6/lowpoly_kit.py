@@ -373,7 +373,8 @@ def panto(M, px, raised=True):
 # animation clips that slide the leaves open and shut (see write_glb). Crew and cab doors stay part of the body.
 DOOR_OPEN_S = 2.0      # length of the doors_open_* clips, seconds
 DOOR_CLOSE_S = 2.5     # length of the doors_close_* clips, seconds
-NOSE_OPEN_S = NOSE_CLOSE_S = 3.0      # length of the nose_open and nose_close clips, seconds
+COVER_S, SLIDE_S = 3.0, 1.0           # the cover halves turn back, then the coupler slides out; the other way round on closing
+NOSE_OPEN_S = NOSE_CLOSE_S = COVER_S + SLIDE_S      # length of the nose_open and nose_close clips, seconds
 
 def leaf(M, s, xa, xb, dirn, group, y, travel=None, plug=0.0, zc=2.0):
     """with leaf(...): draws one sliding door leaf from x = xa to xb on side s (+1 or -1 across the car). When the door
@@ -406,6 +407,13 @@ def lin(c):
     return np.where(c <= 0.04045, c / 12.92, ((c + 0.055) / 1.055) ** 2.4).tolist()
 
 def _gl(p): return [float(p[0]), float(p[2]), float(-p[1])]          # build space (Z up) to glTF (Y up)
+
+def cover_way(way, e):
+    """Where a cover half is at the shares e of its way: smooth through the given places, each (share, x, y, z, turn in degrees)"""
+    w = np.array(way, float); s, V = w[:, 0], w[:, 1:]; h = np.diff(s)[:, None]; d = np.diff(V, axis=0) / h; m = np.zeros_like(V)
+    k = d[:-1] * d[1:] > 0; m[1:-1][k] = (2 * d[:-1] * d[1:] / np.where(k, d[:-1] + d[1:], 1))[k]                # no overshoot past a place
+    i = np.clip(np.searchsorted(s, e, side="right") - 1, 0, len(h) - 1); q = ((e - s[i]) / h[i, 0])[:, None]
+    return V[i] * (1 + 2 * q) * (1 - q) ** 2 + m[i] * h[i] * q * (1 - q) ** 2 + V[i + 1] * q * q * (3 - 2 * q) + m[i + 1] * h[i] * q * q * (q - 1)
 
 def write_glb(M, path, name, generator="JP Trains 2 builder"):
     """Writes the car: the fixed body as one mesh with one primitive per material (flat shading, face normals), and
@@ -480,8 +488,15 @@ def write_glb(M, path, name, generator="JP Trains 2 builder"):
         I = P["info"]
         if I.get("kind") != "nose": continue
         meshes.append(dict(name=key, primitives=mesh(P["t"], I["ref"])))
-        nodes.append(dict(name=key, mesh=len(meshes) - 1, translation=_gl(I["ref"]), extras=dict(nose=dict(side="left" if I["ref"][1] < 0 else "right", openOffset=[round(v, 4) for v in _gl(I["shift"])], openTurn=round(I["turn"], 2)))))
+        nodes.append(dict(name=key, mesh=len(meshes) - 1, translation=_gl(I["ref"]), extras=dict(nose=dict(side="left" if I["ref"][1] < 0 else "right", openOffset=[round(v, 4) for v in _gl(I["way"][-1][1:4])], openTurn=round(I["way"][-1][4], 2)))))
         turns.append((len(nodes) - 1, I))
+    slides = []                                        # the coupler: drawn in at rest, slides forward once the cover is open
+    for key, P in M.parts.items():
+        I = P["info"]
+        if I.get("kind") != "slide": continue
+        meshes.append(dict(name=key, primitives=mesh(P["t"], I["ref"]))); rest = np.asarray(I["ref"]) + np.asarray(I["rest"])
+        nodes.append(dict(name=key, mesh=len(meshes) - 1, translation=_gl(rest), extras=dict(nose=dict(openOffset=[round(-v, 4) for v in _gl(I["rest"])]))))
+        slides.append((len(nodes) - 1, I))
     if len(nodes) > 1: nodes[0]["children"] = list(range(1, len(nodes)))
     anims = []
     if tracks["left"] or tracks["right"]:
@@ -503,14 +518,18 @@ def write_glb(M, path, name, generator="JP Trains 2 builder"):
             clips=[a["name"] for a in anims], openSeconds=DOOR_OPEN_S, closeSeconds=DOOR_CLOSE_S))
     if turns:
         for verb, secs in (("open", NOSE_OPEN_S), ("close", NOSE_CLOSE_S)):
-            u = np.linspace(0, 1, 13); e = u * u * (3 - 2 * u); e = e if verb == "open" else 1 - e; tk = add((u * secs).reshape(-1, 1), typ="SCALAR", target=None, minmax=True); chans, samps = [], []
+            u = np.linspace(0, 1, 25); e = u * u * (3 - 2 * u); e = e if verb == "open" else 1 - e; tk = add((u * COVER_S + (0 if verb == "open" else SLIDE_S)).reshape(-1, 1), typ="SCALAR", target=None, minmax=True); chans, samps = [], []
             for ni, I in turns:
-                pos = np.array([_gl(np.asarray(I["ref"]) + np.asarray(I["shift"]) * v) for v in e], np.float32); a = np.radians(I["turn"]) * e / 2
+                w = cover_way(I["way"], e); pos = np.array([_gl(np.asarray(I["ref"]) + q[:3]) for q in w], np.float32); a = np.radians(w[:, 3]) / 2
                 rot = np.c_[0 * a, np.sin(a), 0 * a, np.cos(a)].astype(np.float32)
                 for arr, typ, pth in ((pos, "VEC3", "translation"), (rot, "VEC4", "rotation")):
                     samps.append(dict(input=tk, output=add(arr, typ=typ, target=None), interpolation="LINEAR")); chans.append(dict(sampler=len(samps) - 1, target=dict(node=ni, path=pth)))
+            for ni, I in slides:
+                t0 = COVER_S if verb == "open" else 0; tk = add(np.r_[0.0, t0 + u * SLIDE_S, secs][[0] * (t0 > 0) + list(range(1, 26)) + [26] * (t0 == 0)].reshape(-1, 1), typ="SCALAR", target=None, minmax=True)
+                v = 1 - e; v = np.r_[v[0], v] if t0 else np.r_[v, v[-1]]
+                samps.append(dict(input=tk, output=add(np.array([_gl(np.asarray(I["ref"]) + np.asarray(I["rest"]) * q) for q in v], np.float32), target=None), interpolation="LINEAR")); chans.append(dict(sampler=len(samps) - 1, target=dict(node=ni, path="translation")))
             anims.append(dict(name=f"nose_{verb}", channels=chans, samplers=samps))
-        nodes[0].setdefault("extras", {})["nose"] = dict(parts=[nodes[n]["name"] for n, _ in turns], clips=["nose_open", "nose_close"], openSeconds=NOSE_OPEN_S, closeSeconds=NOSE_CLOSE_S)
+        nodes[0].setdefault("extras", {})["nose"] = dict(parts=[nodes[n]["name"] for n, _ in turns + slides], clips=["nose_open", "nose_close"], openSeconds=NOSE_OPEN_S, closeSeconds=NOSE_CLOSE_S)
     gl = dict(asset=dict(version="2.0", generator=generator), scene=0, scenes=[dict(nodes=[0])],
               nodes=nodes, meshes=meshes, materials=mats,
               accessors=accs, bufferViews=views, buffers=[dict(byteLength=len(bin_))])

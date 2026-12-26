@@ -337,32 +337,56 @@ def nose_window(M, s, w):
     """A window where the nose still curves: the glass is a piece of the same surface, the reveal runs along the cut edge itself"""
     P = nose_hole(w); N.lay(M, "glass", P, s, lambda x, t, p: p - np.array([0, .012, 0])); L = [N.at(*q) for q in split(list(P.exterior.coords))]; M.ring_wall("reveal", [A(x, s * y, z) for x, y, z in L[:-1]], [A(x, s * LIN, z) for x, _, z in L[:-1]])
 
-# ---------------- the coupler cover: two halves that turn back into the nose
-TURN, SHIFT, PIVOT = 90.0, (.40, .01), (.72, .86)
+# ---------------- the coupler cover: the whole of it moves forward, then its halves part, turn and go back inside the nose, where they lie along the side walls with their edges a little ahead of the rim
+PIVOT = (.72, .86); WAY = ((0, 0, 0, 0), (.14, -.12, 0, 0), (.30, -.12, 0, -9), (.46, -.06, -.10, -30), (.80, .78, -.10, -34), (1, .98, 0.10, -40))          # share of the way, back, outwards, turn
 def seam_ring(k=1.0, back=0.0):
     """points of the cover's edge, drawn in by the factor k towards the middle of the opening"""
     P = [N.at(x, t) for x, t in SEAM]; return [np.array([x + back, y * k, 1.14 + (z - 1.14) * k]) for x, y, z in P]
 def coupler_cover(M, layers):
     fr = lambda x, t, p: np.array([min(p[0] + .022, .74), p[1] * .972, 1.14 + (p[2] - 1.14) * .965])
     for s, nm in ((-1, "nose_cover_L"), (1, "nose_cover_R")):
-        with M.part(nm, kind="nose", ref=A(PIVOT[0], s * PIVOT[1], 1.15), shift=A(SHIFT[0], s * SHIFT[1], 0), turn=s * TURN):
+        with M.part(nm, kind="nose", ref=A(PIVOT[0], s * PIVOT[1], 1.15), way=[(q, x, s * y, 0, s * a) for q, x, y, a in WAY]):
             N.paint(M, [q for q in layers if q[0] in ("white", "akane")], s, COVER.intersection(sbox(XS[0], 0, 2, SURF.nt))); N.lay(M, "hollow", COVER.intersection(sbox(XS[0], 0, 2, SURF.nt)), s, fr)
             h = N.G[0]; c = A(XS[0] - .010, 0, S.LINE)
             for j, (a, b) in enumerate(zip(h, h[1:])): M.tri("akane" if j < T_A else "white", c, *[A(XS[0], s * y, z) for y, z in ((a, b) if s < 0 else (b, a))])
             r = [A(x, s * y, z) for x, y, z in seam_ring()]; q = [A(*(fr(x, t, N.at(x, t)) * (1, s, 1))) for x, t in SEAM]; M.ring_wall("hollow", r, q, closed=False)
             e = [N.at(x, 0) for x in XS if x < SEAM[0][0]] + [N.at(*SEAM[0])]; f = [N.at(x, SURF.nt) for x in XS if x < SEAM[-1][0]] + [N.at(*SEAM[-1])]           # the edge along the middle
             for L, t in ((e, 0), (f, SURF.nt)): M.ring_wall("hollow", [A(*p) for p in L], [A(*fr(p[0], t, p)) for p in L], closed=False)
+COUPLER_IN = .41         # how far the coupler is drawn in while the nose is shut
+def coupler(M, xf=.36, y=.06, z=.97, r=.066, reach=.15, deep=.18, n=16):
+    """The coupler, a part of its own that slides out of the open nose. Drawn out, its face is .36 m behind the tip, so two faces touch when the noses stand .72 m into each other: a cone on one side, on the other a round hole that takes the cone of the other train, an air pipe under them, and the cover of the electric connector on top"""
+    ring = lambda u, w, q: [(u + q * np.cos(t), w + q * np.sin(t)) for t in np.linspace(0, 2 * np.pi, n, endpoint=False)]; at = lambda x, pts: [A(x, u, v) for u, v in pts]
+    H, P = ring(-y, z, r), ring(0, .852, .026); shape = lambda b, t: [(-.10, .80 - t), (.10, .80 - t), (b, .87), (b, 1.10), (-b, 1.10), (-b, .87)]
+    with M.part("coupler", kind="slide", ref=A(1.0, 0, 1.0), rest=A(COUPLER_IN, 0, 0)):
+        for m, x0, x1, q, holes in (("dark", xf, xf + .06, shape(.175, 0), [ring(-y, z, r + .012), P]), ("steel", xf + .06, .84, shape(.160, -.012), [H])):          # the face plate and the head behind it, open where the holes are
+            M.holes(m, q, holes, lambda u, v, x=x0: A(x, u, v)); M.ring_wall(m, at(x0, q), at(x1, q)); M.holes(m, q, [H] if m == "dark" else [], lambda u, v, x=x1: A(x, u, v))
+        M.ring_wall("steel", at(xf, ring(-y, z, r + .012)), at(xf + .004, H)); M.ring_wall("hollow", at(xf + .004, H), at(xf + deep, H)); M.fan("hollow", at(xf + deep, H))
+        M.ring_wall("steel", at(xf, P), at(xf + .004, ring(0, .852, .014))); M.fan("hollow", at(xf + .004, ring(0, .852, .014)))
+        c = [at(xf - d, ring(y, z, q)) for d, q in ((-.01, .062), (.03, .057), (.07, .046), (.11, .032), (reach - .012, .018), (reach, .008))]
+        for a, b in zip(c, c[1:]): M.ring_wall("steel", a, b)
+        M.fan("steel", c[-1])
+        M.box("steel", .385, .74, -.215, .215, 1.10, 1.135); M.box("dark", .43, .74, -.18, .18, 1.135, 1.292); M.prism("steel", "y", .427, 1.218, .062, -.18, .18, n=14)          # the connector behind its rounded cover, between two cheeks
+        for s in (-1, 1): M.box("dark", .375, .74, s * .182, s * .235, 1.135, 1.285); M.prism("dark", "x", s * .145, 1.225, .048, .74, 1.08, n=12); M.prism("steel", "x", s * .145, 1.225, .054, .75, .80, n=12)
+        M.box("dark", .84, 2.35, -.11, .11, .86, 1.08)
+def room_ring(q):
+    """the section of the room at the share q of its length: just inside the skin, with a level floor behind the rim"""
+    L = []
+    for x, t in SEAM:
+        u = x + (2.35 - x) * q; y, z = N.at(u, t)[1:]; w = max(z + .012 * np.sign(1.14 - z), min(N.at(x, t)[2] + .012, 1.14))
+        S = np.array([N.at(u, k)[1:] for k in np.linspace(0, SURF.nt, 4 * SURF.nt + 1)]); near = abs(S[:, 1] - w) < .03          # where the floor is lifted the skin is narrower or wider than at the point itself
+        if y > .02 and near.any(): y = min(y, S[near, 0].min())
+        L.append((u, max(y - .015, 0) if y > .02 else 0, w))
+    return L
 def coupler_room(M):
     """What the open cover shows: a rim, a dark room and the coupler"""
     for s in (-1, 1):
-        a = [A(x, s * y, z) for x, y, z in seam_ring()]; b = [A(x, s * y, z) for x, y, z in seam_ring(.945, .012)]; c = [A(2.35, s * y, z) for _, y, z in seam_ring(.90)]; M.ring_wall("steel", a, b, closed=False); M.ring_wall("hollow", b, c, closed=False)
-    q = seam_ring(.90); M.holes("hollow", [(y, z) for _, y, z in q] + [(-y, z) for _, y, z in q[-2:0:-1]], [], lambda u, v: A(2.35, u, v))
-    M.box("dark", 1.0, 2.35, -.13, .13, .92, 1.18); M.box("steel", .52, 1.02, -.20, .20, .84, 1.24); M.box("dark", .47, .53, -.23, .23, .88, 1.20); M.prism("steel", "x", .10, 1.04, .055, .33, .48, n=10); M.box("steel", .34, .48, -.16, -.05, .93, 1.15)
-    M.box("dark", .60, 1.0, -.26, .26, .62, .84); M.box("steel", .55, .61, -.23, .23, .65, .82); M.box("dark", 1.0, 1.5, -.10, .10, .62, .80); M.box("dark", 1.05, 1.35, -.30, .30, 1.24, 1.42)
-    zr = np.array([(y, z) for _, y, z in q]); hi, lo = zr[zr[:, 1] > 1.1], zr[zr[:, 1] <= 1.1]          # dark screens between the coupler and the turned halves
+        a = [A(x, s * y, z) for x, y, z in seam_ring()]; b = [A(x, s * y, z) for x, y, z in seam_ring(.955, .012)]; M.ring_wall("steel", a, b, closed=False); L = [b]
+        for q in (.02, .25, .5, .75, 1): L.append([A(x, s * y, z) for x, y, z in room_ring(q)])          # the side walls follow the skin of the nose from the rim to the back of the room, so the halves have their place there
+        for u, w in zip(L, L[1:]): M.ring_wall("hollow", u, w, closed=False)
+    q = [(y, z) for _, y, z in room_ring(1)]; M.holes("hollow", q + [(-y, z) for y, z in q[-2:0:-1]], [], lambda u, v: A(2.35, u, v))
+    coupler(M); M.box("dark", 1.05, 1.45, -.30, .30, 1.33, 1.44)
     for s in (-1, 1):
-        L = [(1.00, .67), (1.16, .52), (1.36, .36), (1.50, .265), (1.80, .15), (2.35, .15)]; up = [A(x, s * y, float(np.interp(y, hi[:, 0], hi[:, 1]))) for x, y in L]; dn = [A(x, s * y, float(np.interp(y, lo[::-1, 0], lo[::-1, 1]))) for x, y in L]; M.ring_wall("hollow", up, dn, closed=False)
-        M.box("steel", .94, 1.00, s * .57, s * .63, .72, 1.42); M.box("steel", .96, 1.02, s * .30, s * .63, 1.36, 1.42)
+        M.box("steel", .94, 1.00, s * .55, s * .61, .72, 1.42); M.box("steel", .96, 1.02, s * .30, s * .61, 1.36, 1.42)
 def plough(M):
     """The scooped plough under the lip, a shallow V in plan"""
     lo = [(1.20, 0), (1.27, .40), (1.46, .76), (1.85, .93), (2.22, 1.04), (2.50, 1.09), (2.80, 1.11), (3.10, 1.125), (3.40, 1.13)]; hi = [(1.26, 0), (1.36, .40), (1.57, .73), (1.95, .90), (2.28, 1.01), (2.52, 1.08), (2.80, 1.105), (3.10, 1.123), (3.40, 1.128)]

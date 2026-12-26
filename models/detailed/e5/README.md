@@ -1,6 +1,6 @@
 # JR East E5 (Tohoku and Hokkaido Shinkansen, 10 cars)
 
-10 cars in green and white with the pink stripe, 253 m long. The nose, body, roof and running gear are the set's own, in `generators/detailed/e5/`. The nose cover opens to show the coupler, ready for an E6.
+10 cars in green and white with the pink stripe, 253 m long. The nose, body, roof and running gear are the set's own, in `generators/detailed/e5/`. The nose cover opens and the coupler slides out, ready for an E6.
 
 The set keeps its colours, because the E5 runs in one livery. Green, white, pink and the grey of the skirt are each a material of their own (`green`, `white`, `pink`, `cover`), so the stripe is easy to change for the H5, which shares the body.
 
@@ -41,10 +41,10 @@ Car 1 (Tokyo end) leads with its headlamps on; car 10 (Aomori end) is turned rou
 
 The cover is two halves, left and right, as on the real train. It is shut as the file loads.
 
-- Each half is its own node, `nose_cover_L` and `nose_cover_R`, a child of the car's root node, with its pivot at the hinge.
-- Clips: `nose_open` and `nose_close`, 3 seconds each. Both halves turn 90 degrees about their upright hinges and draw back into the nose. Hold the last frame of `nose_open` to keep the cover open. The close clip starts from fully open.
-- Each half carries `extras.nose` with `side`, `openOffset` (metres, glTF axes) and `openTurn` (degrees about the upright axis); the root node carries `extras.nose` with the names of the halves, the clips and the timings.
-- Behind it: a rim, a dark room and a simple coupler with its electric heads. The closed cover hides all of it.
+- Each half is its own node, `nose_cover_L` and `nose_cover_R`, a child of the car's root node. The coupler is a third one, `coupler`, drawn in 0.41 m while the nose is shut.
+- Clips: `nose_open` and `nose_close`, 4 seconds each. The whole cover moves 12 cm forward, the halves part and turn 40 degrees, then they go back into the nose and lie along its side walls with their edges a little ahead of the rim. In the last second the coupler slides out. `nose_close` runs the other way round. Hold the last frame of `nose_open` to keep the nose open.
+- Each half carries `extras.nose` with `side`, `openOffset` (metres, glTF axes) and `openTurn` (degrees about the upright axis), the coupler with its `openOffset`; the root node carries `extras.nose` with the names of the parts, the clips and the timings.
+- The coupler has a cone on one side and a round hole on the other, the pipe of the air brake under them and the electric connector behind its rounded cover on top. Its face is 0.36 m behind the nose tip when it is out, so two faces touch, with each cone in the hole of the other one, when the noses stand 0.72 m into each other.
 - Only cars 1 and 10 have it. In service the cover at car 10 is the one that opens.
 
 ## Body
@@ -104,7 +104,7 @@ Each clip is a translation track per leaf with eased keys (slow start, slow fini
 
 - The nose is good to about 3 cm, the lip to about 5 cm.
 - The first window of car 9 stands a little higher on the real car.
-- The coupler, the hinge of the cover and the room behind it are simplified.
+- The coupler and the room behind the cover are simplified; how far the coupler slides, how far the halves turn and how long it all takes are estimates.
 - The insulators and arms of the pantographs are simplified.
 - The interior is basic: floor, lit ceiling, seat blocks and plain vestibules.
 
