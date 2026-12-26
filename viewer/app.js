@@ -328,6 +328,8 @@ async function open() {
     now = { ...now, real, set, singles: singles(train, set) };
   }
   now.livery = livery;
+  sounds.meet(train, livery);
+  $('again').disabled = false;
   route.set();
   drawLiveries();
 
@@ -346,7 +348,6 @@ async function open() {
     if (open.turn !== turn) return;
     board?.arrive(announcement(train, now.livery));
     sounds.arrive(train, livery);
-    $('again').disabled = false;
     $('status').textContent = `Loading ${train.name}`;
   }, 80);
   stage.wire = wired; // from the new cars on: those still on show keep their looks until then

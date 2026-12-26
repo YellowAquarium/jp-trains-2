@@ -221,14 +221,23 @@ function oneOf(chances) {
 }
 
 let latest = null; // the sound of the train on show, for again()
+let met = ''; // which train and livery that is
 
-/** The sound of a train that comes in. One that comes in without gets one of its own all the same, for the button that plays it. */
+/** Another train or livery is on show: it gets a sound of its own for again(), also when it is here too soon to come in with one. */
+export function meet(train, livery) {
+  const key = `${train.id} ${livery?.id}`;
+  if (key === met) return;
+  met = key;
+  latest = oneOf(arrivalsOf(train, livery));
+}
+
+/** The sound of a train that comes in, after meet(). */
 export function arrive(train, livery) {
-  const chances = arrivalsOf(train, livery);
-  let name = null;
-  if (!playing.has('arrival')) name = draw(chances); // else it is left out, and not counted among the last two
-  if (name) play('arrival', name);
-  latest = name ?? oneOf(chances);
+  if (playing.has('arrival')) return; // left out, and not counted among the last two
+  const name = draw(arrivalsOf(train, livery));
+  if (!name) return;
+  play('arrival', name);
+  latest = name;
 }
 
 /** Plays the sound of the train on show, from its start: the very one that it came in with, if it had one. It does not count as an arrival. */
