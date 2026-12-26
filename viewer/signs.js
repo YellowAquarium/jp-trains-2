@@ -63,7 +63,7 @@ function kindOf(train, livery) {
 }
 
 /** The colours of the trains that keep the colours of their files, as in liveries.json for the others. */
-const OWN = { 255: ['#2848b4', '#f2be32'], e259: ['#d01c2c', '#1a1a1c'], e531: ['#0458a8'], n700s: ['#123a94'], e5: ['#00968d', '#e82c8f'], 'jnr-381': ['#aa2028', '#ead2ac'], 'odakyu-4000': ['#1e7dc3'] };
+const OWN = { 255: ['#2848b4', '#f2be32'], e259: ['#d01c2c', '#1a1a1c'], e531: ['#0458a8'], n700s: ['#123a94'], e5: ['#00968d', '#e82c8f'], e6: ['#d61a42', '#b9bdc2'], 'jnr-381': ['#aa2028', '#ead2ac'], 'odakyu-4000': ['#1e7dc3'] };
 
 /** The colours that stand for a train and its livery, or nothing for a placeholder. */
 export const coloursOf = (train, livery) => livery?.swatch ?? (livery ? ['#303030', '#808080'] : OWN[train.id]);

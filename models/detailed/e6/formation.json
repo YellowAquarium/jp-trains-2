@@ -1,0 +1,44 @@
+[
+ {
+  "file": "car11_e611",
+  "flip": false,
+  "gap": 0.0,
+  "length": 23.075
+ },
+ {
+  "file": "car12_e628",
+  "flip": false,
+  "gap": 0.0,
+  "length": 20.5
+ },
+ {
+  "file": "car13_e625",
+  "flip": false,
+  "gap": 0.0,
+  "length": 20.5
+ },
+ {
+  "file": "car14_e625_100",
+  "flip": false,
+  "gap": 0.0,
+  "length": 20.5
+ },
+ {
+  "file": "car15_e627",
+  "flip": false,
+  "gap": 0.0,
+  "length": 20.5
+ },
+ {
+  "file": "car16_e629",
+  "flip": false,
+  "gap": 0.0,
+  "length": 20.5
+ },
+ {
+  "file": "car17_e621",
+  "flip": true,
+  "gap": 0.0,
+  "length": 23.075
+ }
+]

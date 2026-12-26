@@ -22,7 +22,7 @@ MAT.update({
     "seatg": dict(c=(122, 98, 80), metal=0.0, rough=0.85), "seatc": dict(c=(232, 226, 210), metal=0.0, rough=0.7), "seat": dict(c=(96, 104, 120), metal=0.0, rough=0.85), "carpet": dict(c=(110, 84, 74), metal=0.0, rough=0.9)})
 
 # ---------------- body section and heights
-SURF = S.surface(); NOSE_LEN = S.LEN; KN = SURF.knots; GRN, PNK, BOLT, FOOT = int(KN[7]), int(KN[8]), int(KN[12]), int(KN[13]); TS = np.arange(SURF.nt + 1.0)
+SURF = S.surface(); NOSE_LEN = S.LEN; KN = SURF.knots; GRN, PNK, BOLT, FOOT = int(KN[7]), int(KN[9]), int(KN[13]), int(KN[14]); TS = np.arange(SURF.nt + 1.0)
 _G = [tuple(p) for p in SURF.half(NOSE_LEN, TS)]; UP = _G[BOLT::-1]; LOW = _G[BOLT:FOOT + 1] + _G[-1:]              # UP: from the bolt line to the middle of the roof
 def width(z): return float(np.interp(z, [p[1] for p in UP], [p[0] for p in UP]))
 SKIRT_Z = _G[BOLT][1]; STRIPE = (_G[PNK][1], _G[GRN][1]); WIN_Z = (2.08, 2.60); WALLTOP = 3.31; FLOOR = 1.30; LIN = 1.46; DOOR_Z = (1.26, 3.17); DI = .05; WALL_T = .15; HALF_W = 1.63; R_WIN = .12
@@ -201,7 +201,7 @@ def cable(M, x0, x1):
     for x in np.arange(x0 + .9, x1 - .2, 2.2): M.box("insul", x - .05, x + .05, -.055, .055, 3.62, 3.71, faces="top")
 
 # ---------------- the nose: a grid of stations along it and points round the section. Shapes are cut into the grid, so they lie in the surface itself
-XS = [.012, .03, .06, .11, .18, .27, .38, .50, .60, .70, .80, .90, 1.00, 1.10, 1.22, 1.36, 1.52, 1.70, 1.90, 2.10, 2.30, 2.48, 2.62, 2.76, 2.90, 3.04, 3.20, 3.38, 3.60, 3.85, 4.12, 4.40, 4.68, 4.95, 5.20, 5.42, 5.62, 5.82, 6.04, 6.28, 6.54, 6.80, 7.06, 7.30, 7.52, 7.74, 7.96, 8.20, 8.46, 8.75, 9.05, 9.36, 9.68, 10.0, 10.35, 10.7, 11.1, 11.5, 11.9, 12.3, 12.7, 13.1, 13.5, 13.9, 14.3, 14.9, NOSE_LEN]
+XS = [.012, .03, .06, .11, .18, .27, .38, .50, .60, .68, .76, .84, .92, 1.00, 1.08, 1.17, 1.26, 1.36, 1.46, 1.57, 1.68, 1.80, 1.92, 2.04, 2.16, 2.28, 2.39, 2.50, 2.61, 2.72, 2.83, 2.94, 3.05, 3.17, 3.30, 3.44, 3.60, 3.78, 3.97, 4.17, 4.40, 4.68, 4.95, 5.20, 5.42, 5.62, 5.82, 6.04, 6.28, 6.54, 6.80, 7.06, 7.30, 7.52, 7.74, 7.96, 8.20, 8.46, 8.75, 9.05, 9.36, 9.68, 10.0, 10.35, 10.7, 11.1, 11.5, 11.9, 12.3, 12.7, 13.1, 13.5, 13.9, 14.3, 14.9, NOSE_LEN]
 class Nose:
     def __init__(s): s.G = np.array([SURF.half(x, TS) for x in XS]); s.xs = np.array(XS); s.nt = SURF.nt; s.ts = TS
     def at(s, x, t, inset=0.0):
@@ -233,7 +233,7 @@ class Nose:
             p = q.intersection(left); left = left.difference(q)
             if m and not p.is_empty: s.lay(M, m, p, side, move)
 N = Nose()
-def tline(pts, t0=9, t1=30): return [(x, N.t_of(x, z, t0, t1)) for x, z in pts]           # (x, z) points on the side of the nose as (x, t)
+def tline(pts, t0=9, t1=35): return [(x, N.t_of(x, z, t0, t1)) for x, z in pts]           # (x, z) points on the side of the nose as (x, t)
 def fine(P, step=.10):
     """More points along the edges, so that a straight line on the side stays straight on the curved nose"""
     o = []
@@ -274,7 +274,7 @@ def split(L):
         o += [(xa + (xb - xa) * q, ta + (tb - ta) * q) for q in sorted(k)]
     return o + [L[-1]]
 SEAM = split(_seam()); COVER = Polygon([(0, 0)] + SEAM + [(0, SURF.nt)]).buffer(0)
-PINKL = [(4.83, GRN), (5.15, GRN + .42), (5.5, GRN + .95), (5.85, GRN + 1.5), (6.3, PNK), (NOSE_LEN, PNK), (NOSE_LEN, GRN)]
+PINKL = [(4.83, GRN), (5.15, GRN + 1.4), (5.5, GRN + 3.3), (5.85, GRN + 5.2), (6.3, PNK), (NOSE_LEN, PNK), (NOSE_LEN, GRN)]
 PDOOR = Polygon(tline(fine([(PASS_X - PASS_W / 2, DOOR_Z[0]), (PASS_X + PASS_W / 2, DOOR_Z[0]), (PASS_X + PASS_W / 2, DOOR_Z[1]), (PASS_X - PASS_W / 2, DOOR_Z[1])])))
 def nose_layers(lamps):
     lit = "head" if lamps == "head" else "headoff"; L = [("white", sbox(0, GRN, NOSE_LEN, SURF.nt)), ("under", sbox(1.0, FOOT, NOSE_LEN, SURF.nt)), ("cover", sbox(3.38, BOLT, NOSE_LEN, FOOT)), ("green", sbox(0, 0, NOSE_LEN, GRN)), ("pink", Polygon(PINKL)),
@@ -371,7 +371,7 @@ def build_cab(no, lamps):
         for a, b in zip(v := [well[0]] + [x for x in XS if well[0] < x < well[1]] + [well[1]], v[1:]):
             for j in range(BOLT, FOOT): M.quad("under", *[A(x, s * (N.at(x, t)[1] - .035), N.at(x, t)[2]) for x, t in ((a, j), (b, j), (b, j + 1), (a, j + 1))])
             M.quad("under", *[A(x, s * (N.at(x, FOOT)[1] - d), N.at(x, FOOT)[2]) for x, d in ((a, 0), (b, 0), (b, .035), (a, .035))])
-    for x in well: p = [N.at(x, t) for t in range(BOLT, FOOT + 1)]; M.holes("under", [(-y, z) for _, y, z in p] + [(y, z) for _, y, z in p[::-1]], [], lambda u, v, x=x: A(x, u, v))
+    for x in well: p = [N.at(x, t) - (0, .006 if t < FOOT else 0, 0) for t in range(BOLT, FOOT + 1)]; M.holes("under", [(-y, z) for _, y, z in p] + [(y, z) for _, y, z in p[::-1]], [], lambda u, v, x=x: A(x, u, v))
     za = [N.at(x, BOLT)[2] - .005 for x in well]; ya = [N.at(x, BOLT)[1] - .03 for x in well]; M.quad("under", A(well[0], -ya[0], za[0]), A(well[1], -ya[1], za[1]), A(well[1], ya[1], za[1]), A(well[0], ya[0], za[0]))
     backing(M, NOSE_LEN); coupler_cover(M, L); coupler_room(M); plough(M); cab_inside(M, L); wiper(M)
     body(M, NOSE_LEN, x1, [d for d in dl if d[0] > NOSE_LEN], win); room = (win[0][0] - .5, win[-1][1] + .5); rooms = [room]

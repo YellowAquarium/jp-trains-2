@@ -16,7 +16,7 @@ Car 1 (Tokyo end) leads with its headlamps on; car 10 (Aomori end) is turned rou
 
 | Car | File | Type | Windows a side | Triangles |
 |---|---|---|---|---|
-| 1 | `car01_e523` | E523, cab, toilets | 6 | 23,193 |
+| 1 | `car01_e523` | E523, cab, toilets | 6 | 26,935 |
 | 2 | `car02_e526_100` | E526-100 | 20 | 11,084 |
 | 3 | `car03_e525` | E525, pantograph, toilets | 17 | 10,746 |
 | 4 | `car04_e526_200` | E526-200 | 20 | 11,232 |
@@ -25,14 +25,14 @@ Car 1 (Tokyo end) leads with its headlamps on; car 10 (Aomori end) is turned rou
 | 7 | `car07_e525_100` | E525-100, pantograph, toilets | 17 | 10,746 |
 | 8 | `car08_e526_400` | E526-400 | 20 | 11,084 |
 | 9 | `car09_e515` | E515, Green, toilets | 15 | 8,664 |
-| 10 | `car10_e514` | E514, Gran Class, cab | 6 | 22,799 |
-| | Total | | | 129,376 |
+| 10 | `car10_e514` | E514, Gran Class, cab | 6 | 26,441 |
+| | Total | | | 136,760 |
 
 ## Nose
 
 - One smooth surface, 15 m long, which becomes the body section without a step. The shading directions come from that surface itself, so no edges show between its faces.
 - **Cab:** a rounded pod that sinks a little into the roof behind it, with the dark windscreen, side panes, four headlamps in a row and a red tail lamp at each end of the row.
-- **Wings:** a groove along each side below the green, and the white fender swelling out of it to full width.
+- **Wings:** a clean valley along each side below the green, from under the cover to the corner of the green, and the white fender swelling out of it to full width.
 - **Lip:** below the cover, with the round arch in the middle; under it the plough with four holes a side.
 - **Stripe:** starts as a slanted point about 5 m behind the tip and runs up to the body line.
 - Glass, lamps and colours are cut into the surface itself, so nothing floats above it or flickers.
@@ -102,7 +102,7 @@ Each clip is a translation track per leaf with eased keys (slow start, slow fini
 
 ## Simplified or not known
 
-- The far side of the lip and the foot of the wing are good to about 5 cm; the rest of the nose to about 3 cm.
+- The nose is good to about 3 cm, the lip to about 5 cm.
 - The first window of car 9 stands a little higher on the real car.
 - The coupler, the hinge of the cover and the room behind it are simplified.
 - The insulators and arms of the pantographs are simplified.

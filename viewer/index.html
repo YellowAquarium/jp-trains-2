@@ -20,7 +20,7 @@
 if (location.hostname === 'yellowaquarium.github.io') location.replace('https://jptrains-viewer.pages.dev/' + location.hash);
 </script>
 <link rel="stylesheet" href="style.css?v=4ad51ac5">
-<script type="importmap">{"imports": {"three": "./lib/three/three.module.js?v=39285d39", "./board.js": "./board.js?v=69d5548d", "./controls.js": "./controls.js?v=322b0c8d", "./dots.js": "./dots.js?v=c165f128", "./ends.js": "./ends.js?v=243e6e58", "./formation.js": "./formation.js?v=35b25d74", "./icons.js": "./icons.js?v=e80e3f26", "./lib/three/loaders/GLTFLoader.js": "./lib/three/loaders/GLTFLoader.js?v=717f7027", "./lib/three/three.core.js": "./lib/three/three.core.js?v=d1b39908", "./lib/three/three.module.js": "./lib/three/three.module.js?v=39285d39", "./lib/three/utils/BufferGeometryUtils.js": "./lib/three/utils/BufferGeometryUtils.js?v=fd5a27dc", "./lib/three/utils/SkeletonUtils.js": "./lib/three/utils/SkeletonUtils.js?v=b1632a70", "./routes.js": "./routes.js?v=7aa1c990", "./signs.js": "./signs.js?v=d2ceaa96", "./sounds.js": "./sounds.js?v=cc494955", "./stage.js": "./stage.js?v=a4c35915"}}</script>
+<script type="importmap">{"imports": {"three": "./lib/three/three.module.js?v=39285d39", "./board.js": "./board.js?v=69d5548d", "./controls.js": "./controls.js?v=322b0c8d", "./dots.js": "./dots.js?v=c165f128", "./ends.js": "./ends.js?v=243e6e58", "./formation.js": "./formation.js?v=35b25d74", "./icons.js": "./icons.js?v=a6031b98", "./lib/three/loaders/GLTFLoader.js": "./lib/three/loaders/GLTFLoader.js?v=717f7027", "./lib/three/three.core.js": "./lib/three/three.core.js?v=d1b39908", "./lib/three/three.module.js": "./lib/three/three.module.js?v=39285d39", "./lib/three/utils/BufferGeometryUtils.js": "./lib/three/utils/BufferGeometryUtils.js?v=fd5a27dc", "./lib/three/utils/SkeletonUtils.js": "./lib/three/utils/SkeletonUtils.js?v=b1632a70", "./routes.js": "./routes.js?v=7aa1c990", "./signs.js": "./signs.js?v=2b49bed4", "./sounds.js": "./sounds.js?v=cc494955", "./stage.js": "./stage.js?v=a4c35915"}}</script>
 <script type="module" src="app.js?v=d134fbd1"></script>
 </head>
 <body>
@@ -74,6 +74,7 @@ if (location.hostname === 'yellowaquarium.github.io') location.replace('https://
   <div class="inside">
       <ul id="log">
         <li><time datetime="2026-12-26T19:26Z"></time><span>The note about the site is rewritten, with a link to the status sheet: what's done and who's building what.</span></li>
+        <li><time datetime="2026-12-26T19:20Z"></time><span>The hint under the train says what Shift does.</span></li>
         <li><time datetime="2026-12-26T18:41Z"></time><span>No arrival sound picked at random repeats one of the last two played, also when trains are switched quickly or the replay button plays one for the first time.</span></li>
         <li><time datetime="2026-12-26T18:41Z"></time><span>Long trains no longer turn black on phones, and the departure board no longer goes blank there.</span></li>
         <li><time datetime="2026-12-26T18:41Z"></time><span>The door chimes of commuter trains are a little louder.</span></li>
@@ -213,7 +214,7 @@ if (location.hostname === 'yellowaquarium.github.io') location.replace('https://
   <div class="foot">
     <p class="car" id="car"></p>
     <div class="lines">
-      <p class="hint mouse">Left drag to move, right drag to pan (C: <span id="turns">first person</span>), mouse wheel to zoom, mmb click resets view. WASD moves, Q down, E up, Shift 3x. Space: doors.</p>
+      <p class="hint mouse">Left drag to move, right drag to pan (C: <span id="turns">first person</span>), mouse wheel to zoom, mmb click resets view. WASD moves, Q down, E up. Hold Shift to move and zoom 3x faster. Space: doors.</p>
       <p class="hint touch">One finger turns, two move and zoom, a double tap resets the view. The stick moves the camera.</p>
       <p class="rights">Models © 2026 YellowAquarium — <a href="https://github.com/YellowAquarium/jp-trains-2/blob/main/ASSETS-LICENSE.md">All Rights Reserved</a> (Personal viewing &amp; mod use only).</p>
     </div>

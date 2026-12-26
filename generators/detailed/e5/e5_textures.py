@@ -5,6 +5,7 @@ The set has its own body, so the places of the drawing come straight from the ge
 import sys, os
 HERE = os.path.dirname(os.path.abspath(__file__)); sys.path[:0] = [HERE, os.path.join(HERE, "..", "texkit")]
 import numpy as np
+from scipy.ndimage import gaussian_filter1d
 from types import SimpleNamespace
 from PIL import Image, ImageDraw, ImageFont
 from shapely.geometry import box
@@ -191,10 +192,10 @@ def surface(car):
     """Corner directions of the nose, taken from the smooth surface instead of the flat faces"""
     out = np.full(car.T.shape, np.nan)
     if car.T[:, :, 0].max() < 26: return out
-    k = np.where(np.isin(car.M, SKIN) & (car.T[:, :, 0].max(1) <= D.NOSE_LEN + 1e-4))[0]; P = car.T[k].reshape(-1, 3); r = np.full(P.shape, np.nan); F = np.linspace(0, SF.nt, SF.nt * 10 + 1); xr = np.round(P[:, 0], 4); foot = D.FOOT * 10
+    far = car.T[:, :, 0].max(1); k = np.where(np.isin(car.M, SKIN) & (far <= D.NOSE_LEN + 1e-4) & ~((car.M == "cover") & (far < 3.36)))[0]; P = car.T[k].reshape(-1, 3); r = np.full(P.shape, np.nan); F = np.linspace(0, SF.nt, SF.nt * 10 + 1); xr = np.round(P[:, 0], 4); foot = D.FOOT * 10
     for x in np.unique(xr):
         x_ = max(x, .012); a, b = max(x_ - .010, .012), min(x_ + .010, D.NOSE_LEN); c = SF.half(x_, F); dx = (SF.half(b, F) - SF.half(a, F)) / (b - a) * float(np.clip((D.NOSE_LEN - x_) / .5, 0, 1)); dt = np.gradient(c, axis=0); dt[foot] = c[foot] - c[foot - 1]
-        q = np.stack([-(dt[:, 0] * dx[:, 1] - dt[:, 1] * dx[:, 0]), -dt[:, 1], dt[:, 0]], -1); q /= np.linalg.norm(q, axis=1)[:, None] + 1e-12; j = np.where(xr == x)[0]; w = np.c_[np.abs(P[j, 1]), P[j, 2]]; d = np.linalg.norm(w[:, None] - c[None], axis=2); m = d.argmin(1); v = q[m].copy(); v[:, 1] *= np.where(P[j, 1] < 0, -1, 1)
+        q = np.stack([-(dt[:, 0] * dx[:, 1] - dt[:, 1] * dx[:, 0]), -dt[:, 1], dt[:, 0]], -1); q /= np.linalg.norm(q, axis=1)[:, None] + 1e-12; w_ = float(np.interp(x_, [.03, .25], [28, 0])); q = gaussian_filter1d(q, w_, axis=0, mode="nearest") if w_ > .5 else q; j = np.where(xr == x)[0]; w = np.c_[np.abs(P[j, 1]), P[j, 2]]; d = np.linalg.norm(w[:, None] - c[None], axis=2); m = d.argmin(1); v = q[m].copy(); v[:, 1] *= np.where(P[j, 1] < 0, -1, 1)
         v[np.abs(P[j, 1]) < 1e-6, 1] = 0; v /= np.linalg.norm(v, axis=1)[:, None] + 1e-12; v[d.min(1) > .065] = np.nan; r[j] = v
     r[P[:, 0] < D.XS[0] - 1e-4] = (-1, 0, 0); out[k] = r.reshape(-1, 3, 3); return out
 SPEC = K.Spec(livery={}, cars=CARS, body=(), leaves=(), nose=SKIN, displays=("dest",), face=None, fac={m: SAME for m in ("white", "green", "pink", "cover")}, base={m: SAME for m in SKIN}); SPEC.surface = surface; SPEC.soft = ("shield", "red", "gasket")
