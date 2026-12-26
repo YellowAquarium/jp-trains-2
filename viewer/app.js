@@ -262,7 +262,7 @@ const sign = () => {
   const all = $('stage').getBoundingClientRect(), phone = narrow.matches;
   const parts = [$('board'), $('badge'), ...(phone ? [] : $('liveries').children)].map((e) => e.getBoundingClientRect().right);
   if (!all.width || bare()) return undefined;
-  return { right: (Math.max(...parts) + 16 - all.left) / all.width, top: ($(phone ? 'quick' : 'sound').getBoundingClientRect().bottom + 16 - all.top) / all.height };
+  return { right: (Math.max(...parts) + 16 - all.left) / all.width, top: ($(phone ? 'quick' : 'tools').getBoundingClientRect().bottom + 16 - all.top) / all.height };
 };
 
 /** The part of the address after the #. The first livery is the one that a train opens in, so it needs no naming. */
@@ -836,10 +836,20 @@ const route = {
     }
   },
 
+  /** Moves the map up as far as it has to, so that its end is in the window. On phones style.css puts it over the buttons. */
+  place() {
+    const box = $('map');
+    if (box.hidden) return;
+    const top = $('tools').getBoundingClientRect().top;
+    box.style.top = narrow.matches ? '' : `${Math.max(12 - top, Math.min(50, innerHeight - 12 - box.offsetHeight - top))}px`;
+  },
+
   /** Under a mouse it opens and closes by itself; a tap, a click or a key does both as well. */
   start() {
     const all = $('route');
     let later = 0, byHover = false;
+    new ResizeObserver(() => this.place()).observe($('map'));
+    addEventListener('resize', () => this.place());
     all.addEventListener('pointerenter', (e) => {
       if (e.pointerType !== 'mouse') return;
       clearTimeout(later);
@@ -1031,6 +1041,8 @@ async function start() {
     tick();
   };
   new ResizeObserver(fit).observe(title);
+  const foot = document.querySelector('.foot');
+  new ResizeObserver(() => foot.parentElement.style.setProperty('--foot-height', `${foot.offsetHeight}px`)).observe(foot); // the thumb stick stands on it
   fit();
   // The minute hand steps with the minute. A tab in the background may sleep through some, so look again on the way back
   const next = () => { tick(); setTimeout(next, 60000 - (Date.now() % 60000) + 20); };
