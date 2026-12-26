@@ -54,6 +54,28 @@ async function unpack(url) {
   return new Response(new Blob([data]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer();
 }
 
+const SMALL = matchMedia('(pointer: coarse)').matches; // a phone or tablet: it allows a page far less memory for pictures than the largest trains take in full
+
+/** Unpacks the pictures of the cars, on phones and tablets at half their width and height. Takes the place of GLTFLoader's own loader. */
+const PICTURES = {
+  isImageBitmapLoader: true,
+  async load(url, done, progress, failed) {
+    try {
+      const blob = await (await fetch(url)).blob(), options = { premultiplyAlpha: 'none', colorSpaceConversion: 'none' };
+      if (SMALL && blob.type === 'image/png') {
+        const head = new DataView(await blob.slice(16, 24).arrayBuffer()), [w, h] = [head.getUint32(0), head.getUint32(4)];
+        if (Math.max(w, h) > 1024) Object.assign(options, { resizeWidth: w / 2, resizeHeight: h / 2, resizeQuality: 'high' });
+      }
+      done(await createImageBitmap(blob, options));
+    } catch (e) { failed(e); }
+  },
+};
+
+/** Once a picture is on the graphics card, the page's own copy of it can go: a set of 15 cars has 500 MB of them. */
+function letGo(texture) {
+  texture.image?.close?.();
+}
+
 // ---------------------------------------------------------------- liveries
 
 /**
@@ -181,7 +203,7 @@ function dispose(root) {
     o.geometry.dispose();
     o.geometry.userData.edges?.dispose();
     for (const m of [].concat(o.material)) {
-      for (const v of Object.values(m)) if (v && v.isTexture) v.dispose();
+      for (const v of Object.values(m)) if (v && v.isTexture) { v.dispose(); letGo(v); }
       m.dispose();
     }
     if (o.isInstancedMesh) o.dispose();
@@ -225,7 +247,7 @@ export class Stage {
     });
 
     this.pencil = new LineBasicMaterial({ color: 0x8d979b });
-    this.loader = new GLTFLoader();
+    this.loader = new GLTFLoader().register((parser) => { parser.textureLoader = PICTURES; return { name: 'pictures' }; });
     this.files = new Map(); // url: promise of the loaded car, for the set on show
     this.train = null;
     this.places = [];
@@ -233,8 +255,33 @@ export class Stage {
     this.clips = new WeakMap(); // loaded car: how its doors open, see load()
     this.leaves = new WeakMap(); // car on show: its door leaves
     this.shown = []; // the loaded files that the train on show is made of
+    this.old = new Set(); // those of them that are to go with it
     this.dirty = true;
+    this.life = 0; // how often the graphics memory was lost, see #renew()
+    canvas.addEventListener('webglcontextrestored', () => this.#renew()); // after the renderer's own, which comes first
     this.frame = this.frame.bind(this);
+  }
+
+  /**
+   * Phones take the graphics memory away from a page that is out of sight. The renderer puts most of it back by itself, but neither the light
+   * of the sky, which was drawn there, nor always the pictures on the cars, which can have been kept there too: without them a train is black.
+   */
+  async #renew() {
+    this.life++;
+    this.onRenew?.();
+    this.scene.environment = this.#sky();
+    this.files.clear(); // to be fetched afresh, from the browser's cache
+    this.renderer.shadowMap.needsUpdate = true;
+    this.dirty = true;
+    if (this.loading || !this.train) return; // show() is at it, and starts again by itself
+    const doors = { ...this.doors, last: null, timed: false };
+    this.train.visible = false;
+    const [cars, track, options] = this.asked;
+    try {
+      if (!await this.show(cars, track, { ...options, colours: this.colours })) return;
+    } catch { /* without the cars that did not load */ }
+    Object.assign(this.doors, doors);
+    this.#pose();
   }
 
   /** 'light' or 'dark' */
@@ -341,7 +388,7 @@ export class Stage {
           const clear = [].concat(o.material).every((m) => m.transparent);
           o.castShadow = !clear;
           o.receiveShadow = !clear;
-          for (const m of [].concat(o.material)) if (m.map) m.map.anisotropy = 8;
+          for (const m of [].concat(o.material)) if (m.map) Object.assign(m.map, { anisotropy: 8, onUpdate: letGo });
         });
         g.scene.userData.livery = liveryParts(g);
         this.clips.set(g.scene, (g.animations.find((a) => a.name === 'doors_open_both')?.tracks ?? []).filter((t) => t.name.endsWith('.position')));
@@ -365,12 +412,12 @@ export class Stage {
     this.dirty = true;
   }
 
-  /** Lets go of every loaded car that the set on show does not use. */
+  /** Forgets every loaded car that is not among these. Those on show are let go of once they are off the track, see clear(). */
   keep(urls) {
     for (const [url, p] of this.files) {
       if (urls.has(url)) continue;
       this.files.delete(url);
-      p.then(dispose, () => {});
+      p.then((car) => { if (this.shown.includes(car)) this.old.add(car); else dispose(car); }, () => {});
     }
   }
 
@@ -384,16 +431,22 @@ export class Stage {
     const turn = (this.turn = {});
     this.loading = true;
     this.colours = colours;
+    this.asked = [cars, track, { hold, outline }];
     const urls = [...new Set(cars.map((c) => c.url))];
     this.keep(new Set([...urls, ...hold]));
-    let done = 0;
-    onProgress(0, urls.length);
-    const loaded = new Map();
-    const failed = [];
-    await Promise.all(urls.map((u) => this.load(u).then((s) => loaded.set(u, s), () => failed.push(u)).then(() => {
-      if (this.turn === turn) onProgress(++done, urls.length);
-    })));
-    if (this.turn !== turn) return false;
+    const loaded = new Map(), failed = [];
+    let life;
+    do {
+      life = this.life;
+      loaded.clear();
+      failed.length = 0;
+      let done = 0;
+      onProgress(0, urls.length);
+      await Promise.all(urls.map((u) => this.load(u).then((s) => loaded.set(u, s), () => failed.push(u)).then(() => {
+        if (this.turn === turn && this.life === life) onProgress(++done, urls.length);
+      })));
+      if (this.turn !== turn) return false;
+    } while (life !== this.life); // the graphics memory was lost meanwhile
 
     this.clear();
     this.shown = [...loaded.values()];
@@ -459,6 +512,8 @@ export class Stage {
     if (this.track) { this.scene.remove(this.track); dispose(this.track); }
     this.train = this.track = null;
     this.shown = [];
+    for (const car of this.old) dispose(car);
+    this.old.clear();
     this.places = [];
     this.dirty = true;
   }

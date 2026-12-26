@@ -21,6 +21,7 @@ export class Board {
     this.run = null; // the running text: {texts, from, last}
     this.ink = canvas.getContext('2d');
     still.addEventListener('change', () => this.draw());
+    document.addEventListener('visibilitychange', () => { if (!document.hidden) this.renew(); });
   }
 
   /** Makes the board as wide as fits into room, in CSS pixels, and returns its width. A dot is a whole number of the screen's own pixels, so that every dot looks the same. */
@@ -36,6 +37,12 @@ export class Board {
     this.letters = {};
     this.draw();
     return this.canvas.width / ratio;
+  }
+
+  /** Draws the letters afresh: a phone can have wiped them while the page was out of sight. */
+  renew() {
+    this.letters = {};
+    this.draw();
   }
 
   /** Puts pages up, each a list of rows as rows() in signs.js writes them. They take turns. After running text has run through, if there is any. */

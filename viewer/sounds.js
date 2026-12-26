@@ -1,6 +1,6 @@
 // The sounds of the page: those of the doors, and one for the train that the station sign announces.
 //
-// All the files are equally loud (-30.8 LUFS), so that none needs a level of its own here.
+// All the files are equally loud (-30.8 LUFS), but short chimes sound softer than that beside a melody, see LOUDER.
 // Each file in sounds/ is fetched when it is first needed. Two door sounds never play at once, nor do two arrival sounds: one that is asked for
 // while another is still playing is dropped, or cuts it short if both are among WITH_DOORS. A door sound and an arrival sound may
 // overlap. Browsers keep a page silent until the visitor has clicked or pressed a key; a sound that cannot play is left out without a word.
@@ -45,7 +45,7 @@ export const PLAYLISTS = [
 export const titleOf = (name) => (name.startsWith('sh-') ? name.toUpperCase() : name.replaceAll('-', ' ').replace(/\b[a-z]/g, (c) => c.toUpperCase()));
 
 /** The sounds that a train can arrive with, each with its chance out of 100; what is left over is silence. The first group that fits counts.
- * draw() has the last two arrivals in mind as well. */
+ * draw() has the last two picks in mind as well. */
 export function arrivalsOf({ id, name, search = '', lines = [] }, livery = null) {
   const names = `${name} ${search}`, on = livery?.lines?.length ? livery.lines : lines ?? [];
   if (LIMITED.has(id) || /limited express/i.test(names)) return [['tr1', 100]];
@@ -64,6 +64,7 @@ export function doorsOf({ id, name, search = '' }) {
 }
 
 const WITH_DOORS = new Set(['ltd-door-open', 'ltd-door-close']); // start together with the doors and ring on after them, unless the next one cuts them short; the other door sounds end with them
+const LOUDER = { 'door-chime': 1.4, 'door-open': 1.4, 'door-close': 1.4 }; // 3 dB up, for the doors of commuter trains
 const LONGEST = { 'bell-a': 3.5 }; // seconds: a bell that would ring on
 
 let context = null;
@@ -119,15 +120,15 @@ function load(name) {
 
 /** Plays a sound from where it can be heard, at once or after some seconds. */
 function begin(kind, name, { buffer, from, length, cut }, after = 0, ended = null) {
-  const source = new AudioBufferSourceNode(context, { buffer }), fade = new GainNode(context), starts = context.currentTime + after;
+  const source = new AudioBufferSourceNode(context, { buffer }), full = LOUDER[name] ?? 1, fade = new GainNode(context, { gain: full }), starts = context.currentTime + after;
   source.connect(fade).connect(out);
   source.onended = () => {
     if (playing.get(kind)?.source !== source) return; // stopped before
     playing.delete(kind);
     ended?.();
   };
-  playing.set(kind, { name, source, starts, fade });
-  if (cut) fade.gain.setValueAtTime(1, starts + length - FADE).linearRampToValueAtTime(0, starts + length);
+  playing.set(kind, { name, source, starts, fade, full });
+  if (cut) fade.gain.setValueAtTime(full, starts + length - FADE).linearRampToValueAtTime(0, starts + length);
   source.start(starts, from, length);
 }
 
@@ -149,7 +150,7 @@ async function play(kind, name, ended = null) {
   }
 }
 
-/** Plays one sound from the list on the page, in place of whatever arrival sound is on. It does not count as an arrival. `ended` hears when it is over, unless stop() was first. */
+/** Plays one sound from the list on the page, in place of whatever arrival sound is on. It does not count as a pick. `ended` hears when it is over, unless stop() was first. */
 export function sample(name, ended) {
   stop();
   play('arrival', name, ended);
@@ -157,11 +158,11 @@ export function sample(name, ended) {
 
 /** Fades out what plays, or what is still on its way, and makes room for the next sound at once. */
 function cutShort(kind) {
-  const { source, fade } = playing.get(kind);
+  const { source, fade, full } = playing.get(kind);
   playing.delete(kind);
   if (!source) return;
   const now = context.currentTime;
-  fade.gain.setValueAtTime(1, now).linearRampToValueAtTime(0, now + CUT);
+  fade.gain.setValueAtTime(full, now).linearRampToValueAtTime(0, now + CUT);
   source.stop(now + CUT);
 }
 
@@ -172,14 +173,17 @@ export function stop() {
   source?.stop();
 }
 
-let heard = []; // the last two arrivals, whichever trains they were of: the names of their sounds, or null for silence
+let heard = []; // the last two picks that were played, whichever trains they were of: the names of their sounds, or null for silence
 
-/** What is left of a list after the last two arrivals, and the sum of its chances. */
+/**
+ * What is left of a list after the last two picks, and the sum of its chances with that of silence. A sound that is all a train ever has stays,
+ * and of two that take turns the one that is longer ago.
+ */
 function remaining(chances, last) {
-  if (chances.length < 2) return [chances, 100];
+  const silence = 100 - chances.reduce((sum, [, chance]) => sum + chance, 0);
   let from = chances.filter(([name]) => !last.includes(name));
-  if (!from.length) from = chances.filter(([name]) => name !== last[0]);
-  return [from, from.reduce((sum, [, chance]) => sum + chance, 0)];
+  if (!from.length && !silence) from = chances.length > 1 ? chances.filter(([name]) => name !== last[0]) : chances;
+  return [from, from.reduce((sum, [, chance]) => sum + chance, silence)];
 }
 
 /** How often each sound of a list comes up in the long run, in per cent, when only trains with that list arrive: [[name, share]]. Silence is null. */
@@ -201,48 +205,56 @@ export function shares(chances) {
   return [...chances.map(([name]) => name), null].filter((name) => sum.has(name)).map((name) => [name, sum.get(name)]);
 }
 
-/**
- * One of the sounds of a list like those above, by their chances, but none that one of the last two arrivals had. Where that leaves none, as with
- * only two to choose from, it is the one that is longer ago. A sound that is alone in its list has its chance every time.
- */
+/** One of the sounds of a list like those above, by their chances, but none of the last two picks, whichever trains they were of. Null is silence. */
 function draw(chances) {
   const [from, all] = remaining(chances, heard);
-  let left = all * Math.random(), name = null;
-  for (const [one, chance] of from) if ((left -= chance) < 0) { name = one; break; }
-  heard = [name, heard[0] ?? null];
-  return name;
+  let left = all * Math.random();
+  for (const [name, chance] of from) if ((left -= chance) < 0) return name;
+  return null;
 }
 
-/** One of the sounds of a list by their chances, never silence, and if possible none of the last two. */
-function oneOf(chances) {
-  const [from] = remaining(chances, heard);
-  let left = from.reduce((sum, [, chance]) => sum + chance, 0) * Math.random();
-  return (from.find(([, chance]) => (left -= chance) < 0) ?? from[0])[0];
+let met = ''; // which train and livery is on show
+let list = []; // the sounds that it can have
+let pick = null; // the one that it has
+let counted = false; // whether that pick is among the last two: only once it was played, so that one nobody heard is no hindrance
+
+function count() {
+  if (!counted) heard = [pick, heard[0] ?? null];
+  counted = true;
 }
 
-let latest = null; // the sound of the train on show, for again()
-let met = ''; // which train and livery that is
+function choose() {
+  pick = draw(list);
+  counted = false;
+}
 
-/** Another train or livery is on show: it gets a sound of its own for again(), also when it is here too soon to come in with one. */
+/** Another train or livery is on show: it gets a sound of its own, for arrive() and again() alike. */
 export function meet(train, livery) {
   const key = `${train.id} ${livery?.id}`;
   if (key === met) return;
   met = key;
-  latest = oneOf(arrivalsOf(train, livery));
+  list = arrivalsOf(train, livery);
+  choose();
 }
 
 /** The sound of a train that comes in, after meet(). */
-export function arrive(train, livery) {
-  if (playing.has('arrival')) return; // left out, and not counted among the last two
-  const name = draw(arrivalsOf(train, livery));
-  if (!name) return;
-  play('arrival', name);
-  latest = name;
+export function arrive() {
+  if (playing.has('arrival')) return; // left out, and not counted
+  if (counted) choose(); // the same train once more
+  count();
+  if (pick) play('arrival', pick);
 }
 
-/** Plays the sound of the train on show, from its start: the very one that it came in with, if it had one. It does not count as an arrival. */
+/** Plays the sound of the train on show, from its start: the very one that it came in with. If it came in silently, it gets one now. */
 export function again() {
-  if (latest) sample(latest);
+  if (!pick) {
+    const [from] = remaining(list.map(([name, chance]) => [name, (100 * chance) / list.reduce((sum, [, c]) => sum + c, 0)]), heard); // no silence
+    let left = from.reduce((sum, [, chance]) => sum + chance, 0) * Math.random();
+    pick = (from.find(([, chance]) => (left -= chance) < 0) ?? from[0])[0];
+    counted = false;
+  }
+  count();
+  sample(pick);
 }
 
 /** Fetches the door sounds of a train, so that they are here when its doors move. */

@@ -333,8 +333,8 @@ a { color: var(--link); text-decoration: underline; text-decoration-color: var(-
 .player:focus-visible { outline-offset: -4px; }
 #groups li span { flex: 1; }
 #groups li b { font-weight: 600; font-variant-numeric: tabular-nums; }
-#changes ul { padding-left: 16px; list-style: disc; }
-#changes li { margin-top: 5px; }
+#changes li { display: flex; gap: 12px; margin-top: 7px; }
+#changes time { flex: none; color: var(--soft); font-variant-numeric: tabular-nums; }
 
 /* The question mark in the search box, and the note about the site that it opens */
 .guide { position: absolute; top: 0; left: 0; z-index: 3; }

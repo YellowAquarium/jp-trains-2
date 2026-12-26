@@ -347,7 +347,7 @@ async function open() {
   const wait = setTimeout(() => {
     if (open.turn !== turn) return;
     board?.arrive(announcement(train, now.livery));
-    sounds.arrive(train, livery);
+    sounds.arrive();
     $('status').textContent = `Loading ${train.name}`;
   }, 80);
   stage.wire = wired; // from the new cars on: those still on show keep their looks until then
@@ -905,6 +905,7 @@ function popups(note) {
     const box = $(from.dataset.popup);
     from.addEventListener('click', () => {
       if (box.id === 'playlists' && !$('groups').children.length) drawPlaylists();
+      if (box.id === 'changes' && $('log')) drawChanges();
       note(false);
       box.showModal();
       box.querySelector('.inside').scrollTop = 0;
@@ -925,6 +926,19 @@ function popups(note) {
     });
   }
   addEventListener('popstate', () => { held = false; document.querySelector('dialog[open]')?.close(); });
+}
+
+/** Writes the times beside the changes to the site, by the visitor's own clock, and puts the changes under the days that they fall on there. */
+function drawChanges() {
+  const day = new Intl.DateTimeFormat('en-GB', { day: 'numeric', month: 'long', year: 'numeric' }), clock = new Intl.DateTimeFormat('en-GB', { hour: '2-digit', minute: '2-digit' });
+  let last = '', list = null;
+  for (const li of [...$('log').children]) {
+    const time = li.querySelector('time'), at = new Date(time.dateTime), on = day.format(at);
+    time.textContent = clock.format(at);
+    if (on !== last) { list = make('ul'); $('log').before(make('h3', { textContent: on }), list); last = on; }
+    list.append(li);
+  }
+  $('log').remove();
 }
 
 let sampled = null; // the button in the playlists whose sound plays
@@ -1029,6 +1043,7 @@ async function start() {
   new ResizeObserver(size).observe($('canvas'));
   size();
   board = new Board($('lights'), still);
+  stage.onRenew = () => board.renew();
   const title = $('top').querySelector('.title'), frame = 14; // the frame round the lights, see .board and #lights
   const fit = () => {
     const { paddingLeft, paddingRight } = getComputedStyle(title);
