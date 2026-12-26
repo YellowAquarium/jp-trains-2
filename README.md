@@ -80,6 +80,7 @@ Prefer to work without an LLM? [CONTRIBUTING.md](CONTRIBUTING.md) has everything
 | Odakyu 4000 (10 cars) | ODQ 4000 EMU (`odq-4000-emu`) | 1,067 mm |
 | Keikyu New 1000 (stainless cars with the red film, 8 cars, livery in grey) | KQ New 1000 EMU (`kq-new-1000-emu`) | 1,435 mm |
 | JNR 381 (Yakumo, 6 cars) | JNR 381 Limited Express (`jp-jnr-381-limited-express`) | 1,067 mm |
+| E5 (Tohoku and Hokkaido Shinkansen, 10 cars) | JP E5 Shinkansen (`jp-e5-shinkansen`) | 1,435 mm |
 | N700S (J set, 16 cars) | JP N700S Shinkansen (`jp-n700s-shinkansen`) | 1,435 mm |
 
 The E231-500 set has the standard four door cars; it is mapped to the E231-500 entry because that is the only E231-500 entry in the mod.
@@ -193,6 +194,7 @@ The models here are base models: liveries are coloured on afterwards, so a train
 - Odakyu 4000: as far as I know it runs in one livery only (the blue band), so it keeps its colours.
 - E531 and E259: as far as I know each runs in one livery in regular service (Joban blue on the E531, the current black nosed N'EX livery on the E259), so they keep their colours. The E531 carries one drawn picture per car, made by its own `e531_textures.py` with `generators/detailed/texkit/`, and its displays are blank panels on their own materials.
 - 255: it runs in one livery only (Boso View Express), so it keeps its colours.
+- E5: one livery, so it keeps its colours. It carries one drawn picture per car, made by its own `e5_textures.py`, and its displays are blank panels on their own material. The stripe is a material of its own.
 - Placeholders: plain white, so nothing to strip.
 
 The preview renders and the full colour models stay outside this repo. `generators/detailed/base_livery.py` turns full colour cars from the generators that have no drawn picture into base models; sets with a drawn picture write their base cars themselves; the name of each set's folder picks its greys.
@@ -213,7 +215,7 @@ The preview renders and the full colour models stay outside this repo. `generato
 Needs Python 3 with numpy (and mapbox_earcut for the detailed sets).
 
 ```
-python generators/placeholders/placeholder_builder.py <japanese-trains repo> <out dir> tyo-e231-500-6-door,tyo-e233-commuter,odq-4000-emu,jp-jnr-381-limited-express,jp-n700s-shinkansen,tyo-e235-yamanote,tyo-e235-1000,tyo-e231-commuter,tyo-e233-urban,tyo-e531-commuter,tyo-e259-narita-express
+python generators/placeholders/placeholder_builder.py <japanese-trains repo> <out dir> tyo-e231-500-6-door,tyo-e233-commuter,odq-4000-emu,jp-jnr-381-limited-express,jp-n700s-shinkansen,jp-e5-shinkansen,tyo-e235-yamanote,tyo-e235-1000,tyo-e231-commuter,tyo-e233-urban,tyo-e531-commuter,tyo-e259-narita-express
 python generators/detailed/base_livery.py models/detailed/e233-3000 models/detailed/e233-1000
 ```
 

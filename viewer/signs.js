@@ -63,7 +63,7 @@ function kindOf(train, livery) {
 }
 
 /** The colours of the trains that keep the colours of their files, as in liveries.json for the others. */
-const OWN = { 255: ['#2848b4', '#f2be32'], e259: ['#d01c2c', '#1a1a1c'], e531: ['#0458a8'], n700s: ['#123a94'], 'jnr-381': ['#aa2028', '#ead2ac'], 'odakyu-4000': ['#1e7dc3'] };
+const OWN = { 255: ['#2848b4', '#f2be32'], e259: ['#d01c2c', '#1a1a1c'], e531: ['#0458a8'], n700s: ['#123a94'], e5: ['#00968d', '#e82c8f'], 'jnr-381': ['#aa2028', '#ead2ac'], 'odakyu-4000': ['#1e7dc3'] };
 
 /** The colours that stand for a train and its livery, or nothing for a placeholder. */
 export const coloursOf = (train, livery) => livery?.swatch ?? (livery ? ['#303030', '#808080'] : OWN[train.id]);
@@ -78,12 +78,13 @@ const SETS = [
   ['房総', 'JR East: Boso area', /^(209-2100|255|e131-0|e257-500)$/],
   ['地方', 'JR East: Nagano, Tochigi, Sendai', /^e131-(200|600|800)$/],
   ['首都圏', 'JR East: Tokyo area', /^(209|e\d{3})(-|$)/],
+  ['新幹線', 'JR East: Shinkansen', /^e[2-8]$/],
   ['JR東海', 'JR Central', /^n700/],
   ['近畿', 'JR West: Kansai', /^223-(?!5000)/],
   ['岡山', 'JR West: Okayama', /^(223-5000|jnr-381)$/],
   ['私鉄', 'Private railways: Tokyo area', /^(keikyu|odakyu)-/],
 ];
-const ORDER = [2, 0, 1, 3, 4, 5, 6]; // the list opens with the biggest group, but an id counts for the first one above that fits
+const ORDER = [2, 0, 1, 3, 4, 5, 6, 7]; // the list opens with the biggest group, but an id counts for the first one above that fits
 const OTHER = ['完成車両', 'Other detailed sets'];
 
 /** The headings of the list with their trains, [Japanese, English, trains]: the detailed sets, then the placeholders by region. */
@@ -104,7 +105,7 @@ const plainName = (name) => name.replace(/ \d{4}[A-Z]{2}(\/[A-Z]{2})*$/, ''); //
 function seriesOf(train) {
   const own = { 'keikyu-1000': '京急新1000形', 'odakyu-4000': '小田急4000形' }[train.id];
   if (own) return own;
-  const m = (train.kind === 'detailed' ? /^(?:JR West |JNR )?(E?\d{3})(?:-(\d+))?$/ : /^J(?:P|NR|R[A-Z]) ((?!E956)[A-Z]?\d{1,3}|HB-E\d{3}|\d{4})(?:-(\d+))?(?= )/).exec(train.name);
+  const m = (train.kind === 'detailed' ? /^(?:JR West |JNR )?(E?\d{3}|E\d)(?:-(\d+))?$/ : /^J(?:P|NR|R[A-Z]) ((?!E956)[A-Z]?\d{1,3}|HB-E\d{3}|\d{4})(?:-(\d+))?(?= )/).exec(train.name);
   return m ? `${m[1]}系${m[2] ? `${m[2]}番台` : ''}` : '';
 }
 

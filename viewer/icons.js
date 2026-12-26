@@ -58,7 +58,7 @@ export const HAS = {
   'e233-7000': { chair: [1, 10] }, 'e233-8000': { chair: [1, 6] }, 'e233-8500': { chair: [1] },
   'e235-0': { chair: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11] },
   'e235-1000': { toilet: ['増1', 1, 5, 6], chair: [1, 2, 3, 6, 7, 8, 9, 10, 11] }, e531: { toilet: [1, 5, 10, 11], chair: [1, 10, 11, 15] },
-  n700s: { toilet: [3, 5, 7, 9, 11, 13, 15], chair: [11] },
+  e5: { toilet: [1, 3, 5, 7, 9], chair: [5, 9] }, n700s: { toilet: [3, 5, 7, 9, 11, 13, 15], chair: [11] },
   '223-0': { toilet: [4] }, '223-1000': { toilet: [1] }, '223-2000': { toilet: [1, 12] }, '223-2500': { toilet: [4] }, '223-5000': { toilet: [2] }, '223-5500': { toilet: [2] },
 };
 const LABELS = { green: 'Green Car', toilet: 'Toilet', chair: 'Wheelchair space' };

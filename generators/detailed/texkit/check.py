@@ -14,7 +14,7 @@ import numpy as np
 from PIL import Image
 from concurrent.futures import ProcessPoolExecutor
 from texkit import comps, cast, normals
-DT = {5126: np.float32, 5123: np.uint16, 5125: np.uint32}; NC = {"VEC3": 3, "VEC2": 2, "SCALAR": 1}
+DT = {5126: np.float32, 5123: np.uint16, 5125: np.uint32}; NC = {"VEC4": 4, "VEC3": 3, "VEC2": 2, "SCALAR": 1}
 class G:
     def __init__(s, p):
         b = open(p, "rb").read(); n = struct.unpack_from("<I", b, 12)[0]; s.j = json.loads(b[20:20 + n]); s.b = b[28 + n:]
