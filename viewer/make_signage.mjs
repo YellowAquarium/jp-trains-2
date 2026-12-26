@@ -18,7 +18,7 @@ const inside = (markup) => only(markup, /^<svg[^>]*>([\s\S]*)<\/svg>$/, 'a drawi
 const files = {};
 
 // The pictograms on their plates, as style.css frames them: a border of 1 and corners of 4 on 24
-const PICTOGRAMS = { car: 'single-car', set: 'consist', meet: 'meeting-point', doors: 'doors', ask: 'information', sound: 'loudspeaker', locker: 'lockers', green: 'green-car', toilet: 'toilet', chair: 'wheelchair-space' };
+const PICTOGRAMS = { car: 'single-car', set: 'consist', meet: 'meeting-point', doors: 'doors', gear: 'settings', show: 'show', hide: 'hide', ask: 'information', sound: 'loudspeaker', locker: 'lockers', green: 'green-car', toilet: 'toilet', chair: 'wheelchair-space' };
 for (const [id, name] of Object.entries(PICTOGRAMS)) {
   const plate = `<rect x=".5" y=".5" width="23" height="23" rx="3.5" fill="${id === 'green' ? '#1c9a4e' : '#ffffff'}" stroke="#16181a"/>`;
   files[`pictograms/${name}.svg`] = svg('0 0 24 24', `${plate}<svg x="1" y="1" width="22" height="22" viewBox="0 0 24 24">${inside(pictogram(id))}</svg>`);

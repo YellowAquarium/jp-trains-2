@@ -18,7 +18,8 @@ const FIRST = 'e231-1000'; // the train on show when the address names none
 const $ = (id) => document.getElementById(id);
 const root = new URL('../', import.meta.url); // the main folder of the repo; on the site the page itself is in the main folder, and this stays there
 const page = document.documentElement;
-const narrow = matchMedia('(max-width: 820px)');
+const PHONE = '(max-width: 820px), (max-height: 500px) and (pointer: coarse)'; // the second part is a phone held sideways, see style.css
+const narrow = matchMedia(PHONE);
 const still = matchMedia('(prefers-reduced-motion: reduce)');
 
 let trains = [];
@@ -221,20 +222,26 @@ function nameOf(train, c) {
 }
 const urlOf = (train, file) => new URL(`${train.path}/${encodeURIComponent(file)}.glb`, root).href;
 
+/** Whether everything but the train and the stick is out of sight, on a phone. */
+const bare = () => narrow.matches && page.classList.contains('bare');
+
 /** The room that the words and buttons take, as shares of the picture: top, right, bottom, left. */
 const edge = () => {
-  const h = $('canvas').clientHeight || 1, top = Math.max(100, $('top').offsetTop + $('top').offsetHeight + 16);
-  const words = $('canvas').getBoundingClientRect().bottom - $('car').getBoundingClientRect().top; // the lines over the cars take more rows in a small window
-  const bottom = narrow.matches ? 288 : Math.max(130, words), room = Math.min(1, (0.65 * h) / (top + bottom)); // a low window keeps a third of its height for the train
+  const h = $('canvas').clientHeight || 1, low = $('canvas').getBoundingClientRect().bottom;
+  if (bare()) return [64 / h, 0.05, 24 / h, 0.05];
+  const top = Math.max(100, $('top').offsetTop + $('top').offsetHeight + 16);
+  const words = low - $('car').getBoundingClientRect().top; // the lines over the cars take more rows in a small window
+  const buttons = $('views').getBoundingClientRect();
+  const bottom = narrow.matches ? (buttons.height ? low - buttons.top : 236) + 12 : Math.max(130, words), room = Math.min(1, (0.65 * h) / (top + bottom)); // a low window keeps a third of its height for the train
   return [(room * top) / h, 0.05, (room * bottom) / h, 0.05];
 };
 
 /** Where the station sign and the colours under it end, from the left, and what the buttons beside them take at the top, as shares of the picture. */
 const sign = () => {
-  const all = $('canvas').getBoundingClientRect();
-  const parts = [$('board'), $('badge'), ...$('liveries').children].map((e) => e.getBoundingClientRect().right);
-  if (!all.width) return undefined;
-  return { right: (Math.max(...parts) + 16 - all.left) / all.width, top: narrow.matches ? 16 / all.height : ($('sound').getBoundingClientRect().bottom + 16 - all.top) / all.height }; // on narrow windows the buttons are at the bottom
+  const all = $('canvas').getBoundingClientRect(), phone = narrow.matches;
+  const parts = [$('board'), $('badge'), ...(phone ? [] : $('liveries').children)].map((e) => e.getBoundingClientRect().right);
+  if (!all.width || bare()) return undefined;
+  return { right: (Math.max(...parts) + 16 - all.left) / all.width, top: ($(phone ? 'quick' : 'sound').getBoundingClientRect().bottom + 16 - all.top) / all.height };
 };
 
 /** The part of the address after the #. The first livery is the one that a train opens in, so it needs no naming. */
@@ -496,6 +503,33 @@ function reset() {
   stage.home({ consist: now.view === 'consist', edge: edge(), sign: sign(), smooth: !still.matches });
 }
 
+// ---------------------------------------------------------------- phones
+
+/** On phones the colours, the volume and the look are in the settings, and everything but the train and the stick can be put out of sight. */
+function phones() {
+  const panel = $('settings'), gear = $('gear'), hide = $('hide');
+  const open = (on) => { panel.hidden = !on; gear.setAttribute('aria-expanded', String(on)); };
+  const clear = (on) => {
+    page.classList.toggle('bare', on);
+    hide.innerHTML = pictogram(on ? 'show' : 'hide');
+    hide.append(on ? 'Show controls' : 'Hide controls');
+    open(false);
+  };
+  const arrange = () => {
+    const phone = narrow.matches;
+    for (const id of ['liveries', 'sound', 'mode']) if (phone) $(`for-${id}`).append($(id));
+    if (!phone) { $('top').append($('liveries')); $('reset').after($('mode'), $('sound')); }
+    clear(false);
+  };
+  hide.dataset.pict = ''; // for the space between the sign and the words
+  hide.addEventListener('click', () => clear(!page.classList.contains('bare')));
+  gear.addEventListener('click', () => open(panel.hidden));
+  addEventListener('pointerdown', (e) => { if (!panel.hidden && !panel.contains(e.target) && !gear.contains(e.target)) open(false); }, true);
+  addEventListener('keydown', (e) => { if (e.key === 'Escape' && !panel.hidden) { open(false); gear.focus(); } });
+  narrow.addEventListener('change', arrange);
+  arrange();
+}
+
 // ---------------------------------------------------------------- touch screens
 
 /** The thumb stick and the button for the doors: on phones and tablets, and on any other screen from the first touch on. */
@@ -535,6 +569,7 @@ function setMode(mode) { // the script at the top of index.html has picked the f
   page.dataset.mode = mode;
   $('mode').setAttribute('aria-pressed', String(mode === 'dark'));
   $('mode').title = mode === 'dark' ? 'Switch to light mode' : 'Switch to dark mode';
+  $('other').textContent = mode === 'dark' ? 'Switch to light' : 'Switch to dark';
   stage?.setMode(mode);
 }
 
@@ -606,6 +641,7 @@ async function start() {
   for (const e of document.querySelectorAll('[data-pict]')) e.insertAdjacentHTML('afterbegin', pictogram(e.dataset.pict));
   notice($('none'), '該当する車両はありません', 'No train matches that search.');
   $('mode').addEventListener('click', swapMode);
+  phones();
   try {
     stage = new Stage($('canvas'));
     setMode(page.dataset.mode === 'dark' ? 'dark' : 'light');

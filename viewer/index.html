@@ -19,9 +19,9 @@
 // The viewer has moved: links to the old address go to the same train at the new one
 if (location.hostname === 'yellowaquarium.github.io') location.replace('https://jptrains-viewer.pages.dev/' + location.hash);
 </script>
-<link rel="stylesheet" href="style.css?v=334f129f">
-<script type="importmap">{"imports": {"three": "./lib/three/three.module.js?v=39285d39", "./board.js": "./board.js?v=2d2a59dd", "./controls.js": "./controls.js?v=322b0c8d", "./dots.js": "./dots.js?v=c165f128", "./ends.js": "./ends.js?v=243e6e58", "./formation.js": "./formation.js?v=35b25d74", "./icons.js": "./icons.js?v=8ca8286f", "./lib/three/loaders/GLTFLoader.js": "./lib/three/loaders/GLTFLoader.js?v=717f7027", "./lib/three/three.core.js": "./lib/three/three.core.js?v=d1b39908", "./lib/three/three.module.js": "./lib/three/three.module.js?v=39285d39", "./lib/three/utils/BufferGeometryUtils.js": "./lib/three/utils/BufferGeometryUtils.js?v=fd5a27dc", "./lib/three/utils/SkeletonUtils.js": "./lib/three/utils/SkeletonUtils.js?v=b1632a70", "./signs.js": "./signs.js?v=be39b678", "./sounds.js": "./sounds.js?v=17a41671", "./stage.js": "./stage.js?v=680bad69"}}</script>
-<script type="module" src="app.js?v=44d9cc23"></script>
+<link rel="stylesheet" href="style.css?v=f54903b4">
+<script type="importmap">{"imports": {"three": "./lib/three/three.module.js?v=39285d39", "./board.js": "./board.js?v=2d2a59dd", "./controls.js": "./controls.js?v=322b0c8d", "./dots.js": "./dots.js?v=c165f128", "./ends.js": "./ends.js?v=243e6e58", "./formation.js": "./formation.js?v=35b25d74", "./icons.js": "./icons.js?v=f25a4ea0", "./lib/three/loaders/GLTFLoader.js": "./lib/three/loaders/GLTFLoader.js?v=717f7027", "./lib/three/three.core.js": "./lib/three/three.core.js?v=d1b39908", "./lib/three/three.module.js": "./lib/three/three.module.js?v=39285d39", "./lib/three/utils/BufferGeometryUtils.js": "./lib/three/utils/BufferGeometryUtils.js?v=fd5a27dc", "./lib/three/utils/SkeletonUtils.js": "./lib/three/utils/SkeletonUtils.js?v=b1632a70", "./signs.js": "./signs.js?v=be39b678", "./sounds.js": "./sounds.js?v=17a41671", "./stage.js": "./stage.js?v=680bad69"}}</script>
+<script type="module" src="app.js?v=b013a7cb"></script>
 </head>
 <body>
 <aside class="list" id="list" aria-label="Trains">
@@ -44,6 +44,10 @@ if (location.hostname === 'yellowaquarium.github.io') location.replace('https://
             <summary>Changes to the site</summary>
             <h3><time datetime="2026-12-26">26 December 2026</time></h3>
             <ul>
+              <li>On phones: a button hides everything but the train and the stick, and brings it back.</li>
+              <li>On phones: the colours, the volume and the light and dark mode have moved into Settings.</li>
+              <li>A layout for phones held sideways.</li>
+              <li>On phones: larger and stronger lettering under the train, and larger buttons.</li>
               <li>The door sound of limited expresses and the Shinkansen starts together with the doors.</li>
               <li>The detailed sets are grouped by railway and region, and every group folds up with a click on its heading.</li>
               <li>The search finds trains by the names of their services as well, such as Shonan, Sazanami or しおさい.</li>
@@ -131,7 +135,18 @@ if (location.hostname === 'yellowaquarium.github.io') location.replace('https://
       <p class="hidden" id="about"></p>
       <p class="badge" id="badge" hidden>Placeholder: a plain box at true size, not a finished model</p>
     </div>
-    <div class="tools">
+    <div class="quick" id="quick">
+      <button id="gear" type="button" data-pict="gear" aria-expanded="false" aria-controls="settings">Settings</button>
+      <button id="hide" type="button"></button>
+    </div>
+    <div class="settings" id="settings" role="group" aria-label="Settings" hidden>
+      <h2><b lang="ja">設定</b> Settings</h2>
+      <h3>Colour</h3><div id="for-liveries"></div>
+      <h3>Volume</h3><div id="for-sound"></div>
+      <h3>Look</h3><div id="for-mode"></div>
+      <p class="help">One finger turns, two move and zoom, a double tap resets the view.</p>
+    </div>
+    <div class="tools" id="tools">
       <div class="switch" id="views" role="group" aria-label="View">
         <button type="button" data-view="car" data-pict="car" aria-pressed="false">Single car</button>
         <button type="button" data-view="consist" data-pict="set" aria-pressed="true">Consist</button>
@@ -140,9 +155,10 @@ if (location.hostname === 'yellowaquarium.github.io') location.replace('https://
       <button class="plain mode" id="mode" type="button" aria-label="Dark mode">
         <svg class="moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="butt" stroke-linejoin="miter" aria-hidden="true"><path d="M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5z"/></svg>
         <svg class="sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="butt" stroke-linejoin="miter" aria-hidden="true"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.5v2.2M12 19.3v2.2M2.5 12h2.2M19.3 12h2.2M5.3 5.3l1.5 1.5M17.2 17.2l1.5 1.5M5.3 18.7l1.5-1.5M17.2 6.8l1.5-1.5"/></svg>
+        <span class="word" id="other"></span>
       </button>
       <div class="volume" id="sound" data-pict="sound"><input id="volume" type="range" min="0" max="100" step="5" value="25" aria-label="Volume"><output id="level" for="volume">25%</output></div>
-      <button class="plain doors" id="doors" type="button" data-pict="doors" aria-pressed="false" hidden>Doors</button>
+      <button class="plain doors" id="doors" type="button" data-pict="doors" aria-pressed="false" hidden><span class="word">Doors</span></button>
     </div>
     <div class="liveries" id="liveries" role="group" aria-label="Colour" hidden></div>
   </div>

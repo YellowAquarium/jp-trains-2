@@ -32,7 +32,7 @@ A web page that shows every model in this repo in 3D: one car at a time, or coup
   - Trains of JR West: `osaka-loop-1` to `osaka-loop-4` in a mixed order, never the same one twice in a row.
   - All others: `station-notification-3` four times in ten, or else no sound.
 - **Loudness:** all the files are equally loud, at -30.8 LUFS. A new one should come at that level too.
-- **Volume:** the slider under the buttons at the top right, or over them on phones, for all sounds. It starts at 25%, goes down to silence, works at once on a sound that is playing, and is remembered on that device.
+- **Volume:** the slider under the buttons at the top right, or in the settings on phones, for all sounds. It starts at 25%, goes down to silence, works at once on a sound that is playing, and is remembered on that device.
 - **Doors:** they have a sound as they open and as they close, and it ends as they come to rest. When it is longer than the doors take, they set off after it; when it is shorter, it starts after them. While one still plays there is no second one, and the doors move at once.
   - Limited expresses and every Shinkansen: `ltd-door`. This one starts together with the doors instead.
   - Other trains of JR East: `door-open` and `door-close`.
@@ -40,11 +40,13 @@ A web page that shows every model in this repo in 3D: one car at a time, or coup
 - **Touch:** one finger turns, two fingers move and zoom, and a double tap goes back to the opening view. Phones and tablets also have:
   - a thumb stick on the left, which moves the camera like W, A, S and D. The further it is pushed, the faster it goes, up to the speed of the keys.
   - a button for the doors, on trains that have some.
+  - on phones, a button for the settings (the colours, the volume and the light and dark mode), and one that hides everything but the train and the stick until it is pressed again.
   - on phones, a back button, which leads to the menu. The phone's own way back does the same, and leads on from there to the train.
 - **Liveries:** the models in this repo have grey stripes; the page paints them in the colours of the real trains. A train that wore several liveries has a button for each under its name, and the grey of the files comes after them.
 - **Search:** by name, series, city, railway line or the name of a service, such as Shonan, Sazanami or Nozomi, in English or Japanese ("tokaido", "Tōkaidō" and "東海道" find the same trains). When the line belongs to one livery of a train, the train opens in that livery.
 - **Scroll bars:** E231-1000 trains. Under the row of cars, from the side: the ten-car basic set, with car 1 on the left and the two double-deck Green Cars. Beside the list, from above: two cab cars, short enough for the list to scroll gently. Each train stretches or squashes to the length of its bar. Firefox shows plain bars.
-- **Light and dark:** the button beside Reset view switches between light and dark mode, for the page and the scene round the train. The page opens in dark mode, in the colours of the game (near black, dark grey, white and orange), and remembers the choice on that device.
+- **Light and dark:** the button beside Reset view, or in the settings on phones, switches between light and dark mode, for the page and the scene round the train. The page opens in dark mode, in the colours of the game (near black, dark grey, white and orange), and remembers the choice on that device.
+- **Phones:** windows up to 820 pixels wide, and touch screens up to 500 pixels high, get a layout of their own, with the list as a page before the train. Held sideways, a phone has the sign on the left and the buttons on the right. Tablets have the layout of computers.
 - **Links:** the address in the browser names what is on show, so it can be copied, for example `#e231-1000` or `#e231-1000/car04_saro_e230_1000`. A livery other than the first goes behind an @, for example `#209-500@keihin-tohoku`, or `@grey`.
 
 ## Liveries

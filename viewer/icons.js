@@ -1,6 +1,7 @@
 // Pictograms in the manner of Japanese station signs, drawn for this page: black, or the usual colours, on a white square. 24 units each way.
 const RING = "M12 3.6a8.4 8.4 0 1 0 0 16.8a8.4 8.4 0 1 0 0 -16.8z";
 const INK = '#16181a';
+const EYE = 'M2.8 12Q7 6 12 6T21.2 12Q17 18 12 18T2.8 12z';
 // The train and the member of staff keep the proportions of the public pictogram for station staff, 1600 units each way
 const TRAIN = `<path fill="${INK}" fill-rule="evenodd" d="M1083 166H1277A56 56 0 0 1 1333 222V412Q1333 462 1309 510L1271 517L1339 602H1290L1250 552H1109L1069 602H1020L1089 517L1050 510Q1026 462 1026 412V222A57 56 0 0 1 1083 166zM1112 187Q1104 187 1104 195V214Q1104 222 1112 222H1247Q1255 222 1255 214V195Q1255 187 1247 187zM1076 252Q1057 252 1057 271V357Q1057 376 1076 376H1283Q1302 376 1302 357V271Q1302 252 1283 252zM1095 421a25 25 0 1 0 0 50a25 25 0 1 0 0 -50zM1264 421a25 25 0 1 0 0 50a25 25 0 1 0 0 -50z"/>`;
 const SHAPES = {
@@ -12,6 +13,11 @@ const SHAPES = {
   meet: `<circle cx="12" cy="12" r="2.2" fill="${INK}"/><path fill="${INK}" d="M12 8.6L9.2 5.6H11V3H13V5.6H14.8zM12 15.4L14.8 18.4H13V21H11V18.4H9.2zM8.6 12L5.6 14.8V13H3V11H5.6V9.2zM15.4 12L18.4 9.2V11H21V13H18.4V14.8z"/>`,
   // sliding doors: two leaves on their way apart
   doors: `<path fill="${INK}" fill-rule="evenodd" d="M2.8 4.200H9V19.800H2.800zM4.4 6.200V12H7.400V6.200zM15 4.200H21.200V19.800H15zM16.6 6.200V12H19.600V6.200z"/><path fill="${INK}" d="M11.5 8.800V10.800H12.500V8.800L14.3 10.800L12.5 12.800V12H11.500V12.800L9.7 10.800zM10.3 16h3.400v1.600h-3.400z"/>`,
+  // three sliders
+  gear: `<path fill="none" stroke="${INK}" stroke-width="1.6" d="M3.6 6.6H20.4M3.6 12H20.4M3.6 17.4H20.4"/><path fill="${INK}" d="M13.6 4H17.2V9.2H13.6zM6.6 9.4H10.2V14.6H6.6zM12 14.8H15.6V20H12z"/>`,
+  // an eye, and one with a stroke through it
+  show: `<path fill="none" stroke="${INK}" stroke-width="1.7" d="${EYE}"/><circle cx="12" cy="12" r="3" fill="${INK}"/>`,
+  hide: `<path fill="none" stroke="${INK}" stroke-width="1.7" d="${EYE}"/><circle cx="12" cy="12" r="3" fill="${INK}"/><path stroke="#ffffff" stroke-width="4.6" d="M5.4 18.6L18.6 5.4"/><path stroke="${INK}" stroke-width="1.9" d="M4.6 19.4L19.4 4.6"/>`,
   // information
   ask: `<path fill="none" stroke="${INK}" stroke-width="1.7" d="${RING}"/><path fill="none" stroke="${INK}" stroke-width="2.1" d="M9.2 10Q9.2 7.4 12 7.4T14.8 9.8Q14.8 11.3 13.2 12.1Q12 12.8 12 14.2"/><circle cx="12" cy="16.6" r="1.3" fill="${INK}"/>`,
   // a loudspeaker
