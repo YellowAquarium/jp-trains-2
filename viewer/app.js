@@ -5,6 +5,7 @@
 //   #e231-1000/car04_saro_e230_1000            one car
 //   #e5+e6                                     two trains coupled up, see couples.json
 //   #209-500@keihin-tohoku                     another livery than the first one, or @grey for the grey of the files
+//   #e233-line-up                              a line-up of the showcase, see showcases.json
 //
 // The page opens with the list alone, as a menu, and loads no train before one is picked. A train that the address names is on offer at the
 // top. Browsers keep a page silent until the first click, so this way even the first train arrives with its sound.
@@ -12,7 +13,7 @@ import { coupleUp, layOut } from './formation.js';
 import { Stage } from './stage.js';
 import { Board } from './board.js';
 import { pictogram, staff, signsOf } from './icons.js';
-import { strip, rows, announcement, groups, coloursOf, together, seriesOf, carName } from './signs.js';
+import { strip, rows, coming, announcement, groups, coloursOf, together, seriesOf, carName } from './signs.js';
 import * as sounds from './sounds.js';
 import { japanese, listed, speak, t } from './words.js';
 
@@ -61,7 +62,9 @@ function notice(box, jp, text) {
 /** "10 cars", or whatever else there is of them. `one` and `more` are the phrases for one and for several, see words.js. */
 const plural = (n, one = '{0} car', more = '{0} cars', ...rest) => t(n === 1 ? one : more, n, ...rest);
 /** What a train is called on the page: in Japanese as on the railway, such as E231系1000番台, where it has such a name. */
-const called = (train) => (japanese() && train.kind === 'detailed' && seriesOf(train)) || train.name;
+const called = (train) => (japanese() && train.kind !== 'placeholder' && seriesOf(train)) || train.name;
+/** Whether it is a line-up of several trains, see showcases.json. For most of the page it is one more train in the list. */
+const isShow = (train) => train?.kind === 'showcase';
 /** The name of a railway line. */
 const lineName = (id) => (japanese() && lines[id].find((n) => /[^\x00-\x7f]/.test(n))) || lines[id][0];
 const press = (group, key, value) => { for (const b of $(group).querySelectorAll('button')) b.setAttribute('aria-pressed', String(b.dataset[key] === value)); };
@@ -74,7 +77,7 @@ const lineWords = (ids) => simple(ids.flatMap((id) => lines[id] ?? [id]).join(' 
 
 function drawList() {
   for (const [jp, name, all] of groups(trains)) {
-    const fold = make('button', { type: 'button', className: 'fold' }, make('b', { lang: 'ja', textContent: jp }), make('span', { textContent: japanese() && name.startsWith('Placeholders: ') ? t('Placeholders') : t(name) }), make('small'));
+    const fold = make('button', { type: 'button', className: 'fold' }, make('b', { lang: 'ja', textContent: jp }), make('span', { textContent: japanese() && name.startsWith('Placeholders: ') ? t('Placeholders') : t(name) === jp ? '' : t(name) }), make('small'));
     const body = make('section', {}, make('h2', {}, fold));
     fold.setAttribute('aria-expanded', 'true');
     fold.addEventListener('click', () => {
@@ -95,11 +98,27 @@ function drawTrain(train, body) {
   b.append(train.remark, train.edge);
   colour(train.edge, coloursOf(train, train.liveries[0]));
   b.addEventListener('click', () => take(train, address(train, train.found)));
-  body.append(b);
+  body.append(isShow(train) ? make('div', { className: 'show' }, b, ...aboutShow(train)) : b);
   train.button = b;
   train.words = `${simple([train.name, train.note, train.search, train.id, train.group, train.kind, ...train.services].join(' '))} ${lineWords(train.lines ?? [])}`;
   for (const l of train.liveries) l.words = `${simple([l.name, l.about].join(' '))} ${lineWords(l.lines)}`;
   remark(train);
+}
+
+/** The button beside a line-up in the list, and the few words that it folds out: what the line-up is, with a link to the photo that it follows. */
+function aboutShow(train) {
+  const link = make('a', { href: train.photo, target: '_blank', rel: 'noopener', textContent: t('See the original photo on Wikipedia') });
+  const words = make('div', { className: 'words', id: `about-${train.id}`, hidden: true }, make('p', { textContent: t(train.about) }), make('p', {}, link));
+  const ask = make('button', { type: 'button', className: 'info', innerHTML: pictogram('ask'), title: t('About this line-up') });
+  ask.setAttribute('aria-label', t('About this line-up'));
+  ask.setAttribute('aria-controls', words.id);
+  ask.setAttribute('aria-expanded', 'false');
+  ask.addEventListener('click', () => {
+    words.hidden = !words.hidden;
+    ask.setAttribute('aria-expanded', String(!words.hidden));
+    if (!words.hidden) words.scrollIntoView({ block: 'nearest' }); // it can be the last thing in the list
+  });
+  return [ask, words];
 }
 
 /** On phones only the group with the train on show is open at first, so that all the headings are close by. */
@@ -196,6 +215,7 @@ function pairOf(train) {
 
 /** How many cars a train has, such as "10 or 11 cars" when that depends on the livery. */
 function countOf(train, livery, bare = false) {
+  if (isShow(train)) return plural(train.trains.length, '{0} train', '{0} trains');
   if (bare) return realOf(train, livery)?.cars.length ?? train.count;
   const all = (livery ? [livery] : train.liveries.length ? train.liveries : [null]).map((l) => realOf(train, l)?.cars.length ?? train.count);
   const counts = [...new Set(all)].sort((a, b) => a - b);
@@ -363,18 +383,22 @@ async function open() {
     $('car').textContent = '';
     drawLiveries(train, livery);
     now = { train: null };
-    let formation, set;
+    if (isShow(train)) sounds.stop(); // of the train before
+    let formation, set, yard;
     try {
-      const answer = await fetch(new URL(`${train.path}/formation.json`, root), { cache: 'no-cache' });
-      if (!answer.ok) throw new Error(answer.status);
-      formation = await answer.json();
-      set = layOut(formation, real);
+      if (isShow(train)) [set, yard] = await gather(train);
+      else {
+        const answer = await fetch(new URL(`${train.path}/formation.json`, root), { cache: 'no-cache' });
+        if (!answer.ok) throw new Error(answer.status);
+        formation = await answer.json();
+        set = layOut(formation, real);
+      }
     } catch {
       if (open.turn === turn) { stage.clear(); say(t('{0} could not be loaded. Check the connection and pick it again.', called(train)), 'ただいま車両を表示できません'); }
       return;
     }
     if (open.turn !== turn) return;
-    now = { train, formation, real, set, base: set, singles: singles(train, set), mate: null };
+    now = { train, formation, real, set, yard, base: set, singles: yard ? [] : singles(train, set), mate: null };
   } else if (real !== now.real || mate !== now.mate) { // the same train on another line, with other cars, or by itself again
     const set = layOut(now.formation, real);
     now = { ...now, real, set, base: set, singles: singles(train, set), mate: null };
@@ -393,8 +417,9 @@ async function open() {
       if (open.turn !== turn) return; // else the train goes on alone
     }
   }
-  sounds.meet(train, livery);
-  $('again').disabled = false;
+  page.classList.toggle('line-up', isShow(train));
+  if (!isShow(train)) sounds.meet(train, livery);
+  $('again').disabled = isShow(train); // a line-up stands there: it has no arrival sound
   route.set();
   drawLiveries();
 
@@ -413,12 +438,13 @@ async function open() {
     sounds.expect(comes, guestLivery());
     board?.arrive(announcement(comes, guestLivery(), pairOf(train).to));
   }
-  const wait = change ? null : setTimeout(() => {
+  const wait = change || now.yard ? null : setTimeout(() => {
     if (open.turn !== turn) return;
     board?.arrive(announcement(train, now.livery, now.mate && pairOf(train).to));
     sounds.arrive();
     $('status').textContent = t('Loading {0}', called(train));
   }, 80);
+  if (now.yard) $('status').textContent = t('Loading {0}', called(train));
   stage.wire = wired; // from the new cars on: those still on show keep their looks until then
   try {
     shown = await stage.show(cars.map((c) => ({ ...c, url: urlOf(train, c) })), train.track, {
@@ -427,6 +453,8 @@ async function open() {
       guest: guestLivery()?.colours ?? null,
       joint: now.view === 'consist' && set.joint ? { ...set.joint, apart: !!comes && moves } : null,
       outline: train.kind === 'placeholder',
+      yard: now.yard,
+      onProgress: (done, all) => { if (now.yard && open.turn === turn) board?.show(coming(train, done, all)); },
     });
     if (shown) say('');
   } catch (e) {
@@ -455,6 +483,17 @@ async function open() {
   lights();
   if (parts && moves) return; // the view stays where it is
   stage.home({ consist: now.view === 'consist', edge: edge(), sign: sign() });
+}
+
+/** Puts a line-up together: [its cars, as layOut() gives those of a train, and what the stage needs besides]. */
+async function gather(show) {
+  const [{ lineUp, scene }, ...sets] = await Promise.all([import('./lineup.js'), ...show.trains.map(async ([id]) => {
+    const train = trains.find((t) => t.id === id), livery = train.liveries[0] ?? null;
+    const answer = await fetch(new URL(`${train.path}/formation.json`, root), { cache: 'no-cache' });
+    if (!answer.ok) throw new Error(answer.status);
+    return { train, livery, set: layOut(await answer.json(), realOf(train, livery)) };
+  })]);
+  return [lineUp(show, sets), scene(show)];
 }
 
 /** The other train comes in and couples up, or leaves, with its sounds: they are fetched first, as the movement goes by them. False when something else was picked meanwhile. */
@@ -499,7 +538,7 @@ function drawSign(train, livery) {
 /** The lights of the station sign: what is on show. */
 function lights() {
   const { train, livery, set, view, singles } = now, car = view === 'car' ? singles[now.car] : null;
-  board?.show(rows(faceOf(train), livery, lines, aboutOf(train, livery), { cars: set.cars.length, length: car?.length ?? set.length, car: car && (car.of ?? train).cars?.[car.file] && nameOf(train, car) }));
+  board?.show(rows(faceOf(train), livery, lines, aboutOf(train, livery), { trains: set.trains?.length, cars: set.cars.length, length: car?.length ?? set.length, car: car && (car.of ?? train).cars?.[car.file] && nameOf(train, car) }));
 }
 
 /** Sets the clock to the time of the visitor's device. */
@@ -559,6 +598,8 @@ function drawLiveries(train = now.train, livery = now.livery) {
 
 function drawCars() {
   const { train, set, view } = now;
+  $('cars').setAttribute('aria-label', t(set.trains ? 'Trains' : 'Cars'));
+  if (set.trains) { drawTrains(); return; }
   const row = view === 'consist' ? set.cars : now.singles;
   const plain = train.kind === 'placeholder';
   $('cars').replaceChildren(...row.map((c, i) => {
@@ -579,9 +620,28 @@ function drawCars() {
   coupleButton();
 }
 
-/** Names one car above the row, or the set when there is none. */
+/** In a line-up the row has a button for each train, in the order they stand. */
+function drawTrains() {
+  $('cars').replaceChildren(...now.set.trains.map(({ train, livery }, i) => {
+    const plate = make('i', { className: 'plate' }, make('b', { textContent: i + 1 }));
+    colour(plate, coloursOf(train, livery), true);
+    const b = make('button', { type: 'button', title: what(train, true) }, plate, make('span', { className: 'what' }, make('span', { textContent: called(train) })));
+    b.setAttribute('aria-pressed', 'false');
+    b.addEventListener('click', () => pick(i));
+    return b;
+  }));
+  $('cars').hidden = false;
+  tell(null);
+  coupleButton();
+}
+
+/** Names one car above the row, or the set when there is none. In a line-up: one of its trains, or all of them. */
 function tell(c) {
   const { train, set } = now;
+  if (set.trains) {
+    $('car').textContent = c ? [called(c.train), what(c.train, true), plural(c.count)].filter(Boolean).join(japanese() ? '、' : ', ') : t('{0} trains, {1} cars', set.trains.length, set.cars.length);
+    return;
+  }
   if (!c) { $('car').textContent = plural(set.cars.length, '{0} car, {1} m', '{0} cars, {1} m', Math.round(set.length)); return; }
   const [number, name, note] = told(train, c);
   $('car').textContent = [number ? t('Car {0}: {1}', number, name) : name, note].filter(Boolean).join(japanese() ? '、' : ', ');
@@ -599,8 +659,10 @@ function pick(i) {
   if (now.view === 'car') { location.hash = address(now.train, now.livery, keyOf(now.singles[i]), now.mate); return; }
   if ($('cars').children[i].getAttribute('aria-pressed') === 'true') { reset(); return; } // a second press goes back to the whole train
   [...$('cars').children].forEach((b, k) => b.setAttribute('aria-pressed', String(k === i)));
-  tell(now.set.cars[i]);
-  stage.visit(i, { edge: edge(), smooth: !still.matches });
+  const one = now.set.trains?.[i];
+  tell(one ?? now.set.cars[i]);
+  if (one) stage.face(one.first, { edge: edge(), smooth: !still.matches });
+  else stage.visit(i, { edge: edge(), smooth: !still.matches });
 }
 
 /** The left and right arrow keys go from car to car, and round at the ends; from the whole train to the first car. */
@@ -615,7 +677,7 @@ function stepCars(e) {
 }
 
 function change(view) {
-  if (!now.train || view === now.view) return;
+  if (!now.train || view === now.view || now.yard) return;
   // From the consist, go to the car that was picked there, or to the leading one
   const k = [...$('cars').children].findIndex((b) => b.getAttribute('aria-pressed') === 'true');
   const file = keyOf(now.set.cars[k] ?? now.set.cars[0]);
@@ -1187,7 +1249,7 @@ async function pickLanguage(to) {
   drawLiveries.train = null;
   drawLiveries();
   drawCars();
-  if (now.view === 'consist' && k >= 0) { row.children[k].setAttribute('aria-pressed', 'true'); tell(now.set.cars[k]); }
+  if (now.view === 'consist' && k >= 0) { row.children[k].setAttribute('aria-pressed', 'true'); tell((now.set.trains ?? now.set.cars)[k]); }
   row.scrollLeft = left;
   route.set();
 }
@@ -1236,8 +1298,8 @@ async function start() {
   next();
   document.addEventListener('visibilitychange', tick);
   try {
-    let liveries;
-    [trains, liveries, formations, couples] = await Promise.all(['trains.json', 'liveries.json', 'formations.json', 'couples.json'].map(async (file) => {
+    let liveries, shows;
+    [trains, liveries, formations, couples, shows] = await Promise.all(['trains.json', 'liveries.json', 'formations.json', 'couples.json', 'showcases.json'].map(async (file) => {
       const answer = await fetch(new URL(file, import.meta.url), { cache: 'no-cache' });
       if (!answer.ok) throw new Error(answer.status);
       return answer.json();
@@ -1246,6 +1308,11 @@ async function start() {
     for (const t of trains) t.services = [];
     for (const [names, ids] of liveries.services) for (const t of trains) if (ids.includes(t.id)) t.services.push(...names);
     for (const t of trains) { t.liveries = liveries.trains[t.id] ?? []; t.lines ??= liveries.others[t.id]; }
+    // The line-ups of the showcase, as further trains of the list: with the lines and colours of the trains that stand there
+    trains.push(...shows.map((show) => {
+      const all = show.trains.map(([id]) => trains.find((t) => t.id === id)), worn = all.map((t) => t.liveries[0]);
+      return { ...show, kind: 'showcase', group: 'Showcase', search: `${show.series} 展示`, services: [], liveries: [], track: all[0].track, lines: [...new Set(worn.map((l) => l?.lines[0]).filter(Boolean))], swatch: all.map((t, i) => coloursOf(t, worn[i])?.[0] ?? PLAIN[0]) };
+    }));
   } catch {
     page.classList.remove('menu');
     say(t('The list of trains could not be loaded. Check the connection and reload the page.'), 'ただいま車両一覧を表示できません');

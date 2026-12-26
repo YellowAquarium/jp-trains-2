@@ -1,0 +1,14 @@
+[
+  {
+    "id": "e233-line-up",
+    "name": "E233 line-up",
+    "series": "E233系 6本並び",
+    "note": "Six full trains side by side",
+    "about": "Six E233 trains side by side, as at a real line-up of the series.",
+    "photo": "https://en.wikipedia.org/wiki/E233_series#/media/File:JRE_E233Series.jpg",
+    "trains": [["e233-8000", 0], ["e233-7000", -0.624], ["e233-6000", -0.481], ["e233-5000", -0.195], ["e233-3000", -0.088], ["e233-0", -0.234]],
+    "spacing": 4.249,
+    "empty": 1,
+    "view": { "eye": [-12.617, 1.565, -7.03], "yaw": 0.822, "pitch": 0.069, "fov": 35.461, "frame": 1.5 }
+  }
+]

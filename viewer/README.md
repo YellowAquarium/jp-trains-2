@@ -9,6 +9,10 @@ The web page where you can explore every train in this repo in 3D, car by car or
 - **About:** the question mark in the search box opens a note about the site, under the mouse, with the keyboard or on a tap. On a first visit it pulses, until the note has been opened once on that device. It counts the detailed sets by itself. "Playlists" opens a window with the arrival sounds that are picked at random and how often each comes up, straight from the lists in `sounds.js`, with a button beside each that plays it at the volume of the slider and stops it again. These do not count as arrivals. "Changes to the site" opens one with a fold for each day, the newest one open. A day opens with a summary of its major things, new and rebuilt trains included, and has every change to the site itself in a second fold under that, none of them for the models. Both are written by hand in `index.html`, newest first and with their times in UTC, see below. The page puts them under their days by the clock of the visitor's device. The last line of the note is a small count of the visits, in all and this month, on the public site only.
 - **Pictograms:** the buttons carry framed signs like those on a station map, and messages come with the station staff sign. Each car has its number on a white plate over the colours of the livery. Small signs mark Green Cars, toilets and wheelchair spaces, only where a model, its notes or the Wikipedia article of the series confirms them: a car without a sign may still have one.
 - **Single car or consist:** the switch at the top. A consist opens with car 1 at the front, whichever way round `formation.json` lists it. The opening view fits the first five cars or so beside the station sign, a little above the middle.
+- **Showcase:** the last heading of the list, with a choice of its own beside All, Detailed and Placeholders. It holds line-ups of several full trains side by side, each on its own track under overhead wires. The first one has six E233 trains, 61 cars in all, and opens at the angle of a photo of the real ones. The question mark beside it in the list folds out a few words and a link to that photo.
+  - It stands there, so it comes without an arrival sound, and the replay button is grey. The doors of all the trains open and close together, with one sound.
+  - The row at the bottom has a button for each train, which moves the view to its front. A second press goes back to all of them. The station sign gives the number of trains and cars, and no length. There is no single car, no coupling and no choice of livery: each train wears its first one. Wireframe works as for one train.
+  - Nothing of it is loaded before it is picked. How the page keeps it light stands at the top of `lineup.js`.
 - **Coupling:** trains that run coupled in real life have a button over the row of cars. It brings the other train in on the same track, with its arrival sound, every time and never as silence.
   - Coming in: the buffer stop fades out while the track for the other train fades in, with the train on it. The train that waits opens its nose and slides its coupler out, the one that comes in follows on the way. It brakes to a full stop 2.4 m short of the other, sounds its horn, and closes up. The poles of the couplers go into the holes at the first knock of the sound, and the faces meet at the last one, as the lock snaps in, so the pace of the last centimetres depends on which sound was drawn. Then both couplers are pushed back on their dampers and ease out again: that is the sign that the two are coupled.
   - Parting: the horn, then the one that leaves draws away for the 16 seconds of its sound, 2 km/h faster each second like the E217 that the sound is from. The nose covers shut on the way. From the 9th second to the 16th it fades out with its track, and the buffer stop fades back in.
@@ -60,7 +64,7 @@ The web page where you can explore every train in this repo in 3D, car by car or
 - **Scroll bars:** E231-1000 trains. Under the row of cars, from the side: the ten-car basic set, with car 1 on the left and the two double-deck Green Cars. Beside the list, from above: two cab cars, short enough for the list to scroll gently. Each train stretches or squashes to the length of its bar. Firefox shows plain bars.
 - **Light and dark:** the button beside Reset view, or in the settings on phones, switches between light and dark mode, for the page and the scene round the train. The page opens in dark mode, in the colours of the game (near black, dark grey, white and orange), and remembers the choice on that device.
 - **Phones:** windows up to 820 pixels wide, and touch screens up to 500 pixels high, get a layout of their own, with the list as a page before the train and as a sheet over it. Its groups are folded up at first, all but the one with the train on show, and the last five trains looked at stand at its top, in their liveries. The phone remembers them, and nobody else learns of them. Held sideways, a phone has the sign on the left and the buttons on the right. Tablets have the layout of computers.
-- **Links:** the address in the browser names what is on show, so it can be copied, for example `#e231-1000` or `#e231-1000/car04_saro_e230_1000`. A livery other than the first goes behind an @, for example `#209-500@keihin-tohoku`, or `@grey`. A train that is coupled up goes behind a +, for example `#e5+e6`.
+- **Links:** the address in the browser names what is on show, so it can be copied, for example `#e231-1000` or `#e231-1000/car04_saro_e230_1000`. A livery other than the first goes behind an @, for example `#209-500@keihin-tohoku`, or `@grey`. A train that is coupled up goes behind a +, for example `#e5+e6`. A line-up has an address like a train: `#e233-line-up`.
 
 ## Liveries
 
@@ -97,6 +101,18 @@ The number painted on a car stays as it is in its file. Orders and types come fr
 - `second`: the cars of the second set, written as in `formations.json`, where they have files of their own, as those of the E259 do.
 
 A train has one partner at most. Sets that `formation.json` already has as one long train, such as the E231-1000 with 10 + 5 cars, need no entry. The E259 has one all the same: `formations.json` makes it start as one set of 6 cars. A model with a nose cover needs a clip called `nose_open`. The coupler that is pushed back on its damper is the part called `coupler`; where a cab car has none, the page makes one from the pieces of the materials `coupler` and `dark` at the middle of its front.
+
+## Showcase
+
+`showcases.json` lists the line-ups, one entry for each:
+
+- `id`, `name`, `series` and `note`: its address, its name in English and in Japanese, and the small print in the list.
+- `about` and `photo`: the words behind the question mark, and the address that they link to.
+- `trains`: the ids of the trains from the first track to the last, each with the metres that its front stands back from the first one's. A train stands there as in its first livery, with car 1 at the front.
+- `spacing` and `empty`: metres from one track to the next, and how many empty tracks lie before the first.
+- `view`: the opening view: where the camera stands (metres along the tracks, up from the rails and across, from the front of the first train), where it looks (`yaw` from straight across the tracks towards the trains, and `pitch` upwards, both in radians), the angle of the lens from top to bottom in degrees, and the width of the picture for a height of 1. Wider windows show more at the sides. In narrower ones the lens takes in more, up to a point, and beyond that the camera stands further back.
+
+New words in an entry need their Japanese in `ja.js`. The cars come from the models folder, so a changed model changes in the line-up too.
 
 ## After a change to the models
 
@@ -151,6 +167,8 @@ It needs only Python 3, and [Cloudflare Pages](https://developers.cloudflare.com
 | `formation.js` | Couples the cars up from `formation.json`: order, direction, gaps and lengths, and two trains into one |
 | `formations.json` | The real trains of the liveries that differ from the set in the models folder, see above |
 | `couples.json` | The trains that couple up, see above |
+| `lineup.js` | The line-ups of the showcase: their cars in a few pieces each, the tracks and the overhead wires. Fetched only when one is opened |
+| `showcases.json` | The line-ups, see above |
 | `liveries.json` | The liveries, their colours, and the names of the railway lines and services, see above |
 | `routes.js` | The route map: drawing it, zooming and moving |
 | `routes.json`, `routes-close.json` | The coast, railway lines and stations of the map, written by `make_routes.py`. The page fetches them when the map is opened and when somebody zooms in. Made from [station_database](https://github.com/Seo-4d696b75/station_database), with lines from MLIT and a coast from GSI, simplified: [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/), not MIT. |

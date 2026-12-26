@@ -21,9 +21,9 @@
 // The viewer has moved: links to the old address go to the same train at the new one
 if (location.hostname === 'yellowaquarium.github.io') location.replace('https://jptrains-viewer.pages.dev/' + location.hash);
 </script>
-<link rel="stylesheet" href="style.css?v=81becda6">
-<script type="importmap">{"imports": {"three": "./lib/three/three.module.js?v=39285d39", "./board.js": "./board.js?v=69d5548d", "./controls.js": "./controls.js?v=4e833228", "./dots.js": "./dots.js?v=c165f128", "./ends.js": "./ends.js?v=3052e90f", "./formation.js": "./formation.js?v=473f7a70", "./icons.js": "./icons.js?v=a093dc67", "./ja.js": "./ja.js?v=16f0a467", "./lib/three/loaders/GLTFLoader.js": "./lib/three/loaders/GLTFLoader.js?v=717f7027", "./lib/three/three.core.js": "./lib/three/three.core.js?v=d1b39908", "./lib/three/three.module.js": "./lib/three/three.module.js?v=39285d39", "./lib/three/utils/BufferGeometryUtils.js": "./lib/three/utils/BufferGeometryUtils.js?v=fd5a27dc", "./lib/three/utils/SkeletonUtils.js": "./lib/three/utils/SkeletonUtils.js?v=b1632a70", "./routes.js": "./routes.js?v=8667b3e9", "./signs.js": "./signs.js?v=2eeeea74", "./sounds.js": "./sounds.js?v=3e55913a", "./stage.js": "./stage.js?v=4c7e55e7", "./words.js": "./words.js?v=f53ea69f"}}</script>
-<script type="module" src="app.js?v=e767c82c"></script>
+<link rel="stylesheet" href="style.css?v=8bb86958">
+<script type="importmap">{"imports": {"three": "./lib/three/three.module.js?v=39285d39", "./board.js": "./board.js?v=69d5548d", "./controls.js": "./controls.js?v=8d3d3455", "./dots.js": "./dots.js?v=c165f128", "./ends.js": "./ends.js?v=3052e90f", "./formation.js": "./formation.js?v=473f7a70", "./icons.js": "./icons.js?v=a093dc67", "./ja.js": "./ja.js?v=f2a8ab04", "./lib/three/loaders/GLTFLoader.js": "./lib/three/loaders/GLTFLoader.js?v=717f7027", "./lib/three/three.core.js": "./lib/three/three.core.js?v=d1b39908", "./lib/three/three.module.js": "./lib/three/three.module.js?v=39285d39", "./lib/three/utils/BufferGeometryUtils.js": "./lib/three/utils/BufferGeometryUtils.js?v=fd5a27dc", "./lib/three/utils/SkeletonUtils.js": "./lib/three/utils/SkeletonUtils.js?v=b1632a70", "./lineup.js": "./lineup.js?v=c752e344", "./routes.js": "./routes.js?v=8667b3e9", "./signs.js": "./signs.js?v=2f204a55", "./sounds.js": "./sounds.js?v=3e55913a", "./stage.js": "./stage.js?v=2cd9570b", "./words.js": "./words.js?v=f53ea69f"}}</script>
+<script type="module" src="app.js?v=f97a80e4"></script>
 </head>
 <body>
 <div class="scrim" id="scrim"></div>
@@ -57,6 +57,7 @@ if (location.hostname === 'yellowaquarium.github.io') location.replace('https://
       <button type="button" data-kind="" aria-pressed="true">All</button>
       <button type="button" data-kind="detailed" aria-pressed="false">Detailed</button>
       <button type="button" data-kind="placeholder" aria-pressed="false">Placeholders</button>
+      <button type="button" data-kind="showcase" aria-pressed="false">Showcase</button>
     </div>
   </header>
   <section class="linked" id="linked" hidden><h2><b lang="ja">リンクの車両</b> The train in your link</h2></section>
@@ -80,6 +81,8 @@ if (location.hostname === 'yellowaquarium.github.io') location.replace('https://
   <div class="inside" lang="en-GB">
       <!-- The major things of each day, models included: one line for each, however often it was refined. Newest first, with the time of the push. The page puts them over the changes below -->
       <ul id="major">
+        <li><time datetime="2026-12-26T23:59Z"></time><span>Added a showcase: six full E233 trains side by side</span></li>
+        <li><time datetime="2026-12-26T23:59Z"></time><span>Resized the signs beside the doors of the E233 and E235</span></li>
         <li><time datetime="2026-12-26T23:21Z"></time><span>Added train sounds to coupling: brakes, horns, couplers and the departure</span></li>
         <li><time datetime="2026-12-26T23:21Z"></time><span>Added a Japanese and English switch</span></li>
         <li><time datetime="2026-12-26T19:55Z"></time><span>Put all Shinkansen under their own heading</span></li>
@@ -118,6 +121,7 @@ if (location.hostname === 'yellowaquarium.github.io') location.replace('https://
       </ul>
       <!-- Every change to the site itself, and none to the models. Newest first, with the time of the push -->
       <ul id="log">
+        <li><time datetime="2026-12-26T23:59Z"></time><span>Showcase, at the end of the list: a line-up of six full E233 trains on their own tracks, under overhead wires. All their doors open together, and the row at the bottom leads to the front of each train. The question mark beside it links to the photo of the real line-up.</span></li>
         <li><time datetime="2026-12-26T23:21Z"></time><span>Coupling has the sounds of a real one: the train that comes in brakes to a full stop, sounds its horn and closes up, and the couplers are heard as they meet and lock. As the two part, the horn sounds again, and the train that leaves pulls away with the sound of its motors.</span></li>
         <li><time datetime="2026-12-26T23:21Z"></time><span>The couplers are pushed back on their dampers as they meet, and ease out again.</span></li>
         <li><time datetime="2026-12-26T23:21Z"></time><span>A train that leaves fades out with its track as it draws away, and the buffer stop comes back in its place. When one comes in, the track for it fades in.</span></li>

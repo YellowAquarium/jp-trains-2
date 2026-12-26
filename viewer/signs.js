@@ -66,7 +66,7 @@ function kindOf(train, livery) {
 const OWN = { 255: ['#2848b4', '#f2be32'], e259: ['#d01c2c', '#1a1a1c'], e531: ['#0458a8'], n700s: ['#123a94'], e5: ['#00968d', '#e82c8f'], e6: ['#d61a42', '#b9bdc2'], 'jnr-381': ['#aa2028', '#ead2ac'], 'odakyu-4000': ['#1e7dc3'] };
 
 /** The colours that stand for a train and its livery, or nothing for a placeholder. */
-export const coloursOf = (train, livery) => livery?.swatch ?? (livery ? ['#303030', '#808080'] : OWN[train.id]);
+export const coloursOf = (train, livery) => livery?.swatch ?? (livery ? ['#303030', '#808080'] : OWN[train.id] ?? train.swatch);
 
 const CITIES = {
   Fukuoka: '福岡', Hiroshima: '広島', Hokkaido: '北海道', Hokuriku: '北陸', 'Japan National': '全国', Kansai: '関西', Nagoya: '名古屋', Nakaumi: '中海',
@@ -90,11 +90,12 @@ const OTHER = ['完成車両', 'Other detailed sets'];
 const SHINKANSEN = 3;
 const isShinkansen = (train) => [...(train.lines ?? []), ...train.liveries.flatMap((l) => l.lines)].some((id) => id.endsWith('-shinkansen'));
 
-/** The headings of the list with their trains, [Japanese, English, trains]: the detailed sets, then the placeholders, the Shinkansen first and the others by region. */
+/** The headings of the list with their trains, [Japanese, English, trains]: the detailed sets, then the placeholders, the Shinkansen first and the others by region, and at the end the line-ups of the showcase. */
 export function groups(trains) {
   const detailed = SETS.map(() => []), rest = [], regions = new Map();
   const later = []; // the placeholders of the Shinkansen
   for (const t of trains) {
+    if (t.kind === 'showcase') continue;
     if (isShinkansen(t)) { (t.kind === 'placeholder' ? later : detailed[SHINKANSEN]).push(t); continue; }
     if (t.kind === 'placeholder') { if (!regions.has(t.group)) regions.set(t.group, []); regions.get(t.group).push(t); continue; }
     (detailed[SETS.findIndex(([, , ids]) => ids.test(t.id))] ?? rest).push(t);
@@ -102,7 +103,7 @@ export function groups(trains) {
   const bare = (t) => t.name.replace(/^JP /, '');
   for (const all of [detailed[SHINKANSEN], later]) all.sort((a, b) => bare(a).localeCompare(bare(b), 'en', { numeric: true }));
   return [...ORDER.map((i) => [SETS[i][0], SETS[i][1], detailed[i]]), [...OTHER, rest], ['新幹線', 'Placeholders: Shinkansen', later],
-    ...[...regions].map(([name, all]) => [CITIES[name] ?? '', `Placeholders: ${name}`, all])].filter(([, , all]) => all.length);
+    ...[...regions].map(([name, all]) => [CITIES[name] ?? '', `Placeholders: ${name}`, all]), ['展示', 'Showcase', trains.filter((t) => t.kind === 'showcase')]].filter(([, , all]) => all.length);
 }
 
 const linesOf = (train, livery) => (livery?.lines.length ? livery.lines : train.liveries[0]?.lines ?? train.lines ?? []);
@@ -131,6 +132,7 @@ const capitals = (s) => s.normalize('NFKD').replace(/[\u0300-\u036f]/g, '').norm
 
 /** The strip on top: the line and the train, both [Japanese, English], either Japanese part empty when there is none. */
 export function strip(train, livery, lines) {
+  if (train.kind === 'showcase') return { line: null, train: [seriesOf(train), train.name] };
   const ids = linesOf(train, livery), id = ids.includes(SIGN[train.id]) || !ids.length ? SIGN[train.id] : ids[0];
   const names = lines[id];
   return { line: names ? [names.find((n) => /[\u3040-\u9fff]/.test(n)) ?? '', names[0]] : null, train: [seriesOf(train), train.name] };
@@ -139,9 +141,16 @@ export function strip(train, livery, lines) {
 /**
  * The rows of lights, in Japanese and in English: [[row, row], [row, row]]. A row is a list of ways to write it, the fullest first;
  * the board takes the first one that fits. Each is a list of [text, colour].
- * car is [number, name, note] and its length, for a single car.
+ * car is [number, name, note] and its length, for a single car. trains: how many trains stand in a line-up.
  */
-export function rows(train, livery, lines, about, { cars, length, car }) {
+export function rows(train, livery, lines, about, { cars, length, car, trains }) {
+  if (trains) {
+    const name = [capitals(train.name), 'green'], [series] = seriesOf(train).split(' ');
+    return [
+      [[[name, [`${trains}本`, 'orange'], [`${cars}両`, 'green']], [name, [`${trains}本`, 'orange']]], [[[`${series}が${trains}本ならんでいます`, 'green']], [[`${trains}本ならび`, 'green']]]],
+      [[[name, [`${trains} TRAINS`, 'orange'], [`${cars} CARS`, 'green']], [name, [`${trains} TRAINS`, 'orange']], [name]], [[[capitals(about), 'green']], [['SIDE BY SIDE', 'green']]]],
+    ];
+  }
   const kind = kindOf(train, livery), name = capitals(plainName(train.name).replace(/^JR West /, ''));
   const jp = linesOf(train, livery).map((id) => lines[id]?.find((n) => /[\u3040-\u9fff]/.test(n))).filter(Boolean);
   const m = `${Math.round(length)}m`;
@@ -162,6 +171,9 @@ export function rows(train, livery, lines, about, { cars, length, car }) {
     : [['仮モデル'], ['PLACEHOLDER MODEL']];
   return first.map((row, i) => [row, second[i].filter(Boolean).map((s) => [[capitals(s), 'green']])]);
 }
+
+/** The lights while the cars of a line-up come in, instead of an announcement: how many are here. */
+export const coming = (train, done, all) => [[[[[capitals(train.name), 'green'], [`${done} / ${all}`, 'orange']]], []]];
 
 /** The announcement of JR East for a train that comes in, in Japanese and English. `to`: where it goes, [Japanese, English], if not where it goes by itself. The track is made up: 1 to 10, always the same for a train. */
 export function announcement(train, livery, to) {

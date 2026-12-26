@@ -28,8 +28,8 @@ const typing = (el) => !!el?.matches?.('input:not([type="range"]), textarea, sel
 
 export class Controls {
   /**
-   * scene() gives what is on show: {box, solid, ground, farthest}: the train's box, the objects that can be taken hold of,
-   * the height of the baseboard and the longest distance from the train.
+   * scene() gives what is on show: {box, solid, ground, farthest, rows}: the train's box, the objects that can be taken hold of,
+   * the height of the baseboard, the longest distance from the train, and where the trains of a line-up stand, from side to side.
    */
   constructor(camera, canvas, { scene, onChange, onStart, onReset, onMode, onDoors }) {
     Object.assign(this, { camera, canvas, scene, onChange, onStart, onReset, onMode, onDoors });
@@ -91,11 +91,21 @@ export class Controls {
 
   /** The point on the train's centre line that is nearest to the middle of the picture: the view turns round this. */
   #centre() {
-    const { box } = this.scene(), o = this.camera.position, d = this.camera.getWorldDirection(new Vector3());
+    const { box, rows } = this.scene(), o = this.camera.position, d = this.camera.getWorldDirection(new Vector3());
     const y = Math.max(0, box.min.y) + (Math.min(4, box.max.y) - Math.max(0, box.min.y)) / 2;
-    const w = new Vector3(-o.x, y - o.y, -o.z), slope = d.x, bend = 1 - slope * slope;
+    const z = rows ? this.#row(rows, box, o, d) : 0;
+    const w = new Vector3(-o.x, y - o.y, z - o.z), slope = d.x, bend = 1 - slope * slope;
     const x = bend < 1e-6 ? box.min.x : (slope * w.dot(d) - w.x) / bend;
-    return new Vector3(Math.min(box.max.x, Math.max(box.min.x, x)), y, 0);
+    return new Vector3(Math.min(box.max.x, Math.max(box.min.x, x)), y, z);
+  }
+
+  /** The train of a line-up that the middle of the picture meets first, or else the nearest one. */
+  #row(rows, box, eye, look) {
+    const near = [...rows].sort((a, b) => Math.abs(a - eye.z) - Math.abs(b - eye.z));
+    return near.find((z) => {
+      const far = (z - eye.z) / look.z, x = eye.x + far * look.x;
+      return far > 0 && x > box.min.x - 1 && x < box.max.x;
+    }) ?? near[0];
   }
 
   /** Where a point lies in the picture, from -1 to 1 each way; null behind the camera. */
@@ -131,7 +141,7 @@ export class Controls {
     const { camera } = this, { box } = this.scene();
     const r = this.canvas.getBoundingClientRect(), angle = this.#ball(), step = 1e-3;
     camera.updateMatrixWorld();
-    const eye = camera.position, near = new Vector3(Math.min(box.max.x, Math.max(box.min.x, eye.x)), centre.y, 0);
+    const eye = camera.position, near = new Vector3(Math.min(box.max.x, Math.max(box.min.x, eye.x)), centre.y, centre.z);
     const moved = near.clone().sub(centre).applyAxisAngle(UP, step).add(centre);
     if (near.clone().applyMatrix4(camera.matrixWorldInverse).z > -0.5) return angle;
     const run = (Math.abs(moved.project(camera).x - near.project(camera).x) / 2) * r.width * (angle / step); // pixels, for one of the pointer

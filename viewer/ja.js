@@ -29,6 +29,16 @@ export default {
   'Private railways: Tokyo area': '首都圏',
   'Other detailed sets': '',
 
+  // the showcase
+  'Showcase': '展示',
+  '{0} train': '{0}本',
+  '{0} trains': '{0}本',
+  '{0} trains, {1} cars': '{0}本、{1}両',
+  'Six full trains side by side': 'フル編成が6本並びます',
+  'Six E233 trains side by side, as at a real line-up of the series.': '実際にE233系が6本並んだ光景を再現しました。',
+  'See the original photo on Wikipedia': '元の写真をWikipediaで見る',
+  'About this line-up': 'この並びについて',
+
   // the note about the site
   'Your dream model train set, scaled up to the whole world.': '夢の鉄道模型を、世界の大きさに。',
   'Japanese Trains 2 brings real Japanese trains to Subway Builder as detailed 3D models, with a look inspired by Tomix and Kato. Explore each one in 3D, car by car or as a full consist.': 'Japanese Trains 2は、実在する日本の車両を精密な3DモデルでSubway Builderに届けるMODです。TOMIXやKATOの鉄道模型のような仕上がりを目指しています。1両ずつでも編成でも、3Dでじっくりご覧いただけます。',

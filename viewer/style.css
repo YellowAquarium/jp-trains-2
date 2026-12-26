@@ -122,6 +122,15 @@ a { color: var(--link); text-decoration: underline; text-decoration-color: var(-
 
 .train .note::first-letter { text-transform: uppercase; }
 
+/* A line-up of the showcase, with a button that folds out a few words about it */
+.show { position: relative; }
+.show .train { padding-right: 58px; }
+.show:has(.train[hidden]), .trains:not(.found) .shut .show { display: none; }
+.info { position: absolute; top: 1px; right: 8px; display: flex; align-items: center; justify-content: center; width: 44px; height: 54px; padding: 0; background: none; border: 0; }
+.info:hover .pict, .info[aria-expanded="true"] .pict { box-shadow: 0 0 0 2px var(--accent); }
+.words { padding: 10px 16px 12px; border-bottom: 1px solid var(--line); font-size: 14px; line-height: 1.45; }
+.words p + p { padding-top: 6px; }
+
 .none { padding: 0 16px 24px; color: var(--soft); }
 .list footer { flex: none; background: var(--paper); padding: 10px 16px; border-top: 1px solid var(--line); font-size: 13px; }
 
@@ -206,6 +215,7 @@ a { color: var(--link); text-decoration: underline; text-decoration-color: var(-
 .plain:hover, .open:hover, .cars button:hover, .liveries button:hover { border-color: var(--accent); }
 
 #views { grid-area: 1 / map / auto / last; }
+.line-up #views { visibility: hidden; } /* a line-up has no single cars; the other buttons stay where they are */
 .pair { grid-area: 1 / last / auto / end; }
 #routes { grid-area: 2 / map / auto / again; }
 .touch .tools:has(.doors:not([hidden])) #routes { grid-column-end: doors; }

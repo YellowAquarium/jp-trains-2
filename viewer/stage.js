@@ -37,6 +37,7 @@ const WIRE = {
   light: { body: 0xc6cbcf, lines: 0x10151a },
   dark: { body: 0x5a6268, lines: 0xffffff },
 };
+const WIDEST = 52; // degrees, up and down: the widest lens for a line-up, in tall pictures
 const LOW = 0.6; // the opening view: how much of the height left over goes under the train
 const OPENING = 2, CLOSING = 2.5; // seconds, as in the cars' own clips
 const TURN = 6; // how quickly doors that are called back slow down and turn, each second
@@ -125,20 +126,22 @@ async function unpack(url) {
 
 const SMALL = matchMedia('(pointer: coarse)').matches; // a phone or tablet: it allows a page far less memory for pictures than the largest trains take in full
 
-/** Unpacks the pictures of the cars, on phones and tablets at half their width and height. Takes the place of GLTFLoader's own loader. */
-const PICTURES = {
+/** Unpacks the pictures of the cars, on phones and tablets at half their width and height, and at half of that again where `less` says so. Takes the place of GLTFLoader's own loader. */
+const pictures = (less = false) => ({
   isImageBitmapLoader: true,
   async load(url, done, progress, failed) {
     try {
       const blob = await (await fetch(url)).blob(), options = { premultiplyAlpha: 'none', colorSpaceConversion: 'none' };
-      if (SMALL && blob.type === 'image/png') {
+      const share = (SMALL ? 2 : 1) * (less ? 2 : 1);
+      if (share > 1 && blob.type === 'image/png') {
         const head = new DataView(await blob.slice(16, 24).arrayBuffer()), [w, h] = [head.getUint32(0), head.getUint32(4)];
-        if (Math.max(w, h) > 1024) Object.assign(options, { resizeWidth: w / 2, resizeHeight: h / 2, resizeQuality: 'high' });
+        if (Math.max(w, h) > 1024) Object.assign(options, { resizeWidth: w / share, resizeHeight: h / share, resizeQuality: 'high' });
       }
       done(await createImageBitmap(blob, options));
     } catch (e) { failed(e); }
   },
-};
+});
+const reader = (less) => new GLTFLoader().register((parser) => { parser.textureLoader = pictures(less); return { name: 'pictures' }; });
 
 /** Once a picture is on the graphics card, the page's own copy of it can go: a set of 15 cars has 500 MB of them. */
 function letGo(texture) {
@@ -199,7 +202,7 @@ const untouched = () => {}; // for shapes that the pointer goes through
 // ---------------------------------------------------------------- track
 // Axes in the .glb files: x along the car from its front end, y up from the rail top, z across.
 
-function speckle(low, high, size = 128) {
+export function speckle(low, high, size = 128) {
   const px = new Uint8Array(size * size * 4);
   let seed = 7;
   for (let i = 0; i < size * size; i++) {
@@ -221,8 +224,9 @@ function speckle(low, high, size = 128) {
 /**
  * What a train from `from` to `to` stands on. Returns {group, ground, reach, stops}: the height of the baseboard, where the track ends, and its buffer stops.
  * on: instead, the piece that carries on from the end of such a track at `from`, for a train that ends at `to`, with one buffer stop.
+ * stony: whether it has a bed of stones of its own.
  */
-function buildTrack(track, from, to, on = false) {
+export function buildTrack(track, from, to, on = false, stony = true) {
   const g = new Group(), { rails: [x0, x1], stones: level } = on ? lengthsOn(from, to) : lengths(from, to);
   const concrete = new MeshStandardMaterial({ color: 0xc9c7c1, roughness: 0.95 });
   const steel = new MeshStandardMaterial({ color: 0x8d857c, roughness: 0.4, metalness: 0.7 });
@@ -248,8 +252,7 @@ function buildTrack(track, from, to, on = false) {
     for (const s of [-1, 1]) g.add(box(x0, x1, -0.12, 0, s * track.half - 0.28, s * track.half + 0.28, concrete));
   } else {
     const half = track.gauge / 2;
-    const stones = new MeshStandardMaterial({ map: speckle(104, 158), roughness: 1 });
-    g.add(bed(level[0], level[1], half + 0.82, -0.19, ground, 0.6, stones, 0.42));
+    if (stony) g.add(bed(level[0], level[1], half + 0.82, -0.19, ground, 0.6, new MeshStandardMaterial({ map: speckle(104, 158), roughness: 1 }), 0.42));
     for (const s of [-1, 1]) {
       const z = s * (half + RAIL_HEAD / 2);
       g.add(
@@ -313,7 +316,7 @@ export class Stage {
 
     this.camera = new PerspectiveCamera(FIELD_OF_VIEW, 1, 0.1, 5000);
     this.controls = new Controls(this.camera, canvas, {
-      scene: () => ({ box: this.box, solid: [this.train, this.track, this.more].filter(Boolean), ground: this.ground.position.y, farthest: this.farthest }),
+      scene: () => ({ box: this.box, solid: [this.train, this.track, this.more].filter(Boolean), ground: this.ground.position.y, farthest: this.farthest, rows: this.yard?.rows }),
       onChange: () => { this.dirty = true; },
       onStart: () => { this.flight = null; },
       onReset: () => this.onReset?.(), // the page puts its own buttons back as well, see app.js
@@ -322,7 +325,7 @@ export class Stage {
     });
 
     this.pencil = new LineBasicMaterial({ color: 0x8d979b });
-    this.loader = new GLTFLoader().register((parser) => { parser.textureLoader = PICTURES; return { name: 'pictures' }; });
+    this.loaders = [reader(false), reader(true)]; // the second one for the cars at the back of a line-up
     this.files = new Map(); // url: promise of the loaded car, for the set on show
     this.train = null;
     this.places = [];
@@ -333,6 +336,7 @@ export class Stage {
     this.more = null; // the track that the second of them needs beyond that of the first
     this.there = 1; // how much of the second one is to be seen, and of its track: in between, it fades
     this.roll = null; // the trains that are on the move: {at, start, ended}, see timesOf()
+    this.yard = null; // what a line-up of several trains has in place of one track, see scene() in lineup.js
     this.guests = new Set(); // those of the loaded files that belong to a second train
     this.shown = []; // the loaded files that the train on show is made of
     this.old = new Set(); // those of them that are to go with it
@@ -459,9 +463,11 @@ export class Stage {
     if (s.map) { s.map.dispose(); s.map = null; }
   }
 
-  load(url) {
-    if (!this.files.has(url)) {
-      const read = async () => this.loader.parseAsync(await unpack(url), '');
+  /** Loads a car. For a line-up it is melted into a few pieces, in its colours; `leads`: whether it is the first car of its train there, which keeps its pictures at full size. */
+  load(url, yard = null, { colours, leads } = {}) {
+    const key = yard ? `${url} ${yard.name}` : url;
+    if (!this.files.has(key)) {
+      const read = async () => this.loaders[+(!!yard && !leads)].parseAsync(await unpack(url), '');
       const fetched = read().catch(read); // a dropped connection gets a second go
       const p = fetched.then((g) => {
         g.scene.traverse((o) => {
@@ -472,13 +478,31 @@ export class Stage {
           for (const m of [].concat(o.material)) if (m.map) Object.assign(m.map, { anisotropy: 8, onUpdate: letGo });
         });
         g.scene.userData.livery = liveryParts(g);
-        this.clips.set(g.scene, moves(g.animations));
+        const slides = moves(g.animations);
+        if (yard) {
+          this.#colour(g.scene, colours);
+          const { car, moves } = yard.melt(g.scene, slides);
+          car.userData.livery = [];
+          this.clips.set(car, moves);
+          car.traverse((o) => { if (o.isMesh && o.material.map) this.renderer.initTexture(o.material.map); }); // so that its picture need not wait in the page's own memory
+          return car;
+        }
+        this.clips.set(g.scene, slides);
         return g.scene;
       });
-      p.catch(() => this.files.delete(url)); // so that a second try fetches it again
-      this.files.set(url, p);
+      p.catch(() => this.files.delete(key)); // so that a second try fetches it again
+      this.files.set(key, p);
     }
-    return this.files.get(url);
+    return this.files.get(key);
+  }
+
+  /** Paints one loaded car. Without colours it gets back the grey of its file. */
+  #colour(car, colours) {
+    for (const { material, name, nth, grey } of car.userData.livery) {
+      const c = [].concat(colours?.[name] ?? []);
+      if (c.length) material.color.set(c[Math.min(nth, c.length - 1)]);
+      else material.color.copy(grey);
+    }
   }
 
   /** Puts a livery on the cars on show, or takes it off again: null is the grey of the files. See liveries.json for the colours.
@@ -487,11 +511,7 @@ export class Stage {
     this.colours = colours;
     this.guest = guest;
     if (this.loading) return; // the cars on show are still the train before; show() paints the new ones
-    for (const car of this.shown) for (const { material, name, nth, grey } of car.userData.livery) {
-      const c = [].concat((this.guests.has(car) ? guest : colours)?.[name] ?? []);
-      if (c.length) material.color.set(c[Math.min(nth, c.length - 1)]);
-      else material.color.copy(grey);
-    }
+    for (const car of this.shown) this.#colour(car, this.guests.has(car) ? guest : colours);
     this.dirty = true;
   }
 
@@ -510,16 +530,18 @@ export class Stage {
    * hold: urls to keep loaded besides these, the other cars of the set. onProgress(done, all) counts the files.
    * joint: where two trains are coupled: {x, second, side}, with the place of the joint, the number of the first car behind it, counted from 0,
    * on which side the train is that comes and goes: -1 in front, 1 behind, and `apart` if it is not to be seen yet. The track runs on far enough for it. See also couple().
+   * yard: for a line-up of several trains, each car with its track (z) and colours: its tracks, light and opening view, see scene() in lineup.js.
    * Returns false when a later call has overtaken this one.
    */
-  async show(cars, track, { hold = [], colours = null, guest = null, outline = false, joint = null, onProgress = () => {} } = {}) {
+  async show(cars, track, { hold = [], colours = null, guest = null, outline = false, joint = null, yard = null, onProgress = () => {} } = {}) {
     const turn = (this.turn = {});
     this.loading = true;
     this.colours = colours;
     this.guest = guest;
-    this.asked = [cars, track, { hold, outline, joint }];
+    this.asked = [cars, track, { hold, outline, joint, yard }];
     const urls = [...new Set(cars.map((c) => c.url))];
-    this.keep(new Set([...urls, ...hold]));
+    this.keep(new Set([...urls.map((u) => (yard ? `${u} ${yard.name}` : u)), ...hold]));
+    if (yard && SMALL) this.clear(); // the train before goes first, as a phone has no room for both
     const loaded = new Map(), failed = [];
     let life;
     do {
@@ -528,13 +550,17 @@ export class Stage {
       failed.length = 0;
       let done = 0;
       onProgress(0, urls.length);
-      await Promise.all(urls.map((u) => this.load(u).then((s) => loaded.set(u, s), () => failed.push(u)).then(() => {
+      const get = (u) => this.load(u, yard, cars.find((c) => c.url === u)).then((s) => loaded.set(u, s), () => failed.push(u)).then(() => {
         if (this.turn === turn && this.life === life) onProgress(++done, urls.length);
-      })));
+      });
+      const queue = [...urls], line = async () => { while (queue.length && this.turn === turn) await get(queue.shift()); }; // the many cars of a line-up come a few at a time
+      await Promise.all(yard ? Array.from({ length: SMALL ? 2 : 6 }, line) : urls.map(get));
       if (this.turn !== turn) return false;
     } while (life !== this.life); // the graphics memory was lost meanwhile
 
     this.clear();
+    this.yard = yard;
+    this.#lens();
     this.shown = [...loaded.values()];
     if (joint) for (const i of [joint.second - 1, joint.second]) { const car = loaded.get(cars[i].url); if (car) freeCoupler(car); }
     this.loading = false;
@@ -557,6 +583,7 @@ export class Stage {
       }
       for (const o of edges.splice(0)) o.add(this.#edges(o.geometry));
       car.position.x = c.flip ? c.x + c.length : c.x;
+      car.position.z = c.z ?? 0;
       car.rotation.y = c.flip ? Math.PI : 0;
       car.userData.x = car.position.x;
       car.userData.at = i;
@@ -577,7 +604,7 @@ export class Stage {
       this.places.forEach((p, i) => { if (p && !this.#moves(i)) own.union(p); });
       if (own.isEmpty()) own.copy(b);
     }
-    const t = buildTrack(track, own.min.x, own.max.x);
+    const t = yard ? yard.track(track, b.max.x) : buildTrack(track, own.min.x, own.max.x);
     this.track = t.group;
     this.ground.position.y = t.ground;
     if (joint) {
@@ -591,7 +618,7 @@ export class Stage {
     } else this.#light(0, b, t, track);
     this.#dress();
     this.scene.add(train, this.track);
-    this.bed = new Box3().setFromObject(this.track);
+    this.bed = t.bed ?? new Box3().setFromObject(this.track);
     if (this.more) this.bed.union(new Box3().setFromObject(this.more));
     this.#cast(this.there > 0);
     this.#shade();
@@ -609,7 +636,7 @@ export class Stage {
     lit.min.z = Math.min(lit.min.z, -3.3);
     lit.max.z = Math.max(lit.max.z, 3.3);
     lit.max.y += track.kind === 'girder' ? 2 : 0;
-    this.#aim(sun, new Vector3(-0.38, 0.59, 0.71), lit, 2.5);
+    this.#aim(sun, this.yard?.sun ?? new Vector3(-0.38, 0.59, 0.71), lit, 2.5);
     this.#aim(overhead, new Vector3(0, 1, 0.12), lit, 9);
   }
 
@@ -629,7 +656,7 @@ export class Stage {
   clear() {
     if (this.train) this.scene.remove(this.train); // the cars themselves stay in this.files
     for (const t of [this.track, this.more]) if (t) { this.scene.remove(t); dispose(t); }
-    this.train = this.track = this.more = this.joint = this.roll = null;
+    this.train = this.track = this.more = this.joint = this.roll = this.yard = null;
     this.there = 1;
     this.#single();
     this.shown = [];
@@ -754,10 +781,18 @@ export class Stage {
     if (!width || !height) return;
     this.renderer.setPixelRatio(Math.min(ratio || 1, 2));
     this.renderer.setSize(width, height, false);
-    this.lines.uniforms.metre.value = height / (2 * Math.tan((FIELD_OF_VIEW * Math.PI) / 360));
     this.camera.aspect = width / height;
-    this.camera.updateProjectionMatrix();
+    this.height = height;
+    this.#lens();
     this.dirty = true;
+  }
+
+  /** The lens: the usual one, or for a line-up the one that takes in as much as its opening view asks for, whatever the shape of the picture. */
+  #lens() {
+    const { camera, yard } = this, half = (angle) => Math.tan((angle * Math.PI) / 360);
+    camera.fov = yard ? Math.min(WIDEST, (360 / Math.PI) * Math.atan(half(yard.view.fov) * Math.max(1, yard.view.frame / camera.aspect))) : FIELD_OF_VIEW;
+    this.lines.uniforms.metre.value = this.height / (2 * half(camera.fov));
+    camera.updateProjectionMatrix();
   }
 
   /**
@@ -819,7 +854,7 @@ export class Stage {
     const look = target.clone().sub(cam.position).normalize();
     if (Math.abs(look.z) > 0.05) {
       const p = cam.position.clone().addScaledVector(look, -cam.position.z / look.z);
-      if (p.x > b.min.x && p.x < b.max.x) target.copy(p);
+      if (!this.yard && p.x > b.min.x && p.x < b.max.x) target.copy(p);
     }
     return { eye: cam.position.clone(), target };
   }
@@ -838,6 +873,7 @@ export class Stage {
 
   /** The opening view of what is on show: a three-quarter view from the front, car 1 nearest. */
   home({ consist = false, edge = [0.12, 0.05, 0.16, 0.05], sign, smooth = false } = {}) {
+    if (this.yard) { this.#go(this.#scene(), smooth); return; }
     const b = this.box.clone(), tall = this.camera.aspect < 0.9;
     if (consist) b.max.x = Math.min(b.max.x, b.min.x + 104); // the first five cars fill the picture, the rest run on behind them
     b.min.y = Math.min(0, b.min.y);
@@ -847,6 +883,29 @@ export class Stage {
     // A little above the middle, with the track running on in front of car 1
     const [top, , bottom] = edge, found = this.places.filter((c) => c && c.min.x < b.max.x - 1), cars = found.length ? found : [b];
     this.#go(this.#fit(b, dir.normalize(), consist && !tall ? [top, 0.055, bottom, 0.091] : edge, { sign, low: LOW, cars, size: !consist }), smooth);
+  }
+
+  /** The opening view of a line-up. Where the picture is too narrow for all its fronts, the camera stands further back in the same direction. */
+  #scene() {
+    const { eye, yaw, pitch, fov, frame } = this.yard.view, level = new Vector3(Math.sin(yaw), 0, Math.cos(yaw)), at = new Vector3(...eye);
+    const look = level.clone().multiplyScalar(Math.cos(pitch)).setY(Math.sin(pitch)), side = new Vector3(-level.z, 0, level.x);
+    const wide = Math.tan((fov * Math.PI) / 360) * frame, room = Math.tan((this.camera.fov * Math.PI) / 360) * this.camera.aspect;
+    if (room < wide) {
+      const fronts = this.yard.rows.flatMap((z, k) => [-1.4, 1.4].map((s) => new Vector3(this.yard.fronts[k], 1, z + s).sub(at)));
+      const share = (back, v) => v.dot(side) / (v.dot(level) + back); // how far a front is from the middle of the picture, as `wide` and `room` are
+      let back = 0;
+      while (back < 60 && Math.max(...fronts.map((v) => Math.abs(share(back, v)))) > room * 0.96) back += 0.25;
+      at.addScaledVector(level, -back);
+    }
+    return { eye: at, target: at.clone().addScaledVector(look, 30) };
+  }
+
+  /** Moves to the front of one train of a line-up, `i` the number of its first car. */
+  face(i, { edge = [0.12, 0.05, 0.16, 0.05], smooth = true } = {}) {
+    const b = this.places[i]?.clone();
+    if (!b) return;
+    b.max.x = b.min.x + 3;
+    this.#go(this.#fit(b, new Vector3(-0.92, 0.14, -0.36).normalize(), edge), smooth);
   }
 
   /** Moves along to one car of the set, from the same side as now. */
@@ -875,7 +934,7 @@ export class Stage {
     const b = this.box, c = this.camera;
     if (b) {
       // Keep the camera's depth range tight, so that thin parts do not flicker far away
-      const near = Math.min(b.distanceToPoint(c.position), this.bed.distanceToPoint(c.position)), size = b.max.x - b.min.x;
+      const near = Math.min(this.bed.distanceToPoint(c.position), ...(this.yard ? this.places.filter(Boolean) : [b]).map((p) => p.distanceToPoint(c.position))), size = b.max.x - b.min.x;
       c.near = Math.max(0.08, near * 0.4);
       c.far = near + size + 2500;
       c.updateProjectionMatrix();
