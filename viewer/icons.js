@@ -1,3 +1,5 @@
+import { t } from './words.js';
+
 // Pictograms in the manner of Japanese station signs, drawn for this page: black, or the usual colours, on a white square. 24 units each way.
 const RING = "M12 3.6a8.4 8.4 0 1 0 0 16.8a8.4 8.4 0 1 0 0 -16.8z";
 const INK = '#16181a';
@@ -71,5 +73,5 @@ const LABELS = { green: 'Green Car', toilet: 'Toilet', chair: 'Wheelchair space'
 export function signsOf(train, [number, name, note]) {
   const has = ['toilet', 'chair'].filter((k) => HAS[train.id]?.[k]?.some((n) => String(n) === number));
   if (/^(Sa|Ku|Mo|KuMo)Ro /.test(name) || /\bGreen\b/.test(note)) has.unshift('green');
-  return has.map((k) => pictogram(k, LABELS[k])).join('');
+  return has.map((k) => pictogram(k, t(LABELS[k]))).join('');
 }

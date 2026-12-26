@@ -13,15 +13,17 @@
   try { look = localStorage.getItem('look'); } catch { /* storage switched off */ }
   document.documentElement.dataset.mode = look === 'light' ? 'light' : 'dark';
   document.documentElement.classList.add('menu');
+  // In Japanese the page waits for its words, see words.js
+  try { if (localStorage.getItem('language') === 'ja') { document.documentElement.lang = 'ja'; document.documentElement.classList.add('waiting'); } } catch { /* storage switched off */ }
 })();
 </script>
 <script>
 // The viewer has moved: links to the old address go to the same train at the new one
 if (location.hostname === 'yellowaquarium.github.io') location.replace('https://jptrains-viewer.pages.dev/' + location.hash);
 </script>
-<link rel="stylesheet" href="style.css?v=5c2fb54c">
-<script type="importmap">{"imports": {"three": "./lib/three/three.module.js?v=39285d39", "./board.js": "./board.js?v=69d5548d", "./controls.js": "./controls.js?v=4e833228", "./dots.js": "./dots.js?v=c165f128", "./ends.js": "./ends.js?v=3052e90f", "./formation.js": "./formation.js?v=473f7a70", "./icons.js": "./icons.js?v=2766b36d", "./lib/three/loaders/GLTFLoader.js": "./lib/three/loaders/GLTFLoader.js?v=717f7027", "./lib/three/three.core.js": "./lib/three/three.core.js?v=d1b39908", "./lib/three/three.module.js": "./lib/three/three.module.js?v=39285d39", "./lib/three/utils/BufferGeometryUtils.js": "./lib/three/utils/BufferGeometryUtils.js?v=fd5a27dc", "./lib/three/utils/SkeletonUtils.js": "./lib/three/utils/SkeletonUtils.js?v=b1632a70", "./routes.js": "./routes.js?v=7aa1c990", "./signs.js": "./signs.js?v=8d426b38", "./sounds.js": "./sounds.js?v=3e55913a", "./stage.js": "./stage.js?v=4c7e55e7"}}</script>
-<script type="module" src="app.js?v=09c0929a"></script>
+<link rel="stylesheet" href="style.css?v=5ccbdf68">
+<script type="importmap">{"imports": {"three": "./lib/three/three.module.js?v=39285d39", "./board.js": "./board.js?v=69d5548d", "./controls.js": "./controls.js?v=4e833228", "./dots.js": "./dots.js?v=c165f128", "./ends.js": "./ends.js?v=3052e90f", "./formation.js": "./formation.js?v=473f7a70", "./icons.js": "./icons.js?v=a093dc67", "./ja.js": "./ja.js?v=16f0a467", "./lib/three/loaders/GLTFLoader.js": "./lib/three/loaders/GLTFLoader.js?v=717f7027", "./lib/three/three.core.js": "./lib/three/three.core.js?v=d1b39908", "./lib/three/three.module.js": "./lib/three/three.module.js?v=39285d39", "./lib/three/utils/BufferGeometryUtils.js": "./lib/three/utils/BufferGeometryUtils.js?v=fd5a27dc", "./lib/three/utils/SkeletonUtils.js": "./lib/three/utils/SkeletonUtils.js?v=b1632a70", "./routes.js": "./routes.js?v=8667b3e9", "./signs.js": "./signs.js?v=2eeeea74", "./sounds.js": "./sounds.js?v=3e55913a", "./stage.js": "./stage.js?v=4c7e55e7", "./words.js": "./words.js?v=f53ea69f"}}</script>
+<script type="module" src="app.js?v=c920326b"></script>
 </head>
 <body>
 <div class="scrim" id="scrim"></div>
@@ -29,6 +31,10 @@ if (location.hostname === 'yellowaquarium.github.io') location.replace('https://
   <header>
     <i class="grip" aria-hidden="true"></i>
     <p class="brand">Japanese Trains 2</p>
+    <div class="switch small languages" id="languages" role="group" aria-label="Language / 言語">
+      <button type="button" data-lang="en" lang="en" aria-label="English" aria-pressed="true">EN</button>
+      <button type="button" data-lang="ja" lang="ja" aria-pressed="false">日本語</button>
+    </div>
     <button class="plain close" id="close" type="button" aria-label="Close the list and go back to the train">Close</button>
     <h2 class="pick"><b lang="ja">車両をお選びください</b> Pick a train to start</h2>
     <div class="search">

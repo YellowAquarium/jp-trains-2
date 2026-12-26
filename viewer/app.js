@@ -12,8 +12,9 @@ import { coupleUp, layOut } from './formation.js';
 import { Stage } from './stage.js';
 import { Board } from './board.js';
 import { pictogram, staff, signsOf } from './icons.js';
-import { strip, rows, announcement, groups, coloursOf, together } from './signs.js';
+import { strip, rows, announcement, groups, coloursOf, together, seriesOf, carName } from './signs.js';
 import * as sounds from './sounds.js';
+import { japanese, listed, speak, t } from './words.js';
 
 const FIRST = 'e231-1000'; // the train on show when the address names none
 const $ = (id) => document.getElementById(id);
@@ -57,7 +58,12 @@ function notice(box, jp, text) {
   box.append(make('b', { lang: 'ja', textContent: jp }), make('span', { textContent: text }));
 }
 
-const plural = (n, word) => `${n} ${word}${n === 1 ? '' : 's'}`;
+/** "10 cars", or whatever else there is of them. `one` and `more` are the phrases for one and for several, see words.js. */
+const plural = (n, one = '{0} car', more = '{0} cars', ...rest) => t(n === 1 ? one : more, n, ...rest);
+/** What a train is called on the page: in Japanese as on the railway, such as E231系1000番台, where it has such a name. */
+const called = (train) => (japanese() && train.kind === 'detailed' && seriesOf(train)) || train.name;
+/** The name of a railway line. */
+const lineName = (id) => (japanese() && lines[id].find((n) => /[^\x00-\x7f]/.test(n))) || lines[id][0];
 const press = (group, key, value) => { for (const b of $(group).querySelectorAll('button')) b.setAttribute('aria-pressed', String(b.dataset[key] === value)); };
 
 // ---------------------------------------------------------------- the list
@@ -68,7 +74,7 @@ const lineWords = (ids) => simple(ids.flatMap((id) => lines[id] ?? [id]).join(' 
 
 function drawList() {
   for (const [jp, name, all] of groups(trains)) {
-    const fold = make('button', { type: 'button', className: 'fold' }, make('b', { lang: 'ja', textContent: jp }), make('span', { textContent: name }), make('small'));
+    const fold = make('button', { type: 'button', className: 'fold' }, make('b', { lang: 'ja', textContent: jp }), make('span', { textContent: name.startsWith('Placeholders: ') ? t('Placeholders', 0) : t(name) }), make('small'));
     const body = make('section', {}, make('h2', {}, fold));
     fold.setAttribute('aria-expanded', 'true');
     fold.addEventListener('click', () => {
@@ -82,18 +88,18 @@ function drawList() {
   filter();
 }
 
-function drawTrain(t, body) {
-  const b = make('button', { type: 'button', className: `train ${t.kind}` }, make('span', { className: 'name', textContent: t.name }), make('span', { className: 'count', textContent: countOf(t) }));
-  t.remark = make('span', { className: 'note' });
-  t.edge = make('i', { className: 'edge' });
-  b.append(t.remark, t.edge);
-  colour(t.edge, coloursOf(t, t.liveries[0]));
-  b.addEventListener('click', () => take(t, address(t, t.found)));
+function drawTrain(train, body) {
+  const b = make('button', { type: 'button', className: `train ${train.kind}` }, make('span', { className: 'name', textContent: called(train) }), make('span', { className: 'count', textContent: countOf(train) }));
+  train.remark = make('span', { className: 'note' });
+  train.edge = make('i', { className: 'edge' });
+  b.append(train.remark, train.edge);
+  colour(train.edge, coloursOf(train, train.liveries[0]));
+  b.addEventListener('click', () => take(train, address(train, train.found)));
   body.append(b);
-  t.button = b;
-  t.words = `${simple([t.name, t.note, t.search, t.id, t.group, t.kind, ...t.services].join(' '))} ${lineWords(t.lines ?? [])}`;
-  for (const l of t.liveries) l.words = `${simple([l.name, l.about].join(' '))} ${lineWords(l.lines)}`;
-  remark(t);
+  train.button = b;
+  train.words = `${simple([train.name, train.note, train.search, train.id, train.group, train.kind, ...train.services].join(' '))} ${lineWords(train.lines ?? [])}`;
+  for (const l of train.liveries) l.words = `${simple([l.name, l.about].join(' '))} ${lineWords(l.lines)}`;
+  remark(train);
 }
 
 /** On phones only the group with the train on show is open at first, so that all the headings are close by. */
@@ -163,12 +169,12 @@ function offer() {
   fold(train ?? now.train);
   drawRecent();
   if (!train) return;
-  const [number, name] = file ? nameOf(train, { file }) : [], car = train.cars?.[file] && (number ? `car ${number}, ${name}` : name); // a car that only this livery has stays unnamed
-  const pair = mate && pairOf(train), cars = pair && `${plural(countOf(train, livery, true) + countOf(mate, null, true), 'car')}`;
-  const about = pair ? pair.about : [train.liveries.length > 1 && livery ? (livery === GREY ? 'in grey' : `${livery.name} livery`) : what(train), car].filter(Boolean).join(', ');
+  const [number, name] = file ? told(train, { file }) : [], car = train.cars?.[file] && (number ? t('car {0}, {1}', number, name) : name); // a car that only this livery has stays unnamed
+  const pair = mate && pairOf(train), cars = pair && plural(countOf(train, livery, true) + countOf(mate, null, true));
+  const about = pair ? t(pair.about) : [train.liveries.length > 1 && livery ? (livery === GREY ? t('in grey') : t('{0} livery', t(livery.name))) : what(train, true), car].filter(Boolean).join(japanese() ? '、' : ', ');
   const edge = make('i', { className: 'edge' });
   colour(edge, coloursOf(train, livery));
-  const b = make('button', { type: 'button', className: `train ${train.kind}` }, make('span', { className: 'name', textContent: pair ? pair.face.name : train.name }), make('span', { className: 'count', textContent: cars || countOf(train, livery) }), make('span', { className: 'note', textContent: about, hidden: !about }), edge);
+  const b = make('button', { type: 'button', className: `train ${train.kind}` }, make('span', { className: 'name', textContent: called(pair ? pair.face : train) }), make('span', { className: 'count', textContent: cars || countOf(train, livery) }), make('span', { className: 'note', textContent: about, hidden: !about }), edge);
   b.addEventListener('click', () => take(train, address(train, livery, file, mate)));
   $('linked').querySelector('button')?.remove();
   $('linked').append(b);
@@ -193,7 +199,7 @@ function countOf(train, livery, bare = false) {
   if (bare) return realOf(train, livery)?.cars.length ?? train.count;
   const all = (livery ? [livery] : train.liveries.length ? train.liveries : [null]).map((l) => realOf(train, l)?.cars.length ?? train.count);
   const counts = [...new Set(all)].sort((a, b) => a - b);
-  return counts.length > 1 ? `${counts.join(' or ')} cars` : plural(counts[0], 'car');
+  return counts.length > 1 ? t('{0} cars', counts.join(t(' or '))) : plural(counts[0]);
 }
 
 /** Fills a block with colours, one above the other. */
@@ -202,15 +208,20 @@ function colour(block, colours = [], behind = false) {
   block.replaceChildren(...colours.map((c) => { const e = make('i'); e.style.background = c; return e; }));
 }
 
-/** What a train is, without its number of cars. */
-const what = (t) => (t.note ?? '').replace(/,? ?\b\d+( \+ \d+)? cars\b/, '').replace(/^, /, '') || t.liveries[0]?.about || (t.lines ?? []).map((l) => lines[l]?.[0]).filter(Boolean).slice(0, 3).join(', ');
+/** What a train is, without its number of cars: in English, for the lights, or in the language of the page. */
+function what(train, own = false) {
+  const text = (train.note ?? '').replace(/,? ?\b\d+( \+ \d+)? cars\b/, '').replace(/^, /, '') || train.liveries[0]?.about;
+  if (text) return own ? t(text) : text;
+  return (train.lines ?? []).filter((l) => lines[l]).slice(0, 3).map((l) => (own ? lineName(l) : lines[l][0])).join(own && japanese() ? '、' : ', ');
+}
 
 /** The small print under a train in the list: the livery that a search has found, or else what the train is. */
-function remark(t) {
-  const text = t.liveries.length > 1 ? (t.found ? `${t.found.name} livery` : t.liveries.map((l) => l.name).join(', ')) : what(t);
-  t.remark.textContent = text;
-  t.remark.hidden = !text;
-  t.remark.previousElementSibling.textContent = countOf(t, t.found);
+function remark(train) {
+  const { liveries, found, remark: line } = train;
+  const text = liveries.length > 1 ? (found ? t('{0} livery', t(found.name)) : liveries.map((l) => t(l.name)).join(japanese() ? '、' : ', ')) : what(train, true);
+  line.textContent = text;
+  line.hidden = !text;
+  line.previousElementSibling.textContent = countOf(train, found);
 }
 
 function filter() {
@@ -254,6 +265,11 @@ function nameOf(train, c) {
   const [number, name, note] = train.cars?.[c.file] ?? ['', train.kind === 'placeholder' ? train.name : c.file, ''];
   if (!c.number) return [number, name, note];
   return [c.number, ...(c.named ?? [name, c.round ? note.replace(/, (at the end away from car 1|\w+ end)$/, '') : note])];
+}
+/** The same in the language of the page. */
+function told(train, c) {
+  const [number, name, note] = nameOf(train, c);
+  return japanese() ? [number, carName(name), note && listed(note)] : [number, name, note];
 }
 const urlOf = (train, c) => new URL(`${(c.of ?? train).path}/${encodeURIComponent(c.file)}.glb`, root).href;
 
@@ -342,7 +358,7 @@ async function open() {
     if (r.top < box.top + 36 || r.bottom > box.bottom) train.button.scrollIntoView({ block: 'center' });
     board?.clear();
     $('badge').hidden = train.kind !== 'placeholder';
-    document.title = `${train.name}, Japanese Trains 2 model viewer`;
+    document.title = t('{0}, Japanese Trains 2 model viewer', called(train));
     $('cars').replaceChildren();
     $('car').textContent = '';
     drawLiveries(train, livery);
@@ -354,7 +370,7 @@ async function open() {
       formation = await answer.json();
       set = layOut(formation, real);
     } catch {
-      if (open.turn === turn) { stage.clear(); say(`${train.name} could not be loaded. Check the connection and pick it again.`, 'ただいま車両を表示できません'); }
+      if (open.turn === turn) { stage.clear(); say(t('{0} could not be loaded. Check the connection and pick it again.', called(train)), 'ただいま車両を表示できません'); }
       return;
     }
     if (open.turn !== turn) return;
@@ -401,7 +417,7 @@ async function open() {
     if (open.turn !== turn) return;
     board?.arrive(announcement(train, now.livery, now.mate && pairOf(train).to));
     sounds.arrive();
-    $('status').textContent = `Loading ${train.name}`;
+    $('status').textContent = t('Loading {0}', called(train));
   }, 80);
   stage.wire = wired; // from the new cars on: those still on show keep their looks until then
   try {
@@ -416,8 +432,8 @@ async function open() {
   } catch (e) {
     if (!e.failed) throw e;
     say(e.failed.length === new Set(cars.map((c) => c.file)).size
-      ? `${train.name} could not be loaded. Check the connection and pick it again.`
-      : `${plural(e.failed.length, 'car')} could not be loaded: ${e.failed.map((u) => decodeURIComponent(u.split('/').pop().replace('.glb', ''))).join(', ')}`);
+      ? t('{0} could not be loaded. Check the connection and pick it again.', called(train))
+      : plural(e.failed.length, '{0} car could not be loaded: {1}', '{0} cars could not be loaded: {1}', e.failed.map((u) => decodeURIComponent(u.split('/').pop().replace('.glb', ''))).join(', ')));
   }
   clearTimeout(wait);
   if (!shown || open.turn !== turn) return; // something else has been picked meanwhile
@@ -459,7 +475,7 @@ function coupleButton() {
   const pair = pairOf(now.train), b = $('couple');
   b.hidden = !pair || now.view !== 'consist';
   b.disabled = !!stage.roll;
-  if (pair) b.lastElementChild.textContent = now.mate ? 'Uncouple' : pair.mate === now.train ? 'Couple a second set' : `Couple with ${pair.mate.name.replace(/^JR West /, '')}`;
+  if (pair) b.lastElementChild.textContent = now.mate ? t('Uncouple') : pair.mate === now.train ? t('Couple a second set') : t('Couple with {0}', called(pair.mate).replace(/^JR West /, ''));
 }
 
 /** What the station sign shows: the train, or the two under one name. */
@@ -476,14 +492,14 @@ function drawSign(train, livery) {
   $('name').textContent = $('name').title = name;
   $('name').className = name.length > 22 ? 'long' : '';
   colour($('edge'), coloursOf(train, livery) ?? ['#ff9900']);
-  $('pick').setAttribute('aria-label', `${name}, pick another train`);
+  $('pick').setAttribute('aria-label', t('{0}, pick another train', jp && japanese() ? jp : name));
   $('before').disabled = $('after').disabled = train.button.parentElement.querySelectorAll('.train').length < 2;
 }
 
 /** The lights of the station sign: what is on show. */
 function lights() {
   const { train, livery, set, view, singles } = now, car = view === 'car' ? singles[now.car] : null;
-  board?.show(rows(faceOf(train), livery, lines, $('about').textContent, { cars: set.cars.length, length: car?.length ?? set.length, car: car && (car.of ?? train).cars?.[car.file] && nameOf(train, car) }));
+  board?.show(rows(faceOf(train), livery, lines, aboutOf(train, livery), { cars: set.cars.length, length: car?.length ?? set.length, car: car && (car.of ?? train).cars?.[car.file] && nameOf(train, car) }));
 }
 
 /** Sets the clock to the time of the visitor's device. */
@@ -491,7 +507,7 @@ function tick() {
   const now = new Date(), h = now.getHours(), m = now.getMinutes(), text = `${h}:${String(m).padStart(2, '0')}`;
   $('hour').setAttribute('transform', `rotate(${(h % 12) * 30 + m / 2} 50 50)`);
   $('minute').setAttribute('transform', `rotate(${m * 6} 50 50)`);
-  $('time').textContent = `The time is ${text}`;
+  $('time').textContent = t('The time is {0}', text);
   board.setTime($('board').classList.contains('wide') ? '' : text);
 }
 
@@ -513,10 +529,14 @@ function carIn(livery) {
   return all.includes(key) ? key : all[0];
 }
 
+/** A line of text on the train, for its lights. It is in English there, whatever the language of the page. */
+const aboutOf = (train, livery) => (now.mate && train === now.train && pairOf(train).about) || (train.liveries.length > 1 || livery === GREY ? livery.about : what(train)) || `${countOf(train, livery, true)} cars`;
+
 /** The line under the train's name, and the liveries to choose from. */
 function drawLiveries(train = now.train, livery = now.livery) {
   drawSign(train, livery);
-  $('about').textContent = (now.mate && train === now.train && pairOf(train).about) || (train.liveries.length > 1 || livery === GREY ? livery.about : what(train)) || countOf(train, livery);
+  const about = aboutOf(train, livery);
+  $('about').textContent = about === what(train) ? what(train, true) : t(about);
   const all = [...(train.liveries.length ? [...train.liveries, GREY] : [null]), WIRE], picked = wired ? WIRE : livery; // null: the one look of a train without liveries
   $('liveries').hidden = false;
   if (drawLiveries.train === train) { // the same buttons, so that the keyboard keeps its place
@@ -529,7 +549,7 @@ function drawLiveries(train = now.train, livery = now.livery) {
     if (l === WIRE) swatch.innerHTML = MESH;
     else colour(swatch, coloursOf(train, l) ?? PLAIN);
     const only = l === null || (train.liveries.length === 1 && l !== GREY && l !== WIRE);
-    const b = make('button', { type: 'button', title: l?.about ?? '' }, swatch, only ? (train.kind === 'placeholder' ? 'Plain' : 'Colour') : l.name);
+    const b = make('button', { type: 'button', title: l?.about ? t(l.about) : '' }, swatch, only ? t(train.kind === 'placeholder' ? 'Plain' : 'Colour') : t(l.name));
     b.setAttribute('aria-pressed', String(l === picked));
     b.addEventListener('click', () => choose(l));
     return b;
@@ -542,11 +562,11 @@ function drawCars() {
   const row = view === 'consist' ? set.cars : now.singles;
   const plain = train.kind === 'placeholder';
   $('cars').replaceChildren(...row.map((c, i) => {
-    const [number, name, note] = nameOf(train, c);
+    const [number, name, note] = told(train, c), english = nameOf(train, c);
     const plate = make('i', { className: 'plate' }, make('b', { textContent: plain ? (view === 'consist' ? i + 1 : 1) : number || '予備' }));
     colour(plate, plateOf(c), true);
-    const about = make('span', { className: 'what' }, make('span', { textContent: plain ? 'Car' : name }));
-    const signs = plain ? '' : signsOf(c.of ?? train, [c.named?.[1] ? '' : (c.of ?? train).cars?.[c.file]?.[0], name, note]);
+    const about = make('span', { className: 'what' }, make('span', { textContent: plain ? t('Car') : name }));
+    const signs = plain ? '' : signsOf(c.of ?? train, [c.named?.[1] ? '' : (c.of ?? train).cars?.[c.file]?.[0], english[1], english[2]]);
     if (signs) about.append(Object.assign(make('span', { className: 'signs' }), { innerHTML: signs }));
     const b = make('button', { type: 'button', title: note }, plate, about);
     b.setAttribute('aria-pressed', String(view === 'car' && i === now.car));
@@ -562,9 +582,9 @@ function drawCars() {
 /** Names one car above the row, or the set when there is none. */
 function tell(c) {
   const { train, set } = now;
-  if (!c) { $('car').textContent = `${plural(set.cars.length, 'car')}, ${Math.round(set.length)} m`; return; }
-  const [number, name, note] = nameOf(train, c);
-  $('car').textContent = [number ? `Car ${number}: ${name}` : name, note].filter(Boolean).join(', ');
+  if (!c) { $('car').textContent = plural(set.cars.length, '{0} car, {1} m', '{0} cars, {1} m', Math.round(set.length)); return; }
+  const [number, name, note] = told(train, c);
+  $('car').textContent = [number ? t('Car {0}: {1}', number, name) : name, note].filter(Boolean).join(japanese() ? '、' : ', ');
 }
 
 /** The wheel over the row of cars moves the row: down is towards the later cars. */
@@ -633,9 +653,10 @@ function phones() {
   const clear = (on) => {
     page.classList.toggle('bare', on);
     hide.innerHTML = pictogram(on ? 'show' : 'hide');
-    hide.append(on ? 'Show controls' : 'Hide controls');
+    hide.append(t(on ? 'Show controls' : 'Hide controls'));
     open(false);
   };
+  phones.speak = () => clear(page.classList.contains('bare'));
   const arrange = () => {
     const phone = narrow.matches;
     for (const id of ['liveries', 'sound', 'mode']) if (phone) $(`for-${id}`).append($(id));
@@ -769,11 +790,11 @@ function remember(train, livery) {
 function drawRecent() {
   const all = recent().filter(([t]) => t !== (named().train ?? now.train)).slice(0, 5);
   $('recent').hidden = !all.length;
-  $('recent').querySelector('div').replaceChildren(...all.map(([t, l]) => {
-    const block = make('i', { className: 'edge' }), about = t.liveries.length > 1 || l === GREY ? l.name : '';
-    colour(block, coloursOf(t, l));
-    const b = make('button', { type: 'button' }, block, make('span', { textContent: t.name }), make('small', { textContent: about, hidden: !about }));
-    b.addEventListener('click', () => take(t, address(t, l)));
+  $('recent').querySelector('div').replaceChildren(...all.map(([train, l]) => {
+    const block = make('i', { className: 'edge' }), about = train.liveries.length > 1 || l === GREY ? t(l.name) : '';
+    colour(block, coloursOf(train, l));
+    const b = make('button', { type: 'button' }, block, make('span', { textContent: called(train) }), make('small', { textContent: about, hidden: !about }));
+    b.addEventListener('click', () => take(train, address(train, l)));
     return b;
   }));
 }
@@ -817,7 +838,7 @@ function setMode(mode) { // the script at the top of index.html has picked the f
   page.dataset.mode = mode;
   $('mode').setAttribute('aria-checked', String(mode === 'dark'));
   $('mode').classList.toggle('dark', mode === 'dark');
-  $('mode').title = mode === 'dark' ? 'Switch to light mode' : 'Switch to dark mode';
+  $('mode').title = t(mode === 'dark' ? 'Switch to light mode' : 'Switch to dark mode');
   stage?.setMode(mode);
 }
 
@@ -880,7 +901,7 @@ const route = {
   set() {
     const none = !now.train || !linesOf(now.train, now.livery).length;
     $('routes').disabled = none;
-    $('routes').title = none ? 'No lines are listed for this train yet' : '';
+    $('routes').title = none ? t('No lines are listed for this train yet') : '';
     if (none) this.show(false); else if (this.open) this.draw();
   },
 
@@ -909,7 +930,7 @@ const route = {
     const { train, livery } = now, key = `${train.id} ${livery?.id}`;
     if (this.drawn === key) return;
     this.drawn = key;
-    const box = $('map'), head = make('h2', { innerHTML: 'Route map <b lang="ja">路線図</b>' }, make('span', { textContent: train.name }));
+    const box = $('map'), head = make('h2', { innerHTML: `${japanese() ? '' : 'Route map '}<b lang="ja">路線図</b>` }, make('span', { textContent: called(train) }));
     head.prepend($('routes').querySelector('.lines-sign').cloneNode(true));
     if (!box.firstChild) box.append(head, make('div', { className: 'map' }));
     try {
@@ -917,14 +938,14 @@ const route = {
       const map = make('div', { className: 'drawing' }), served = await show(map, train, linesOf(train, livery), CREDIT);
       if (this.drawn !== key) return; // another train by now
       box.replaceChildren(head, map, make('ul', {}, ...served.map(({ id, colour }) => {
-        const [english, japanese] = [lines[id][0], lines[id].find((n) => /[^\x00-\x7f]/.test(n)) ?? ''], sign = make('i');
+        const [english, name] = [lines[id][0], lines[id].find((n) => /[^\x00-\x7f]/.test(n)) ?? ''], sign = make('i');
         sign.style.background = colour;
-        return make('li', {}, sign, make('b', { lang: 'ja', textContent: japanese }), make('span', { textContent: english }));
+        return make('li', {}, sign, make('b', { lang: 'ja', textContent: name }), make('span', { textContent: english }));
       })));
     } catch {
       if (this.drawn !== key) return;
       this.drawn = null;
-      box.replaceChildren(head, make('p', { textContent: 'The map could not be loaded.' }));
+      box.replaceChildren(head, make('p', { textContent: t('The map could not be loaded.') }));
     }
   },
 
@@ -1046,7 +1067,7 @@ function hush() {
 /** What such a button shows and says. */
 function face(button, on) {
   button.classList.toggle('on', on);
-  button.setAttribute('aria-label', `${on ? 'Stop' : 'Play'} ${button.title}`);
+  button.setAttribute('aria-label', t(on ? 'Stop {0}' : 'Play {0}', button.title));
   button.innerHTML = pictogram(on ? 'stop' : 'play');
 }
 
@@ -1069,10 +1090,10 @@ function player(sound) {
 function drawPlaylists() {
   const per = (share) => `${Math.round(share * 10) / 10}%`;
   $('groups').append(...sounds.PLAYLISTS.map(([jp, name, who, chances]) => make('section', {},
-    make('h3', {}, make('b', { lang: 'ja', textContent: jp }), ` ${name}`),
-    make('p', { textContent: Array.isArray(who) ? who.map((id) => lines[id][0]).join(', ') : who }),
+    make('h3', {}, make('b', { lang: 'ja', textContent: jp }), ` ${t(name)}`),
+    make('p', { textContent: Array.isArray(who) ? who.map(lineName).join(japanese() ? '、' : ', ') : t(who) }),
     make('ul', {}, ...sounds.shares(chances).map(([sound, share]) => {
-      const row = make('li', {}, sound ? player(sound) : '', make('span', { textContent: sound ? sounds.titleOf(sound) : 'No sound' }), make('b', { textContent: per(share) }));
+      const row = make('li', {}, sound ? player(sound) : '', make('span', { textContent: sound ? sounds.titleOf(sound) : t('No sound') }), make('b', { textContent: per(share) }));
       row.style.setProperty('--share', `${share}%`);
       return row;
     })))));
@@ -1106,19 +1127,66 @@ async function visits() {
     if (!answer.ok) return;
     const { total, month } = await answer.json(), say = (n) => n.toLocaleString('en-GB');
     if (!(total > 0 && month >= 0)) return;
-    $('visits').textContent = `${say(total)} ${total === 1 ? 'visit' : 'visits'}, ${say(month)} this month`;
+    visits.speak = () => { $('visits').textContent = t(total === 1 ? '{0} visit, {1} this month' : '{0} visits, {1} this month', say(total), say(month)); };
+    visits.speak();
     $('visits').hidden = false;
     sessionStorage.setItem('counted', 'yes');
   } catch { /* the viewer does without */ }
 }
 
+// ---------------------------------------------------------------- Japanese and English
+
+/** Puts the page in the language picked last time on this device, or else in English, before anything is drawn. */
+async function language() {
+  let kept = null;
+  try { kept = localStorage.getItem('language'); } catch { /* storage switched off */ }
+  try { await speak(kept); } catch { /* it stays English */ }
+  page.classList.remove('waiting');
+  notice($('none'), '該当する車両はありません', t('No train matches that search.'));
+  for (const b of $('languages').children) b.addEventListener('click', () => pickLanguage(b.dataset.lang));
+  press('languages', 'lang', japanese() ? 'ja' : 'en');
+}
+
+/** Switches the language, with everything on the page as it was. */
+async function pickLanguage(to) {
+  if ((to === 'ja') === japanese()) return;
+  try { await speak(to); } catch { return; } // the words did not come
+  try { localStorage.setItem('language', to); } catch { /* it lasts until the page closes */ }
+  press('languages', 'lang', to);
+  const list = $('trains'), top = list.scrollTop, shut = [...list.children].map((s) => s.classList.contains('shut'));
+  notice($('none'), '該当する車両はありません', t('No train matches that search.'));
+  list.replaceChildren();
+  drawList();
+  if (!picked) offer();
+  [...list.children].forEach((s, i) => { s.classList.toggle('shut', shut[i]); s.querySelector('.fold').setAttribute('aria-expanded', String(!shut[i])); });
+  list.scrollTop = top;
+  setMode(page.dataset.mode);
+  phones.speak();
+  visits.speak?.();
+  tick();
+  $('turns').textContent = t(stage.personal ? 'round the train' : 'first person');
+  $('groups').replaceChildren(); // drawn afresh when it opens
+  route.drawn = null;
+  document.title = t('Japanese Trains 2 model viewer');
+  if (!now.train) return;
+  now.train.button.setAttribute('aria-current', 'true');
+  document.title = t('{0}, Japanese Trains 2 model viewer', called(now.train));
+  const row = $('cars'), left = row.scrollLeft, k = [...row.children].findIndex((b) => b.getAttribute('aria-pressed') === 'true');
+  drawLiveries.train = null;
+  drawLiveries();
+  drawCars();
+  if (now.view === 'consist' && k >= 0) { row.children[k].setAttribute('aria-pressed', 'true'); tell(now.set.cars[k]); }
+  row.scrollLeft = left;
+  route.set();
+}
+
 async function start() {
+  await language();
   sounds.listen();
   volume();
   sheet.start();
   $('stage').inert = true; // under the menu
   for (const e of document.querySelectorAll('[data-pict]')) e.insertAdjacentHTML('afterbegin', pictogram(e.dataset.pict));
-  notice($('none'), '該当する車両はありません', 'No train matches that search.');
   modeSwitch();
   route.start();
   phones();
@@ -1127,7 +1195,7 @@ async function start() {
     setMode(page.dataset.mode === 'dark' ? 'dark' : 'light');
   } catch {
     // The list and the names still work, with an empty stage
-    const no = 'This browser could not start 3D graphics (WebGL 2), which the viewer needs.';
+    const no = t('This browser could not start 3D graphics (WebGL 2), which the viewer needs.');
     stage = { setMode() {}, setWire() {}, resize() {}, frame() {}, clear() {}, paint() {}, home() {}, visit() {}, swing() {}, couple(joining, at, ended) { ended(); }, meet() {}, show: async () => { setTimeout(say, 0, no, '3D表示をご利用になれません'); return true; } };
     say(no, '3D表示をご利用になれません');
   }
@@ -1168,7 +1236,7 @@ async function start() {
     for (const t of trains) { t.liveries = liveries.trains[t.id] ?? []; t.lines ??= liveries.others[t.id]; }
   } catch {
     page.classList.remove('menu');
-    say('The list of trains could not be loaded. Check the connection and reload the page.', 'ただいま車両一覧を表示できません');
+    say(t('The list of trains could not be loaded. Check the connection and reload the page.'), 'ただいま車両一覧を表示できません');
     return;
   }
   drawList();
@@ -1179,7 +1247,7 @@ async function start() {
   $('cars').addEventListener('wheel', wheelCars, { passive: false });
   stage.onReset = reset;
   stage.onDoors = doors;
-  stage.onMode = (firstPerson) => { $('turns').textContent = firstPerson ? 'round the train' : 'first person'; };
+  stage.onMode = (firstPerson) => { $('turns').textContent = t(firstPerson ? 'round the train' : 'first person'); stage.personal = firstPerson; };
   $('open').addEventListener('click', back);
   $('before').addEventListener('click', () => step(-1));
   $('after').addEventListener('click', () => step(1));

@@ -109,7 +109,7 @@ const linesOf = (train, livery) => (livery?.lines.length ? livery.lines : train.
 const plainName = (name) => name.replace(/ \d{4}[A-Z]{2}(\/[A-Z]{2})*$/, ''); // the mod's codes for tracks, behind the names of placeholders
 
 /** "E231-1000" is called "E231系1000番台" on the railway. Nothing where that way of naming does not fit. */
-function seriesOf(train) {
+export function seriesOf(train) {
   if (train.series) return train.series;
   const own = { 'keikyu-1000': '京急新1000形', 'odakyu-4000': '小田急4000形' }[train.id];
   if (own) return own;
@@ -125,7 +125,7 @@ export function together(train, front, rear) {
 }
 
 const KANA = { Ku: 'ク', Mo: 'モ', Sa: 'サ', Ki: 'キ', Ha: 'ハ', Ro: 'ロ', De: 'デ', To: 'ト' };
-const carName = (name) => name.replace(/^((?:Ku|Mo|Sa|Ki|Ha|Ro|De|To)+) /, (_, s) => s.replace(/../g, (k) => KANA[k]));
+export const carName = (name) => name.replace(/^((?:Ku|Mo|Sa|Ki|Ha|Ro|De|To)+) /, (_, s) => s.replace(/../g, (k) => KANA[k]));
 
 const capitals = (s) => s.normalize('NFKD').replace(/[\u0300-\u036f]/g, '').normalize('NFC').toUpperCase();
 

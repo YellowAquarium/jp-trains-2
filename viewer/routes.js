@@ -3,6 +3,7 @@
 //
 // It opens on a view that fits the lines, with a small drawing of the whole country that shows where that is. The wheel zooms towards the cursor, a drag
 // moves the map, two fingers do both, and a double click or double tap goes back to the first view. The stations appear once there is room for them.
+import { t } from './words.js';
 
 const SQUEEZE = 0.81; // how much shorter a degree of longitude is than one of latitude, in the middle of Japan
 const COUNTRY = [128.6, 30.9, 146, 45.7]; // west, south, east, north, without the far islands
@@ -191,7 +192,7 @@ export async function show(box, train, ids, credit) {
   svg.setAttribute('class', 'map');
   svg.setAttribute('viewBox', `0 0 ${WIDE} ${HIGH}`);
   svg.setAttribute('role', 'img');
-  svg.setAttribute('aria-label', `Map with the lines of the ${train.name}`);
+  svg.setAttribute('aria-label', t('Map with the lines of the {0}', train.name));
   box.replaceChildren(svg);
   box.insertAdjacentHTML('beforeend', credit);
   const spot = (e) => { const r = svg.getBoundingClientRect(); return [((e.clientX - r.left) / r.width) * WIDE, ((e.clientY - r.top) / r.height) * HIGH]; };
