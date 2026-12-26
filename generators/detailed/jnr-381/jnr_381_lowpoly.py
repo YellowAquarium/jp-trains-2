@@ -1,4 +1,4 @@
-"""Low poly JNR 381 series tilting express EMU in JNR express colours: 6-car Yakumo set and a spare KuHa 381-0 with a gangway door.
+"""JNR 381 series tilting express EMU in JNR express colours: 6-car Yakumo set and a spare KuHa 381-0 with a gangway door.
 usage: python jnr_381_lowpoly.py OUT_DIR    writes the cars and formation.json; jnr_381_textures.py then draws the pictures.
 
 Figures: car 21,300 mm over couplers, body 20,800 mm, width 2,900 mm, body roof 3,385 mm, cab roof 3,880 mm, wheelbase 2,300 mm, wheels 860 mm,
@@ -346,6 +346,6 @@ SPARE = [("spare_kuha_381_0_gangway", lambda: build_cab_car("rear", "head", Fals
 if __name__ == "__main__":
     out = sys.argv[1]; man = []
     for name, fn, *r in FORMATION + SPARE:
-        print(name, write_glb(fn(), f"{out}/{name}.glb", name, generator="JP Trains low poly builder (JNR 381)"), "tris")
+        print(name, write_glb(fn(), f"{out}/{name}.glb", name, generator="JP Trains 2 builder (JNR 381)"), "tris")
         if r: man.append(dict(file=name, flip=r[0], gap=0.0, length=round(r[1], 3)))
     json.dump(man, open(f"{out}/formation.json", "w"), indent=1)

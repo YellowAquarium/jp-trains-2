@@ -1,4 +1,4 @@
-# E217 (Yokosuka and Sobu Rapid lines), low poly
+# E217 (Yokosuka and Sobu Rapid lines)
 
 15 cars in the Yokosuka blue and cream livery, as the sets ran after their renewal: an 11-car basic set (cars 1 to 11, with the two double-deck Green cars as cars 4 and 5) and a 4-car add-on set (cars 増1 to 増4). Built on the E231-1000 generator, since the E217 is the E231's predecessor with the same 2,950 mm wide stainless body, four double doors a side and 20 m cars. The curved cab is its own part.
 

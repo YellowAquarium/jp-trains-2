@@ -1,4 +1,4 @@
-# E131-600 (Utsunomiya and Nikko lines), low poly
+# E131-600 (Utsunomiya and Nikko lines)
 
 3 cars, made from the E131-0 set (same body, cab, doors and windows) with the Utsunomiya and Nikko line formation, pantographs and livery. The cars are the same generator as the E131-0, `e131_lowpoly.py`, with the `600` option.
 

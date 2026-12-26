@@ -1,4 +1,4 @@
-# JR East E5 (Tohoku and Hokkaido Shinkansen, 10 cars), low poly
+# JR East E5 (Tohoku and Hokkaido Shinkansen, 10 cars)
 
 10 cars in green and white with the pink stripe, 253 m long. The nose, body, roof and running gear are the set's own, in `generators/detailed/e5/`. The nose cover opens to show the coupler, ready for an E6.
 

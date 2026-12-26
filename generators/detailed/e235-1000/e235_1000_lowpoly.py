@@ -1,4 +1,4 @@
-"""JR East E235-1000 (Yokosuka and Sobu Rapid lines), simplified low poly, 11-car set with a 4-car set behind it, car 1 leading -> one .glb per car plus formation.json.
+"""JR East E235-1000 (Yokosuka and Sobu Rapid lines), 11-car set with a 4-car set behind it, car 1 leading -> one .glb per car plus formation.json.
 usage: python e235_1000_lowpoly.py OUTDIR [car names ...]
 Body, cab and doors are the family's (e235 folder); the double-deck Green cars are the E231-1000's, with this train's stripes and air conditioners. Toilets in cars 1, 5, 6 and
 the first car of the 4-car set. The motor cars of cars 2, 3, 6 and 7 carry batteries under the floor, so cars 2 and 6 have their air tanks on the roof."""

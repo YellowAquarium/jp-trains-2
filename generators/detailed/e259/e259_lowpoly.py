@@ -1,5 +1,5 @@
-"""JR East E259 series "Narita Express" (N'EX), simplified low poly, 12 cars as two 6-car units coupled (6+6).
-Same style as the earlier JP Trains low poly sets (flat colour panels, see-through windows, a basic lit interior, blocky
+"""JR East E259 series "Narita Express" (N'EX), 12 cars as two 6-car units coupled (6+6).
+Same style as the earlier sets (flat colour panels, see-through windows, a lit interior,
 running gear), and every passenger door leaf is its own node that can be opened (door_glb.py).
 
 Figures (Japanese and English Wikipedia, JR東日本E259系電車 / E259 series): cab cars 21,430 mm over couplers, intermediate
@@ -209,7 +209,7 @@ def seat_rows(x0, x1, pitch):
 WB, WR0 = 1.05, 0.43
 
 def bogie(M, bc, motored):
-    """Blocky bolsterless bogie, round wheels on 1,067 mm gauge (treads 0.50 to 0.62 m out), 2,100 mm wheelbase."""
+    """Bolsterless bogie, round wheels on 1,067 mm gauge (treads 0.50 to 0.62 m out), 2,100 mm wheelbase."""
     for s in (-1, 1):
         M.extrude_xz("bogie", [(bc - 1.32, 0.64), (bc - 0.60, 0.64), (bc - 0.42, 0.50), (bc + 0.42, 0.50), (bc + 0.60, 0.64),
                                (bc + 1.32, 0.64), (bc + 1.32, 0.82), (bc - 1.32, 0.82)], s * 0.90, s * 1.04)

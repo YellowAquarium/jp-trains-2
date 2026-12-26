@@ -1,4 +1,4 @@
-# E131-500 (Sagami line), low poly
+# E131-500 (Sagami line)
 
 4 cars, made from the E131-0 set (same body, cab, doors and windows) with the Sagami line formation and livery. The cars are the same generator as the E131-0, `e131_lowpoly.py`, with the `500` option.
 

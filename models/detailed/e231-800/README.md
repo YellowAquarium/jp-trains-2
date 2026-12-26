@@ -1,6 +1,6 @@
-# E231-800 (Chuo-Sobu Line and Tokyo Metro Tozai Line through service), low poly
+# E231-800 (Chuo-Sobu Line and Tokyo Metro Tozai Line through service)
 
-10 cars, built with the shared low poly kit like the other E231 sets, at the same detail level: see-through windows, a basic lit interior, opening passenger doors, blocky bogies and roof gear. Each car has one picture with drawn detail in the style of a model railway car. The E231-800 is the narrow subway version of the E231, so its body, cab front and livery are its own.
+10 cars, built with the shared kit like the other E231 sets, at the same detail level: see-through windows, a lit interior, bogies, roof gear and passenger doors that open. Each car has one picture with drawn detail in the style of a model railway car. The E231-800 is the narrow subway version of the E231, so its body, cab front and livery are its own.
 
 ## In this repo: base livery
 

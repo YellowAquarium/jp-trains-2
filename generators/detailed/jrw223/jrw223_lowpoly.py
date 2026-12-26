@@ -1,10 +1,10 @@
-"""JR West 223 series, simplified low poly: one generator for the 223-0 (Hanwa line, Kansai Airport and Kishuji
+"""JR West 223 series: one generator for the 223-0 (Hanwa line, Kansai Airport and Kishuji
 rapids), the 223-2500 (Hanwa line), the 223-2000 (Kyoto, Kobe and Biwako lines, Special Rapid), the 223-1000 (Kobe
 and Kyoto lines), the 223-5000 (Marine Liner) and the 223-5500 (Fukuchiyama area) sets.
 One .glb per car plus formation.json.
 usage: python jrw223_lowpoly.py OUTDIR VARIANT   (VARIANT: 0, 2500, 2000, 1000, 5000 or 5500)
 
-Built with the shared low poly kit at the same detail level as the JR East sets:
+Built with the shared kit at the same detail level as the JR East sets:
 - the 2.95 m stainless body (all three), three 1.30 m double doors a side, two air conditioning units on every car;
 - the 223 cab: a face that is upright below the windscreens and leans back above them into a rounded roof cap,
   with large rounded corners in plan that the windscreens wrap round; a through door in the middle with the

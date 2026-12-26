@@ -1,4 +1,4 @@
-"""JR East E233 family, simplified low poly: body, doors and cars that every sub-class shares (the cab is in e233_cab.py). The sub-classes' own folders
+"""JR East E233 family: body, doors and cars that every sub-class shares (the cab is in e233_cab.py). The sub-classes' own folders
 hold their liveries, formations and pictures. Shared parts from the texture kit (soft_cab.py, commuter.py, parts.py, skirts.py, double_deck.py) and the E231-1000's folder."""
 import sys, os
 import numpy as np

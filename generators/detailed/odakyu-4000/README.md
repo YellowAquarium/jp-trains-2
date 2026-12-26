@@ -1,6 +1,6 @@
-# Odakyu 4000 series (second generation), low poly set for JP Trains
+# Odakyu 4000 series (second generation)
 
-A 10-car Odakyu 4000 set in the same simplified low poly style as the E233-3000 and E231-500 sets: flat colour panels, see-through windows, a basic lit interior (floor, lit ceiling, long bench seats) and blocky running gear, with the details that make the car recognisable kept in.
+A 10-car Odakyu 4000 set in the same style as the E233-3000 and E231-500 sets: flat colour panels, see-through windows, a lit interior (floor, lit ceiling, long bench seats) and full running gear, with the details that make the car recognisable.
 
 ## Doors (15 December)
 

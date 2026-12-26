@@ -1,4 +1,4 @@
-"""JR East 209-500 (Keiyo Line, 10 cars), simplified low poly, on the E231 family's commuter cars (../e231-commuter).
+"""JR East 209-500 (Keiyo Line, 10 cars), on the E231 family's commuter cars (../e231-commuter).
 Pantographs on cars 3 and 8, at the end away from the cab.
 usage: python e209_500_lowpoly.py OUTDIR"""
 import sys, os

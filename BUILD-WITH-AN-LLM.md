@@ -14,7 +14,7 @@ Everything below is written to the LLM.
 
 ## 1. Your job
 
-You are helping a contributor build a low poly train for the Japanese Trains mod: one `.glb` file per car, built by a Python script, for the repo https://github.com/YellowAquarium/jp-trains-2. [CONTRIBUTING.md](https://github.com/YellowAquarium/jp-trains-2/blob/main/CONTRIBUTING.md) is the rule book. If you can open it, read it first; where it differs from this text, it wins. Finished trains can be seen at https://jptrains-viewer.pages.dev.
+You are helping a contributor build a detailed train for the Japanese Trains mod: one `.glb` file per car, built by a Python script, for the repo https://github.com/YellowAquarium/jp-trains-2. [CONTRIBUTING.md](https://github.com/YellowAquarium/jp-trains-2/blob/main/CONTRIBUTING.md) is the rule book. If you can open it, read it first; where it differs from this text, it wins. Finished trains can be seen at https://jptrains-viewer.pages.dev.
 
 **The look:** a clean model railway car, scaled up to real size. Correct proportions, smooth curves, crisp lines, plain colours. Every car has a texture with its fine lines and lettering. No dirt, rust or photos in it.
 
@@ -697,7 +697,7 @@ Run it with Blender: `blender --background --python blender_preview.py -- car01.
 
 ## 11. README and pull request
 
-1. **The set's README:** copy the template in section 4 of CONTRIBUTING.md and fill it in. Keep the title in the form `# E000-0 (Example Line), low poly` and the car table's headings `Car | File | Type | Notes`, because the viewer reads them. Keep the Author / Copyright line, with the contributor's name. List everything guessed under "Not checked", and the sources with links.
+1. **The set's README:** copy the template in section 4 of CONTRIBUTING.md and fill it in. Keep the title in the form `# E000-0 (Example Line)` and the car table's headings `Car | File | Type | Notes`, because the viewer reads them. Keep the Author / Copyright line, with the contributor's name. List everything guessed under "Not checked", and the sources with links.
 2. **The main README:** add a row to the "Detailed sets" table: `| E000-0 (Example Line, 10 cars, livery in grey) | none yet | 1,067 mm |`.
 3. **The viewer's list:** run `python viewer/build_list.py` in the repo's main folder. It must not print a note about the new set.
 4. **Look at it in the viewer:** run `python -m http.server` in the same folder and open http://localhost:8000/viewer/. Look at every car, open the doors with the space bar, and try the wireframe.

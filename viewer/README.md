@@ -1,6 +1,6 @@
 # Model viewer
 
-A web page that shows every model in this repo in 3D: one car at a time, or coupled up as a full consist. It is at https://jptrains-viewer.pages.dev/
+The web page where you can explore every train in this repo in 3D, car by car or as a full consist: https://jptrains-viewer.pages.dev/
 
 - **Trains:** the list on the left has every detailed set and every placeholder, with a search box. It finds names, lines, services, cities and the mod's own names and ids. The detailed sets stand under their railway and region, the placeholders under their region, and a click on a heading folds its group up or out again. A search looks into the folded groups too. Placeholders are marked as placeholders.
 - **Menu:** the page opens with that list over the whole window and loads no train before one is picked. A link to a train puts it at the top of the menu, in its livery. Browsers keep a page silent until the first click, so this way even the first train arrives with its sound.

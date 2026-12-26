@@ -1,7 +1,7 @@
-"""JR East E231-800 (Chuo-Sobu Line / Tokyo Metro Tozai Line through service), simplified low poly, 10-car set
+"""JR East E231-800 (Chuo-Sobu Line / Tokyo Metro Tozai Line through service), 10-car set
 -> one .glb per car plus formation.json.   usage: python e231_800_lowpoly.py OUTDIR
 
-Built with the shared low poly kit, like the other E231 sets, with these differences for the subway cars:
+Built with the shared kit, like the other E231 sets, with these differences for the subway cars:
 - narrow body: 2,800 mm wide with straight sides (the other E231 sets are 2,950 mm with a lower tumblehome);
 - flat cab front in the 209-1000 style with an emergency gangway door on the co-driver's side (the viewer's left),
   a black upper panel with the door window and the wide windscreen, the Tozai blue band with the lamp housings

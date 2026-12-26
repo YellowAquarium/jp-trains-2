@@ -1,4 +1,4 @@
-"""glTF writer for cars with openable passenger doors (JP Trains low poly sets).
+"""glTF writer for cars with openable passenger doors (JP Trains 2 sets).
 
 The car is one root node. Its fixed body is a child node with one mesh (one primitive per material, flat shaded, the same
 as lowpoly_kit.write_glb). Every passenger door leaf is its own child node with its own small mesh, built round its own
@@ -62,7 +62,7 @@ def smooth_normals(M, crease=SMOOTH_DEG):
             out[(m, k, v)] = acc / ln if ln > 1e-12 else n
     return out
 
-def write_car(path, name, body, leaves, generator="JP Trains low poly builder (E259)"):
+def write_car(path, name, body, leaves, generator="JP Trains 2 builder (E259)"):
     """body: lowpoly_kit.Mesh. leaves: list of dict(name, mesh, closed (build xyz), open (build xyz), side 'L'/'R', index).
     Returns (triangle count, door names)."""
     B = _Buf(); mats = []; mat_ix = {}; used_ext = set(); meshes = []; ntri = 0

@@ -1,6 +1,6 @@
-# JR West 223-2000 (Kyoto, Kobe and Biwako lines), low poly
+# JR West 223-2000 (Kyoto, Kobe and Biwako lines)
 
-12 cars, an 8-car W set and a 4-car V set coupled as a Special Rapid, built with the shared low poly kit like the other sets, at the same detail level: see-through windows, a basic lit interior, opening passenger doors, blocky bogies and roof gear. It has no entry in the mod yet; it is listed in the model status sheet as JRW 223-2000.
+12 cars, an 8-car W set and a 4-car V set coupled as a Special Rapid, built with the shared kit like the other sets, at the same detail level: see-through windows, a lit interior, bogies, roof gear and passenger doors that open. It has no entry in the mod yet; it is listed in the model status sheet as JRW 223-2000.
 
 ## In this repo: base livery
 

@@ -1,6 +1,6 @@
-# E131-1000 (Tsurumi line), low poly
+# E131-1000 (Tsurumi line)
 
-3 cars, built with the shared low poly kit at the same detail level as the other sets: see-through windows, a basic lit interior, opening passenger doors, blocky bogies and roof gear. The E131-1000 is the narrow, straight sided version of the E131 for the Tsurumi line, with its own front (no through door), so it has its own generator rather than the one the other E131 sets share.
+3 cars, built with the shared kit at the same detail level as the other sets: see-through windows, a lit interior, bogies, roof gear and passenger doors that open. The E131-1000 is the narrow, straight sided version of the E131 for the Tsurumi line, with its own front (no through door), so it has its own generator rather than the one the other E131 sets share.
 
 ## In this repo: base livery
 

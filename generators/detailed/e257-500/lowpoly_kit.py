@@ -1,7 +1,7 @@
-"""Shared kit for the simplified low poly JR East cars (Japanese Trains mod).
+"""Shared kit for the JR East cars (Japanese Trains mod).
 
 Style: legacy train game look (A-Train, Trainz, Train Maker era). Flat colour panels, square cut windows you can see
-through, a short window reveal, recessed doors, a basic lit interior (floor, lit ceiling, seat blocks), blocky bogies
+through, a short window reveal, recessed doors, a lit interior (floor, lit ceiling, seat blocks), bogies
 and roof gear. Dimensions, door and window positions and the cab outlines are the same as the earlier detailed models.
 
 Units are metres. Built Z-up with the car along +X from x=0 (coupler face) to x=20, then written to .glb as Y-up.
@@ -76,7 +76,7 @@ class Mesh:
         for k in (q if faces == "all" else q[:5]):   # "top": skip the underside nobody sees
             self.quad(m, *[v[i] for i in k])
     def prism(self, m, axis, c1, c2, r, h0, h1, n=8, caps=True, rot=0.0):
-        """n-sided prism (low poly cylinder)."""
+        """n-sided prism, for round parts."""
         ang = np.linspace(0, 2 * np.pi, n, endpoint=False) + rot
         def pt(h, a):
             if axis == "x": return A(h, c1 + r * np.cos(a), c2 + r * np.sin(a))
@@ -270,7 +270,7 @@ def screen(M, s, x, sg):
 
 # ---- running gear and roof ----
 def bogie(M, bc, motored):
-    """Blocky bolsterless bogie: side frames, bolster, four octagonal wheels, axle boxes."""
+    """Bolsterless bogie: side frames, bolster, four octagonal wheels, axle boxes."""
     for s in (-1, 1):
         M.extrude_xz("bogie", [(bc - 1.30, 0.66), (bc - 0.60, 0.66), (bc - 0.42, 0.52), (bc + 0.42, 0.52), (bc + 0.60, 0.66),
                                (bc + 1.30, 0.66), (bc + 1.30, 0.84), (bc - 1.30, 0.84)], s * 0.90, s * 1.04)
@@ -343,7 +343,7 @@ def lin(c):
     c = np.array(c, float) / 255
     return np.where(c <= 0.04045, c / 12.92, ((c + 0.055) / 1.055) ** 2.4).tolist()
 
-def write_glb(M, path, name, generator="JP Trains low poly builder"):
+def write_glb(M, path, name, generator="JP Trains 2 builder"):
     """Writes one mesh with one primitive per material. Flat shading (face normals). Returns the triangle count."""
     bin_ = bytearray(); views, accs, prims, mats = [], [], [], []
     used_ext = set(); ntri = 0

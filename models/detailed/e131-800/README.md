@@ -1,6 +1,6 @@
-# E131-800 (Senseki Line), low poly
+# E131-800 (Senseki Line)
 
-4 cars (set N1), built with the shared low poly kit like the 209 and E233 sets, at the same detail level: see-through windows, a basic lit interior, opening passenger doors, blocky bogies and roof gear. The E131-800 is the Senseki Line version of the E131 (Sendai area, in service since December 2025, replacing the 205-3100). It has the wide E131 body and its own cab front with no gangway door.
+4 cars (set N1), built with the shared kit like the 209 and E233 sets, at the same detail level: see-through windows, a lit interior, bogies, roof gear and passenger doors that open. The E131-800 is the Senseki Line version of the E131 (Sendai area, in service since December 2025, replacing the 205-3100). It has the wide E131 body and its own cab front with no gangway door.
 
 ## In this repo: base livery
 

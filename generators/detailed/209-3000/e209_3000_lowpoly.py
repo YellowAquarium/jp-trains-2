@@ -1,4 +1,4 @@
-"""JR East 209-3000 (Hachiko and Kawagoe lines, 4 cars), simplified low poly
+"""JR East 209-3000 (Hachiko and Kawagoe lines, 4 cars)
 -> one .glb per car plus formation.json.   usage: python e209_3000_lowpoly.py OUTDIR
 
 Built on ../209-narrow (white 209-0 front, lozenge pantograph) and the E231-800's straight-sided body. Its own parts:

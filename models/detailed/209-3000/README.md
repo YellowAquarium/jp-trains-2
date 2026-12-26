@@ -1,6 +1,6 @@
-# 209-3000 (Hachiko and Kawagoe lines), low poly
+# 209-3000 (Hachiko and Kawagoe lines)
 
-4 cars, built with the shared low poly kit like the E231 and other 209 sets, at the same detail level: see-through windows, a basic lit interior, opening passenger doors, blocky bogies and roof gear. The 209-3000 is the narrow body 4-car version of the 209-0 built for the Hachiko and Kawagoe lines, so the set uses the narrow 2.80 m body of the E231-800 with the 209-0 cab front.
+4 cars, built with the shared kit like the E231 and other 209 sets, at the same detail level: see-through windows, a lit interior, bogies, roof gear and passenger doors that open. The 209-3000 is the narrow body 4-car version of the 209-0 built for the Hachiko and Kawagoe lines, so the set uses the narrow 2.80 m body of the E231-800 with the 209-0 cab front.
 
 ## In this repo: base livery
 

@@ -1,4 +1,4 @@
-"""JR East E233-8000 (Nambu Line), simplified low poly, 6-car set, car 1 leading -> one .glb per car plus formation.json.
+"""JR East E233-8000 (Nambu Line), 6-car set, car 1 leading -> one .glb per car plus formation.json.
 usage: python e233_8000_lowpoly.py OUTDIR [car names ...]
 Body, cab and doors are the family's (e233 folder). Car 1 is at the Kawasaki end, car 6 at the Tachikawa end. Car 2 carries two pantographs, the one at
 the Kawasaki end a spare that stays folded; car 4 has one, at the Tachikawa end."""

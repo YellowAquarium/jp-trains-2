@@ -1,4 +1,4 @@
-"""JR East E217 (Yokosuka and Sobu Rapid lines, renewed sets), simplified low poly, 15-car set (4-car add-on set and 11-car basic
+"""JR East E217 (Yokosuka and Sobu Rapid lines, renewed sets), 15-car set (4-car add-on set and 11-car basic
 set) -> one .glb per car plus formation.json.   usage: python e217_lowpoly.py OUTDIR [car names ...]
 
 The E217 is the E231's predecessor with the same 2.95 m body, four double doors a side and double-deck Green cars, so sides, doors,

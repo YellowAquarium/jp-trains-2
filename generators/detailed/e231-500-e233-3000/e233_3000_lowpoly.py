@@ -1,4 +1,4 @@
-"""JR East E233-3000 (Tokaido / Ueno-Tokyo Line, Shonan livery), simplified low poly, 15-car set
+"""JR East E233-3000 (Tokaido / Ueno-Tokyo Line, Shonan livery), 15-car set
 (10-car base set + 5-car add-on set) -> one .glb per car plus formation.json.
 usage: python e233_3000_lowpoly.py OUTDIR"""
 import sys, json

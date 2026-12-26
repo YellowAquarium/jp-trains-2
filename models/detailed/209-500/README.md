@@ -1,6 +1,6 @@
-# 209-500 (Keiyo Line), low poly
+# 209-500 (Keiyo Line)
 
-10 cars, built with the shared low poly kit at the same detail level as the other JR East sets: see-through windows, a basic lit interior, opening passenger doors, blocky bogies and roof gear. The 209-500 is the wide body forerunner of the E231, so it shares the E231 family's body, doors and cab shell, with its own front, windows and livery.
+10 cars, built with the shared kit at the same detail level as the other JR East sets: see-through windows, a lit interior, bogies, roof gear and passenger doors that open. The 209-500 is the wide body forerunner of the E231, so it shares the E231 family's body, doors and cab shell, with its own front, windows and livery.
 
 ## In this repo: base livery
 

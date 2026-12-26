@@ -1,4 +1,4 @@
-"""JR East E231-1000 (Tokaido / Utsunomiya / Takasaki lines, Shonan livery), simplified low poly, 15-car set
+"""JR East E231-1000 (Tokaido / Utsunomiya / Takasaki lines, Shonan livery), 15-car set
 (Kozu 10-car K set + 5-car S set) -> one .glb per car plus formation.json.
 usage: python e231_1000_lowpoly.py OUTDIR
 

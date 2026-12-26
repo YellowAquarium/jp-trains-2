@@ -1,4 +1,4 @@
-# E235-0 (Yamanote Line), low poly
+# E235-0 (Yamanote Line)
 
 The E235-0 as the 11-car set of the Yamanote Line. The whole set was rebuilt on 25 December, cab, sides, doors, roof and underfloor, and every car now carries a drawn picture. It had 10 cars before, some of them facing the wrong way. The body, cab and doors are shared with the E235-1000.
 

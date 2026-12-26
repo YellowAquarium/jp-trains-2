@@ -1,4 +1,4 @@
-# E233-3000 (Tokaido, Utsunomiya and Takasaki lines), low poly
+# E233-3000 (Tokaido, Utsunomiya and Takasaki lines)
 
 The E233-3000 as a 10-car and a 5-car set coupled together, with two double-deck Green cars. Its cab, sides, doors, roof and air conditioners were rebuilt on 25 December and every car now carries a drawn picture. The body, cab and doors are the ones that the other E233 sets share, all but the E233-2000, which has its own front.
 

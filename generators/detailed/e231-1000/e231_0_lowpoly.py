@@ -1,4 +1,4 @@
-"""JR East E231-0 (Joban Line suburban), simplified low poly, 15-car set (10-car base + 5-car add-on).
+"""JR East E231-0 (Joban Line suburban), 15-car set (10-car base + 5-car add-on).
 Built from the E231-500 generator: same wide body and doors, with the suburban cab front and the Joban livery
 (teal with a yellow-green line below the windows, teal above them), no Green cars. usage: python e231_0_lowpoly.py OUTDIR"""
 import sys, json

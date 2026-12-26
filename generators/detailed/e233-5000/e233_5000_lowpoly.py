@@ -1,4 +1,4 @@
-"""JR East E233-5000 (Keiyo Line), simplified low poly, 10-car set, car 1 leading -> one .glb per car plus formation.json.
+"""JR East E233-5000 (Keiyo Line), 10-car set, car 1 leading -> one .glb per car plus formation.json.
 usage: python e233_5000_lowpoly.py OUTDIR [car names ...]
 Body, cab and doors are the family's (e233 folder). Boxes under the floor and pantographs from a side drawing.
 Car 5 also has a spare pantograph, folded down."""

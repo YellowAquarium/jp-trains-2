@@ -1,6 +1,6 @@
-# 209-2100 (Boso area), low poly
+# 209-2100 (Boso area)
 
-6 cars (set C6xx), built with the shared low poly kit like the E231 sets, at the same detail level: see-through windows, a basic lit interior, opening passenger doors, blocky bogies and roof gear. The 209-2100 cars are former Keihin-Tohoku 209-0 cars converted for the lines round Chiba (Uchibo, Sotobo, Narita, Sobu and Kashima lines), so the set uses the narrow straight-sided body of the E231-800 with the 209-0 front as converted for the Boso area.
+6 cars (set C6xx), built with the shared kit like the E231 sets, at the same detail level: see-through windows, a lit interior, bogies, roof gear and passenger doors that open. The 209-2100 cars are former Keihin-Tohoku 209-0 cars converted for the lines round Chiba (Uchibo, Sotobo, Narita, Sobu and Kashima lines), so the set uses the narrow straight-sided body of the E231-800 with the 209-0 front as converted for the Boso area.
 
 ## In this repo: base livery
 

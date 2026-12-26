@@ -1,4 +1,4 @@
-"""JR East E233-0 (Chuo Rapid, Ome and Itsukaichi lines), simplified low poly, 12-car set with two double-deck Green cars, car 1 leading -> one .glb per car plus
+"""JR East E233-0 (Chuo Rapid, Ome and Itsukaichi lines), 12-car set with two double-deck Green cars, car 1 leading -> one .glb per car plus
 formation.json.   usage: python e233_0_lowpoly.py OUTDIR [car names ...]
 Body, cab and doors are the family's (e233 folder); the Green cars are in e233_0_green.py. Car 1 is at the Tokyo end, car 12 at the Takao end. On the front the
 orange is only on the corner posts. Car 2 has two pantographs, one of them a spare that stays folded; cars 7 and 10 have one each."""

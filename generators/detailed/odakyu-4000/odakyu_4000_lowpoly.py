@@ -1,6 +1,6 @@
-"""Odakyu 4000 series (second generation, 2007), simplified low poly, 10-car set -> one .glb per car plus formation.json.
+"""Odakyu 4000 series (second generation, 2007), 10-car set -> one .glb per car plus formation.json.
 Same style as the E233-3000 and E231-500: flat colour panels, see-through windows, basic lit interior,
-blocky running gear, and the character details of the real car.
+running gear, and the character details of the real car.
 
 Body figures from Japanese Wikipedia: 2,770 mm straight-sided body (built for the Chiyoda
 Line), cab car body 19,700 mm, intermediate car body 19,500 mm, door centres 4,820 mm (4,780 mm next to the cab),
@@ -449,6 +449,6 @@ if __name__ == "__main__":
     OUT = sys.argv[1]
     man = []
     for name, fn, flip, ln in FORMATION:
-        n = write_glb(fn(), f"{OUT}/{name}.glb", name, generator="JP Trains low poly builder (Odakyu 4000)")
+        n = write_glb(fn(), f"{OUT}/{name}.glb", name, generator="JP Trains 2 builder (Odakyu 4000)")
         man.append(dict(file=name, flip=flip, gap=0.0, length=ln)); print(name, n, "tris")
     json.dump(man, open(f"{OUT}/formation.json", "w"), indent=1)

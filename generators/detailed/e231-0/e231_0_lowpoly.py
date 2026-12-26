@@ -1,4 +1,4 @@
-"""JR East E231-0 (Joban Line rapid, 10-car base set and 5-car add-on set), simplified low poly, on the E231 family's commuter cars
+"""JR East E231-0 (Joban Line rapid, 10-car base set and 5-car add-on set), on the E231 family's commuter cars
 (../e231-commuter). The outer ends have a skirt with a shallow dip, the coupled ends one with a deep cut-out.
 usage: python e231_0_lowpoly.py OUTDIR"""
 import sys, os

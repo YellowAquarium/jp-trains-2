@@ -1,5 +1,5 @@
-"""JR East E257-500 series (Boso express, 5-car set), simplified low poly.
-Same style as the earlier JP Trains low poly sets (flat colour panels, see-through windows, a basic lit interior, blocky
+"""JR East E257-500 series (Boso express, 5-car set).
+Same style as the earlier sets (flat colour panels, see-through windows, a lit interior,
 running gear), and every passenger door leaf is its own node that can be opened (door_glb.py).
 
 Body section, the gangway cab shape and the side layout come from the E257-2000 builder, with
@@ -631,7 +631,7 @@ def main(out, only=None):
     for name, fn, flip, gap, length, desc in FORMATION:
         if only and name not in only: continue
         M, leaves = fn()
-        n, dn = write_car(os.path.join(out, name + ".glb"), name, M, leaves, generator="JP Trains low poly builder (E257-500)")
+        n, dn = write_car(os.path.join(out, name + ".glb"), name, M, leaves, generator="JP Trains 2 builder (E257-500)")
         total += n
         form.append(dict(file=name, flip=flip, gap=gap, length=length, doors=dn, desc=desc))
         print(f"{name:24s} {n:6d} triangles, {len(dn)} door leaves")

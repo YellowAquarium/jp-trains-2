@@ -1,4 +1,4 @@
-"""Decals for the E259 low poly set: the N'EX branding and the headlight housings.
+"""Decals for the E259 set: the N'EX branding and the headlight housings.
 
 Each decal is a flat shape drawn in its own 2D space (letters, the aircraft, the lamp housings), triangulated, cut into
 small triangles, then laid on the car body: every corner is cast onto the body along a ray (from the front for the nose,

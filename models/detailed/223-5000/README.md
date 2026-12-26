@@ -1,6 +1,6 @@
-# JR West 223-5000 (Marine Liner), low poly
+# JR West 223-5000 (Marine Liner)
 
-2 cars, a P set, built with the shared low poly kit and the 223 generator, at the same detail level as the other 223 sets: see-through windows, a basic lit interior, opening passenger doors, blocky bogies and roof gear. On the Marine Liner it runs coupled to a JR Shikoku 5000 series set, which is not part of this model. It has no entry in the mod yet; it is listed in the model status sheet as JRW 223-5000.
+2 cars, a P set, built with the shared kit and the 223 generator, at the same detail level as the other 223 sets: see-through windows, a lit interior, bogies, roof gear and passenger doors that open. On the Marine Liner it runs coupled to a JR Shikoku 5000 series set, which is not part of this model. It has no entry in the mod yet; it is listed in the model status sheet as JRW 223-5000.
 
 ## In this repo: base livery
 

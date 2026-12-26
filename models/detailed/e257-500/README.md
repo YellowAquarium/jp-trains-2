@@ -1,4 +1,4 @@
-# E257-500 (Boso express, 5-car set), low poly
+# E257-500 (Boso express, 5-car set)
 
 The 5-car E257-500 in the Boso livery: white body, yellow cab ends and yellow doors, a dark window band with Boso blue below it along the window run, and the yellow squares on the sides. Both ends have the cab with the gangway door.
 

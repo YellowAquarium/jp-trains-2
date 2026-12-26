@@ -1,4 +1,4 @@
-# JR Central N700S (Tokaido Shinkansen, J set), low poly
+# JR Central N700S (Tokaido Shinkansen, J set)
 
 16 cars in white with the Tokaido blue lines, 404.7 m long. The nose, body, roof and running gear are the set's own, in `generators/detailed/n700s/`.
 

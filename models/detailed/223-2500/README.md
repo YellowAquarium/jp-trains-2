@@ -1,6 +1,6 @@
-# JR West 223-2500 (Hanwa line), low poly
+# JR West 223-2500 (Hanwa line)
 
-4 cars, built with the shared low poly kit like the other sets, at the same detail level: see-through windows, a basic lit interior, opening passenger doors, blocky bogies and roof gear. The 223-2500 runs on the Hanwa line with the 223-0. It has no entry in the mod yet; it is listed in the model status sheet as JRW 223-2500.
+4 cars, built with the shared kit like the other sets, at the same detail level: see-through windows, a lit interior, bogies, roof gear and passenger doors that open. The 223-2500 runs on the Hanwa line with the 223-0. It has no entry in the mod yet; it is listed in the model status sheet as JRW 223-2500.
 
 ## In this repo: base livery
 

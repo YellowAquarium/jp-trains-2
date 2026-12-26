@@ -1,4 +1,4 @@
-# JNR 381 series (Yakumo), low poly
+# JNR 381 series (Yakumo)
 
 6 cars in JNR express colours, cream and red, 127.3 m long, with a spare cab car that has a gangway door. The nose, body, roof and running gear are the set's own, in `generators/detailed/jnr-381/`.
 

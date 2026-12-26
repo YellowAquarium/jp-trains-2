@@ -1,4 +1,4 @@
-"""JR East E233-6000 (Yokohama Line), simplified low poly, 8-car set, car 1 leading -> one .glb per car plus formation.json.
+"""JR East E233-6000 (Yokohama Line), 8-car set, car 1 leading -> one .glb per car plus formation.json.
 usage: python e233_6000_lowpoly.py OUTDIR [car names ...]
 Body, cab and doors are the family's (e233 folder). Boxes under the floor as on the E233-7000.
 Car 4 also has a spare pantograph, folded down."""

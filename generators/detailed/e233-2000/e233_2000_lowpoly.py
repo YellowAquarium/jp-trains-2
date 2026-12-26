@@ -1,4 +1,4 @@
-"""JR East E233-2000 (Joban Line local trains through to the Chiyoda and Odakyu lines), simplified low poly, 10-car set, car 1 leading -> one .glb
+"""JR East E233-2000 (Joban Line local trains through to the Chiyoda and Odakyu lines), 10-car set, car 1 leading -> one .glb
 per car plus formation.json.   usage: python e233_2000_lowpoly.py OUTDIR [car names ...]
 The narrow body for the subway (2,790 mm, straight sides) and its own front; skirt, pantographs and air conditioners are the E233 family's.
 Car 6 also has a spare pantograph, folded down."""

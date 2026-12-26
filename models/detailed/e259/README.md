@@ -1,6 +1,6 @@
-# JR East E259 series "Narita Express" (N'EX), low poly, 12 cars (6+6)
+# JR East E259 series "Narita Express" (N'EX), 12 cars (6+6)
 
-A simplified low poly E259 in the current N'EX livery (white body, black window band, red roof shoulders, grey roof, black nose panel and dark cab top), built as two 6-car units coupled cab to cab, as the 12-car Narita Express runs. Same style as the other JP Trains low poly sets: flat colour panels, see-through windows, a basic interior with seats, blocky bogies and underfloor equipment. Every passenger door leaf is its own node and can be opened by script; crew doors are painted on and stay shut.
+An E259 in the current N'EX livery (white body, black window band, red roof shoulders, grey roof, black nose panel and dark cab top), built as two 6-car units coupled cab to cab, as the 12-car Narita Express runs. Same style as the other sets: flat colour panels, see-through windows, a basic interior with seats, bogies and underfloor equipment. Every passenger door leaf is its own node and can be opened by script; crew doors are painted on and stay shut.
 
 ## Files
 

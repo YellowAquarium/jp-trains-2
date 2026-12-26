@@ -1,4 +1,4 @@
-# E233-8500 (Nambu Line, set N36), low poly
+# E233-8500 (Nambu Line, set N36)
 
 The only 6-car E233-8500, set N36, converted in 2017 from E233-0 set Ao670 of the Ome and Itsukaichi lines. Its cab, sides, doors, roof and air conditioners were rebuilt on 25 December and every car now carries a drawn picture. The body, cab and doors are the ones that the other E233 sets share, all but the E233-2000, which has its own front.
 

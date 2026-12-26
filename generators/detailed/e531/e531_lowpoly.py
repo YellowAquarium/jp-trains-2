@@ -1,4 +1,4 @@
-"""JR East E531 (Joban Line and Ueno-Tokyo Line), simplified low poly, 15-car set (10-car base set and 5-car add-on set) -> one .glb
+"""JR East E531 (Joban Line and Ueno-Tokyo Line), 15-car set (10-car base set and 5-car add-on set) -> one .glb
 per car plus formation.json.   usage: python e531_lowpoly.py OUTDIR [car names ...]
 
 Own body section (upright side to 3.30 m, roof 3.62 m), cab (e531_cab.py), doors, windows and bands; shared parts from the texture kit (soft_cab.py, commuter.py, parts.py, skirts.py, double_deck.py) and the E231-1000's folder."""

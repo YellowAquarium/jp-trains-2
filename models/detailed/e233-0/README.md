@@ -1,4 +1,4 @@
-# E233-0 (Chuo Line Rapid), low poly
+# E233-0 (Chuo Line Rapid)
 
 The 12-car E233-0 with its two double-deck Green cars. Its cab, sides, doors, roof and air conditioners were rebuilt on 25 December and every car now carries a drawn picture. The body, cab and doors are the ones that the other E233 sets share, all but the E233-2000, which has its own front.
 

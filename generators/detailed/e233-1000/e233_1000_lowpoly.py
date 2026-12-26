@@ -1,4 +1,4 @@
-"""JR East E233-1000 (Keihin-Tohoku and Negishi lines), simplified low poly, 10-car set, car 1 leading -> one .glb per car plus formation.json.
+"""JR East E233-1000 (Keihin-Tohoku and Negishi lines), 10-car set, car 1 leading -> one .glb per car plus formation.json.
 usage: python e233_1000_lowpoly.py OUTDIR [car names ...]
 Body, cab and doors are the family's (e233 folder). Boxes under the floor as on the E233-0.
 Formation of set 102."""

@@ -1,6 +1,6 @@
-# JR West 223-1000 (Kobe and Kyoto lines), low poly
+# JR West 223-1000 (Kobe and Kyoto lines)
 
-8 cars, a W set, built with the shared low poly kit and the 223 generator, at the same detail level as the other 223 sets: see-through windows, a basic lit interior, opening passenger doors, blocky bogies and roof gear. It has no entry in the mod yet; it is listed in the model status sheet as JRW 223-1000.
+8 cars, a W set, built with the shared kit and the 223 generator, at the same detail level as the other 223 sets: see-through windows, a lit interior, bogies, roof gear and passenger doors that open. It has no entry in the mod yet; it is listed in the model status sheet as JRW 223-1000.
 
 ## In this repo: base livery
 

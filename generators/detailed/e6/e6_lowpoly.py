@@ -1,4 +1,4 @@
-"""Low poly JR East E6 (Akita Shinkansen Komachi, 7 cars) for the Japanese Trains mod.
+"""JR East E6 (Akita Shinkansen Komachi, 7 cars) for the Japanese Trains mod.
 usage: python e6_lowpoly.py OUT_DIR [car names]   writes the cars and formation.json; e6_textures.py then draws the pictures.
 
 Units are metres, built Z-up with the car along +X, written to .glb as Y-up. Cab cars: the nose tip is at x = 0 and the car runs to the coupler face at
@@ -461,5 +461,5 @@ if __name__ == "__main__":
     for name, flip, ln in FORMATION:
         man.append(dict(file=name, flip=flip, gap=0.0, length=round(ln, 3)))
         if only and name not in only: continue
-        n = write_glb(build(name), f"{OUT}/{name}.glb", name, generator="JP Trains low poly builder (E6)"); tot += n; print(name, n, "tris", flush=True)
+        n = write_glb(build(name), f"{OUT}/{name}.glb", name, generator="JP Trains 2 builder (E6)"); tot += n; print(name, n, "tris", flush=True)
     print("total", tot); json.dump(man, open(f"{OUT}/formation.json", "w"), indent=1)

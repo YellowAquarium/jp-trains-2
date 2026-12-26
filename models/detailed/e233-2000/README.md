@@ -1,4 +1,4 @@
-# E233-2000 (Joban Line local trains, through to the Chiyoda and Odakyu lines), low poly
+# E233-2000 (Joban Line local trains, through to the Chiyoda and Odakyu lines)
 
 The 10-car E233-2000 in the emerald green of the Joban Line local trains. The whole set was rebuilt on 25 December: the narrow body for the subway, the E233-2000's own front, the roof and the air conditioners, and every car now carries a drawn picture. The skirt, pantographs and doors are the ones that the other E233 sets use.
 

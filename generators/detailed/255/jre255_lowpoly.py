@@ -1,5 +1,5 @@
-"""JR East 255 series (Boso View Express, 9-car set), simplified low poly.
-Same style as the earlier JP Trains low poly sets (flat colour panels, see-through windows, a basic lit interior, blocky
+"""JR East 255 series (Boso View Express, 9-car set).
+Same style as the earlier sets (flat colour panels, see-through windows, a lit interior,
 running gear), and every passenger door leaf is its own node that can be opened (door_glb.py).
 
 Formation and car lengths from English Wikipedia (255 series): car 1 KuHa 254, 2 MoHa 254 (pantograph), 3 MoHa 255,
@@ -707,7 +707,7 @@ def main(out, only=None):
     for name, fn, flip, length, desc in FORMATION:
         if only and name not in only: continue
         M, leaves = fn()
-        n, dn = write_car(os.path.join(out, name + ".glb"), name, M, leaves, generator="JP Trains low poly builder (255 series)")
+        n, dn = write_car(os.path.join(out, name + ".glb"), name, M, leaves, generator="JP Trains 2 builder (255 series)")
         total += n
         form.append(dict(file=name, flip=flip, gap=0.0, length=length, doors=dn, desc=desc))
         print(f"{name:18s} {n:6d} triangles, {len(dn)} door leaves")

@@ -1,4 +1,4 @@
-"""JR East E233-3000 (Tokaido, Utsunomiya and Takasaki lines), simplified low poly, 10-car and 5-car sets coupled into 15 cars, car 1 leading -> one .glb per car plus
+"""JR East E233-3000 (Tokaido, Utsunomiya and Takasaki lines), 10-car and 5-car sets coupled into 15 cars, car 1 leading -> one .glb per car plus
 formation.json.   usage: python e233_3000_lowpoly.py OUTDIR [car names ...]
 Body, cab and doors are the family's (e233 folder); the double-deck Green cars are the E231-1000's, with this train's stripes, which also cross their doors. Cars 3 and 13
 have two pantographs, one of them a spare that stays folded; cars 7 and 9 have one each. Toilets in cars 1, 5, 6, 10 and 11."""

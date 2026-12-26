@@ -1,4 +1,4 @@
-"""JR East E231-500 (Yamanote Line), simplified low poly, 11-car set -> one .glb per car type plus formation.json.
+"""JR East E231-500 (Yamanote Line), 11-car set -> one .glb per car type plus formation.json.
 usage: python e231_500_lowpoly.py OUTDIR
 Car types: kuha_e231_500 (cab, head), kuha_e230_500_tail (cab, tail), moha_e231_500 (motor with pantograph),
 moha_e230_500 (motor), saha_e231_500 (trailer)."""

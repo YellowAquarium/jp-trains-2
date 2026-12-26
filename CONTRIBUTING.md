@@ -66,7 +66,7 @@ The main README has more under [Conventions](README.md#conventions) and [Liverie
 Copy this into `models/detailed/<set>/README.md`, fill it in and leave out what doesn't apply. Keep the title in this form and the headings of the car table as they are, because the viewer reads the names from them.
 
 ```markdown
-# E000-0 (Example Line), low poly
+# E000-0 (Example Line)
 
 Author / Copyright: Copyright (c) 2026 [Contributor Name/Handle]. All Rights Reserved.
 

@@ -1,6 +1,6 @@
-# Keikyu New 1000 (second generation 1000 series, stainless cars with the red film), low poly
+# Keikyu New 1000 (second generation 1000 series, stainless cars with the red film)
 
-8 cars in the look of the stainless sets with the red film livery and the white line, running as 301. Built with the shared low poly kit at the same detail level as the JR sets: see-through windows, a basic lit interior, opening passenger doors, blocky bogies and roof gear. The body, the front and the door and window layout are the same as on the earlier painted cars.
+8 cars in the look of the stainless sets with the red film livery and the white line, running as 301. Built with the shared kit at the same detail level as the JR sets: see-through windows, a lit interior, bogies, roof gear and passenger doors that open. The body, the front and the door and window layout are the same as on the earlier painted cars.
 
 ## In this repo: base livery
 

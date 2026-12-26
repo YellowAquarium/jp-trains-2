@@ -1,4 +1,4 @@
-# E233-1000 (Keihin-Tohoku and Negishi lines), low poly
+# E233-1000 (Keihin-Tohoku and Negishi lines)
 
 The 10-car E233-1000. Its cab, sides, doors, roof and air conditioners were rebuilt on 25 December and every car now carries a drawn picture. The body, cab and doors are the ones that the other E233 sets share, all but the E233-2000, which has its own front.
 

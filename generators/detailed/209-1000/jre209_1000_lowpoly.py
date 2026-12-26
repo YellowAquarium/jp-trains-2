@@ -1,4 +1,4 @@
-"""JR East 209-1000 (Joban Line / Chiyoda Line through service, later Chuo Line rapid), simplified low poly, 10-car set
+"""JR East 209-1000 (Joban Line / Chiyoda Line through service, later Chuo Line rapid), 10-car set
 -> one .glb per car plus formation.json.   usage: python jre209_1000_lowpoly.py OUTDIR
 
 Built on the E231-800 generator (../e231-800), because the two trains share their body and cab. The differences:

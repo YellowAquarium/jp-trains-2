@@ -1,4 +1,4 @@
-"""Low poly JR Central N700S (Tokaido J set, 16 cars) for the Japanese Trains mod.
+"""JR Central N700S (Tokaido J set, 16 cars) for the Japanese Trains mod.
 usage: python n700s_lowpoly.py OUT_DIR   writes the 16 cars and formation.json; n700s_textures.py then draws the pictures.
 
 Units are metres, built Z-up with the car along +X, written to .glb as Y-up. Cab cars: the nose tip is at x = 0 and the car runs to the
@@ -362,6 +362,6 @@ if __name__ == "__main__":
     for name, fn, flip, ln in FORMATION:
         man.append(dict(file=name, flip=flip, gap=0.0, length=round(ln, 3)))
         if only and name not in only: continue
-        n = write_glb(fn(), f"{OUT}/{name}.glb", name, generator="JP Trains low poly builder (N700S)"); tot += n; print(name, n, "tris")
+        n = write_glb(fn(), f"{OUT}/{name}.glb", name, generator="JP Trains 2 builder (N700S)"); tot += n; print(name, n, "tris")
     print("total", tot); json.dump(man, open(f"{OUT}/formation.json", "w"), indent=1)
 

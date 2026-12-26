@@ -1,4 +1,4 @@
-# E231-1000 (Tokaido, Utsunomiya and Takasaki lines), low poly, textured
+# E231-1000 (Tokaido, Utsunomiya and Takasaki lines)
 
 15 cars in the Shonan livery: a 10-car basic set (cars 1 to 10, with the two double-deck Green cars as cars 4 and 5) and a 5-car add-on set (cars 11 to 15). Built from the E231-500 and E231-0 generators (same wide body, doors, windows and detail level) and the E233-3000 generator (semi cross seating).
 

@@ -1,4 +1,4 @@
-# E233-7000 (Saikyo, Kawagoe, Rinkai and Sotetsu lines), low poly
+# E233-7000 (Saikyo, Kawagoe, Rinkai and Sotetsu lines)
 
 The 10-car E233-7000. Its cab, sides, doors, roof and air conditioners were rebuilt on 25 December and every car now carries a drawn picture. The body, cab and doors are the ones that the other E233 sets share, all but the E233-2000, which has its own front.
 

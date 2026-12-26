@@ -1,7 +1,7 @@
-"""JR East E131-800 (Senseki Line, Sendai area), simplified low poly, 4-car set N1 -> one .glb per car plus
+"""JR East E131-800 (Senseki Line, Sendai area), 4-car set N1 -> one .glb per car plus
 formation.json.   usage: python e131_800_lowpoly.py OUTDIR
 
-Built with the shared low poly kit, like the 209-2100 and E233 sets, with:
+Built with the shared kit, like the 209-2100 and E233 sets, with:
 - the wide E131 body (2.95 m): the lower body curving in to the sill, straight sides, and a full, rounded roof
   shoulder;
 - the E131-800 cab front, which has no gangway door: a white frame round a black panel, a three part windscreen

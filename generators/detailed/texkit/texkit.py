@@ -1,4 +1,4 @@
-"""Texture kit for the JP Trains 2 low poly trains.
+"""Texture kit for the JP Trains 2 sets.
 
 Takes finished car .glb files (made with lowpoly_kit.py) and gives each car one picture that carries the fine detail:
 window rubbers and pane bars, door outlines, door buttons, car number, hatches, roof ribs, air conditioner mesh, bogie

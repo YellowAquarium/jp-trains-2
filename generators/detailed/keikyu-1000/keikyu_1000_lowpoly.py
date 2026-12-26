@@ -1,7 +1,7 @@
 """Keikyu New 1000 (second generation 1000 series), stainless cars with the red film livery,
-simplified low poly, 8-car set -> one .glb per car plus formation.json.   usage: python keikyu_1000_lowpoly.py OUTDIR
+8-car set -> one .glb per car plus formation.json.   usage: python keikyu_1000_lowpoly.py OUTDIR
 
-Built with the shared low poly kit, like the JR sets, with these differences:
+Built with the shared kit, like the JR sets, with these differences:
 - 18 m cars (body 17.5 m) on 1,435 mm gauge; body 2.80 m wide with straight sides, roof crown 3.60 m above the rail;
 - three double doors a side (1.30 m), 3.345 m from the body end to the first door centre, a 2.325 m window
   between doors (centre pillar 75 mm) and a 1.455 m window at each car end (Japanese Wikipedia);
@@ -499,7 +499,7 @@ def cab_interior(M, XP=1.62):
 BOGIES = (3.00, 15.00)     # bogie centres 12.0 m apart, wheelbase 2.1 m
 
 def bogie(M, bc, motored):
-    """Blocky bogie on 1,435 mm gauge: side frames, bolster, four round wheels, axle boxes."""
+    """Bogie on 1,435 mm gauge: side frames, bolster, four round wheels, axle boxes."""
     for s in (-1, 1):
         M.extrude_xz("bogie", [(bc - 1.30, 0.66), (bc - 0.60, 0.66), (bc - 0.42, 0.52), (bc + 0.42, 0.52), (bc + 0.60, 0.66),
                                (bc + 1.30, 0.66), (bc + 1.30, 0.84), (bc - 1.30, 0.84)], s * 0.92, s * 1.06)

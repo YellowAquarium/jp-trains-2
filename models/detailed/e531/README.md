@@ -1,4 +1,4 @@
-# JR East E531 (Joban Line and Ueno-Tokyo Line), low poly
+# JR East E531 (Joban Line and Ueno-Tokyo Line)
 
 15 cars in the Joban blue: a 10-car base set (cars 1 to 10, with the two double-deck Green cars as cars 4 and 5) and a 5-car add-on set (cars 11 to 15). It has its own body, cab, doors and windows.
 

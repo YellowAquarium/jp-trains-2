@@ -1,5 +1,5 @@
-"""JR East E257-2000 series (Odoriko, 9-car NA set), simplified low poly.
-Same style as the earlier JP Trains low poly sets (flat colour panels, see-through windows, a basic lit interior, blocky
+"""JR East E257-2000 series (Odoriko, 9-car NA set).
+Same style as the earlier sets (flat colour panels, see-through windows, a lit interior,
 running gear), and every passenger door leaf is its own node that can be opened (door_glb.py).
 
 Positions along the cars are given in pixels at 45.9 px per metre; the body comes out 2.94 m wide, the real 2,946 mm.
@@ -674,7 +674,7 @@ def main(out, only=None):
     for name, fn, flip, gap, length, desc in FORMATION:
         if only and name not in only: continue
         M, leaves = fn()
-        n, dn = write_car(os.path.join(out, name + ".glb"), name, M, leaves, generator="JP Trains low poly builder (E257-2000)")
+        n, dn = write_car(os.path.join(out, name + ".glb"), name, M, leaves, generator="JP Trains 2 builder (E257-2000)")
         total += n
         form.append(dict(file=name, flip=flip, gap=gap, length=length, doors=dn, desc=desc))
         print(f"{name:24s} {n:6d} triangles, {len(dn)} door leaves")

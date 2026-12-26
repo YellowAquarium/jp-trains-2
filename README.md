@@ -1,17 +1,18 @@
-# jp-trains-2
-Japanese Trains 2
+# Japanese Trains 2
 
-3D models for every train in the Japanese Trains mod for Subway Builder (version 5.7.3, 284 trains). Each train has either a detailed set or a plain placeholder model at true size, with its wheels on the right track gauge.
+Your dream model train set, scaled up to the whole world.
+
+Japanese Trains 2 brings real Japanese trains to Subway Builder as detailed 3D models, with a look inspired by Tomix and Kato. It covers every train in the Japanese Trains mod (version 5.7.3, 284 trains): each one has a fully detailed set, or a true-to-size placeholder until its turn comes, with its wheels on the right track gauge.
 
 ![The detailed sets in the depot, nearest first: N700S, then the JR suburban and limited express sets, then the JR urban sets, then the Odakyu 4000](showcase/showcase_main.png)
 
 ## Model viewer
 
-Every model can be turned round in the browser, as a single car or as a full consist: https://jptrains-viewer.pages.dev/
+Explore each train in 3D in your browser, car by car or as a full consist: https://jptrains-viewer.pages.dev/
 
 ## Model status
 
-The status of every model, and who is working on it, is tracked in the [model status sheet](https://docs.google.com/spreadsheets/d/1URaLPjy6TpjeZTuXcceuxzoQgTTagWy5_R_2yymwy4w/edit). Community contributors can use it to see which models are free and to claim one by adding their name.
+See what's done and who's building what on the [model status sheet](https://docs.google.com/spreadsheets/d/1URaLPjy6TpjeZTuXcceuxzoQgTTagWy5_R_2yymwy4w/edit). Community contributors can use it to see which models are free and to claim one by adding their name.
 
 ## Want to build a train? Start here
 

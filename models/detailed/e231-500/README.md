@@ -1,6 +1,6 @@
-# E231-500 (Yamanote Line), low poly
+# E231-500 (Yamanote Line)
 
-11 cars, built with the shared low poly kit at the same detail level as the other JR East sets: see-through windows, a basic lit interior, opening passenger doors, blocky bogies and roof gear. It shares the E231 family's body, doors and cab shell, with its own front.
+11 cars, built with the shared kit at the same detail level as the other JR East sets: see-through windows, a lit interior, bogies, roof gear and passenger doors that open. It shares the E231 family's body, doors and cab shell, with its own front.
 
 ## In this repo: base livery
 

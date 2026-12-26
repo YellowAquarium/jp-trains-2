@@ -1,5 +1,5 @@
 """JR East 209-2100 (Boso area: Uchibo, Sotobo, Narita, Sobu and Kashima lines; converted from Keihin-Tohoku 209-0
-cars), simplified low poly, 6-car set -> one .glb per car plus formation.json.   usage: python e209_2100_lowpoly.py OUTDIR
+cars), 6-car set -> one .glb per car plus formation.json.   usage: python e209_2100_lowpoly.py OUTDIR
 
 Built on ../209-narrow (white 209-0 front, lozenge pantograph) and the E231-800's straight-sided body. Its own parts:
 - Boso livery: yellow over blue under the windows, a blue line over a yellow band along the top of the sides;

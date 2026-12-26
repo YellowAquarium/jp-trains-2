@@ -1,4 +1,4 @@
-"""JR East E235-0 (Yamanote Line), simplified low poly, 11-car set, car 1 leading -> one .glb per car plus formation.json.
+"""JR East E235-0 (Yamanote Line), 11-car set, car 1 leading -> one .glb per car plus formation.json.
 usage: python e235_0_lowpoly.py OUTDIR [car names ...]
 Body, cab and doors are the family's (e235 folder). Car 1 is KuHa E234. Cars 3, 6 and 9 carry the pantographs, all at their car 1 end; car 6 has a second one at the other
 end, a spare that stays folded. Car 10 was a trailer of an E231-500 set: its last door stands further forward and it has two windows behind it."""

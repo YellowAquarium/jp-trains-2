@@ -1,9 +1,9 @@
-"""JR East E131 series, simplified low poly: one generator for the E131-0 (Boso), E131-500 (Sagami line),
+"""JR East E131 series: one generator for the E131-0 (Boso), E131-500 (Sagami line),
 E131-600 (Utsunomiya and Nikko lines) and E131-200 (Chuo, Shinonoi and Shinetsu lines round Nagano) sets.
 One .glb per car plus formation.json.   usage: python e131_lowpoly.py OUTDIR VARIANT   (VARIANT: 0, 500, 600 or 200)
 
 All four use the same body and cab, built
-with the shared low poly kit:
+with the shared kit:
 - the wide (2.95 m) stainless body of the E233 family, with a smooth roof curve from the top of the side to the crest;
 - the E131 cab: a white frame round a black panel set back 3.5 cm, with rounded corners; the white frame carries on
   round the cab corner as one rounded edge (as on the E233 sets) onto the side; in the black panel two windscreens

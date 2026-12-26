@@ -3,7 +3,7 @@
 Each placeholder is a plain white box at the train's real car length, width and height, standing on octagonal
 wheels set to the train's track gauge. No other detail.
 
-Same conventions as the low poly sets (lowpoly_kit.py): metres, built Z-up with the car along +X from x = 0 to
+Same conventions as the detailed sets (lowpoly_kit.py): metres, built Z-up with the car along +X from x = 0 to
 x = carLength, Y across the car (centre line y = 0), rail top at z = 0, written to .glb as Y-up.
 
 Usage: python placeholder_builder.py <japanese-trains repo> <out dir> [skip ids comma separated]

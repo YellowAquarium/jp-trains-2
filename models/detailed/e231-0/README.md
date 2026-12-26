@@ -1,6 +1,6 @@
-# E231-0 (Joban Line), low poly
+# E231-0 (Joban Line)
 
-15 cars (10-car base set and 5-car add-on set), built with the shared low poly kit at the same detail level as the other JR East sets: see-through windows, a basic lit interior, opening passenger doors, blocky bogies and roof gear. No Green cars.
+15 cars (10-car base set and 5-car add-on set), built with the shared kit at the same detail level as the other JR East sets: see-through windows, a lit interior, bogies, roof gear and passenger doors that open. No Green cars.
 
 ## In this repo: base livery
 

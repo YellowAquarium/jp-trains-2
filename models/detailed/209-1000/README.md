@@ -1,6 +1,6 @@
-# 209-1000 (Chuo Line rapid, formerly Joban Line and Chiyoda Line through service), low poly
+# 209-1000 (Chuo Line rapid, formerly Joban Line and Chiyoda Line through service)
 
-10 cars, built with the shared low poly kit at the same detail level as the other JR East sets: see-through windows, a basic lit interior, opening passenger doors, blocky bogies and roof gear. The 209-1000 is the narrow subway version of the 209; the E231-800 copied its body and cab, so this set starts from the E231-800 generator and changes what differs.
+10 cars, built with the shared kit at the same detail level as the other JR East sets: see-through windows, a lit interior, bogies, roof gear and passenger doors that open. The 209-1000 is the narrow subway version of the 209; the E231-800 copied its body and cab, so this set starts from the E231-800 generator and changes what differs.
 
 ## In this repo: base livery
 

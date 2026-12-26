@@ -1,6 +1,6 @@
-# E131-0 (Boso area), low poly
+# E131-0 (Boso area)
 
-2 cars, built with the shared low poly kit like the other sets, at the same detail level: see-through windows, a basic lit interior, opening passenger doors, blocky bogies and roof gear. The E131-0 runs on the lines round Chiba (Uchibo, Sotobo, Narita and Kashima lines). This set is the base for the E131-500, E131-600 and E131-200 sets, which use the same body and cab.
+2 cars, built with the shared kit like the other sets, at the same detail level: see-through windows, a lit interior, bogies, roof gear and passenger doors that open. The E131-0 runs on the lines round Chiba (Uchibo, Sotobo, Narita and Kashima lines). This set is the base for the E131-500, E131-600 and E131-200 sets, which use the same body and cab.
 
 ## In this repo: base livery
 

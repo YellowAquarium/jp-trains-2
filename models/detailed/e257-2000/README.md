@@ -1,4 +1,4 @@
-# E257-2000 (Odoriko, 9-car NA set), low poly
+# E257-2000 (Odoriko, 9-car NA set)
 
 The 9-car E257-2000 in the Odoriko livery: white body, a black window band with blue above and below it, and the blue swoosh that sweeps up the end cars from the cab. Car 1 has the streamlined cab and car 9 the cab with the gangway door. The body is 2.94 m wide against the real 2,946 mm.
 

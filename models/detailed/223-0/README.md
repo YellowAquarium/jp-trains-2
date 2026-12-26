@@ -1,6 +1,6 @@
-# JR West 223-0 (Hanwa line), low poly
+# JR West 223-0 (Hanwa line)
 
-4 cars, built with the shared low poly kit like the other sets, at the same detail level: see-through windows, a basic lit interior, opening passenger doors, blocky bogies and roof gear. The 223-0 runs the Kansai Airport and Kishuji rapids on the Hanwa and Osaka Loop lines. It stands for the mod's JRW 223 Kansai entry (`osa-jr-223-kansai`).
+4 cars, built with the shared kit like the other sets, at the same detail level: see-through windows, a lit interior, bogies, roof gear and passenger doors that open. The 223-0 runs the Kansai Airport and Kishuji rapids on the Hanwa and Osaka Loop lines. It stands for the mod's JRW 223 Kansai entry (`osa-jr-223-kansai`).
 
 ## In this repo: base livery
 

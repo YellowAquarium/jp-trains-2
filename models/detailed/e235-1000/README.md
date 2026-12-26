@@ -1,4 +1,4 @@
-# E235-1000 (Yokosuka and Sobu Rapid lines), low poly
+# E235-1000 (Yokosuka and Sobu Rapid lines)
 
 The E235-1000 as an 11-car set with a 4-car set coupled behind it. The whole train was rebuilt on 25 December, cab, sides, doors, roof and underfloor, and every car now carries a drawn picture. The cab, body and doors are shared with the E235-0, and the double-deck Green cars with the E231-1000 and E233-3000.
 

@@ -1,7 +1,7 @@
-"""JR East E131-1000 (Tsurumi line, 3 cars), simplified low poly
+"""JR East E131-1000 (Tsurumi line, 3 cars)
 -> one .glb per car plus formation.json.   usage: python e131_1000_lowpoly.py OUTDIR
 
-Built with the shared low poly kit, with the E131-1000's own parts:
+Built with the shared kit, with the E131-1000's own parts:
 - narrow body: 2,778 mm wide with straight sides (no lower tumblehome), upright up to the cant rail and a tight
   curve over to a low, flat roof (3.625 m);
 - the E131-1000 front: a flat, squared face with a sky blue frame round it (rounded edge all round, wrapping onto the

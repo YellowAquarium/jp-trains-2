@@ -1,4 +1,4 @@
-"""True-scale check: earlier detailed model (red outline) against the new low poly model (shaded, blue outline).
+"""True-scale check: earlier detailed model (red outline) against the new model (shaded, blue outline).
 Side view looks at the car's +Z side (glTF), front view looks along +X at the x=0 end."""
 import sys; sys.path.insert(0, '/home/user/tools')
 import numpy as np
@@ -37,7 +37,7 @@ def overlay(old_glb, new_glb, kind, out, title):
     try: f = ImageFont.truetype("/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf", 22)
     except Exception: f = ImageFont.load_default()
     d.text((10, 8), f"{title}  ({kind} view, 1 m = {PX} px)", fill=(0, 0, 0), font=f)
-    d.text((10, 38), f"red: earlier model, blue: new low poly, match {iou * 100:.1f}%", fill=(60, 60, 60), font=f)
+    d.text((10, 38), f"red: earlier model, blue: new, match {iou * 100:.1f}%", fill=(60, 60, 60), font=f)
     # 1 m ticks along the rail line
     yr = 70 + int((y1 - 0.0) * PX)
     lo, hi = (0, 20) if kind == "side" else (-1, 1)

@@ -1,4 +1,4 @@
-"""JR East E233-8500 (Nambu Line, set N36), simplified low poly, 6-car set, car 1 leading -> one .glb per car plus formation.json.
+"""JR East E233-8500 (Nambu Line, set N36), 6-car set, car 1 leading -> one .glb per car plus formation.json.
 usage: python e233_8500_lowpoly.py OUTDIR [car names ...]
 The only E233-8500 set, converted in 2017 from E233-0 set Ao670 of the Ome and Itsukaichi lines. Liveries, body and formation are the E233-8000's. What it
 kept from its first life: the train number is part of the display over the windscreen, and car 6 has an electric coupler under the coupler."""

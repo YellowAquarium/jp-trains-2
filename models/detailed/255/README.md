@@ -1,4 +1,4 @@
-# 255 series (Boso View Express, 9-car set), low poly
+# 255 series (Boso View Express, 9-car set)
 
 The 9-car JR East 255 series in its Boso View Express livery: white body, Boso blue below a dark grey line, yellow panels round the doors (carried over the roof) with the VIEW mark, a black front with a dark grey hood over the top of the nose, and a blue skirt. Both ends have the rounded cab.
 

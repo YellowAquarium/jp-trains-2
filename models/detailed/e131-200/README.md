@@ -1,4 +1,4 @@
-# E131-200 (Chuo, Shinonoi and Shinetsu lines round Nagano), low poly
+# E131-200 (Chuo, Shinonoi and Shinetsu lines round Nagano)
 
 3 cars, made from the E131-0 set (same body, cab, doors and windows) with the E131-200 formation, roof and livery. The E131-200 runs on the Chuo Line (Takao to Shiojiri), the Shinonoi Line and the Shinetsu Line (Shinonoi to Nagano), based at Nagano. The cars are the same generator as the E131-0, `e131_lowpoly.py`, with the `200` option.
 

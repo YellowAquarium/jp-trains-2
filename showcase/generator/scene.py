@@ -1,4 +1,4 @@
-"""Depot lineup showcase of the JP Trains low poly sets."""
+"""Depot lineup showcase of the JP Trains 2 sets."""
 import json, struct, sys, os, time, math
 import numpy as np
 from PIL import Image
