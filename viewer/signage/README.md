@@ -4,7 +4,7 @@ Every sign and icon of the [model viewer](https://jptrains-viewer.pages.dev/) as
 
 | Files | What they are |
 |---|---|
-| `pictograms/` | The framed signs on the buttons and cars: single car, consist, meeting point, doors, settings, show, hide, play, stop, information, loudspeaker, lockers, Green Car, toilet, wheelchair space, and the member of station staff |
+| `pictograms/` | The framed signs on the buttons and cars: single car, consist, meeting point, doors, settings, show, hide, play, stop, play again, information, loudspeaker, lockers, Green Car, toilet, wheelchair space, and the member of station staff |
 | `departure-board/` | The station sign, with the E231-1000 as an example, and every letter of its lights |
 | `platform-clock.svg` | The clock beside the station sign, at eight minutes past ten |
 | `end-of-line.svg` | The black and white sign on the buffer stops |

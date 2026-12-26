@@ -18,6 +18,8 @@ const SHAPES = {
   // to play a sound, and to stop it
   play: `<path fill="${INK}" d="M7.4 4.6L19 12L7.4 19.4z"/>`,
   stop: `<path fill="${INK}" d="M6 6H18V18H6z"/>`,
+  // to play a sound once more: an arrow going round, and a note in it
+  again: `<path fill="none" stroke="${INK}" stroke-width="2" d="M17.2 6.2A7.8 7.8 0 1 0 19.8 12"/><path fill="${INK}" d="M20.2 3V8.8H14.400z"/><path fill="${INK}" d="M11.2 8.4H12.700Q13 10.200 14.900 10.900V12.500Q13.500 12.300 12.700 11.500V14.800A2 1.700 0 1 1 11.200 13.200z"/>`,
   // an eye, and one with a stroke through it
   show: `<path fill="none" stroke="${INK}" stroke-width="1.7" d="${EYE}"/><circle cx="12" cy="12" r="3" fill="${INK}"/>`,
   hide: `<path fill="none" stroke="${INK}" stroke-width="1.7" d="${EYE}"/><circle cx="12" cy="12" r="3" fill="${INK}"/><path stroke="#ffffff" stroke-width="4.6" d="M5.4 18.6L18.6 5.4"/><path stroke="${INK}" stroke-width="1.9" d="M4.6 19.4L19.4 4.6"/>`,

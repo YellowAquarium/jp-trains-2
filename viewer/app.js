@@ -343,7 +343,7 @@ async function open() {
   const wait = setTimeout(() => {
     if (open.turn !== turn) return;
     board?.arrive(announcement(train, now.livery));
-    sounds.arrive(train, livery);
+    $('again').disabled = !sounds.arrive(train, livery);
     $('status').textContent = `Loading ${train.name}`;
   }, 80);
   stage.wire = wired; // from the new cars on: those still on show keep their looks until then
@@ -751,6 +751,7 @@ function volume() {
     setVolume(slider.valueAsNumber);
     try { localStorage.setItem('volume', slider.value); } catch { /* it lasts until the page closes */ }
   });
+  $('again').addEventListener('click', sounds.again);
 }
 
 // ---------------------------------------------------------------- windows of their own, opened from the note about the site

@@ -19,9 +19,9 @@
 // The viewer has moved: links to the old address go to the same train at the new one
 if (location.hostname === 'yellowaquarium.github.io') location.replace('https://jptrains-viewer.pages.dev/' + location.hash);
 </script>
-<link rel="stylesheet" href="style.css?v=206896bc">
-<script type="importmap">{"imports": {"three": "./lib/three/three.module.js?v=39285d39", "./board.js": "./board.js?v=2d2a59dd", "./controls.js": "./controls.js?v=322b0c8d", "./dots.js": "./dots.js?v=c165f128", "./ends.js": "./ends.js?v=243e6e58", "./formation.js": "./formation.js?v=35b25d74", "./icons.js": "./icons.js?v=2d16949d", "./lib/three/loaders/GLTFLoader.js": "./lib/three/loaders/GLTFLoader.js?v=717f7027", "./lib/three/three.core.js": "./lib/three/three.core.js?v=d1b39908", "./lib/three/three.module.js": "./lib/three/three.module.js?v=39285d39", "./lib/three/utils/BufferGeometryUtils.js": "./lib/three/utils/BufferGeometryUtils.js?v=fd5a27dc", "./lib/three/utils/SkeletonUtils.js": "./lib/three/utils/SkeletonUtils.js?v=b1632a70", "./signs.js": "./signs.js?v=be39b678", "./sounds.js": "./sounds.js?v=ae5490b6", "./stage.js": "./stage.js?v=680bad69"}}</script>
-<script type="module" src="app.js?v=22c4b462"></script>
+<link rel="stylesheet" href="style.css?v=24d0fc9c">
+<script type="importmap">{"imports": {"three": "./lib/three/three.module.js?v=39285d39", "./board.js": "./board.js?v=2d2a59dd", "./controls.js": "./controls.js?v=322b0c8d", "./dots.js": "./dots.js?v=c165f128", "./ends.js": "./ends.js?v=243e6e58", "./formation.js": "./formation.js?v=35b25d74", "./icons.js": "./icons.js?v=163dddaa", "./lib/three/loaders/GLTFLoader.js": "./lib/three/loaders/GLTFLoader.js?v=717f7027", "./lib/three/three.core.js": "./lib/three/three.core.js?v=d1b39908", "./lib/three/three.module.js": "./lib/three/three.module.js?v=39285d39", "./lib/three/utils/BufferGeometryUtils.js": "./lib/three/utils/BufferGeometryUtils.js?v=fd5a27dc", "./lib/three/utils/SkeletonUtils.js": "./lib/three/utils/SkeletonUtils.js?v=b1632a70", "./signs.js": "./signs.js?v=be39b678", "./sounds.js": "./sounds.js?v=3d00ae1e", "./stage.js": "./stage.js?v=680bad69"}}</script>
+<script type="module" src="app.js?v=d0988043"></script>
 </head>
 <body>
 <div class="scrim" id="scrim"></div>
@@ -73,6 +73,10 @@ if (location.hostname === 'yellowaquarium.github.io') location.replace('https://
 <dialog class="popup" id="changes" aria-labelledby="changes-title">
   <header><h2 id="changes-title"><b lang="ja">更新履歴</b> Changes to the site</h2><button class="plain" type="button" data-shut>Close</button></header>
   <div class="inside">
+      <h3><time datetime="2026-12-27">27 December 2026</time></h3>
+      <ul>
+        <li>A button beside the volume plays the arrival sound that was heard last once more.</li>
+      </ul>
       <h3><time datetime="2026-12-26">26 December 2026</time></h3>
       <ul>
         <li>New door sounds for limited expresses and the Shinkansen, one for opening and one for closing. Each cuts the other short.</li>
@@ -187,7 +191,10 @@ if (location.hostname === 'yellowaquarium.github.io') location.replace('https://
         <svg class="sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="butt" stroke-linejoin="miter" aria-hidden="true"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.5v2.2M12 19.3v2.2M2.5 12h2.2M19.3 12h2.2M5.3 5.3l1.5 1.5M17.2 17.2l1.5 1.5M5.3 18.7l1.5-1.5M17.2 6.8l1.5-1.5"/></svg>
         <span class="word" id="other"></span>
       </button>
-      <div class="volume" id="sound" data-pict="sound"><input id="volume" type="range" min="0" max="100" step="5" value="25" aria-label="Volume"><output id="level" for="volume">25%</output></div>
+      <div class="sounds" id="sound">
+        <button class="plain" id="again" type="button" data-pict="again" title="Play the arrival sound again" aria-label="Play the arrival sound again" disabled></button>
+        <div class="volume" data-pict="sound"><input id="volume" type="range" min="0" max="100" step="5" value="25" aria-label="Volume"><output id="level" for="volume">25%</output></div>
+      </div>
       <button class="plain doors" id="doors" type="button" data-pict="doors" aria-pressed="false" hidden><span class="word">Doors</span></button>
     </div>
     <div class="liveries" id="liveries" role="group" aria-label="Colour" hidden></div>

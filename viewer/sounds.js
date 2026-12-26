@@ -213,11 +213,20 @@ function draw(chances) {
   return name;
 }
 
-/** The sound of a train that comes in. */
+let latest = null; // the sound that the latest arrival with one had
+
+/** The sound of a train that comes in. Returns whether there is one to play again: of this train, or of the last one that had any. */
 export function arrive(train, livery) {
-  if (playing.has('arrival')) return; // left out, and not counted among the last two
-  const name = draw(arrivalsOf(train, livery));
-  if (name) play('arrival', name);
+  if (!playing.has('arrival')) { // else it is left out, and not counted among the last two
+    const name = draw(arrivalsOf(train, livery));
+    if (name) play('arrival', latest = name);
+  }
+  return latest !== null;
+}
+
+/** Plays that very sound again, from its start. It does not count as an arrival. */
+export function again() {
+  if (latest) sample(latest);
 }
 
 /** Fetches the door sounds of a train, so that they are here when its doors move. */
