@@ -842,7 +842,7 @@ const route = {
     all.addEventListener('pointerenter', (e) => {
       if (e.pointerType !== 'mouse') return;
       clearTimeout(later);
-      if (!this.open) later = setTimeout(() => { byHover = true; this.show(true); }, 80);
+      if (!this.open) later = setTimeout(() => { byHover = true; this.show(true); }, 500); // not when the mouse only passes over it
     });
     all.addEventListener('pointerleave', (e) => {
       if (e.pointerType !== 'mouse') return;
