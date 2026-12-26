@@ -21,7 +21,7 @@ LAMP = [(0.525, 1.17), (1.235, 1.17), (1.262, 1.195), (1.262, 1.40), (0.71, 1.40
 UNITS = [[(s * y, z) for y, z in (LAMP if s > 0 else LAMP[::-1])] for s in (-1, 1)]
 
 def cab(M, lights):
-    S.shell(M, (), glass=GL, lamp_band=UNITS, across=True)
+    S.shell(M, (), glass=GL, lamp_band=UNITS, across=True, slab=True)
     C.glazing(M, dest=(-0.42, 0.42, 3.05, 3.27), number=(0.70, 1.13, 3.08, 3.25), panel=2.05, gl=GL, lower=(SEAM, "green"), wipers=((0.78, 2.13, 0.10, 2.02), (-0.02, 2.13, -0.70, 2.02)))
     f = lambda u, v: A(S.xf(v) + 0.03, u, v)
     for h, s in zip(UNITS, (-1, 1)):
