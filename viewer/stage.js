@@ -42,10 +42,13 @@ const LOW = 0.6; // the opening view: how much of the height left over goes unde
 const OPENING = 2, CLOSING = 2.5; // seconds, as in the cars' own clips
 const TURN = 6; // how quickly doors that are called back slow down and turn, each second
 
-/** How the parts of a car move: from its doors_open_both clip and every other clip that ends in _open. All take as long as the doors, so that everything opens and shuts together. */
+/**
+ * How the parts of a car move: from its doors_open_both clip and every other clip that ends in _open. All take as long as the doors, so that everything opens and shuts together.
+ * The clip gangway_out, of the gangway that joins two coupled trains, goes by the coupling alone.
+ */
 function moves(clips) {
-  return clips.filter((c) => /^doors_open_both$|_open$/.test(c.name)).flatMap((c) => c.tracks.filter((t) => /\.(position|quaternion)$/.test(t.name)).map((t) => ({
-    name: t.name.slice(0, t.name.lastIndexOf('.')), turns: t.name.endsWith('.quaternion'), nose: c.name === 'nose_open', times: Array.from(t.times, (s) => (s * OPENING) / c.duration), values: t.values,
+  return clips.filter((c) => /^doors_open_both$|^gangway_out$|_open$/.test(c.name)).flatMap((c) => c.tracks.filter((t) => /\.(position|quaternion|scale)$/.test(t.name)).map((t) => ({
+    name: t.name.slice(0, t.name.lastIndexOf('.')), what: t.name.slice(t.name.lastIndexOf('.') + 1), nose: c.name === 'nose_open', gangway: c.name === 'gangway_out', times: Array.from(t.times, (s) => (s * OPENING) / c.duration), values: t.values,
   })));
 }
 const AT = new Vector3(), FACING = new Quaternion();
@@ -53,40 +56,45 @@ const AT = new Vector3(), FACING = new Quaternion();
 // Two trains that couple up. The one that waits opens its nose, the other one comes in, brakes to a full stop a short way off, sounds its horn and
 // closes up. The poles of the couplers go into the holes at the first knock of the sound, and the faces meet as the lock snaps in at the last one,
 // so the pace of the last centimetres depends on which sound was drawn. Then both couplers are pushed back on their dampers, and ease out again.
-// Apart: the horn, then the one that leaves draws away for as long as its sound lasts. It fades out on the way, and its track with it.
+// Where the trains have a gangway between them, it comes out once the couplers are at rest.
+// Apart: the gangway folds in, the horn, then the one that leaves draws away for as long as its sound lasts. It fades out on the way, and its track with it.
 const RUN = 46, STOP = 2.4, POLE = 0.15; // metres: how far off the train comes into sight and stops, and how far the poles stand out
 const SLOWS = 7.5, CLOSES = 4.2, SETTLES = 3, SHOWS = 1.6; // seconds: until it stops, from there to the poles, for the dampers, and for the track to come up
 const BRAKE = 2.7; // seconds: how long the brakes are heard before the stop
+const GANGWAY = 4; // seconds: for the gangway to come out, or to fold in
 const PUSH = 0.11, EASE = 4; // the dampers: how many metres they give, and how briskly they ease out
 const PULL = 2 / 3.6, LEAVES = 16, FADES = 9; // the E217 gains 2 km/h a second; seconds of its sound, and where the fading starts
 const AWAY = (PULL * LEAVES ** 2) / 2; // metres: how far the train gets in that time
 
-/** When everything happens, in seconds from the start. horn: how long it sounds. pole and lock: where the two knocks are in the sound of the couplers. */
-function timesOf(joining, { horn, pole = 0, lock = 1 }) {
-  if (!joining) return { joining, horn: 0, go: horn + 0.25, end: horn + 0.25 + LEAVES };
+/** When everything happens, in seconds from the start. horn: how long it sounds. pole and lock: where the two knocks are in the sound of the couplers. gangway: whether the trains have one between them. */
+function timesOf(joining, { horn, pole = 0, lock = 1 }, gangway) {
+  if (!joining) {
+    const first = gangway ? GANGWAY + 0.5 : 0, go = first + horn + 0.25;
+    return { joining, horn: first, go, end: go + LEAVES };
+  }
   const sounds = SLOWS + 0.5, close = sounds + horn + 0.3, clip = close + CLOSES - pole, touch = clip + lock;
-  return { joining, brake: SLOWS - BRAKE, horn: sounds, close, clip, touch, pace: POLE / (lock - pole), end: touch + SETTLES };
+  return { joining, brake: SLOWS - BRAKE, horn: sounds, close, clip, touch, pace: POLE / (lock - pole), end: touch + SETTLES + (gangway ? GANGWAY : 0) };
 }
 
 /**
  * How things stand t seconds into the coupling, or into the parting. gap: metres between the trains. push: how far the couplers are pushed back.
- * open: how far open the noses are, from 0 to 1, of the train that waits and of the one that moves. there: how much of the one that moves, and of its track, is to be seen.
+ * open: how far open the noses are, from 0 to 1, of the train that waits and of the one that moves. out: how far the gangway between them is out, from 0 to 1. there: how much of the one that moves, and of its track, is to be seen.
  */
 function between(t, at) {
   const share = (from, to) => Math.min(1, Math.max(0, (t - from) / (to - from)));
   if (!at.joining) {
     const { go, end } = at, gone = Math.min(LEAVES, Math.max(0, t - go));
-    return { gap: (PULL * gone ** 2) / 2, push: 0, open: [1 - share(go + 4, go + 7.2), 1 - share(go + 2.4, go + 5.4)], there: 1 - share(go + FADES, end), over: t >= end };
+    return { gap: (PULL * gone ** 2) / 2, push: 0, open: [1 - share(go + 4, go + 7.2), 1 - share(go + 2.4, go + 5.4)], out: 1 - share(0, GANGWAY), there: 1 - share(go + FADES, end), over: t >= end };
   }
-  const { close, touch, pace, end } = at, k = share(close, close + CLOSES), over = t >= end;
+  const { close, touch, pace, end } = at, k = share(close, close + CLOSES), over = t >= end, rest = touch + SETTLES;
   let gap = STOP + RUN * (1 - share(0, SLOWS)) ** 2, push = 0;
   if (t >= touch) {
     const full = (1.5 * PUSH) / pace, on = t - touch, m = on / full, back = EASE * (on - full); // the train runs into them at the pace it has, and is stopped
-    push = over ? 0 : m < 1 ? PUSH * (1.5 * m - 0.5 * m ** 3) : PUSH * (1 + back) * Math.exp(-back);
+    push = t >= rest ? 0 : m < 1 ? PUSH * (1.5 * m - 0.5 * m ** 3) : PUSH * (1 + back) * Math.exp(-back);
     gap = -push;
   } else if (k === 1) gap = pace * (touch - t);
   else if (k > 0) gap = STOP - (STOP - POLE) * k * k * (3 - 2 * k) - pace * CLOSES * k * k * (k - 1);
-  return { gap, push, open: [share(0, 3), share(3.2, 6.8)], there: share(0, SHOWS), over };
+  return { gap, push, open: [share(0, 3), share(3.2, 6.8)], out: share(rest, rest + GANGWAY), there: share(0, SHOWS), over };
 }
 
 /** Makes the coupler of a cab car a part of its own that can move, called `coupler`, where the file has it in one piece with the car: its head, and the shank behind it. */
@@ -477,7 +485,7 @@ export class Stage {
           o.receiveShadow = !clear;
           for (const m of [].concat(o.material)) if (m.map) Object.assign(m.map, { anisotropy: 8, onUpdate: letGo });
         });
-        g.scene.userData.livery = liveryParts(g);
+        Object.defineProperty(g.scene.userData, 'livery', { value: liveryParts(g) }); // hidden from copies of the car, which would try to write its pictures out as text
         const slides = moves(g.animations);
         if (yard) {
           this.#colour(g.scene, colours);
@@ -595,7 +603,7 @@ export class Stage {
     for (const p of this.places) if (p) b.union(p);
     if (b.isEmpty()) b.set(new Vector3(0, 0, -1.4), new Vector3(20, 3.6, 1.4));
     Object.assign(this.doors, { open: false, at: 0, pace: 0 });
-    this.joint = joint && { ...joint, open: joint.apart ? [0, 0] : [1, 1], push: 0 };
+    this.joint = joint && { ...joint, open: joint.apart ? [0, 0] : [1, 1], out: joint.apart ? 0 : 1, push: 0 };
     this.there = joint?.apart ? 0 : 1;
     // The track of the train that stays is the one it has by itself. The other one stands on a piece that carries on from there, long enough for it to leave on
     const own = b.clone();
@@ -715,17 +723,17 @@ export class Stage {
 
   /** Puts every door leaf, and every other part that moves, where it is at this moment of the opening. */
   #pose() {
-    const { second, side, open, push } = this.joint ?? {};
+    const { second, side, open, out, push } = this.joint ?? {};
     for (const car of this.train?.children ?? []) for (const body of car.children) {
       const met = second !== undefined && (car.userData.at === second || car.userData.at === second - 1); // its nose is at the joint, and does not follow the doors
       if (!this.leaves.has(body)) this.leaves.set(body, (this.clips.get(car.userData.file) ?? []).map((m) => ({ ...m, node: body.getObjectByName(m.name) })).filter((l) => l.node));
-      for (const { node, turns, nose, times, values } of this.leaves.get(body)) {
-        const at = nose && met ? open[+(car.userData.at < second === side < 0)] * OPENING : this.doors.at;
+      for (const { node, what, nose, gangway, times, values } of this.leaves.get(body)) {
+        const at = gangway ? (met ? out * OPENING : 0) : nose && met ? open[+(car.userData.at < second === side < 0)] * OPENING : this.doors.at;
         let i = 1;
         while (i < times.length - 1 && times[i] < at) i++;
         const k = Math.min(1, Math.max(0, (at - times[i - 1]) / (times[i] - times[i - 1])));
-        if (turns) node.quaternion.fromArray(values, 4 * i - 4).slerp(FACING.fromArray(values, 4 * i), k);
-        else node.position.fromArray(values, 3 * i - 3).lerp(AT.fromArray(values, 3 * i), k);
+        if (what === 'quaternion') node.quaternion.fromArray(values, 4 * i - 4).slerp(FACING.fromArray(values, 4 * i), k);
+        else node[what].fromArray(values, 3 * i - 3).lerp(AT.fromArray(values, 3 * i), k);
       }
       if (!met) continue;
       const coupler = body.getObjectByName('coupler'); // pushed back into its own car. Where no clip moves it, it is at home at 0
@@ -744,7 +752,8 @@ export class Stage {
    */
   couple(joining, sounds, ended = () => {}) {
     if (!this.joint) { ended(); return null; }
-    const at = timesOf(joining, sounds);
+    const gangway = this.train.children.some((car) => (car.userData.at === this.joint.second || car.userData.at === this.joint.second - 1) && this.clips.get(car.userData.file)?.some((m) => m.gangway));
+    const at = timesOf(joining, sounds, gangway);
     this.roll = { at, start: performance.now(), ended };
     this.#roll(this.roll.start);
     return at;
@@ -755,10 +764,10 @@ export class Stage {
 
   /** The next step of trains that are on the move. They keep to the clock, as the sound does. */
   #roll(now) {
-    const { joint, roll } = this, { gap, push, open, there, over } = between(Math.max(0, now - roll.start) / 1000, roll.at);
-    const moved = String([open, push]) !== String([joint.open, joint.push]);
+    const { joint, roll } = this, { gap, push, open, out, there, over } = between(Math.max(0, now - roll.start) / 1000, roll.at);
+    const moved = String([open, out, push]) !== String([joint.open, joint.out, joint.push]);
     for (const car of this.train.children) if (this.#moves(car.userData.at)) car.position.x = car.userData.x + joint.side * gap;
-    if (moved) { Object.assign(joint, { open, push }); this.#pose(); }
+    if (moved) { Object.assign(joint, { open, out, push }); this.#pose(); }
     if (over || now - (roll.last ?? 0) < 40) { this.stale[0] = true; this.stale[1] ||= moved; } // a slow graphics card gets the new shadows at the end
     roll.last = now;
     this.there = there;

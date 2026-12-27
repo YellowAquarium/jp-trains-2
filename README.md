@@ -74,7 +74,7 @@ Prefer to work without an LLM? [CONTRIBUTING.md](CONTRIBUTING.md) has everything
 | E235-0 (Yamanote Line, 11 cars, livery in grey) | JRE E235-0 (`tyo-e235-yamanote`) | 1,067 mm |
 | E235-1000 (Yokosuka Line, 11 + 4 cars, livery in grey) | JRE E235-1000 (`tyo-e235-1000`) | 1,067 mm |
 | E531 (Joban Line, 10 + 5 cars) | JRE E531 Commuter (`tyo-e531-commuter`) | 1,067 mm |
-| E257-500 (Boso express, 5 cars, livery in grey) | none yet (JPT2 name JRE E257-500) | 1,067 mm |
+| E257-500 (Boso express, 5 cars, livery in grey) | none yet (JPT2 name JRE E257-500 (2500, 5500)) | 1,067 mm |
 | E257-2000 (Odoriko, 9 cars, livery in grey) | JRE E257 Limited Express (`tyo-e257-limited-express`) | 1,067 mm |
 | E259 (Narita Express, 6 + 6 cars) | JRE E259 Narita Express (`tyo-e259-narita-express`) | 1,067 mm |
 | 255 (Boso View Express, 9 cars) | JRE 255 Limited Express (`tyo-255-limited-express`) | 1,067 mm |
