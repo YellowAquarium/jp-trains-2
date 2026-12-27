@@ -206,6 +206,7 @@ The preview renders and the full colour models stay outside this repo. `generato
 
 - N700S: the wheels had their inside faces on the gauge line (1,435 mm apart), so the flanges would have run on top of the rails. They now sit at 1,360 mm back to back, 125 mm wide, and the set was rebuilt. Nothing else changed.
 - N700S (25 December): new nose surface, body, windows, skirt, roof covers and pantograph side plates, and a drawn picture on every car; see its README.
+- N700S (27 December): the passenger door behind the driver's cab on cars 1 and 16 opens like the others. It was only drawn on before. Shut, the cars look the same.
 - E235-0 and E235-1000 (added later) are on 1,067 mm gauge the same way: 1,000 mm back to back, 120 mm wide treads.
 - E231-500, E233-3000, Odakyu 4000 and JNR 381 were already on 1,067 mm gauge (1,000 mm back to back, within 5 mm a side of the standard 990 mm), so they are unchanged.
 - E231-0, E233-1000, E531 and E259 (added later) are on 1,067 mm gauge the same way: 1,000 mm back to back.

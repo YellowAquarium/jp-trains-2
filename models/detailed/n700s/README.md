@@ -16,7 +16,7 @@ Car 1 leads with its headlamps on; car 16 is turned round with its tail lamps on
 
 | Car | File | Type | Windows a side | Triangles |
 |---|---|---|---|---|
-| 1 | `car01_743` | 743 (Tc), cab | 13 | 23,641 |
+| 1 | `car01_743` | 743 (Tc), cab | 13 | 24,835 |
 | 2 | `car02_747` | 747 | 20 | 12,838 |
 | 3 | `car03_746_500` | 746-500, toilets | 18 | 12,064 |
 | 4 | `car04_745` | 745 | 20 | 13,024 |
@@ -31,8 +31,8 @@ Car 1 leads with its headlamps on; car 16 is turned round with its tail lamps on
 | 13 | `car13_745_500` | 745-500, toilets | 18 | 12,312 |
 | 14 | `car14_746_200` | 746-200 | 20 | 12,876 |
 | 15 | `car15_747_500` | 747-500, toilets | 17 | 11,602 |
-| 16 | `car16_744` | 744 (T'c), cab | 15 | 24,579 |
-| | Total | | | 219,094 |
+| 16 | `car16_744` | 744 (T'c), cab | 15 | 25,773 |
+| | Total | | | 221,482 |
 
 ## Nose
 
@@ -58,7 +58,7 @@ Car 1 leads with its headlamps on; car 16 is turned round with its tail lamps on
 
 ## Doors
 
-Every passenger door now opens, and a script can open and close the doors on either side. Crew doors in the cabs are left shut and stay part of the body. Shut, every car looks exactly as it did before: the same surfaces in the same places and colours.
+Every passenger door now opens, and a script can open and close the doors on either side. Crew doors in the cabs are left shut and stay part of the body. The crew door is the first one behind the windscreen on cars 1 and 16. Shut, every car looks exactly as it did before: the same surfaces in the same places and colours.
 
 ### How the doors are built
 
@@ -88,7 +88,8 @@ Each clip is a translation track per leaf with eased keys (slow start, slow fini
 ### This set
 
 - The N700S has plug doors. Each leaf first steps 0.06 m into the car (the first quarter of the clip), then slides 0.76 m along the inside of the wall (1.0 m for the wide doors by the wheelchair spaces on car 7 and car 11). This is a simplified version of the real door's movement. `openOffset` holds only the end position, so a script that moves the node straight there skips the step in; the clips have the full path.
-- Doors a side: one on the cab cars (car 1 and car 16, at the end away from the nose), one on each Green car (cars 8 to 10), three on car 7 and car 11, two on the other cars. Each leaf slides the way that keeps it clear of the windows and the car end.
+- On the real N700S it is the door behind the driver's cab on cars 1 and 16 that is a plug door, where the wall already narrows towards the nose. Here its leaf carries that curve and the blue lines, steps in and slides 0.77 m back into the wall, away from the crew door.
+- Doors a side: two on the cab cars (car 1 and car 16: number 1 behind the crew door, number 2 at the end away from the nose), one on each Green car (cars 8 to 10), three on car 7 and car 11, two on the other cars. Each leaf slides the way that keeps it clear of the windows and the car end.
 - Behind each pair of doors there is now a plain vestibule (floor, flat ceiling and end panels) and the door opening has reveals, a header and a step, so you see an inside through an open door. These are hidden while the doors are shut.
 - The doors are cut out of the side wall, so the wall is now split into pieces between the doors. It looks the same shut.
 

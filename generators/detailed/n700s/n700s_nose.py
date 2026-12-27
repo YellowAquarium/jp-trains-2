@@ -115,9 +115,9 @@ class Nose:
                         for c in T:
                             p = [s.at(*v) for v in c]; ccw = Polygon(c).exterior.is_ccw; p = p if ccw == (side > 0) else p[::-1]
                             if np.linalg.norm(np.cross(p[1] - p[0], p[2] - p[0])) > 1e-9: M.tri(mat, *(A(x, side * y, z) for x, y, z in p))
-    def paint(s, M, layers, side):
-        """layers [(material, shape)]: a later one covers the earlier ones. The two sides are laid one by one"""
-        left = sbox(s.xs[0], 0, s.xs[-1], s.nt)
+    def paint(s, M, layers, side, within=None):
+        """layers [(material, shape)]: a later one covers the earlier ones. The two sides are laid one by one. within: only this part of the side, for a door leaf"""
+        left = within or sbox(s.xs[0], 0, s.xs[-1], s.nt)
         for m, q in reversed(layers):
             p = q.intersection(left); left = left.difference(q)
             if m and not p.is_empty: s.lay(M, m, p, side)

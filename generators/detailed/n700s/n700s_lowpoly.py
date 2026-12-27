@@ -288,8 +288,8 @@ def build_cab(lamps, rows_):
         L = [("under", sbox(4.0, J, 11, last)), ("cover", sbox(0, S.GI, 11, J).union(sbox(0, J, 4.0, last))), ("white", sbox(0, 0, 11, S.GI)), ("blue", SH["band"]), ("blue", SH["thin"]), ("blue", SH["sword"]), *[("screen", w) for w in SH["wins"]], ("frame", SH["frame"]), ("cabgl", SH["main"]), ("cabgl", SH["side"]), ("lens", SH["lamp"]),
              (lit, disc(1.335, 21.22)), (lit, disc(1.15, 20.77))]
         if lamps == "tail": L += [("tail", disc(.93, 20.72, .07))]
-        L += [(None, sbox(well[0], J - .5, well[1], last + 1)), (None, W0)]
-        N.paint(M, L, s)
+        L += [(None, sbox(well[0], J - .5, well[1], last + 1)), (None, W0)]; D = Polygon(tline(FRONT_DOOR, 8, 29))
+        N.paint(M, L + [(None, D)], s); front_door(M, s, L, D)
         q = [(max(u, 0), v) for u, v in k0]; M.ring_wall("reveal", [A(u, s * float(N.at(min(u, NOSE_LEN - 1e-6), N.t_of(min(u, NOSE_LEN - 1e-6), v, 8, 24))[1]), v) for u, v in q], [A(u, s * LIN, v) for u, v in q]); M.fan("glass", [A(u, s * (HALF_W - .015), v) for u, v in q])
         # inside of the hull over the bogie: a thin side with open space behind it
         for x0, x1 in zip(v := [well[0]] + [x for x in N.xs if well[0] < x < well[1]] + [well[1]], v[1:]):
@@ -298,7 +298,7 @@ def build_cab(lamps, rows_):
     for x in well:
         p = [N.at(x, t) for t in range(S.GI, J + 1)]; M.holes("under", [(-y, z) for _, y, z in p] + [(y, z) for _, y, z in p[::-1]], [], lambda u, v, x=x: A(x, u, v))
     ya, yb = (N.at(x, S.GI)[1] - .03 for x in well); z = GREY_Z - .005; M.quad("under", A(well[0], -ya, z), A(well[1], -yb, z), A(well[1], yb, z), A(well[0], ya, z))
-    N.tip(M); cab_inside(M); wiper(M)
+    N.tip(M); cab_inside(M); wiper(M); front_vestibule(M)
     # body behind the nose
     x0 = NOSE_LEN; x1 = CAB_LEN - BODY_GAP; win = [(10.60 + k * 1.023 - .25, 10.60 + k * 1.023 + .25) for k in range(rows_)]; first = 10.60
     rear = first + (rows_ - 1) * 1.023 + 1.15
@@ -306,6 +306,44 @@ def build_cab(lamps, rows_):
     passenger_doors(M, [(rear, .76)], win, x0, x1, [(10.0, rear - .55)]); end_wall(M, x1, 1); interior(M, 10.0, rear - .55, win, rows_, pitch=1.023)
     bogie(M, 6.10, False); bogie(M, 23.60, False); skirt(M, NOSE_LEN, x1, [23.60]); fin(M, 25.9 if rows_ == 13 else 25.35, 1)
     dest(M, first + (rows_ - 1) * 1.023 - .05, .46); dest(M, 10.56, .20); return M, rear
+FRONT_DOOR = fine(rrect(PASS_X - .38, PASS_X + .38, 1.19, 3.16, .10, seg=4), .06)          # the passenger door behind the driver's cab, with its rounded corners
+def side_y(x, z): return float(N.at(x, N.t_of(x, z, 8, 29))[1])
+def door_bends(tol=.0004):
+    """as few heights as follow the bend of the side at both upright edges of the door to within tol"""
+    Zs = np.linspace(1.29, 3.06, 178); Y = np.array([[side_y(x, z) for z in Zs] for x in (PASS_X - .38, PASS_X + .38)]); keep = [0]
+    while keep[-1] < len(Zs) - 1:
+        a = keep[-1]; b = a + 1
+        while b + 1 < len(Zs) and all(np.abs(np.interp(Zs[a:b + 2], (Zs[a], Zs[b + 1]), (y[a], y[b + 1])) - y[a:b + 2]).max() < tol for y in Y): b += 1
+        keep.append(b)
+    return [round(float(Zs[q]), 4) for q in keep[1:-1]]
+DOOR_BENDS = door_bends()
+def front_door(M, s, L, D):
+    """Plug door in the part of the side that still narrows towards the nose: the leaf carries the same curve and stripes as the wall round it. It steps in PLUG, then slides back into the wall, away from the driver's door."""
+    x0, x1 = PASS_X - .38, PASS_X + .38; e = []
+    for (u, a), (w, b) in zip(FRONT_DOOR, FRONT_DOOR[1:] + FRONT_DOOR[:1]): e += [(u, a)] + ([(u, z) for z in (DOOR_BENDS if b > a else DOOR_BENDS[::-1])] if u == w and abs(b - a) > 1 else [])          # the upright edges follow the bend of the side
+    e += e[:1]
+    for (xa, za), (xb, zb) in zip(e, e[1:]):
+        ya, yb = side_y(xa, za), side_y(xb, zb); M.quad("floor" if max(za, zb) < 1.25 else "reveal", A(xa, s * ya, za), A(xb, s * yb, zb), A(xb, s * (yb - WALL_T), zb), A(xa, s * (ya - WALL_T), za))
+    v = [x0, *[x for x in N.xs if x0 < x < x1], x1]
+    for a, b in zip(v, v[1:]):
+        ya, yb = side_y(a, 1.19) - WALL_T, side_y(b, 1.19) - WALL_T; M.quad("floor", A(a, s * ya, 1.19), A(b, s * yb, 1.19), A(b, s * yb, FLOOR), A(a, s * ya, FLOOR))
+    inner_side(M, s, sbox(x0 - .25, FLOOR, 10.0, DOOR_Z[1]).difference(Polygon(FRONT_DOOR)), WALL_T)
+    with K.leaf(M, s, x0, x1, 1, group=("door", s, PASS_X), y=HALF_W, travel=.77, plug=PLUG, zc=2.175): N.paint(M, L, s, within=D); inner_side(M, s, Polygon(FRONT_DOOR), .025)
+def inner_side(M, s, shape, d):
+    """Plain lining d behind the side, for a shape in (x, z)"""
+    X = [x for x in N.xs if shape.bounds[0] < x < shape.bounds[2]]; X = [shape.bounds[0], *X, shape.bounds[2]]; Z = [shape.bounds[1], *DOOR_BENDS, shape.bounds[3]]
+    for a, b in zip(X, X[1:]):
+        for c, e in zip(Z, Z[1:]):
+            g = shape.intersection(sbox(a, c, b, e))
+            for q in shapely.get_parts(g):
+                if q.geom_type != "Polygon" or q.area < 1e-6: continue
+                for t in shapely.constrained_delaunay_triangles(q).geoms: M.tri("lining", *(A(x, s * (side_y(x, z) - d), z) for x, z in list(t.exterior.coords)[:3]))
+def front_vestibule(M):
+    """Floor, ceiling and a wall towards the cab behind the front doors; the wall of the saloon closes the other end."""
+    a, b, top = PASS_X - .38 - .25, 10.0, DOOR_Z[1]; v = [a, *[x for x in N.xs if a < x < b], b]; yf = lambda x: side_y(x, 1.25) - WALL_T; yc = lambda x: side_y(x, top) - WALL_T
+    for p, q in zip(v, v[1:]):
+        M.quad("floor", A(p, -yf(p), FLOOR), A(q, -yf(q), FLOOR), A(q, yf(q), FLOOR), A(p, yf(p), FLOOR)); M.quad("ceiling", A(p, -yc(p), top), A(p, yc(p), top), A(q, yc(q), top), A(q, -yc(q), top))
+    h = [(side_y(a, z) - .03, z) for z in (FLOOR, 1.7, 2.1, 2.5, 2.8, top)]; M.holes("lining", [(-y, z) for y, z in h[::-1]] + h, [], lambda u, w: A(a, u, w))
 def cab_inside(M):
     """Driver's cab behind the glass: dark lining, floor, desk with its screens, seat and rear wall."""
     X = [x for x in N.xs if 3.3 < x < 6.6]; hole = grow(SH["main"].union(SH["side"]), .02)
