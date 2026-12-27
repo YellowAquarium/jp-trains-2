@@ -29,5 +29,8 @@
   ],
   "e259": [
     {"turned": true, "cars": ["car01_kuha_e258", "car02_moha_e258", "car03_moha_e259", "car04_moha_e258_500", "car05_moha_e259_500", "car06_kuro_e259"]}
+  ],
+  "e233-5000": [
+    {"liveries": ["keiyo-6-4"], "turned": [6], "lengths": {"6": 19.75, "7": 19.75}, "cars": ["car01_kuha_e232_5000", "car02_moha_e232_5200", "car03_moha_e233_5200", "car04_moha_e232_5000", "car05_moha_e233_5000", "car06_kuha_e233_5500", "car07_kuha_e232_5500", "car08_moha_e232_5600", "car09_moha_e233_5600", "car10_kuha_e233_5000"]}
   ]
 }

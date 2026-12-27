@@ -390,7 +390,8 @@
       {"id": "shonan", "name": "Shonan", "about": "Tokaido, Utsunomiya and Takasaki lines", "lines": ["tokaido", "utsunomiya", "takasaki", "shonan-shinjuku", "ueno-tokyo", "ito"], "colours": {"stripe": "#16a85a", "stripe_2": "#f59626"}, "swatch": ["#16a85a", "#f59626"]}
     ],
     "e233-5000": [
-      {"id": "keiyo", "name": "Keiyo", "about": "", "lines": ["keiyo", "uchibo", "sotobo", "togane"], "colours": {"stripe": "#c9242f"}, "swatch": ["#c9242f"]}
+      {"id": "keiyo", "name": "Keiyo", "about": "Keiyo Line, one set of 10 cars", "lines": ["keiyo", "uchibo", "sotobo", "togane"], "colours": {"stripe": "#c9242f"}, "swatch": ["#c9242f"]},
+      {"id": "keiyo-6-4", "name": "Keiyo 6 + 4", "sets": true, "about": "Keiyo Line, sets of 6 and 4 cars", "lines": ["keiyo", "uchibo", "sotobo", "togane"], "colours": {"stripe": "#c9242f"}, "swatch": ["#c9242f"]}
     ],
     "e233-6000": [
       {"id": "yokohama", "name": "Yokohama", "about": "", "lines": ["yokohama", "negishi"], "colours": {"stripe": "#008860", "stripe_2": "#96cd50"}, "swatch": ["#008860", "#96cd50"]}

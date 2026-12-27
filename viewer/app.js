@@ -227,8 +227,8 @@ function offer() {
   drawRecent();
   if (!train) return;
   const [number, name] = file ? told(train, { file }) : [], car = train.cars?.[file] && (number ? t('car {0}, {1}', number, name) : name); // a car that only this livery has stays unnamed
-  const pair = mate && pairOf(train, mate), parts = partsOf(train), cars = () => (parts ? plural(pair ? countOf(train, livery, true) : parts.split) : pair ? plural(countOf(train, livery, true) + countOf(mate, null, true)) : countOf(train, livery));
-  const about = pair?.about ? t(pair.about) : [train.liveries.length > 1 && livery ? (livery === GREY ? t('in grey') : t('{0} livery', t(livery.name))) : what(train, true), car].filter(Boolean).join(japanese() ? '、' : ', ');
+  const pair = mate && pairOf(train, mate, livery), parts = partsOf(train, livery), cars = () => (parts ? plural(pair ? countOf(train, livery, true) : parts.split) : pair ? plural(countOf(train, livery, true) + countOf(mate, null, true)) : countOf(train, livery));
+  const about = pair?.about ? t(pair.about) : [train.liveries.length > 1 && livery ? (livery === GREY ? t('in grey') : wears(livery)) : what(train, true), car].filter(Boolean).join(japanese() ? '、' : ', ');
   const edge = make('i', { className: 'edge' });
   colour(edge, coloursOf(train, livery));
   const b = make('button', { type: 'button', className: `train ${train.kind}` }, make('span', { className: 'name', textContent: called(pair ? pair.face : train) }), write(make('span', { className: 'count' }), cars), make('span', { className: 'note', textContent: about, hidden: !about }), edge);
@@ -243,25 +243,34 @@ const realOf = (train, livery) => {
   return formations[train.id]?.find((f) => !f.liveries || f.liveries.includes(id));
 };
 
+/** A livery in words. One that stands for another make-up of the train, such as 8 + 4 cars, has that in its name. */
+const wears = (livery) => (livery.sets ? t(livery.name) : t('{0} livery', t(livery.name)));
+
+/** The entries of couples.json for a train. An entry with `liveries` is only for the sets that wear those. Grey goes with the first livery. */
+function rulesOf(train, livery = train === now.train ? now.livery : null) {
+  const id = (livery && livery !== GREY ? livery : train?.liveries[0])?.id;
+  return couples.filter((c) => (c.front === train?.id || c.rear === train?.id) && (!c.liveries || c.liveries.includes(id)));
+}
+
 /** The trains that a train couples up with, in the order of couples.json: [{mate, front, rear, gap, to, about}], each with `face`, what the station sign calls the two. */
-function pairsOf(train) {
-  return couples.filter((c) => c.front === train?.id || c.rear === train?.id).map((rule) => {
+function pairsOf(train, livery) {
+  return rulesOf(train, livery).map((rule) => {
     const [front, rear] = [rule.front, rule.rear].map((id) => trains.find((t) => t.id === id));
     return front && rear && { ...rule, front, rear, mate: front === train ? rear : front, face: together(train, front, rear) };
   }).filter(Boolean);
 }
 
 /** The pair of a train with another one: the one that it is coupled to, or else the one that is picked beside the button, or the first. Null if it has none. */
-function pairOf(train, mate = train === now.train ? now.mate : null) {
-  const all = pairsOf(train), wanted = mate?.id ?? $('partner').value;
+function pairOf(train, mate = train === now.train ? now.mate : null, livery = undefined) {
+  const all = pairsOf(train, livery), wanted = mate?.id ?? $('partner').value;
   return all.find((p) => p.mate.id === wanted) ?? (mate ? null : all[0] ?? null);
 }
 
 /** The entry of couples.json for a train that is made of two sets, which its formation.json has as one, such as 10 + 5 cars. It starts with both, coupled up. */
-const partsOf = (train) => couples.find((c) => c.split && c.front === train?.id);
+const partsOf = (train, livery) => rulesOf(train, livery).find((c) => c.split);
 
 /** The set that a train starts with: all of its cars, or the first of its two sets. The other one couples up with it, see open(). */
-const firstOf = (train, formation, real) => { const parts = partsOf(train), all = layOut(formation, real); return parts ? split(all, parts.split)[0] : all; };
+const firstOf = (train, livery, formation, real) => { const parts = partsOf(train, livery), all = layOut(formation, real); return parts ? split(all, parts.split)[0] : all; };
 
 /** How many cars a train has, such as "10 or 11 cars" when that depends on the livery. */
 function countOf(train, livery, bare = false) {
@@ -288,7 +297,7 @@ function what(train, own = false) {
 /** The small print under a train in the list: the livery that a search has found, or else what the train is. */
 function remark(train) {
   const { liveries, found, remark: line } = train;
-  write(line, () => (liveries.length > 1 ? (found ? t('{0} livery', t(found.name)) : liveries.map((l) => t(l.name)).join(japanese() ? '、' : ', ')) : what(train, true)));
+  write(line, () => (liveries.length > 1 ? (found ? wears(found) : liveries.map((l) => t(l.name)).join(japanese() ? '、' : ', ')) : what(train, true)));
   line.hidden = !line.textContent;
   write(line.previousElementSibling, () => countOf(train, found));
 }
@@ -372,7 +381,7 @@ const sign = () => {
 
 /** The part of the address after the #. The first livery is the one that a train opens in, so it needs no naming. Nor do the two sets of one train while they are coupled: it says so when they are apart, with `mate` null. */
 const address = (train, livery, file, mate) => {
-  const other = partsOf(train) ? (mate === null ? '+none' : '') : mate ? `+${mate.id}` : '';
+  const other = partsOf(train, livery) ? (mate === null ? '+none' : '') : mate && pairsOf(train, livery).some((p) => p.mate === mate) ? `+${mate.id}` : '';
   return train.id + (livery && livery !== train.liveries[0] ? `@${livery.id}` : '') + other + (file ? `/${file}` : '');
 };
 
@@ -385,8 +394,9 @@ function named(otherwise) {
   try { text = decodeURIComponent(location.hash.slice(1)); } catch { /* a broken address */ }
   const [which, file] = text.split('/'), [alone, other] = which.split('+'), [id, colours] = alone.split('@');
   const train = trains.find((t) => t.id === id) ?? otherwise;
-  const mate = partsOf(train) ? other !== 'none' && train : other && pairsOf(train).find((p) => p.mate.id === other)?.mate;
-  return { train, livery: train?.liveries.length ? [...train.liveries, GREY].find((l) => l.id === colours) ?? train.liveries[0] : null, file, mate: mate || null };
+  const livery = train?.liveries.length ? [...train.liveries, GREY].find((l) => l.id === colours) ?? train.liveries[0] : null;
+  const mate = partsOf(train, livery) ? other !== 'none' && train : other && pairsOf(train, livery).find((p) => p.mate.id === other)?.mate;
+  return { train, livery, file, mate: mate || null };
 }
 
 async function open() {
@@ -452,7 +462,7 @@ async function open() {
         const answer = await fetch(new URL(`${train.path}/formation.json`, root), { cache: 'no-cache' });
         if (!answer.ok) throw new Error(answer.status);
         formation = await answer.json();
-        set = firstOf(train, formation, real);
+        set = firstOf(train, livery, formation, real);
       }
     } catch {
       if (open.turn === turn) { stage.clear(); say(t('{0} could not be loaded. Check the connection and pick it again.', called(train)), 'ただいま車両を表示できません'); }
@@ -461,7 +471,7 @@ async function open() {
     if (open.turn !== turn) return;
     now = { train, formation, real, set, yard, base: set, singles: yard ? [] : singles(train, set), mate: null };
   } else if (real !== now.real || mate !== now.mate) { // the same train on another line, with other cars, or by itself again
-    const set = firstOf(train, now.formation, real);
+    const set = firstOf(train, livery, now.formation, real);
     now = { ...now, real, set, base: set, singles: singles(train, set), mate: null };
   }
   now.livery = livery;
@@ -673,7 +683,10 @@ function choose(l) {
   if (wired || l === now.livery) {
     drawLiveries();
     stage.setWire(wired);
-  } else location.hash = address(now.train, l, now.view === 'car' ? carIn(l) : '', now.mate); // open() does the rest
+  } else { // open() does the rest. A train that is made of two sets in this livery only starts with both
+    const mate = partsOf(now.train, l) && !partsOf(now.train) ? undefined : now.mate;
+    location.hash = address(now.train, l, now.view === 'car' ? carIn(l) : '', mate);
+  }
 }
 
 /** The car on show, for a link to the train in another livery: car 1 where that train does not have it. */

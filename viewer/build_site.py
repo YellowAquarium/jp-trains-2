@@ -66,7 +66,8 @@ def pack(path):
 def cars_of(train):
     """The files of a train that the page can ask for."""
     with open(os.path.join(ROOT, train["path"], "formation.json"), encoding="utf-8") as f: cars = [c["file"] for c in json.load(f)]
-    return [f"{train['path']}/{c}.glb" for c in dict.fromkeys(cars + train.get("spare", []))]
+    with open(os.path.join(HERE, "formations.json"), encoding="utf-8") as f: real = [c for q in json.load(f).get(train["id"], []) for c in q["cars"]]
+    return [f"{train['path']}/{c}.glb" for c in dict.fromkeys(cars + real + train.get("spare", []))]
 
 def check(trains):
     """What is easily lost when a car is built anew, as other scripts add it at the end: the couplers of trains that couple up, and the names of the materials that take the colours of a livery."""
@@ -82,8 +83,9 @@ def check(trains):
     for id in sorted({p[k] for p in pairs for k in ("front", "rear")}):
         with open(os.path.join(ROOT, paths[id], "formation.json"), encoding="utf-8") as f: cars = [c["file"] for c in json.load(f)]
         trains_of = [cars] + [q["cars"] for q in sets.get(id, []) + [p.get("second", {}) for p in pairs if id in (p["front"], p["rear"])] if q.get("cars")]
-        # A train of two sets has two more ends in the middle
-        trains_of += [cs[:p["split"]] if a else cs[p["split"]:] for p in pairs if p.get("split") and p["front"] == id for cs in [q[::-1] if first(q[::-1]) else q for q in map(names_of, trains_of)] for a in (0, 1)]
+        # A train of two sets has two more ends in the middle. Where only some of its liveries run so, formations.json has the cars
+        trains_of += [cs[:p["split"]] if a else cs[p["split"]:] for p in pairs if p.get("split") and p["front"] == id
+                      for cs in [q[::-1] if first(q[::-1]) else q for q in map(names_of, [q["cars"] for q in sets[id] if set(q["liveries"]) & set(p["liveries"])] if p.get("liveries") else trains_of)] for a in (0, 1)]
         ends = {c if isinstance(c, str) else c["file"] for q in trains_of for c in (q[0], q[-1])}
         lost += [f"{paths[id]}/{c}.glb has no coupler: run generators/detailed/texkit/coupler.py on it" for c in sorted(ends) if "coupler" not in parts(f"{paths[id]}/{c}.glb")[0]]
     for t in trains:

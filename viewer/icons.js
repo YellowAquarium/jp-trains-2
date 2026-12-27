@@ -55,7 +55,7 @@ export const staff = `<svg class="staff" viewBox="320 156 1030 980" aria-hidden=
   <path d="M675 601L739.500 711L804 601Q855 606 905 620A124 124 0 0 1 995 748L962 1127H569V796L502 863A66 66 0 0 1 390 834L329 607H417L465 725L531 640Q537 631 547 628Q610 608 675 601z"/></g>${TRAIN}</svg>`;
 
 /**
- * What a car has, by the number it carries. Toilets as on the models; wheelchair spaces as the Wikipedia articles of the series give them.
+ * What a car has, by the number it carries, or by its type where two cars of a folder share a number. Toilets as on the models; wheelchair spaces as the Wikipedia articles of the series give them.
  * Trains and cars that could not be confirmed have none here, so a car without a sign says nothing.
  */
 export const HAS = {
@@ -74,7 +74,7 @@ const LABELS = { green: 'Green Car', toilet: 'Toilet', chair: 'Wheelchair space'
 
 /** The signs for a car. The number is the one in the table of the models folder, so the signs stay with their car when a line numbers it otherwise. */
 export function signsOf(train, [number, name, note]) {
-  const has = ['toilet', 'chair'].filter((k) => HAS[train.id]?.[k]?.some((n) => String(n) === number));
+  const has = ['toilet', 'chair'].filter((k) => HAS[train.id]?.[k]?.some((n) => String(n) === number || n === name));
   if (/^(Sa|Ku|Mo|KuMo)Ro /.test(name) || /\bGreen\b/.test(note)) has.unshift('green');
   return has.map((k) => pictogram(k, t(LABELS[k]))).join('');
 }

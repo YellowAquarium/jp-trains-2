@@ -1,6 +1,6 @@
 # E233-5000 (Keiyo Line)
 
-The 10-car E233-5000. Its cab, sides, doors, roof and air conditioners were rebuilt on 25 December and every car now carries a drawn picture. The body, cab and doors are the ones that the other E233 sets share, all but the E233-2000, which has its own front.
+The 10-car E233-5000, and the four cars that make it a train of 6 + 4 cars. Its cab, sides, doors, roof and air conditioners were rebuilt on 25 December and every car now carries a drawn picture. The body, cab and doors are the ones that the other E233 sets share, all but the E233-2000, which has its own front.
 
 The cars in this repo are base models: liveries are coloured on afterwards, and the stripes are flat dark grey on their own material (`livery_stripe`), only to show where the livery goes, and the picture holds no colour of the line. The generator also writes the full colour cars in Keiyo red (201, 36, 47).
 
@@ -13,11 +13,11 @@ The cars in this repo are base models: liveries are coloured on afterwards, and 
 
 ## Formation
 
-A 10-car fixed set, like sets 501 to 520; the four sets that split into 6 + 4 cars are not modelled. Car 1 leads with its headlamps on, at the Tokyo end, and car 10 is turned round with its tail lamps on, at the Soga end. formation.json lists the cars front to rear, with no extra gaps. Before, it listed car 10 first; the order of the cars is the same.
+A 10-car fixed set, like sets 501 to 520. The train of two sets is below. Car 1 leads with its headlamps on, at the Tokyo end, and car 10 is turned round with its tail lamps on, at the Soga end. formation.json lists the cars front to rear, with no extra gaps. Before, it listed car 10 first; the order of the cars is the same.
 
 | Car | File | Type | Notes | Triangles |
 |---|---|---|---|---|
-| 1 | `car01_kuha_e232_5000` | KuHa E232-5000 | cab, headlamps lit, wheelchair space | 9,181 |
+| 1 | `car01_kuha_e232_5000` | KuHa E232-5000 | cab, headlamps lit, wheelchair space | 9,933 |
 | 2 | `car02_moha_e232_5200` | MoHa E232-5200 |  | 6,326 |
 | 3 | `car03_moha_e233_5200` | MoHa E233-5200 | pantograph | 6,600 |
 | 4 | `car04_moha_e232_5000` | MoHa E232-5000 |  | 6,304 |
@@ -26,8 +26,21 @@ A 10-car fixed set, like sets 501 to 520; the four sets that split into 6 + 4 ca
 | 7 | `car07_saha_e233_5000` | SaHa E233-5000 |  | 6,272 |
 | 8 | `car08_moha_e232_5400` | MoHa E232-5400 |  | 6,404 |
 | 9 | `car09_moha_e233_5400` | MoHa E233-5400 | pantograph | 6,610 |
-| 10 | `car10_kuha_e233_5000` | KuHa E233-5000 | cab, tail lamps lit, wheelchair space, turned round | 9,230 |
-| | Total | | | 70,117 |
+| 10 | `car10_kuha_e233_5000` | KuHa E233-5000 | cab, tail lamps lit, wheelchair space, turned round | 9,982 |
+| | Total | | | 71,621 |
+
+### The train of 6 + 4 cars
+
+Some sets run as 6 and 4 cars, which part on the way. Such a train has cars 1 to 5 and 10 of the table above and four cars of its own, modelled on sets 552 and F52:
+
+| Car | File | Type | Notes | Triangles |
+|---|---|---|---|---|
+| 6 | `car06_kuha_e233_5500` | KuHa E233-5500 | cab, electric coupler, lamps off, turned round | 10,214 |
+| 7 | `car07_kuha_e232_5500` | KuHa E232-5500 | cab, electric coupler, lamps off | 10,273 |
+| 8 | `car08_moha_e232_5600` | MoHa E232-5600 | | 6,462 |
+| 9 | `car09_moha_e233_5600` | MoHa E233-5600 | pantograph, and a spare folded down at the other end | 6,884 |
+
+Cars 1 to 6 couple up with cars 7 to 10, with 0.38 m left free between cars 6 and 7. All middle cars point the same way as in the set of 10. formation.json holds the set of 10 only; the order of the 6 + 4 is in `viewer/formations.json`. The cars that both trains share keep the numbers of set 514.
 
 ## Cab
 
@@ -55,13 +68,14 @@ Every passenger door opens, with the same nodes, names, extras and six clips (`d
 
 ## Known differences
 
-- The coupler is the plain one that the E231 family shares.
+- The coupler of the cab cars is a part of its own (node `coupler`), added by `coupler.py` in `generators/detailed/texkit/` as the last step, with its face 0.19 m ahead of the car. Cars 6 and 7 of the 6 + 4 have the electric coupler under it, whose size is that of the other E233 sets, not measured.
+- The third aerial on the roof of car 7 of the 6 + 4 stands at an estimated distance from the middle.
 - The underfloor boxes are simple; the cooling fans and pipes of the real ones are left out or drawn.
-- Both sides of each car have the same underfloor boxes.
+- Both sides of each car have the same underfloor boxes. The four cars of the 6 + 4 have different ones on each side.
 
 ## Files
 
 - One .glb per car and `formation.json` (cars front to rear).
-- The generators are in `generators/detailed/e233/` (the family's cab, body and picture) and `generators/detailed/e233-5000/` (`python e233_5000_lowpoly.py <dir>`, then `python e233_5000_textures.py <dir> <out dir>`, which writes full colour, base and plain cars).
+- The generators are in `generators/detailed/e233/` (the family's cab, body and picture) and `generators/detailed/e233-5000/` (`python e233_5000_lowpoly.py <dir>`, then `python e233_5000_textures.py <dir> <out dir>`, which writes full colour, base and plain cars). The four cars of the 6 + 4 come from `e233_5000_split_lowpoly.py` and `e233_5000_split_textures.py`, used in the same way.
 
-Sources: English Wikipedia, "E233 series", for the formation; 4gousya.net for the numbers of set 514.
+Sources: English Wikipedia, "E233 series", for the formation; 4gousya.net for the numbers of sets 514, 552 and F52. The gap of the 6 + 4 is the middle of five measurements, from 0.35 to 0.42 m.

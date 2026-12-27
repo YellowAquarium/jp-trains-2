@@ -81,6 +81,8 @@ def formation(folder):
     if not os.path.exists(path): return None
     return json.loads(read(path))
 
+REAL = json.loads(read(os.path.join(HERE, "formations.json")))
+
 def main():
     trains, notes = [], []
     with open(os.path.join(ROOT, "models", "trains.csv"), encoding="utf-8", newline="") as f: mod = {r["id"]: r for r in csv.DictReader(f)}
@@ -94,6 +96,7 @@ def main():
         if F is None: notes.append(f"{d}: no formation.json, left out"); continue
         files = list(dict.fromkeys(c["file"] for c in F)); gone = [f for f in files if not os.path.exists(os.path.join(folder, f + ".glb"))]
         if gone: notes.append(f"{d}: formation.json names files that are not there: {', '.join(gone)}")
+        files += [c for c in dict.fromkeys(c for q in REAL.get(d, []) for c in q["cars"]) if c not in files] # cars that only another make-up of the train has
         spare = sorted(f[:-4] for f in os.listdir(folder) if f.endswith(".glb") and f[:-4] not in files)
         if d in known: _, name, note, r = known[d]; gauge = int(re.sub(r"\D", "", r.get("Gauge", "")) or 1067); entry = plain(r["Mod entry"])
         else:

@@ -78,7 +78,7 @@ The web page where you can explore every train in this repo in 3D, car by car or
 
 ## Liveries
 
-`liveries.json` holds, for each detailed set, one entry for each livery: its name, a line of text, its railway lines and its colours. A colour belongs to a material of the .glb files whose name starts with `livery_` (`stripe` stands for `livery_stripe`). A list of colours is for files with several materials of that name, in the order of the file. A name that a file does not have is passed over, and a material without a colour stays grey, so a changed model still shows.
+`liveries.json` holds, for each detailed set, one entry for each livery: its name, a line of text, its railway lines and its colours. An entry with `sets` stands for another make-up of the train in the same colours, such as the E233-5000 of 6 + 4 cars; its cars are in `formations.json`. A colour belongs to a material of the .glb files whose name starts with `livery_` (`stripe` stands for `livery_stripe`). A list of colours is for files with several materials of that name, in the order of the file. A name that a file does not have is passed over, and a material without a colour stays grey, so a changed model still shows.
 
 Only the colours change, so a livery is listed only when its stripes sit in the same places as on the model. Left out for that reason: the Musashino Line 209-500 (orange with thin white and brown lines) and the Tokaido Line E217 (two broad stripes, orange over green). The first livery of a train is the one that it opens in.
 
@@ -97,6 +97,7 @@ A consist follows `formation.json` in the set's folder. Where the real train of 
 - `turned`: `true` if the cars face the other way round than in `formation.json`, or the numbers of the cars that do.
 - `gaps`: metres left free in front of a car, by its number.
 - `names`: the type and note of a car, by its number, where they differ from the table in the set's README.
+- `lengths`: the length of a car that isn't in `formation.json`, by its number, where it isn't 20 m. The E233-5000 of 6 + 4 cars has such cars of its own, in the same folder.
 
 The number painted on a car stays as it is in its file. Orders and types come from the Wikipedia articles of the series and from 4gousya.net.
 
@@ -107,6 +108,7 @@ The number painted on a car stays as it is in its file. Orders and types come fr
 - `front` and `rear`: the ids of the two trains, the one with car 1 at the front first. The same id twice stands for two sets of one kind.
 - `gap`: metres left free between them, on top of the usual spacing, so that the faces of the couplers meet. Less than nothing for the E5 and E6, whose open noses reach into one another.
 - `split`: for a train that `formation.json` already has as one long train of two sets, such as the E231-1000 with 10 + 5 cars: how many cars the first set has, counted from car 1. `front` and `rear` are both that train. It opens with the two sets coupled, and `gap` takes the place of the one in `formation.json`.
+- `liveries`: the liveries that the entry is for, when a train couples up in some of them only. The E233-5000 is one set of 10 cars, and in its second entry of the picker 6 + 4 cars.
 - `about`: a line of text for the train in a link. Without it the train keeps its own.
 - `to`: where the two run to while they are coupled, in Japanese and English, for the station sign, as they couple up and for as long as they stay so. The E5 and E6 meet on the way to Tokyo. Without it the train that comes in names the end of its own line.
 - `second`: the cars of the second set, written as in `formations.json`, where they have files of their own, as those of the E259 do.

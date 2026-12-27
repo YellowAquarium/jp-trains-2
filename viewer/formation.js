@@ -45,10 +45,9 @@ export function layOut(formation, real) {
 }
 
 /** The cars of an entry of formations.json: car 1 first, each with its number and, where the entry has them, its own name and note. */
-function realCars(formation, { cars, turned = false, gaps = {}, names = {} }) {
+function realCars(formation, { cars, turned = false, gaps = {}, names = {}, lengths = {} }) {
   return cars.map((file, i) => {
-    const model = formation.find((c) => c.file === file), number = i + 1;
-    if (!model) throw new Error(`${file} is not in formation.json`);
+    const number = i + 1, model = formation.find((c) => c.file === file) ?? { flip: false, length: lengths[number] }; // a car that only this train has
     const round = turned === true || (turned && turned.includes(number));
     return {
       file,
