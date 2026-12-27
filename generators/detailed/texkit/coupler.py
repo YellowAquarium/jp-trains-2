@@ -19,11 +19,14 @@ MATS = {"coupler_body": ((112, 114, 119), .25, .5), "coupler_face": ((126, 86, 6
         "coupler_box": ((98, 102, 109), .15, .5)}
 ANY = (-9, 1.4, -.6, .6, .3, 1.1)
 # face: x of the flat face. end: rear end of the drawbar. head: length of the head, longer than DEEP. box: half width, bottom and top of the electric coupler. covers: middle height, radius, half width and
-# middle y of each roll cover. shiny: covers of bare metal. old: what goes, as (material, x0, x1, y0, y1, z0, z1)
+# middle y of each roll cover; without a box there is no electric coupler. shiny: covers of bare metal. old: what goes, as (material, x0, x1, y0, y1, z0, z1)
 _e257 = dict(face=-.27, end=1.12, box=(.23, .43, .69), covers=[(.565, .080, .155, .0)], old=[("coupler", -.5, 1.3, -.18, .18, .6, 1.06), ("dark", -.32, -.18, -.18, .18, .46, .98), ("equip2", -.31, .07, -.24, .24, .41, .77)])
 KINDS = {"e257": _e257, "e259": dict(_e257, box=(.21, .43, .69)),
          "e131": dict(face=-.25, end=.62, box=(.22, .32, .69), covers=[(.585, .078, .14, .01), (.415, .058, .14, .01)], old=[("coupler", -.4, .4, -.2, .2, .3, 1.05), ("dark", -.13, .41, -.27, .27, .71, .91)]),
+         "e231": dict(face=-.25, end=.62, box=(.205, .45, .69), covers=[(.575, .085, .165, .0)], shiny=True, old=[("equip2", -.15, .16, -.22, .22, .38, 1.03), ("dark", -.07, .47, -.145, .145, .52, .95), ("black", .01, .03, -.13, .01, .76, .95)]),
          "223": dict(face=0., end=.84, head=.22, box=(.21, .37, .69), covers=[(.565, .085, .155, .0)], shiny=True, old=[("coupler", -.1, .6, -.2, .2, .4, 1.02), ("dark", .1, .56, -.27, .27, .71, .93)])}
+
+KINDS["e231-plain"] = dict(KINDS["e231"], box=None)            # a cab car that never couples up on its line, such as car 1 of the E231-1000
 
 def rrect(y0, y1, z0, z1, r, n=3):
     """rounded rectangle, anticlockwise with y to the right and z up"""
@@ -80,6 +83,7 @@ def build(face, end, box, covers, z=HEIGHT, head=.30, shiny=False, **_):
     R = [[(F - a, *p) for p in up(rrect(y0, y1, -h, h, r, 4))] for a, y0, y1, h, r in S]; M.loft("coupler_pole", R, crease=50); M.flat("coupler_pole", [p[1:] for p in R[-1]], F - POLE, -1)
     # the head behind the face, drawing in to the drawbar, and the drawbar
     H = [(.045, .146, .126), (head, .146, .126), (head + .10, .066, .066), (end - F, .066, .066)]; M.loft("coupler_body", [[(F + a, *p) for p in up(rrect(-w, w, -h, h, .02 if a <= head else .045))] for a, w, h in H], crease=30); M.flat("coupler_body", up(rrect(-.066, .066, -.066, .066, .045)), end, 1)
+    if not box: return M.tri
     # electric coupler: a box with roll covers in front, hung from the head
     w, z0, z1 = box; out = max(c[1] for c in covers) * .55; B = rrect(-w, w, z0, z1, .025, 2); x0 = F + .003 + out; x1 = x0 + .25; M.flat("coupler_box", B, x0, -1); M.tube("coupler_box", B, x0, x1); M.flat("coupler_box", B, x1, 1)
     for sd in (-1, 1): Q = rrect(sd * .10 - .03, sd * .10 + .03, z1 - .01, z - .12, .004, 1); M.tube("coupler_body", Q, F + .10, F + .20)

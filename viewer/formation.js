@@ -76,6 +76,12 @@ export function coupleUp(front, rear, gap, stays) {
   return { cars, length: move + rear.length, joint: { x: move - gap / 2 - back, second: n, side: stays === rear ? -1 : 1 } };
 }
 
+/** Cuts a set of layOut() behind its first `n` cars into two sets, each with its own first car at x = 0. The gap between them is that of coupleUp(). */
+export function split({ cars }, n) {
+  const bare = ({ x, ...c }, i) => (i ? c : { ...c, gap: 0 });
+  return [place(cars.slice(0, n).map(bare)), place(cars.slice(n).map(bare))];
+}
+
 function place(cars) {
   let x = 0;
   for (const c of cars) {

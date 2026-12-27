@@ -123,7 +123,7 @@ export default {
   'Doors': 'ドア',
   'Sound the horn': '警笛を鳴らす',
   'Couple with {0}': '{0}と連結',
-  'Couple a second set': '2編成目を連結', 'Couple with': '連結', 'Train to couple with': '連結する相手',
+  'Couple a second set': '2編成目を連結', 'Couple the {0}-car set': '{0}両編成を連結', 'Couple with': '連結', 'Train to couple with': '連結する相手',
   'Uncouple': '切り離し',
   'Left drag to move, right drag to pan, mouse wheel to zoom. WASD moves. Space: doors and moving parts.': '左ドラッグ：移動、右ドラッグ：回転、ホイール：拡大・縮小。WASD：移動。スペース：ドアなどの可動部。',
   'One finger turns, two move and zoom, a double tap resets the view. The stick moves the camera.': '1本指で回転、2本指で移動と拡大・縮小、ダブルタップで視点を戻します。スティックでカメラが移動します。',

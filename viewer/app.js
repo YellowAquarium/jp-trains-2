@@ -9,7 +9,7 @@
 //
 // The page opens with the list alone, as a menu, and loads no train before one is picked. A train that the address names is on offer at the
 // top. Browsers keep a page silent until the first click, so this way even the first train arrives with its sound.
-import { coupleUp, layOut } from './formation.js';
+import { coupleUp, layOut, split } from './formation.js';
 import { Stage } from './stage.js';
 import { Board } from './board.js';
 import { pictogram, staff, signsOf } from './icons.js';
@@ -227,8 +227,8 @@ function offer() {
   drawRecent();
   if (!train) return;
   const [number, name] = file ? told(train, { file }) : [], car = train.cars?.[file] && (number ? t('car {0}, {1}', number, name) : name); // a car that only this livery has stays unnamed
-  const pair = mate && pairOf(train, mate), cars = () => (pair ? plural(countOf(train, livery, true) + countOf(mate, null, true)) : countOf(train, livery));
-  const about = pair ? t(pair.about) : [train.liveries.length > 1 && livery ? (livery === GREY ? t('in grey') : t('{0} livery', t(livery.name))) : what(train, true), car].filter(Boolean).join(japanese() ? '、' : ', ');
+  const pair = mate && pairOf(train, mate), parts = partsOf(train), cars = () => (parts ? plural(pair ? countOf(train, livery, true) : parts.split) : pair ? plural(countOf(train, livery, true) + countOf(mate, null, true)) : countOf(train, livery));
+  const about = pair?.about ? t(pair.about) : [train.liveries.length > 1 && livery ? (livery === GREY ? t('in grey') : t('{0} livery', t(livery.name))) : what(train, true), car].filter(Boolean).join(japanese() ? '、' : ', ');
   const edge = make('i', { className: 'edge' });
   colour(edge, coloursOf(train, livery));
   const b = make('button', { type: 'button', className: `train ${train.kind}` }, make('span', { className: 'name', textContent: called(pair ? pair.face : train) }), write(make('span', { className: 'count' }), cars), make('span', { className: 'note', textContent: about, hidden: !about }), edge);
@@ -256,6 +256,12 @@ function pairOf(train, mate = train === now.train ? now.mate : null) {
   const all = pairsOf(train), wanted = mate?.id ?? $('partner').value;
   return all.find((p) => p.mate.id === wanted) ?? (mate ? null : all[0] ?? null);
 }
+
+/** The entry of couples.json for a train that is made of two sets, which its formation.json has as one, such as 10 + 5 cars. It starts with both, coupled up. */
+const partsOf = (train) => couples.find((c) => c.split && c.front === train?.id);
+
+/** The set that a train starts with: all of its cars, or the first of its two sets. The other one couples up with it, see open(). */
+const firstOf = (train, formation, real) => { const parts = partsOf(train), all = layOut(formation, real); return parts ? split(all, parts.split)[0] : all; };
 
 /** How many cars a train has, such as "10 or 11 cars" when that depends on the livery. */
 function countOf(train, livery, bare = false) {
@@ -364,8 +370,11 @@ const sign = () => {
   return { right: (Math.max(...parts) + 16 - all.left) / all.width, top: ($(phone ? 'quick' : 'tools').getBoundingClientRect().bottom + 16 - all.top) / all.height };
 };
 
-/** The part of the address after the #. The first livery is the one that a train opens in, so it needs no naming. */
-const address = (train, livery, file, mate) => train.id + (livery && livery !== train.liveries[0] ? `@${livery.id}` : '') + (mate ? `+${mate.id}` : '') + (file ? `/${file}` : '');
+/** The part of the address after the #. The first livery is the one that a train opens in, so it needs no naming. Nor do the two sets of one train while they are coupled: it says so when they are apart, with `mate` null. */
+const address = (train, livery, file, mate) => {
+  const other = partsOf(train) ? (mate === null ? '+none' : '') : mate ? `+${mate.id}` : '';
+  return train.id + (livery && livery !== train.liveries[0] ? `@${livery.id}` : '') + other + (file ? `/${file}` : '');
+};
 
 /** The address of what is on show. */
 const shown = () => address(now.train, now.livery, now.view === 'car' ? keyOf(now.singles[now.car]) : '', now.mate);
@@ -376,7 +385,8 @@ function named(otherwise) {
   try { text = decodeURIComponent(location.hash.slice(1)); } catch { /* a broken address */ }
   const [which, file] = text.split('/'), [alone, other] = which.split('+'), [id, colours] = alone.split('@');
   const train = trains.find((t) => t.id === id) ?? otherwise;
-  return { train, livery: train?.liveries.length ? [...train.liveries, GREY].find((l) => l.id === colours) ?? train.liveries[0] : null, file, mate: (other && pairsOf(train).find((p) => p.mate.id === other)?.mate) || null };
+  const mate = partsOf(train) ? other !== 'none' && train : other && pairsOf(train).find((p) => p.mate.id === other)?.mate;
+  return { train, livery: train?.liveries.length ? [...train.liveries, GREY].find((l) => l.id === colours) ?? train.liveries[0] : null, file, mate: mate || null };
 }
 
 async function open() {
@@ -442,7 +452,7 @@ async function open() {
         const answer = await fetch(new URL(`${train.path}/formation.json`, root), { cache: 'no-cache' });
         if (!answer.ok) throw new Error(answer.status);
         formation = await answer.json();
-        set = layOut(formation, real);
+        set = firstOf(train, formation, real);
       }
     } catch {
       if (open.turn === turn) { stage.clear(); say(t('{0} could not be loaded. Check the connection and pick it again.', called(train)), 'ただいま車両を表示できません'); }
@@ -451,7 +461,7 @@ async function open() {
     if (open.turn !== turn) return;
     now = { train, formation, real, set, yard, base: set, singles: yard ? [] : singles(train, set), mate: null };
   } else if (real !== now.real || mate !== now.mate) { // the same train on another line, with other cars, or by itself again
-    const set = layOut(now.formation, real);
+    const set = firstOf(train, now.formation, real);
     now = { ...now, real, set, base: set, singles: singles(train, set), mate: null };
   }
   now.livery = livery;
@@ -459,7 +469,7 @@ async function open() {
     try {
       const answer = mate === train ? null : await fetch(new URL(`${mate.path}/formation.json`, root), { cache: 'no-cache' });
       if (answer && !answer.ok) throw new Error(answer.status);
-      const pair = pairOf(train, mate), other = answer ? layOut(await answer.json(), realOf(mate)) : layOut(now.formation, pair.second ?? real);
+      const pair = pairOf(train, mate), other = answer ? layOut(await answer.json(), realOf(mate)) : pair.split ? split(layOut(now.formation, real), pair.split)[1] : layOut(now.formation, pair.second ?? real);
       if (open.turn !== turn) return;
       other.cars = other.cars.map((c) => ({ ...c, of: mate, guest: mate !== train }));
       const set = pair.front === train ? coupleUp(now.base, other, pair.gap, now.base) : coupleUp(other, now.base, pair.gap, now.base);
@@ -575,7 +585,7 @@ function coupleButton() {
   if (!pick.hidden) {
     pick.replaceChildren(...all.map(({ mate }) => new Option(called(mate).replace(/^JR West /, ''), mate.id, false, mate === pair.mate)));
     b.lastElementChild.textContent = t('Couple with');
-  } else if (pair) b.lastElementChild.textContent = now.mate ? t('Uncouple') : pair.mate === now.train ? t('Couple a second set') : t('Couple with {0}', called(pair.mate).replace(/^JR West /, ''));
+  } else if (pair) b.lastElementChild.textContent = now.mate ? t('Uncouple') : pair.split ? t('Couple the {0}-car set', countOf(now.train, now.livery, true) - pair.split) : pair.mate === now.train ? t('Couple a second set') : t('Couple with {0}', called(pair.mate).replace(/^JR West /, ''));
 }
 
 /** What the station sign shows: the train, or the two under one name. */

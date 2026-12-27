@@ -8,7 +8,7 @@ The cars in this repo are base models: liveries are coloured on afterwards. The 
 
 ## Formation
 
-formation.json lists the cars front to rear, car 15 first, with a 0.4 m gap where the two sets meet (between cars 11 and 10).
+formation.json lists the cars front to rear, car 15 first, with a 0.5 m gap where the two sets meet (between cars 11 and 10).
 
 | Car | File | Type | Notes |
 |---|---|---|---|
@@ -46,7 +46,7 @@ formation.json lists the cars front to rear, car 15 first, with a 0.4 m gap wher
   - Narrow door windows with round ends, a step under each door, yaw dampers on the bogies, ribs and small vents on the end walls, and the four-leaf Green car sign with its lettering.
   - The two sides differ, as on the real cars: one side has a fifth, short window on the lower deck, and the destination display is always near the right-hand end as you look at the side.
   - Car 5 has the toilet and the washroom at the car 1 end, on either side of the aisle, behind walls that reach the ceiling. Car 4 has the conductor's room and a staff room at the car 15 end, behind the small windows. Partitions stand beside the doors, and an equipment room takes one seat place on the lower deck beside the short window.
-- **Skirt and coupler:** the space between the skirt and the cab is open, as on the real train. Only the coupler with its drawbar, the round box under it, two dark brackets a side and a few small parts cross it, and each one is attached to the frame. The skirt is a closed plate with a back, 3.5 cm thick.
+- **Skirt and coupler:** the space between the skirt and the cab is open, as on the real train. Only the coupler with its drawbar, the electric coupler under it, two dark brackets a side and a few small parts cross it, and each one is attached to the frame. The skirt is a closed plate with a back, 3.5 cm thick. The coupler is a part of its own (node `coupler`) with a flat face, a tapered pole and a real hole, so the poles of cars 10 and 11 stand in each other's holes and the faces touch. Car 1 has no electric coupler, as on the real sets: only cars 10, 11 and 15 have one. `coupler.py` in the texture kit adds it as the last step (`python coupler.py e231 CAR.glb`, `e231-plain` for car 1).
 - **Lower edge of the sides:** level with the foot of the cab along the whole car, 12 cm lower than before.
 - **Under the floor:** equipment boxes and air tanks placed for each car type; everything hangs from the frame.
 - **Cab car sides:** the crew door leaf is green all over.
@@ -59,7 +59,7 @@ Every passenger door opens, with the same nodes, names, extras and six clips (`d
 
 ## Triangle counts
 
-The ordinary cars have 5,178 (car 7) to 6,607 (car 15) triangles in files of 384 to 482 KB. The Green cars have 8,836 (car 4) and 8,636 (car 5) in files of about 550 KB, because of their curved windows.
+The ordinary cars have 5,178 (car 7) to 7,427 (car 15) triangles in files of 384 to 519 KB. The Green cars have 8,836 (car 4) and 8,636 (car 5) in files of about 550 KB, because of their curved windows.
 
 ## Files
 

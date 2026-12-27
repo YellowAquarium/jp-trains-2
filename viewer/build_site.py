@@ -77,9 +77,13 @@ def check(trains):
     def parts(path):
         with open(os.path.join(ROOT, *path.split("/")), "rb") as f: j = json.loads(f.read(struct.unpack("<5I", f.read(20))[3]))
         return {n.get("name") for n in j["nodes"]}, {m["name"] for m in j["materials"]}
+    names_of = lambda q: [c if isinstance(c, str) else c["file"] for c in q]
+    first = lambda q: re.match(r"car_?0*1(?!\d)", q[0]) # whether car 1 leads
     for id in sorted({p[k] for p in pairs for k in ("front", "rear")}):
         with open(os.path.join(ROOT, paths[id], "formation.json"), encoding="utf-8") as f: cars = [c["file"] for c in json.load(f)]
         trains_of = [cars] + [q["cars"] for q in sets.get(id, []) + [p.get("second", {}) for p in pairs if id in (p["front"], p["rear"])] if q.get("cars")]
+        # A train of two sets has two more ends in the middle
+        trains_of += [cs[:p["split"]] if a else cs[p["split"]:] for p in pairs if p.get("split") and p["front"] == id for cs in [q if first(q) else q[::-1] for q in map(names_of, trains_of)] for a in (0, 1)]
         ends = {c if isinstance(c, str) else c["file"] for q in trains_of for c in (q[0], q[-1])}
         lost += [f"{paths[id]}/{c}.glb has no coupler: run generators/detailed/texkit/coupler.py on it" for c in sorted(ends) if "coupler" not in parts(f"{paths[id]}/{c}.glb")[0]]
     for t in trains:
