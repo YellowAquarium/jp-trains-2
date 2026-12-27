@@ -15,9 +15,6 @@
   "223-0": [
     {"turned": true, "cars": ["car04_kuha222_0", "car03_moha223_0", "car02_saha223_100", "car01_kumoha223_0"]}
   ],
-  "223-2000": [
-    {"turned": [9, 10, 11, 12], "cars": ["car01_kuha222_2000", "car02_moha223_2000", "car03_saha223_2000", "car04_saha223_2000", "car05_moha222_2000", "car06_saha223_2000", "car07_saha223_2000", "car08_kumoha223_2000", "car12_kuha222_2000", "car11_moha223_2000", "car10_saha223_2000", "car09_kumoha223_2000"]}
-  ],
   "223-2500": [
     {"turned": true, "cars": ["car04_kuha222_2500", "car03_moha223_2500", "car02_saha223_2500", "car01_kumoha223_2500"]}
   ],

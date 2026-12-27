@@ -40,22 +40,22 @@
   "gap": 0.0
  },
  {
-  "file": "car09_kumoha223_2000",
+  "file": "car09_kuha222_2000",
   "flip": false,
   "gap": 0.0
  },
  {
-  "file": "car10_saha223_2000",
-  "flip": false,
+  "file": "car10_moha222_2000",
+  "flip": true,
   "gap": 0.0
  },
  {
-  "file": "car11_moha223_2000",
-  "flip": false,
+  "file": "car11_saha223_2000",
+  "flip": true,
   "gap": 0.0
  },
  {
-  "file": "car12_kuha222_2000",
+  "file": "car12_kumoha223_2000",
   "flip": true,
   "gap": 0.0
  }

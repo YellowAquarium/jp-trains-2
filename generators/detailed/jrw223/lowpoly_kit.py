@@ -224,16 +224,18 @@ def door(M, s, d, half=0.65, jamb=0.05, single=False, leaf_win=(1.88, 2.87), lea
     for la, lb, dirn in spans:
         ctx = leaf(M, s, la, lb, dirn, group=("door", s, round(d, 3)), y=FLAT - DI) if opens else _nullpart()
         with ctx:
-            side_strip(M, "leaf", s, la, lb, z0, 1.55, inset=DI)
+            # the stripes are part of the leaf itself: the bare metal is left out behind them
+            lo, hi = (min(b[0] for b in leaf_bands), max(b[1] for b in leaf_bands)) if leaf_bands else (1.55, 1.55)
+            side_strip(M, "leaf", s, la, lb, z0, lo, inset=DI)
             holes = [rrect(a, b, leaf_win[0], leaf_win[1], DOOR_R) for a, b in wins if a >= la - 1e-6 and b <= lb + 1e-6]
-            M.holes("leaf", [(la, 1.55), (lb, 1.55), (lb, z1), (la, z1)], holes, lambda u, v: A(u, yl, v))
+            M.holes("leaf", [(la, hi), (lb, hi), (lb, z1), (la, z1)], holes, lambda u, v: A(u, yl, v))
             for h in holes:
                 M.fan("glass", [A(u, yl - s * 0.01, v) for u, v in h])
             if not single:
                 e0, e1 = (d - 0.01, d) if lb <= d + 1e-9 else (d, d + 0.01)
                 side_strip(M, "black", s, e0, e1, z0, z1, inset=DI - 0.004)
             for bz0, bz1, m in leaf_bands:
-                side_strip(M, m, s, la, lb, bz0, bz1, inset=DI - 0.003)
+                side_strip(M, m, s, la, lb, bz0, bz1, inset=DI)
     zs = [z0] + [z for z in HZ if z0 < z < z1] + [z1]
     for xe in (x0, x1):
         for a, b in zip(zs, zs[1:]):
