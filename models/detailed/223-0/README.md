@@ -1,87 +1,59 @@
-# JR West 223-0 (Hanwa line)
+# JR West 223-0 (Hanwa and Osaka Loop lines)
 
-4 cars, built with the shared kit like the other sets, at the same detail level: see-through windows, a lit interior, bogies, roof gear and passenger doors that open. The 223-0 runs the Kansai Airport and Kishuji rapids on the Hanwa and Osaka Loop lines. It stands for the mod's JRW 223 Kansai entry (`osa-jr-223-kansai`).
+The 223-0 as a 4-car HE set, with the front it was built with. It runs the Kansai Airport Rapid and the Kishuji Rapid. The sides, doors, roof, air conditioners, pantographs and interior were rebuilt on 28 December and every car now carries a drawn picture. The shape of the cab is the one it had before.
 
-## In this repo: base livery
+The cars in this repo are base models: liveries are coloured on afterwards. The livery colours are flat greys, only to show where each colour goes: the deep blue of the band under the windows is dark grey (`livery_stripe`) and the light blue above it is mid grey (`livery_stripe_2`). Behind the crew door, where the band starts, its steps are lighter greys (`livery_stripe_3` to `livery_stripe_5`). The generator also writes the full colour cars. It stands for the mod's JRW 223 Kansai entry (`osa-jr-223-kansai`).
 
-The cars in this repo are base models: liveries are coloured on afterwards. The livery colours are flat greys, only to show where each colour goes: the deep blue of the band under the windows is dark grey (`livery_stripe`) and the lighter blue above it is mid grey (`livery_stripe_2`). Near the cab the steps of the fade are lighter greys, darkest to lightest (`livery_stripe_3`, `livery_stripe_4`, `livery_stripe_5`); the step next to the full band keeps the band's own grey. The colours below describe the full colour cars that the generator builds.
+## Picture and displays
+
+- Every car carries one 4096 x 2048 picture inside its .glb, drawn in code in the style of a model railway car: window frames, posts and opening sashes, door outlines and hoods, push buttons, side lamps, car type and number, roof ribs, the slots and louvres of the air conditioners, underfloor box doors, bogie and wheel faces, the ribbed car ends, and the glazing, door and lamps of the cab front.
+- The displays are plain dark panels, left blank, each kind with its own material: `display_front_destination` over the through door and `display_side_destination` on the sides, where a small panel for the type of service stands beside the larger one for the destination.
+- Car types and numbers are those of the first set, 222-1 to 223-1.
 
 ## Formation
 
-Set HE401 to HE409: car 1 leads; car 4 is turned round (`"flip": true`).
+Car 1 leads with its headlamps on and car 4 is at the rear with its tail lamps on. formation.json lists the cars front to rear; cars 2, 3 and 4 are turned round (`"flip": true`). The cars were numbered the other way round before and are in their real order now.
 
-| Car | Type | Notes |
-|---|---|---|
-| 1 | KuMoHa 223-0 | cab, pantograph at its inner end |
-| 2 | SaHa 223-100 | |
-| 3 | MoHa 223-0 | pantograph at its inner end |
-| 4 | KuHa 222-0 | cab, toilet at its inner end (no window there) |
+| Car | File | Type | Notes | Triangles |
+|---|---|---|---|---|
+| 1 | `car01_kuha222_0` | KuHa 222-0 | cab, headlamps lit, toilet, wheelchair space | 12,619 |
+| 2 | `car02_moha223_0` | MoHa 223-0 | pantograph | 9,180 |
+| 3 | `car03_saha223_100` | SaHa 223-100 |  | 8,832 |
+| 4 | `car04_kumoha223_0` | KuMoHa 223-0 | cab, tail lamps lit, pantograph at its inner end | 13,274 |
+| | Total | | | 43,905 |
 
-## Side layout
+## Cab
 
-Positions per car type, in metres from the x = 0 end:
-
-- Cab cars: crew door at 1.32 m, then double doors at 3.00, 10.00 and 17.07 m. Between the doors a band of four windows with a small window either side; two small windows at the inner end of the KuMoHa.
-- Middle cars: double doors at 3.10, 10.00 and 16.90 m, the same window pattern between them, and two small windows at each end.
-- Pantographs at 16.9 m on the KuMoHa and MoHa, with the arrester and the box beside each.
-
-## Livery
-
-- Silver body with the strato blue band under the windows, shown as two blues for the gradation: deep blue from 1.34 to 1.56 m, lighter blue from 1.56 to 1.74 m, carried across the door leaves.
-- On the cab cars the blue band starts behind the crew door as a stepped diagonal rising towards the back, and the crew door itself has no band. The real band fades out in dots towards the cab; here that fade is four steps of lighter blue, from the straight slanted start across the first double door to just past it.
-- Cab front: silver below the windscreens, no stripes.
+- **Shape:** unchanged. A forward-pointing wedge: the face stands upright from the lamps to 2.35 m and leans back from there to the roof, with large round corners that the windscreens wrap round.
+- **Front:** one large round headlamp low on each side with the tail lamps on the bumper ledge under them, the through door with its window and a handle bar, the display over it and a wiper on each windscreen. No anti-fall plates, which came later.
+- **Skirt:** a low silver plate either side of the coupler, on two brackets a side, with open space above it.
+- **Coupler:** a part of its own (node `coupler`) on both cabs, with a flat face, a tapered pole and a real hole, and the electric coupler under it. The set can stand coupled to the 223-2500: the poles stand in each other's holes and the faces touch. `coupler.py` in the texture kit adds it (`python coupler.py 223 CAR.glb`).
+- No JR mark, as on the other sets.
 
 ## Body
 
-- Width 2.95 m over the body (JR West, Wikipedia), roof crest 3.62 m, on 1,067 mm gauge. The cars are 20 m over the couplers, like the other sets.
-- The stainless body tucks in below the floor line to a sill at 0.95 m, with one smooth roof curve from the top of the side to the crest.
-- Three 1.30 m double doors a side on every car. Side windows are 0.95 m high, from 1.88 to 2.83 m.
-- Roof: two low, rounded air conditioning shrouds on every car (about 5.0 to 8.2 m and 11.8 to 15.0 m from the x = 0 end), a side destination display above the windows, and on the cab cars the radio aerial and horn cover on the front of the roof.
-- Seats are transverse rows either side of the aisle.
-
-## Cab front
-
-One cab shape for all three 223 sets:
-
-- Seen side-on the cab is a forward-pointing wedge. The face stands upright 0.28 m behind the coupler face from just above the lamps (1.58 m) up to 2.35 m; from there the windscreen rakes back as one straight line to 0.385 m at its top (3.40 m), then the face rolls over into the roof through a large rounded edge. At 1.58 m there is a crease right across the face, and below it the lower face leans back past the lamps to the bumper ledge, then curves back under to 0.50 m at the bottom of the body. In plan it curves across its width and turns back into the side through a large rounded corner, which widens round the windscreens so the glass wraps well round onto the side and the top corners stay round. The lower edge of each side windscreen runs level, then turns up in one large rounded corner (0.40 m radius) into the glass's outer edge, with no dip or point. Seen side-on, the lower nose curves under in silver and the skirt angles back.
-- A through door in the middle with its window and a silver frame, the destination display above it, and a wiper parked across each windscreen.
-- Behind the windscreens the cab interior is dark, with the back wall and its door shut, so the glass reads as one even dark surface.
-- The original front, as built for the Kansai Airport and Kishuji Rapid sets: one large round headlamp low in each corner of the face, about 1.42 m up and 1.0 m out from the centre, with the tail lamps on the bumper ledge below.
-- No anti-fall plates: the 223-0 is shown as built (the 223-2500 and 223-2000 have the plates).
-- A silver bumper ledge under the face, with the coupler, the electric coupler and the gear left open below it, and a low silver skirt plate either side of the coupler, angled back, above the lip across the bottom.
-- **Coupler:** the tight-lock kind, a node of its own called `coupler` on both cab cars. A square tapered pole stands 0.19 m out of one half of the flat face and a matching hole lies in the other half, so two of them fit into each other and the faces touch. The electric coupler hangs under it, with one roll cover of bright metal.
-
-## Later fixes
-
-- Face details (lamp housings, door and window frames, the frame over the through door) follow the curve of the face across their width, so the face no longer shows through them as a sliver or a gap in the middle.
+- Width 2.95 m, roof 3.62 m, lower edge of the sides 0.95 m, on 1,067 mm gauge. The cars are 20 m over the couplers.
+- Three 1.30 m double doors a side: at 3.00, 10.00 and 17.07 m on the cab cars, 3.10, 10.00 and 16.90 m on the middle cars. Between them stands a band of four panes with a small window on either side, and there are two small windows at the car ends.
+- The band under the windows is deep blue from 1.34 to 1.48 m and thins out in rows of dots up to 1.82 m, across every door. On the cab cars it starts on a slant behind the crew door.
+- Air conditioners: two low units per car, each a steel casing with slots along its foot and an arched lid, between two light caps that round over at the ends. Their top is 3.96 m above the rail.
+- Pantographs: diamond shaped with crossed lower arms, on cars 2 and 4, with a surge arrester and a box beside them. These cars also have the bare base for a second one at the other end.
+- Cab roof: a horn on the driver's side and an aerial post.
+- Underfloor boxes: motor cars, trailer cars and the KuHa each have their own layout.
+- Toilet in car 1, in the right-hand corner of the inner end, clear of the gangway door, with a plain wall outside. There is a wheelchair space opposite.
+- Interior: dark blue seats in rows of 2 + 1.
 
 ## Doors
 
-Every passenger door opens, and a script can open and close the doors on either side, the same way as on the other sets (see the E231-0 README for the node names, `extras` and the six clips `doors_open_left`, `doors_open_right`, `doors_open_both` and `doors_close_*`). Every car has three double doors a side (12 leaves). Crew doors and the through door on the cab front stay shut.
+Every passenger door opens, with the same nodes, names, extras and six clips (`doors_open_left`, `doors_open_right`, `doors_open_both`, `doors_close_left`, `doors_close_right`, `doors_close_both`) as on the other sets; the Doors section in the E235-1000 README has the full description. Crew doors and the through door on the cab front stay shut and part of the body.
 
-## QC check
+## Known differences
 
-- Cab face, corner and the start of the side on every cab car: no see-through points (`tools/w223_wholecheck.py`, which runs `tools/gapcheck.py` over the whole 223 face and corner).
-- Whole-car check on every car, full colour and base: all pass.
-- Close-ups of both corners of every cab car, the doors fully open and the joint between the first two cars from both sides were looked over (`tools/corners.py`, `tools/joint223.py`).
+- The seats are 2 + 1 along the whole car; the real cars have rows of 2 + 2 at the ends.
+- The underfloor boxes are simple, and both sides of each car have the same ones.
 
 ## Files
 
 - One .glb per car and `formation.json` (cars front to rear).
-- One generator builds all six 223 sets: `generators/detailed/jrw223/` (`python jrw223_lowpoly.py <out dir> 0|2500|2000|1000|5000|5500`). It builds the full colour cars, and `python generators/detailed/base_livery.py <out dir>` then turns them into the base models in this folder. Name the out dir after the set (`223-0`, `223-2500`, `223-2000` and so on) so the script picks the right greys.
+- One generator builds all six 223 sets: `generators/detailed/jrw223/` (`python jrw223_lowpoly.py <dir>/223-0`, then `python jrw223_textures.py <dir>/223-0 <out dir>`, which writes full colour, base and plain cars).
 
-## Size
-
-Each car is 6,092 to 10,246 triangles; the whole set is 32,399.
-
-## Not checked
-
-- The cab front is the original one, as built: no anti-fall plates, round headlamps and the low skirt. The renewed sets have the plates, small paired lamps and a deeper skirt.
-- The gradation of the blue band is shown as two flat blues. Its heights are approximate.
-- The pattern of windows is taken to be the same on both sides of each car.
-- The toilet is shown on both sides as plain wall.
-- The seats are 2+1 rows along the whole car; the real cars have 2+2 bays at the ends.
-- Underfloor equipment is the kit's standard layout for each car type, not the real 223 layout.
-- How far the windscreen leans back and the corner radius of the face are estimates.
-
-Sources: Wikipedia, "223 series" (dimensions, formations, pantographs); JR Rolling Stock, 223-0 page (formation, windows, doors, toilets).
+Sources: Wikipedia, "223 series" (dimensions, formations, pantographs); Wikipedia (Japanese), "JR西日本223系電車"; JR Rolling Stock, 223-0 page (formation, windows, doors, toilets).

@@ -12,9 +12,6 @@
   "e235-0": [
     {"liveries": ["chuo-sobu"], "turned": true, "cars": ["car11_kuha_e235", "car09_moha_e235", "car08_moha_e234", "car07_saha_e234", "car06_moha_e235", "car05_moha_e234", "car04_saha_e235", "car03_moha_e235", "car02_moha_e234", "car01_kuha_e234"]}
   ],
-  "223-0": [
-    {"turned": true, "cars": ["car04_kuha222_0", "car03_moha223_0", "car02_saha223_100", "car01_kumoha223_0"]}
-  ],
   "223-2500": [
     {"turned": true, "cars": ["car04_kuha222_2500", "car03_moha223_2500", "car02_saha223_2500", "car01_kumoha223_2500"]}
   ],
