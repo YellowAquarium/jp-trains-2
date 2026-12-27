@@ -7,7 +7,8 @@ section is the last section of the nose, so the two meet without a step."""
 import sys, json, os
 import numpy as np
 import shapely
-from shapely.geometry import Polygon, box as sbox
+from shapely.geometry import Point, Polygon, box as sbox
+from scipy.ndimage import gaussian_filter1d
 from shapely import affinity
 HERE = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, HERE)
 from lowpoly_kit import Mesh, A, MAT, rrect, write_glb
@@ -201,7 +202,7 @@ def cable(M, x0, x1):
     for x in np.arange(x0 + .9, x1 - .2, 2.2): M.box("insul", x - .05, x + .05, -.055, .055, 3.62, 3.71, faces="top")
 
 # ---------------- the nose: a grid of stations along it and points round the section. Shapes are cut into the grid, so they lie in the surface itself
-XS = [.012, .03, .06, .11, .18, .27, .38, .50, .60, .68, .76, .84, .92, 1.00, 1.08, 1.17, 1.26, 1.36, 1.46, 1.57, 1.68, 1.80, 1.92, 2.04, 2.16, 2.28, 2.39, 2.50, 2.61, 2.72, 2.83, 2.94, 3.05, 3.17, 3.30, 3.44, 3.60, 3.78, 3.97, 4.17, 4.40, 4.68, 4.95, 5.20, 5.42, 5.62, 5.82, 6.04, 6.28, 6.54, 6.80, 7.06, 7.30, 7.52, 7.74, 7.96, 8.20, 8.46, 8.75, 9.05, 9.36, 9.68, 10.0, 10.35, 10.7, 11.1, 11.5, 11.9, 12.3, 12.7, 13.1, 13.5, 13.9, 14.3, 14.9, NOSE_LEN]
+XS = [.012, .03, .06, .11, .18, .27, .38, .50, .60, .68, .76, .84, .92, 1.00, 1.08, 1.17, 1.26, 1.36, 1.46, 1.57, 1.68, 1.74, 1.80, 1.86, 1.92, 1.98, 2.04, 2.10, 2.16, 2.22, 2.28, 2.335, 2.39, 2.445, 2.50, 2.555, 2.61, 2.665, 2.72, 2.775, 2.83, 2.885, 2.94, 3.05, 3.11, 3.17, 3.235, 3.30, 3.37, 3.44, 3.52, 3.60, 3.69, 3.78, 3.87, 3.97, 4.07, 4.17, 4.285, 4.40, 4.54, 4.68, 4.95, 5.20, 5.42, 5.62, 5.82, 6.04, 6.28, 6.54, 6.80, 7.06, 7.30, 7.52, 7.74, 7.96, 8.20, 8.46, 8.75, 9.05, 9.36, 9.68, 10.0, 10.35, 10.7, 11.1, 11.5, 11.9, 12.3, 12.7, 13.1, 13.5, 13.9, 14.3, 14.9, NOSE_LEN]
 class Nose:
     def __init__(s): s.G = np.array([SURF.half(x, TS) for x in XS]); s.xs = np.array(XS); s.nt = SURF.nt; s.ts = TS
     def at(s, x, t, inset=0.0):
@@ -233,7 +234,7 @@ class Nose:
             p = q.intersection(left); left = left.difference(q)
             if m and not p.is_empty: s.lay(M, m, p, side, move)
 N = Nose()
-def tline(pts, t0=9, t1=35): return [(x, N.t_of(x, z, t0, t1)) for x, z in pts]           # (x, z) points on the side of the nose as (x, t)
+def tline(pts, t0=9, t1=BOLT): return [(x, N.t_of(x, z, t0, t1)) for x, z in pts]           # (x, z) points on the side of the nose as (x, t)
 def fine(P, step=.10):
     """More points along the edges, so that a straight line on the side stays straight on the curved nose"""
     o = []
@@ -274,7 +275,7 @@ def split(L):
         o += [(xa + (xb - xa) * q, ta + (tb - ta) * q) for q in sorted(k)]
     return o + [L[-1]]
 SEAM = split(_seam()); COVER = Polygon([(0, 0)] + SEAM + [(0, SURF.nt)]).buffer(0)
-PINKL = [(4.83, GRN), (5.15, GRN + 1.4), (5.5, GRN + 3.3), (5.85, GRN + 5.2), (6.3, PNK), (NOSE_LEN, PNK), (NOSE_LEN, GRN)]
+PINKL = [(4.83, GRN), (5.15, GRN + 1.4), (5.5, GRN + 3.3), (5.85, GRN + 5.2), (6.28, PNK), (NOSE_LEN, PNK), (NOSE_LEN, GRN)]
 PDOOR = Polygon(tline(fine([(PASS_X - PASS_W / 2, DOOR_Z[0]), (PASS_X + PASS_W / 2, DOOR_Z[0]), (PASS_X + PASS_W / 2, DOOR_Z[1]), (PASS_X - PASS_W / 2, DOOR_Z[1])])))
 def nose_layers(lamps):
     lit = "head" if lamps == "head" else "headoff"; L = [("white", sbox(0, GRN, NOSE_LEN, SURF.nt)), ("under", sbox(1.0, FOOT, NOSE_LEN, SURF.nt)), ("cover", sbox(3.38, BOLT, NOSE_LEN, FOOT)), ("green", sbox(0, 0, NOSE_LEN, GRN)), ("pink", Polygon(PINKL)),
@@ -328,23 +329,34 @@ def room_ring(q):
         u = x + (2.35 - x) * q; y, z = N.at(u, t)[1:]; w = max(z + .012 * np.sign(1.14 - z), min(N.at(x, t)[2] + .012, 1.14))
         S = np.array([N.at(u, k)[1:] for k in np.linspace(0, SURF.nt, 4 * SURF.nt + 1)]); near = abs(S[:, 1] - w) < .03          # where the floor is lifted the skin is narrower or wider than at the point itself
         if y > .02 and near.any(): y = min(y, S[near, 0].min())
-        L.append((u, max(y - .015, 0) if y > .02 else 0, w))
+        L.append((u, max(y - .025, 0) if y > .02 else 0, w))
     return L
 def coupler_room(M):
     """What the open cover shows: a rim, a dark room and the coupler"""
     for s in (-1, 1):
         a = [A(x, s * y, z) for x, y, z in seam_ring()]; b = [A(x, s * y, z) for x, y, z in seam_ring(.955, .012)]; M.ring_wall("steel", a, b, closed=False); L = [b]
-        for q in (.02, .25, .5, .75, 1): L.append([A(x, s * y, z) for x, y, z in room_ring(q)])          # the side walls follow the skin of the nose from the rim to the back of the room, so the halves have their place there
+        for q in (.02, .12, .25, .37, .5, .62, .75, .87, 1): L.append([A(x, s * y, z) for x, y, z in room_ring(q)])          # the side walls follow the skin of the nose from the rim to the back of the room, so the halves have their place there
         for u, w in zip(L, L[1:]): M.ring_wall("hollow", u, w, closed=False)
     q = [(y, z) for _, y, z in room_ring(1)]; M.holes("hollow", q + [(-y, z) for y, z in q[-2:0:-1]], [], lambda u, v: A(2.35, u, v))
     coupler(M); M.box("dark", 1.05, 1.45, -.30, .30, 1.33, 1.44)
     for s in (-1, 1):
         M.box("steel", .94, 1.00, s * .55, s * .61, .72, 1.42); M.box("steel", .96, 1.02, s * .30, s * .61, 1.36, 1.42)
+def _section(x):
+    """the cross section of the nose at x"""
+    P = SURF.half(x, np.linspace(0, SURF.nt, 8 * SURF.nt + 1)); return Polygon([*P, *(P[::-1] * (-1, 1))]).buffer(0)
 def plough(M):
     """The scooped plough under the lip, a shallow V in plan"""
     lo = [(1.29, 0), (1.36, .42), (1.55, .84), (1.95, 1.05), (2.35, 1.23), (2.60, 1.32), (2.85, 1.355), (3.10, 1.386), (3.35, 1.402)]; hi = [(1.35, 0), (1.45, .42), (1.66, .80), (2.05, 1.00), (2.40, 1.17), (2.62, 1.28), (2.85, 1.35), (3.10, 1.384), (3.35, 1.40)]
+    lo_z = lambda x: float(np.interp(x, [2.3, 2.6, 2.85, 3.1, 3.35], [.109, .122, .148, .164, .172])); C = []          # the top edge: a smooth line of the plough's own, a few millimetres outside the shell, so that no face of the shell shows in it
+    for k in np.linspace(0, len(lo) - 1, 8 * (len(lo) - 1) + 1):
+        a, b = (np.array([np.interp(k, range(len(L)), [p[i] for p in L]) for i in (0, 1)]) for L in (lo, hi)); a = np.r_[a, lo_z(a[0])]; b = np.r_[b, np.interp(k, range(len(hi)), [.47 if p[0] < 2.2 else .42 for p in hi])]
+        far = lambda p: (lambda q, P: q.distance(P) * (-1 if q.contains(P) else 1))(_section(p[0]), Point(p[1], p[2]))
+        w = np.linspace(0, 1, 241); d = np.array([far(a + (b - a) * v) for v in w]); j = np.where(d < .005)[0]
+        if len(j) and j[0] == 0: break
+        C.append((a, a + (b - a) * (w[j[0]] if len(j) else 1.)))
+    lo_, top = (np.array(q) for q in zip(*C)); up = top.copy(); up[1:-1] = gaussian_filter1d(top, .7, axis=0, mode="nearest")[1:-1]; inn = up * (1, .975, 1) + (0, 0, .055)
     for s in (-1, 1):
-        a = [A(x, s * y, float(np.interp(x, [2.3, 2.6, 2.85, 3.1, 3.35], [.109, .122, .148, .164, .172]))) for x, y in lo]; b = [A(x, s * y, .47 if x < 2.2 else .42) for x, y in hi]; M.ring_wall("cover", a, b, closed=False); M.ring_wall("under", a, [A(p[0], 0, p[2]) for p in a], closed=False)
+        a, b, c = ([A(x, s * y, z) for x, y, z in q] for q in (lo_, up, inn)); M.ring_wall("cover", a, b, closed=False); M.ring_wall("under", b, c, closed=False); M.ring_wall("under", a, [A(p[0], 0, p[2]) for p in a], closed=False)
         for y in (.465, .57, .68, .79):                     # four round holes each side
             f = lambda q, z: np.interp(q, [p[1] for p in lo], [p[0] for p in lo]) + (z - .109) / .361 * (np.interp(q, [p[1] for p in hi], [p[0] for p in hi]) - np.interp(q, [p[1] for p in lo], [p[0] for p in lo])) - .014
             M.fan("dark", [A(float(f(y + .028 * np.cos(t), .215 + .040 * np.sin(t))), s * (y + .028 * np.cos(t)), .215 + .040 * np.sin(t)) for t in np.linspace(0, 2 * np.pi, 12, endpoint=False)])

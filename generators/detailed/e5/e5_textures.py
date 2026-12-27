@@ -27,6 +27,10 @@ def t_at(x, y, z):
     i = int(np.clip(np.searchsorted(N.xs, x, "right") - 1, 0, len(N.xs) - 2)); f = np.clip((x - N.xs[i]) / (N.xs[i + 1] - N.xs[i]), 0, 1); P = N.G[i] * (1 - f) + N.G[i + 1] * f
     a, b = P[:-1], P[1:]; d = b - a; q = np.array((abs(y), z)); w = np.clip(((q - a) * d).sum(1) / np.maximum((d * d).sum(1), 1e-12), 0, 1); e = np.hypot(*(a + d * w[:, None] - q).T); j = int(np.argmin(e)); return N.ts[j] + w[j]
 side_t = lambda x, z: N.t_of(x, z, 9, D.FOOT)
+def inside(m, x, t, d):
+    """Small step (up is plus) that keeps the corners on the edges of the stripe within their own colour, so that no mixed line shows along them"""
+    lo = np.where(x < D.PINKL[0][0], D.GRN, np.interp(x, [q[0] for q in D.PINKL[:-1]], [q[1] for q in D.PINKL[:-1]])); g = np.abs(t - D.GRN) < .02; k = np.abs(t - lo) < .05
+    return d * (g if m == "green" else -1. * k if m == "white" else (1. * (k & ~g) - 1. * (g & ~k)) if m == "pink" else 0. * t)
 FX = 11.5                 # from here back the sides are drawn straight on, as the nose is nearly flat there
 def nose(sd, no):
     f = -sd; c = K.Chart(*sorted((f * UX[0], f * UX[-1])), V(SF.nt), 0, 150, fac="white", bg=WHITE); P = lambda L: [(f * U(x), V(t)) for x, t in L]
@@ -164,8 +168,8 @@ def assign(car, lay, info, log):
             if X[i].min() < N.xs[0] - 1e-4: R[i] = one(); continue
             e = [(p[1], p[2]) for p in T[i]]; t = [t_at(*p) for p in T[i]]; dd = max(np.hypot(*(np.array([abs(p[1]), p[2]]) - N.at(min(p[0], D.NOSE_LEN - 1e-6), min(q, SF.nt - 1e-6))[1:])) for p, q in zip(T[i], t))
             if dd > (.075 if door[i] else .02) or abs(n[i, 0]) > .96 and X[i].min() > 5 and not door[i]: R[i] = one(); continue          # sides of the doorway, plough
-            if X[i].min() > FX - 1e-3 and min(t) > 9.5 and max(t) < D.BOLT + .01: R[i] = (chart(("flank", sd), lambda: flank(sd, no)), np.c_[-sd * X[i], Z[i]], m); continue
-            R[i] = (chart(("nose", sd), lambda: nose(sd, no)), np.c_[-sd * U(X[i]), V(np.array(t))], m); continue
+            if X[i].min() > FX - 1e-3 and min(t) > 9.5 and max(t) < D.BOLT + .01: R[i] = (chart(("flank", sd), lambda: flank(sd, no)), np.c_[-sd * X[i], Z[i] + inside(m, X[i], np.array(t), .006)], m); continue
+            R[i] = (chart(("nose", sd), lambda: nose(sd, no)), np.c_[-sd * U(X[i]), V(np.array(t)) + inside(m, X[i], np.array(t), .008)], m); continue
         if m == "cover": R[i] = (chart("skirt", lambda: skirt(cab, no)), np.c_[np.clip(X[i] - off, 0, 25), Z[i]], m) if X[i].min() > 1 and np.ptp(X[i]) > .01 and x > (D.NOSE_LEN if cab else 0) else one(); continue
         dy = np.abs(np.abs(Y[i]) - [D.width(z) for z in Z[i]]); on = abs(n[i, 1]) > .25 and Z[i].min() > Z0 - .01 and Z[i].max() < Z1 + .002
         if on and door[i]: d, w = min(dl, key=lambda q: abs(q[0] - x)); R[i] = (chart(("leaf", w), lambda: leaf(w, sd)), np.c_[(X[i] - d) * -sd, Z[i]], m); continue

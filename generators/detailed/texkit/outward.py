@@ -50,7 +50,7 @@ def votes(T, vs):
 
 def outward(path):
     js, bb = F.load(path); L = tris(js, bb); T = np.concatenate([q[3] for q in L]); G = np.concatenate([np.full(len(q[3]), q[1] in GLASS) for q in L]); lo, hi = T.reshape(-1, 3).min(0), T.reshape(-1, 3).max(0)
-    v = votes(T, views(lo, hi)); flip = v[:, 1] > v[:, 0]; seen = v.sum(1) >= 12; o = np.where(~G)[0]; w = np.zeros_like(v); w[o] = votes(T[o], [*views(lo, hi), *inside(lo, hi)]); k = ~seen & (w.sum(1) >= 6); flip[k] = w[k, 1] > w[k, 0]; blobs = {}; a = 0
+    v = votes(T, views(lo, hi)); flip = v[:, 1] > v[:, 0]; seen = v.sum(1) >= 12; o = np.where(~G)[0]; w = np.zeros_like(v); w[o] = votes(T[o], [*views(lo, hi), *inside(lo, hi)]); seen |= (v.sum(1) >= 6) & (v.min(1) == 0); k = ~seen & (w.sum(1) >= 6); flip[k] = w[k, 1] > w[k, 0]; blobs = {}; a = 0
     seen |= k; m = np.concatenate([np.full(len(q[3]), i) for i, q in enumerate(L)])                        # what no view shows goes with the triangles of its own flat surface
     n = np.cross(T[:, 1] - T[:, 0], T[:, 2] - T[:, 0]); n /= np.maximum(np.linalg.norm(n, axis=1), 1e-12)[:, None]; key = {}
     for i, q in enumerate(np.c_[m, np.round(n * np.sign(np.where(np.abs(n) == np.abs(n).max(1)[:, None], n, 0).sum(1))[:, None], 2) * 100, np.round(np.einsum("ij,ij->i", n, T[:, 0]) * np.sign(np.where(np.abs(n) == np.abs(n).max(1)[:, None], n, 0).sum(1)), 2) * 100].round().astype(int)): key.setdefault(tuple(q), []).append(i)
