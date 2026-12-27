@@ -26,6 +26,7 @@ ShaderChunk.shadowmap_vertex = ShaderChunk.shadowmap_vertex.replace('shadowWorld
   `shadowWorldNormal * standOff( directionalShadowMatrix[ i ], shadowWorldNormal, directionalLightShadows[ i ].shadowMapSize,
     directionalLightShadows[ i ].shadowRadius, directionalLightShadows[ i ].shadowNormalBias )`);
 
+const SUN = new Vector3(-0.38, 0.59, 0.71); // where it stands
 const FIELD_OF_VIEW = 28; // degrees, up and down: a long lens, as in a catalogue photo
 // The light in each mode. In the dark the train stays well lit, and the page's backdrop is a middle grey, so that shadows still show on it.
 const LIGHT = {
@@ -63,7 +64,8 @@ const POLE = 0.19, ROUND = 0.15; // metres: how far the poles of the couplers st
 const SLOWS = 7.5, CLOSES = 4.2, SETTLES = 3, SHOWS = 1.6; // seconds: until it stops, from there to the poles, for the dampers, and for the track to come up
 const BRAKE = 2.7; // seconds: how long the brakes are heard before the stop
 const GANGWAY = 4; // seconds: for the gangway to come out, or to fold in
-const LOOKS = 2, NEARS = 2.4, STAYS = 1; // seconds: from the start of the horn until the view goes to the couplers, for how long it is on its way, and how long it stays there once a gangway has folded in
+const LOOKS = 2, NEARS = 2.4, STAYS = 1, GOES = 1.2; // seconds: from the start of the horn until the view goes to the couplers, for how long it is on its way, how long it stays there once a gangway has folded in, and how long it takes to where two trains are about to part
+const CLOSE = 11.6, WIDTH = 3.4, JOINT = 0.38; // the view of the couplers: metres from the track, the least that it shows along it, and how far across the picture the joint stands
 const PUSH = 0.11, EASE = 4; // the dampers: how many metres they give, and how briskly they ease out
 const LEAVES = 16, FADES = 9; // seconds of the sound of the one that leaves, and where the fading starts
 const away = (t) => (t ** 2 + t ** 3 / 24) / 3.6; // metres: how far it gets in t seconds. It sets off at 2 km/h a second, like the E217 of the sound, pulls harder and harder, and does 64 km/h at the end
@@ -292,6 +294,7 @@ export class Stage {
     this.scene.add((this.glow = new HemisphereLight(0xf4f8ff, 0x77746f)));
     // The sun, and the open sky above, which makes it dark under the cars and in the gaps. The second pair lights the train that stays, while another one fades, see draw()
     this.lamps = [0, 1].map(() => [this.#lamp(0xfffaf2, 1), this.#lamp(0xf1f6ff, 0.15)]);
+    this.sunny = []; // for either pair: the box that it lights, and the part of it that the sun's shadows cover, see #follow()
     this.stale = [true, true]; // whether the shadows of either pair have to be drawn afresh
 
     this.ground = new Mesh(new PlaneGeometry(6000, 6000), new ShadowMaterial()); // shows nothing but the shadows
@@ -625,8 +628,39 @@ export class Stage {
     lit.min.z = Math.min(lit.min.z, -3.3);
     lit.max.z = Math.max(lit.max.z, 3.3);
     lit.max.y += track.kind === 'girder' ? 2 : 0;
-    this.#aim(sun, this.yard?.sun ?? new Vector3(-0.38, 0.59, 0.71), lit, 2.5);
+    this.#aim(sun, this.yard?.sun ?? SUN, lit, 2.5);
     this.#aim(overhead, new Vector3(0, 1, 0.12), lit, 9);
+    this.sunny[pair] = { lit, from: lit.min.x, to: lit.max.x };
+  }
+
+  /**
+   * Has the sun's shadows cover the part of a long train that is in the picture. Over all of it there are so few points per metre that a shadow edge on a nose close by
+   * falls apart into stripes. They are drawn afresh only when the view leaves that part, or comes a good deal closer.
+   */
+  #follow(pair) {
+    const now = this.sunny[pair];
+    if (!now || this.yard) return;
+    const { lit } = now, c = this.camera, wide = Math.tan((c.fov * Math.PI) / 360) * c.aspect, all = lit.max.x - lit.min.x, step = Math.max(1, all / 200), v = new Vector3();
+    let from = Infinity, to = -Infinity;
+    c.updateMatrixWorld();
+    for (let x = lit.min.x; x <= lit.max.x; x += step) for (const y of [lit.min.y, lit.max.y]) for (const z of [lit.min.z - 5, lit.max.z]) {
+      v.set(x, y, z).applyMatrix4(c.matrixWorldInverse);
+      if (v.z < 0 && Math.abs(v.x) <= -v.z * wide) { from = Math.min(from, x); to = Math.max(to, x); }
+    }
+    if (from > to) from = to = this.controls.target.x; // so close that the picture falls between two of the places looked at
+    from = Math.max(lit.min.x, from - step - 5); // what stands beside the picture throws its shadow into it
+    to = Math.min(lit.max.x, to + step + 5);
+    const need = to - from, inside = now.from <= from && now.to >= to;
+    if (inside && (this.flight || now.to - now.from <= 2.5 * need)) return;
+    from = Math.max(lit.min.x, from - need / 4);
+    to = Math.min(lit.max.x, to + need / 4);
+    if (to - from > 0.8 * all) { from = lit.min.x; to = lit.max.x; }
+    if (from === now.from && to === now.to) return;
+    const part = lit.clone();
+    part.min.x = now.from = from;
+    part.max.x = now.to = to;
+    this.#aim(this.lamps[pair][0], SUN, part, 2.5);
+    this.stale[pair] = true;
   }
 
   /** Has the shadows drawn afresh with the next picture. */
@@ -764,9 +798,17 @@ export class Stage {
     if (over) { this.roll = null; this.#shade(); roll.ended(); }
   }
 
-  /** Moves to the place where two trains couple up or part. Where a gangway has to fold in first, it goes to the couplers. */
-  meet({ edge = [0.12, 0.05, 0.16, 0.05], leaves = false, smooth = true } = {}) {
-    this.#go(leaves && this.#has('gangway') ? this.#closer(edge) : this.#along(edge, leaves), smooth);
+  /**
+   * Moves to the place where two trains couple up or part. Where a gangway has to fold in first, it goes to the couplers. Done once the view is there, or as soon as the
+   * visitor moves it, which counts as a view of their own from then on.
+   */
+  async meet({ edge = [0.12, 0.05, 0.16, 0.05], leaves = false } = {}) {
+    const to = leaves && this.#has('gangway') ? this.#closer(edge) : this.#along(edge, leaves), there = to.eye.distanceTo(this.camera.position) + to.target.distanceTo(this.controls.target) < 0.1;
+    this.heading = false;
+    this.#go(to, !there, leaves ? GOES : undefined);
+    this.heading = true;
+    while (this.flight) await new Promise(requestAnimationFrame);
+    this.heading = false;
   }
 
   /**
@@ -783,14 +825,15 @@ export class Stage {
   }
 
   /**
-   * The view of the couplers from the side, with a nose on either side: level with them, through the gap between the fronts, or a little from above where the noses are
-   * open. A gangway is in the picture up to its top. It leans towards the one that comes in, whose front is partly in view and which has more of the picture.
+   * The view of the couplers, square on to the side of the trains and level with them: from right across the joint, turned a little to the train that comes in, so that
+   * the joint stands left of the middle and more of that train is in the picture. It goes further back where the page leaves little room for the trains.
    */
   #closer(edge) {
-    const { x, side } = this.joint, near = this.camera.position.z < 0 ? -1 : 1, tall = this.camera.aspect < 0.9, ground = Math.min(0, this.box.min.y), nose = this.#has('nose'), gangway = this.#has('gangway');
-    const wide = nose ? (tall ? 1.6 : 3.4) : tall ? 0.9 : 1.5, [low, high, deep, up, lean] = nose ? [0, 2.2, 1.45, 0.26, 0.29] : gangway ? [0.2, 3.4, 0.9, 0.03, 0.25] : [0.2, 1.8, 0.9, 0.08, 0.22];
-    const b = new Box3(new Vector3(x - wide * (1 - 0.2 * side), ground + low, -deep), new Vector3(x + wide * (1 + 0.2 * side), ground + high, deep));
-    return this.#fit(b, new Vector3(-lean * side, up, near).normalize(), edge);
+    const { x, side } = this.joint, { fov, aspect } = this.camera, near = this.camera.position.z < 0 ? -1 : 1, ground = Math.min(0, this.box.min.y);
+    const [top, , bottom] = edge, high = 2 * Math.tan((fov * Math.PI) / 360), [low, up, level] = this.#has('nose') ? [0.4, 2.6, 1.6] : [0.4, 3.3, 2]; // metres above the rail: what has to be free, and the height of the view
+    const far = Math.max(CLOSE, WIDTH / (high * aspect), (up - low) / (high * (1 - top - bottom))), all = high * far;
+    const eye = new Vector3(x, ground + Math.max(up - all * (0.5 - top), Math.min(low + all * (0.5 - bottom), level)), near * far);
+    return { eye, target: new Vector3(x + side * (0.5 - JOINT) * all * aspect, eye.y, 0) };
   }
 
   // -------------------------------------------------------------- camera
@@ -879,7 +922,7 @@ export class Stage {
 
   #go(to, smooth, time = 0.55) {
     this.flight = null;
-    this.own = !!this.roll; // a view that is picked while the trains are on the move is kept as well
+    this.own = !!this.roll || !!this.heading; // a view that is picked while the trains are on the move, or about to be, is kept as well
     if (smooth) {
       this.flight = { from: { eye: this.camera.position.clone(), target: this.controls.target.clone() }, to, time, start: null };
     } else {
@@ -975,6 +1018,7 @@ export class Stage {
 
   #picture(both) {
     this.#cast(both);
+    this.#follow(+!both);
     this.renderer.shadowMap.needsUpdate = this.stale[+!both];
     this.stale[+!both] = false;
     this.renderer.render(this.scene, this.camera);

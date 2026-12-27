@@ -15,6 +15,7 @@ import { Board } from './board.js';
 import { pictogram, staff, signsOf } from './icons.js';
 import { strip, rows, coming, announcement, groups, coloursOf, together, seriesOf, carName } from './signs.js';
 import * as sounds from './sounds.js';
+import { bars } from './bars.js';
 import { japanese, listed, speak, t, write } from './words.js';
 
 const FIRST = 'e231-1000'; // the train on show when the address names none
@@ -363,7 +364,11 @@ async function open() {
   // Another train couples up with the one on show, or draws away from it: both move, unless they are on the move already
   const change = train === now.train && real === now.real && !file && now.view === 'consist' && !mate !== !now.mate && !stage.roll;
   const joins = change && !!mate, parts = change && !mate, moves = change && !still.matches;
-  if (parts && moves) stage.meet({ edge: edge(), leaves: true }); // the view goes to the place where they part
+  if (parts && moves) { // the view goes to the place where they part, before anything else moves
+    $('couple').disabled = true;
+    await stage.meet({ edge: edge(), leaves: true });
+    if (open.turn !== turn) return;
+  }
   if (moves && stage.doors.at) { // the doors shut first
     if (stage.doors.open) doors();
     $('couple').disabled = true;
@@ -1020,6 +1025,7 @@ const route = {
         sign.style.background = colour;
         return make('li', {}, sign, make('b', { lang: 'ja', textContent: name }), make('span', { textContent: english }));
       })));
+      bars(box.querySelector('ul'));
     } catch {
       if (this.drawn !== key) return;
       this.drawn = null;
@@ -1380,6 +1386,7 @@ async function start() {
   $('couple').addEventListener('click', () => { location.hash = address(now.train, now.livery, '', now.mate ? null : pairOf(now.train).mate); });
   touch();
   aboutNote();
+  document.querySelectorAll('.trains, .inside, .leaflet, .settings, .cars').forEach(bars);
   addEventListener('keydown', (e) => { if (e.key === 'Escape' && !document.querySelector('dialog[open]') && (sheet.on || (!picked && now.train))) close(); });
   addEventListener('keydown', stepCars);
   addEventListener('hashchange', moved);

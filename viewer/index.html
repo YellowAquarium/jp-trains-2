@@ -21,9 +21,9 @@
 // The viewer has moved: links to the old address go to the same train at the new one
 if (location.hostname === 'yellowaquarium.github.io') location.replace('https://jptrains-viewer.pages.dev/' + location.hash);
 </script>
-<link rel="stylesheet" href="style.css?v=6737b2ec">
-<script type="importmap">{"imports": {"three": "./lib/three/three.module.js?v=39285d39", "./board.js": "./board.js?v=69d5548d", "./controls.js": "./controls.js?v=520a2756", "./dots.js": "./dots.js?v=c165f128", "./ends.js": "./ends.js?v=3052e90f", "./formation.js": "./formation.js?v=473f7a70", "./icons.js": "./icons.js?v=7ff78829", "./ja.js": "./ja.js?v=3c5f6e1d", "./lib/three/loaders/GLTFLoader.js": "./lib/three/loaders/GLTFLoader.js?v=717f7027", "./lib/three/three.core.js": "./lib/three/three.core.js?v=d1b39908", "./lib/three/three.module.js": "./lib/three/three.module.js?v=39285d39", "./lib/three/utils/BufferGeometryUtils.js": "./lib/three/utils/BufferGeometryUtils.js?v=fd5a27dc", "./lib/three/utils/SkeletonUtils.js": "./lib/three/utils/SkeletonUtils.js?v=b1632a70", "./lineup.js": "./lineup.js?v=2874d3dc", "./routes.js": "./routes.js?v=8667b3e9", "./signs.js": "./signs.js?v=2f204a55", "./sounds.js": "./sounds.js?v=ea297686", "./stage.js": "./stage.js?v=2fc939d3", "./words.js": "./words.js?v=e8203fd5"}}</script>
-<script type="module" src="app.js?v=29afd95d"></script>
+<link rel="stylesheet" href="style.css?v=7e808ae2">
+<script type="importmap">{"imports": {"three": "./lib/three/three.module.js?v=39285d39", "./bars.js": "./bars.js?v=22e4b0ca", "./board.js": "./board.js?v=69d5548d", "./controls.js": "./controls.js?v=520a2756", "./dots.js": "./dots.js?v=c165f128", "./ends.js": "./ends.js?v=3052e90f", "./formation.js": "./formation.js?v=473f7a70", "./icons.js": "./icons.js?v=7ff78829", "./ja.js": "./ja.js?v=3c5f6e1d", "./lib/three/loaders/GLTFLoader.js": "./lib/three/loaders/GLTFLoader.js?v=717f7027", "./lib/three/three.core.js": "./lib/three/three.core.js?v=d1b39908", "./lib/three/three.module.js": "./lib/three/three.module.js?v=39285d39", "./lib/three/utils/BufferGeometryUtils.js": "./lib/three/utils/BufferGeometryUtils.js?v=fd5a27dc", "./lib/three/utils/SkeletonUtils.js": "./lib/three/utils/SkeletonUtils.js?v=b1632a70", "./lineup.js": "./lineup.js?v=2874d3dc", "./routes.js": "./routes.js?v=8667b3e9", "./signs.js": "./signs.js?v=2f204a55", "./sounds.js": "./sounds.js?v=ea297686", "./stage.js": "./stage.js?v=b7f040dd", "./words.js": "./words.js?v=e8203fd5"}}</script>
+<script type="module" src="app.js?v=9f00e06b"></script>
 </head>
 <body>
 <div class="scrim" id="scrim"></div>
@@ -127,6 +127,10 @@ if (location.hostname === 'yellowaquarium.github.io') location.replace('https://
       </ul>
       <!-- Every change to the site itself, and none to the models. Newest first, with the time of the push -->
       <ul id="log">
+        <li><time datetime="2026-12-27T06:24Z"></time><span>As two trains couple, the view is now square on from the side, with more of the arriving train in the picture.</span></li>
+        <li><time datetime="2026-12-27T06:24Z"></time><span>Uncoupling now starts only once the view has reached its place.</span></li>
+        <li><time datetime="2026-12-27T06:24Z"></time><span>Shadows on a train seen close by no longer fall apart into fine stripes.</span></li>
+        <li><time datetime="2026-12-27T06:24Z"></time><span>A longer scroll bar now has more cars, up to 15, instead of two stretched ones.</span></li>
         <li><time datetime="2026-12-27T05:47Z"></time><span>J plays the arrival sound again, like the button beside the volume.</span></li>
         <li><time datetime="2026-12-27T05:47Z"></time><span>The line under the train has the main controls only. The note about the site has the full list.</span></li>
         <li><time datetime="2026-12-27T05:47Z"></time><span>The horns of commuter and regional trains are a fifth louder.</span></li>
