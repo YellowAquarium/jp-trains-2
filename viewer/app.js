@@ -502,13 +502,13 @@ async function gather(show) {
 
 /** The other train comes in and couples up, or leaves, with its sounds: they are fetched first, as the movement goes by them. False when something else was picked meanwhile. */
 async function roll(joining, turn) {
-  const horn = sounds.hornOf(now.mate), met = sounds.contact();
+  const horn = sounds.hornOf(now.mate), loud = sounds.hornLevel(now.mate), met = sounds.contact();
   await sounds.fetched(joining ? [sounds.BRAKE, horn, ...met.clips.map(([name]) => name)] : [horn, sounds.LEAVING], 3);
   if (open.turn !== turn) return false;
   if (joining) sounds.again(); // its arrival sound, as it sets off, every time
   await new Promise((ended) => {
     const at = stage.couple(joining, { horn: sounds.lasts(horn), pole: met.pole, lock: met.lock }, ended, edge());
-    if (at) sounds.cue(joining ? [[sounds.BRAKE, at.brake], [horn, at.horn], ...met.clips.map(([name, after]) => [name, at.clip + after])] : [[horn, at.horn], [sounds.LEAVING, at.go]]);
+    if (at) sounds.cue(joining ? [[sounds.BRAKE, at.brake], [horn, at.horn, loud], ...met.clips.map(([name, after]) => [name, at.clip + after])] : [[horn, at.horn, loud], [sounds.LEAVING, at.go]]);
   });
   return open.turn === turn;
 }
@@ -1126,14 +1126,14 @@ function popups(note) {
 function drawChanges() {
   const box = $('changes').querySelector('.inside'), read = (id) => [...$(id).children].map((li) => ({ at: new Date(li.querySelector('time').dateTime), text: li.querySelector('span').textContent }));
   if (!drawChanges.all) { drawChanges.all = [read('major'), read('log')]; $('major').remove(); $('log').remove(); }
-  const where = japanese() ? 'ja-JP' : 'en-GB', day = new Intl.DateTimeFormat(where, { day: 'numeric', month: 'long', year: 'numeric' }), clock = new Intl.DateTimeFormat('en-GB', { hour: '2-digit', minute: '2-digit' });
+  const where = japanese() ? 'ja-JP' : 'en-GB', day = new Intl.DateTimeFormat(where, { day: 'numeric', month: 'long', year: 'numeric' }), date = new Intl.DateTimeFormat(where, { day: 'numeric', month: 'long' }), clock = new Intl.DateTimeFormat('en-GB', { hour: '2-digit', minute: '2-digit' });
   const [major, log] = drawChanges.all, days = [...new Set([...major, ...log].sort((a, b) => b.at - a.at).map(({ at }) => day.format(at)))];
   box.replaceChildren(...days.map((on, i) => {
     const [first, every] = [major, log].map((list) => list.filter(({ at }) => day.format(at) === on)), n = every.length;
     const lines = (list) => make('ul', {}, ...list.map(({ at, text }) => make('li', {}, make('time', { dateTime: at.toISOString(), textContent: clock.format(at) }), make('span', { textContent: text }))));
     const fold = make('details', { className: 'day', open: !i }, make('summary', {}, make('b', { textContent: on, lang: page.lang }), make('small', { textContent: n ? plural(n, '{0} change', '{0} changes') : '', lang: page.lang })));
     if (first.length) fold.append(make('ul', { className: 'major' }, ...first.map(({ text }) => make('li', { textContent: text }))));
-    if (n && first.length) fold.append(make('details', { className: 'every' }, make('summary', { textContent: plural(n, 'The change to the site', 'All {0} changes to the site'), lang: page.lang }), lines(every)));
+    if (n && first.length) fold.append(make('details', { className: 'every' }, make('summary', { textContent: t(n > 1 ? 'All {0} changes on {1}' : 'The change on {1}', n, date.format(every[0].at)), lang: page.lang }), lines(every)));
     else if (n) fold.append(lines(every));
     return fold;
   }));
@@ -1282,7 +1282,6 @@ async function pickLanguage(to) {
   phones.speak();
   visits.speak?.();
   tick();
-  $('turns').textContent = t(stage.personal ? 'round the train' : 'first person');
   $('groups').replaceChildren(); // drawn afresh when it opens
   route.drawn = null;
   document.title = t('Japanese Trains 2 model viewer');
@@ -1371,7 +1370,7 @@ async function start() {
   stage.onReset = reset;
   stage.onDoors = doors;
   stage.onHorn = horn;
-  stage.onMode = (firstPerson) => { $('turns').textContent = t(firstPerson ? 'round the train' : 'first person'); stage.personal = firstPerson; };
+  stage.onAgain = () => $('again').click(); // nothing for a line-up, whose button is off
   $('open').addEventListener('click', back);
   $('before').addEventListener('click', () => step(-1));
   $('after').addEventListener('click', () => step(1));

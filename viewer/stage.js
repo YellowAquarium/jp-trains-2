@@ -309,9 +309,9 @@ export class Stage {
       onChange: () => { this.dirty = true; },
       onStart: () => { this.flight = null; this.own = true; }, // from here on the view is the visitor's own
       onReset: () => this.onReset?.(), // the page puts its own buttons back as well, see app.js
-      onMode: (firstPerson) => this.onMode?.(firstPerson),
       onDoors: () => this.onDoors?.(),
       onHorn: () => this.onHorn?.(),
+      onAgain: () => this.onAgain?.(),
     });
 
     this.pencil = new LineBasicMaterial({ color: 0x8d979b });

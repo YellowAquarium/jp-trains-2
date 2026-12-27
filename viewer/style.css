@@ -397,6 +397,11 @@ a { color: var(--link); text-decoration: underline; text-decoration-color: var(-
 .leaflet .vision { font-size: 16px; font-weight: 600; line-height: 1.4; }
 .leaflet:focus { outline: none; } /* takes the focus only so that a click inside does not close it */
 .more { display: flex; flex-wrap: wrap; gap: 8px; }
+.keys { padding: 12px 14px 0; }
+.keys h3 { font-size: 13px; font-weight: 600; }
+.keys dl { display: grid; grid-template-columns: auto 1fr; gap: 2px 14px; padding-top: 4px; font-size: 13px; }
+.keys dt { color: var(--soft); }
+@media (hover: none) and (pointer: coarse) { .keys { display: none; } } /* no mouse and no keys there: the settings explain the fingers */
 .leaflet .plain { font-size: 14px; }
 .leaflet .visits { color: var(--soft); font-size: 12px; }
 .guide::after { content: ""; position: absolute; top: 40px; left: 0; width: 40px; height: 6px; } /* so that the pointer does not leave on its way down */

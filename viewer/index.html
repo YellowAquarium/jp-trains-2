@@ -21,9 +21,9 @@
 // The viewer has moved: links to the old address go to the same train at the new one
 if (location.hostname === 'yellowaquarium.github.io') location.replace('https://jptrains-viewer.pages.dev/' + location.hash);
 </script>
-<link rel="stylesheet" href="style.css?v=c5db41df">
-<script type="importmap">{"imports": {"three": "./lib/three/three.module.js?v=39285d39", "./board.js": "./board.js?v=69d5548d", "./controls.js": "./controls.js?v=a77d575c", "./dots.js": "./dots.js?v=c165f128", "./ends.js": "./ends.js?v=3052e90f", "./formation.js": "./formation.js?v=473f7a70", "./icons.js": "./icons.js?v=7ff78829", "./ja.js": "./ja.js?v=70dca092", "./lib/three/loaders/GLTFLoader.js": "./lib/three/loaders/GLTFLoader.js?v=717f7027", "./lib/three/three.core.js": "./lib/three/three.core.js?v=d1b39908", "./lib/three/three.module.js": "./lib/three/three.module.js?v=39285d39", "./lib/three/utils/BufferGeometryUtils.js": "./lib/three/utils/BufferGeometryUtils.js?v=fd5a27dc", "./lib/three/utils/SkeletonUtils.js": "./lib/three/utils/SkeletonUtils.js?v=b1632a70", "./lineup.js": "./lineup.js?v=2874d3dc", "./routes.js": "./routes.js?v=8667b3e9", "./signs.js": "./signs.js?v=2f204a55", "./sounds.js": "./sounds.js?v=cbf56ab8", "./stage.js": "./stage.js?v=d903ad78", "./words.js": "./words.js?v=e8203fd5"}}</script>
-<script type="module" src="app.js?v=e34ffab2"></script>
+<link rel="stylesheet" href="style.css?v=6737b2ec">
+<script type="importmap">{"imports": {"three": "./lib/three/three.module.js?v=39285d39", "./board.js": "./board.js?v=69d5548d", "./controls.js": "./controls.js?v=520a2756", "./dots.js": "./dots.js?v=c165f128", "./ends.js": "./ends.js?v=3052e90f", "./formation.js": "./formation.js?v=473f7a70", "./icons.js": "./icons.js?v=7ff78829", "./ja.js": "./ja.js?v=3c5f6e1d", "./lib/three/loaders/GLTFLoader.js": "./lib/three/loaders/GLTFLoader.js?v=717f7027", "./lib/three/three.core.js": "./lib/three/three.core.js?v=d1b39908", "./lib/three/three.module.js": "./lib/three/three.module.js?v=39285d39", "./lib/three/utils/BufferGeometryUtils.js": "./lib/three/utils/BufferGeometryUtils.js?v=fd5a27dc", "./lib/three/utils/SkeletonUtils.js": "./lib/three/utils/SkeletonUtils.js?v=b1632a70", "./lineup.js": "./lineup.js?v=2874d3dc", "./routes.js": "./routes.js?v=8667b3e9", "./signs.js": "./signs.js?v=2f204a55", "./sounds.js": "./sounds.js?v=ea297686", "./stage.js": "./stage.js?v=2fc939d3", "./words.js": "./words.js?v=e8203fd5"}}</script>
+<script type="module" src="app.js?v=29afd95d"></script>
 </head>
 <body>
 <div class="scrim" id="scrim"></div>
@@ -45,6 +45,7 @@ if (location.hostname === 'yellowaquarium.github.io') location.replace('https://
           <p>Made by YellowAquarium and community contributors. This is a fan project, not affiliated with any railway or model company.</p>
           <p>Got a request or spotted a mistake? Find YellowAquarium on <a href="https://discord.gg/MYmHjZqAjP" target="_blank" rel="noopener">Discord</a>, in the Japanese Trains thread.</p>
           <p class="more"><button class="plain" type="button" data-popup="playlists" aria-haspopup="dialog">Playlists</button><button class="plain" type="button" data-popup="changes" aria-haspopup="dialog">Changes to the site</button></p>
+          <div class="keys"><h3>Controls</h3><dl><dt>Left drag</dt><dd>Move</dd><dt>Right drag</dt><dd>Pan</dd><dt>Mouse wheel</dt><dd>Zoom</dd><dt>Middle click</dt><dd>Reset view</dd><dt>W A S D</dt><dd>Move the camera</dd><dt>Q, E</dt><dd>Down, up</dd><dt>Hold Shift</dt><dd>Move and zoom 3x faster</dd><dt>C</dt><dd>First person and back</dd><dt>Space</dt><dd>Doors and moving parts</dd><dt>H</dt><dd>Horn</dd><dt>J</dt><dd>Play the arrival sound again</dd></dl></div>
           <p class="visits" id="visits" hidden></p>
         </div>
       </div>
@@ -78,6 +79,8 @@ if (location.hostname === 'yellowaquarium.github.io') location.replace('https://
   <div class="inside" lang="en-GB">
       <!-- The major things of each day, models included: one line for each, however often it was refined. Newest first, with the time of the push. The page puts them over the changes below -->
       <ul id="major">
+        <li><time datetime="2026-12-27T05:47Z"></time><span>Gave the trains that couple up real couplers, with a pole and a hole that fit together</span></li>
+        <li><time datetime="2026-12-27T05:47Z"></time><span>Turned the gangway doors the right way: outwards on the E259, inwards on the E257-500</span></li>
         <li><time datetime="2026-12-27T04:45Z"></time><span>Added the horn: press H, or its button on touch screens</span></li>
         <li><time datetime="2026-12-27T04:45Z"></time><span>Added a close-up of the couplers as two trains meet</span></li>
         <li><time datetime="2026-12-27T04:45Z"></time><span>Rebuilt the E259 Narita Express, with a front door that opens for the gangway between two sets</span></li>
@@ -124,6 +127,13 @@ if (location.hostname === 'yellowaquarium.github.io') location.replace('https://
       </ul>
       <!-- Every change to the site itself, and none to the models. Newest first, with the time of the push -->
       <ul id="log">
+        <li><time datetime="2026-12-27T05:47Z"></time><span>J plays the arrival sound again, like the button beside the volume.</span></li>
+        <li><time datetime="2026-12-27T05:47Z"></time><span>The line under the train has the main controls only. The note about the site has the full list.</span></li>
+        <li><time datetime="2026-12-27T05:47Z"></time><span>The horns of commuter and regional trains are a fifth louder.</span></li>
+        <li><time datetime="2026-12-27T05:47Z"></time><span>The list of all changes says how many there were on that day.</span></li>
+        <li><time datetime="2026-12-27T05:47Z"></time><span>The couplers of every pair touch as they lock, with the pole of each in the hole of the other.</span></li>
+        <li><time datetime="2026-12-27T05:47Z"></time><span>The close-up of the couplers leans a little to the train that comes in.</span></li>
+        <li><time datetime="2026-12-27T05:47Z"></time><span>As two trains with a gangway part, the view stays close until the gangway is in, and then goes back for the departure.</span></li>
         <li><time datetime="2026-12-27T04:45Z"></time><span>Two seconds after the horn of a train that couples up, the view goes to a close-up of the couplers.</span></li>
         <li><time datetime="2026-12-27T04:45Z"></time><span>A train that leaves after uncoupling pulls harder and harder, and is twice as fast at the end.</span></li>
         <li><time datetime="2026-12-27T04:45Z"></time><span>Two coupled E259 sets open their front doors and join up with a gangway, which folds in again before they part.</span></li>
@@ -218,7 +228,7 @@ if (location.hostname === 'yellowaquarium.github.io') location.replace('https://
 </dialog>
 
 <main class="stage" id="stage">
-  <canvas id="canvas" tabindex="0" aria-label="3D model. Drag with the left button to move, with the right button to turn, use the wheel to zoom, and the keys W, A, S, D, Q and E to move the camera. C swaps to first person and back, Space opens or closes the doors and everything else that moves, and H sounds the horn."></canvas>
+  <canvas id="canvas" tabindex="0" aria-label="3D model. Drag with the left button to move, with the right button to turn, use the wheel to zoom, and the keys W, A, S, D, Q and E to move the camera. C swaps to first person and back, Space opens or closes the doors and everything else that moves, H sounds the horn, and J plays the arrival sound again."></canvas>
   <div class="top" id="top">
     <div class="title">
       <button class="open" id="open" type="button" aria-label="Back to the list of trains"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="2.4" d="M14.5 4.5L7 12l7.5 7.5"/></svg>Back</button>
@@ -289,7 +299,7 @@ if (location.hostname === 'yellowaquarium.github.io') location.replace('https://
   <div class="foot">
     <div class="what-is"><p class="car" id="car"></p><button class="plain" id="couple" type="button" data-pict="couple" hidden><span></span></button></div>
     <div class="lines">
-      <p class="hint mouse">Left drag to move, right drag to pan (C: <span id="turns">first person</span>), mouse wheel to zoom, mmb click resets view. WASD moves, Q down, E up. Hold Shift to move and zoom 3x faster. Space: doors and moving parts. H: horn.</p>
+      <p class="hint mouse">Left drag to move, right drag to pan, mouse wheel to zoom. WASD moves. Space: doors and moving parts.</p>
       <p class="hint touch">One finger turns, two move and zoom, a double tap resets the view. The stick moves the camera.</p>
       <p class="rights">Models © 2026 YellowAquarium — <a href="https://github.com/YellowAquarium/jp-trains-2/blob/main/ASSETS-LICENSE.md">All Rights Reserved</a> (Personal viewing &amp; mod use only).</p>
     </div>

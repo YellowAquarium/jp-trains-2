@@ -59,15 +59,16 @@ export function arrivalsOf({ id, name, search = '', lines = [] }, livery = null)
 
 /** The sounds of a train's doors: as they open, and as they close. */
 export function doorsOf({ id, name, search = '' }) {
-  const names = `${name} ${search}`;
-  if (LIMITED.has(id) || /limited express|shinkansen/i.test(names) || [EAST_SHINKANSEN, TOKAIDO_SHINKANSEN, WEST_SHINKANSEN].some((s) => s.test(id))) return ['ltd-door-open', 'ltd-door-close'];
+  if (express({ id, name, search }) || shinkansen({ id, name, search })) return ['ltd-door-open', 'ltd-door-close'];
   return /^JRE /.test(name) || EAST.test(id) ? ['door-open', 'door-close'] : ['door-chime', 'door-chime'];
 }
 
 // The horns: of the train that moves as two couple up or part, and of the one on show at a press of a key. The first line that fits counts
+const express = ({ id, name, search = '' }) => LIMITED.has(id) || /limited express/i.test(`${name} ${search}`);
+const shinkansen = ({ id, name, search = '' }) => /shinkansen/i.test(`${name} ${search}`) || [EAST_SHINKANSEN, TOKAIDO_SHINKANSEN, WEST_SHINKANSEN].some((s) => s.test(id));
 const HORNS = [
-  ['horn-shinkansen', ({ id, names }) => /shinkansen/i.test(names) || [EAST_SHINKANSEN, TOKAIDO_SHINKANSEN, WEST_SHINKANSEN].some((s) => s.test(id))],
-  ['horn-e257', ({ id, names, east }) => east && (LIMITED.has(id) || /limited express/i.test(names))], // limited expresses of JR East
+  ['horn-shinkansen', ({ train }) => shinkansen(train)],
+  ['horn-e257', ({ train, east }) => east && express(train)], // limited expresses of JR East
   ['den-e231', ({ east }) => east], // the other trains of JR East
   ['horn-103', ({ names }) => /\b(JRW|JR West) /.test(names)],
   ['horn-e231', () => true],
@@ -80,10 +81,13 @@ const POLES = [{ name: 'pole-insert-1', pole: 0.1, long: 0.485 }, { name: 'pole-
 const LOCKS = [{ name: 'latch-1', lock: 0.059 }, { name: 'latch-2', lock: 0.291 }];
 
 /** The horn of a train. */
-export function hornOf({ id, name, search = '' }) {
-  const names = `${name} ${search}`;
-  return HORNS.find(([, fits]) => fits({ id, names, east: /\bJRE /.test(names) || EAST.test(id) }))[0];
+export function hornOf(train) {
+  const names = `${train.name} ${train.search ?? ''}`;
+  return HORNS.find(([, fits]) => fits({ train, names, east: /\bJRE /.test(names) || EAST.test(train.id) }))[0];
 }
+
+/** How much louder than its file the horn of a train is: a fifth, but for Shinkansen and limited expresses. */
+export const hornLevel = (train) => (shinkansen(train) || express(train) ? 1 : 1.2);
 
 const any = (list) => list[Math.floor(Math.random() * list.length)];
 
@@ -150,8 +154,8 @@ function load(name) {
 }
 
 /** Plays a sound from where it can be heard, at once or after some seconds. */
-function begin(kind, name, { buffer, from, length, cut }, after = 0, ended = null) {
-  const source = new AudioBufferSourceNode(context, { buffer }), full = LOUDER[name] ?? 1, fade = new GainNode(context, { gain: full }), starts = context.currentTime + after;
+function begin(kind, name, { buffer, from, length, cut }, after = 0, ended = null, full = LOUDER[name] ?? 1) {
+  const source = new AudioBufferSourceNode(context, { buffer }), fade = new GainNode(context, { gain: full }), starts = context.currentTime + after;
   source.connect(fade).connect(out);
   source.onended = () => {
     if (playing.get(kind)?.source !== source) return; // stopped before
@@ -163,7 +167,7 @@ function begin(kind, name, { buffer, from, length, cut }, after = 0, ended = nul
   source.start(starts, from, length);
 }
 
-async function play(kind, name, ended = null) {
+async function play(kind, name, ended = null, level) {
   if (playing.has(kind)) return;
   const mine = { name };
   playing.set(kind, mine); // from now on, not only once the file is here
@@ -173,7 +177,7 @@ async function play(kind, name, ended = null) {
     const sound = await load(name);
     while (context.state !== 'running' && performance.now() - asked < 500) await new Promise((r) => setTimeout(r, 20));
     if (context.state !== 'running' || performance.now() - asked > 1000 * LATE[kind]) throw new Error('too late');
-    if (playing.get(kind) === mine) begin(kind, name, sound, 0, ended);
+    if (playing.get(kind) === mine) begin(kind, name, sound, 0, ended, level);
   } catch {
     if (playing.get(kind) !== mine) return;
     playing.delete(kind);
@@ -304,7 +308,7 @@ export function expect(train, livery) {
 /** Sounds the horn of a train. One that still sounds makes way, so that it starts afresh. */
 export function horn(train) {
   if (playing.has('horn')) cutShort('horn');
-  play('horn', hornOf(train));
+  play('horn', hornOf(train), null, hornLevel(train));
 }
 
 /** Fetches the door sounds of a train, so that they are here when its doors move. */
@@ -346,18 +350,18 @@ export function fetched(names, most = 0) {
 /** How many seconds a sound is heard for. */
 export const lasts = (name) => { const s = ready.get(name); return s ? s.from + s.length : 1.5; };
 
-/** Plays sounds at their times: [[name, seconds from now]]. One that is still on its way joins in late, so that all keep to the movement. */
+/** Plays sounds at their times: [[name, seconds from now, how loud]], 1 if left out. One that is still on its way joins in late, so that all keep to the movement. */
 export function cue(list) {
   hush();
   if (context?.state !== 'running') return;
   const gain = new GainNode(context), sources = new Set(), mine = (scene = { gain, sources }), start = context.currentTime - (context.outputLatency || context.baseLatency || 0);
   gain.connect(out);
-  for (const [name, at] of list) {
+  for (const [name, at, level = 1] of list) {
     load(name).then(({ buffer }) => {
       const late = Math.max(0, context.currentTime - start - at);
       if (scene !== mine || late >= buffer.duration) return;
       const source = new AudioBufferSourceNode(context, { buffer });
-      source.connect(gain);
+      source.connect(new GainNode(context, { gain: level })).connect(gain);
       source.start(Math.max(context.currentTime, start + at), late);
       sources.add(source);
     }).catch(() => {});
