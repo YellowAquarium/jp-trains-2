@@ -331,7 +331,7 @@ export class Stage {
     this.controls = new Controls(this.camera, canvas, {
       scene: () => ({ box: this.box, solid: [this.train, this.track, this.more].filter(Boolean), ground: this.ground.position.y, farthest: this.farthest, rows: this.yard?.rows }),
       onChange: () => { this.dirty = true; },
-      onStart: () => { this.flight = this.back = null; this.own = true; }, // from here on the view is the visitor's own
+      onStart: () => { this.flight = null; }, // the visitor ends the movement that is on, but not those that are still to come, see #lead()
       onReset: () => this.onReset?.(), // the page puts its own buttons back as well, see app.js
       onDoors: () => this.onDoors?.(),
       onHorn: () => this.onHorn?.(),
@@ -936,10 +936,10 @@ export class Stage {
   /** The next step of trains that are on the move. They keep to the clock, as the sound does. */
   #roll(now) {
     const { joint, roll } = this, { edge, at: { joining } } = roll, t = (now - roll.start) / 1000, { gap, push, open, doors, out, there, over } = between(Math.max(0, t), roll.at);
-    if (over && joining && !this.own && now < Infinity) this.back = { at: now + 1000 * BACK, edge }; // from the couplers to the whole of the place where they met
+    if (over && joining && now < Infinity) this.back = { at: now + 1000 * BACK, edge }; // from the couplers to the whole of the place where they met
     if (edge && !over && !roll.looked && t >= roll.at.looks) {
       roll.looked = true;
-      if (!this.own) { this.#go(joining ? this.#closer(edge) : this.#along(edge, true), true, NEARS); this.own = false; }
+      this.#lead(joining ? this.#closer(edge) : this.#along(edge, true), NEARS);
     }
     const moved = String([open, doors, out, push]) !== String([joint.open, joint.doors, joint.out, joint.push]);
     for (const car of this.train.children) if (this.#moves(car.userData.at)) car.position.x = car.userData.x + joint.side * gap;
@@ -953,15 +953,15 @@ export class Stage {
 
   /**
    * Moves to the place where two trains couple up or part. Where a gangway has to fold in first, it goes to the couplers. Done once the view is there, or as soon as the
-   * visitor moves it, which counts as a view of their own from then on.
+   * visitor moves it, so that the trains never wait for a view that does not come.
    */
   async meet({ edge = [0.12, 0.05, 0.16, 0.05], leaves = false } = {}) {
     const to = leaves && this.#has('gangway') ? this.#closer(edge) : this.#along(edge, leaves), there = to.eye.distanceTo(this.camera.position) + to.target.distanceTo(this.controls.target) < 0.1;
-    this.heading = false;
-    this.#go(to, !there, leaves ? GOES : undefined);
-    this.heading = true;
-    while (this.flight) await new Promise(requestAnimationFrame);
-    this.heading = false;
+    this.back = null;
+    if (there) return;
+    this.#lead(to, leaves ? GOES : undefined);
+    const mine = this.flight;
+    while (mine && this.flight === mine) await new Promise(requestAnimationFrame);
   }
 
   /**
@@ -1074,8 +1074,7 @@ export class Stage {
   }
 
   #go(to, smooth, time = 0.55) {
-    this.flight = this.back = null;
-    this.own = !!this.roll || !!this.heading; // a view that is picked while the trains are on the move, or about to be, is kept as well
+    this.flight = null;
     if (smooth) {
       this.flight = { from: { eye: this.camera.position.clone(), target: this.controls.target.clone() }, to, time, start: null };
     } else {
@@ -1084,6 +1083,15 @@ export class Stage {
       this.camera.lookAt(to.target);
     }
     this.dirty = true;
+  }
+
+  /**
+   * A movement of the view that comes by itself, as part of a sequence such as that of two trains that couple up. It starts from wherever the view is. One that the visitor cuts short
+   * ends there, and the next one of the sequence comes all the same. It is left out if the visitor is moving the view just as it is due.
+   */
+  #lead(to, time) {
+    if (this.controls.busy) this.flight = null;
+    else this.#go(to, true, time);
   }
 
   /** The opening view of what is on show: a three-quarter view from the front, car 1 nearest. */
@@ -1222,7 +1230,11 @@ export class Stage {
     if (this.change) this.#dawn(now);
     if (this.flight) this.#fly(now);
     if (this.roll) this.#roll(now);
-    if (this.back && now >= this.back.at) this.#go(this.#along(this.back.edge), true, NEARS);
+    if (this.back && now >= this.back.at) {
+      const { edge } = this.back;
+      this.back = null;
+      this.#lead(this.#along(edge), NEARS);
+    }
     if (this.doors.pace || this.doors.at !== (this.doors.open ? OPENING : 0)) this.#slide(now);
     if (this.ends.plan) this.#reach(now);
     if (!this.dirty) return;

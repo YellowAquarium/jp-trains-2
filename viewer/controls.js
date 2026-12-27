@@ -15,6 +15,7 @@ import { Plane, Quaternion, Raycaster, Spherical, Vector2, Vector3, Matrix4 } fr
 
 const CLOSEST = 0.9; // metres between the camera and what it looks at
 const STEP = 0.95; // what one notch of the wheel leaves of the distance
+const ROLLS = 250; // ms: a wheel that was turned this shortly ago is still being turned
 const FAST = 3; // Shift: as many notches at once, and as many times the speed of the keys
 const LOWEST = 0.25; // metres between the camera and the baseboard
 const PACE = { share: 0.5, least: 3, most: 30 }; // the keys, each second: half the way to the train, in metres within these two
@@ -38,6 +39,7 @@ export class Controls {
     this.drag = null;
     this.ray = new Raycaster();
     this.held = new Set(); // the keys that are down
+    this.wheeled = -Infinity; // when the wheel was last turned
     this.stick = [0, 0]; // the thumb stick: how far forwards and to the right, from -1 to 1
     this.paused = false; // while the menu lies over the picture
     this.fast = false;
@@ -243,6 +245,9 @@ export class Controls {
   /** Whether Space belongs to a button: one that was reached with the keyboard, not one that still has the focus from a click. */
   #presses(e) { return this.tabbed && !!e.target?.closest?.('button'); }
 
+  /** Whether the visitor is moving the view at this moment, or holds it: with a button, fingers, keys, the thumb stick or the wheel. */
+  get busy() { return !!this.drag || this.fingers.size > 0 || this.held.size > 0 || this.stick.some(Boolean) || performance.now() - this.wheeled < ROLLS; }
+
   /** What a right drag does: look round from where the camera is, or turn round the train. The picture stays as it is. */
   setFirstPerson(on) {
     if (on === this.firstPerson) return;
@@ -427,6 +432,7 @@ export class Controls {
     let notches = turn / 100;
     if (e.ctrlKey) notches *= 10; // two fingers on a touchpad arrive as a wheel with Ctrl
     if (e.shiftKey) notches *= FAST;
+    this.wheeled = performance.now();
     this.onStart();
     const before = this.#seen(this.#centre());
     this.#zoom(this.#spot(e), STEP ** -notches);
