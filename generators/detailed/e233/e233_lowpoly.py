@@ -25,7 +25,7 @@ class E233:
     pillar: colour of the white corner posts beside the stripes; post: (x, y) of the slim post on the cab roof"""
     def __init__(s, stripes, top, front, under, aerials=((1.08, -.42, 1), (4.10, .42, 0)), vents=False, displays=None, pillar="white", post=(.68, .42)):
         s.displays, s.pillar, s.post = displays or {}, pillar, post; s.front, s.under = front, under; s.T = commuter.Train(win=(1.945, 2.90), bands=stripes, cant=top, door_top=2.99, leaf_win=(1.965, 2.90), leaf_r=.08, jamb=.05, roof_from=3.34, door_bands=True); s.aerials, s.vents = aerials, vents; s.stripes, s.top = stripes, top
-    def cab(s, lights, under="Tc", semi=False, toilet=0, more=(), box=False):
+    def cab(s, lights, under="Tc", semi=False, toilet=0, more=(), box=False, **skirt):
         M = Mesh(); T = s.T; D = CAB_DOORS
         W = {(2.115, 3.04): [], (4.44, 6.58): [(5.16, 5.875, None)], (7.98, 11.52): [(8.72, 10.78, None)], (12.92, 16.46): [(13.66, 15.72, None)], (17.86, CE1): [(18.64, 19.37, None)]}
         for k in (-1, 1):
@@ -35,7 +35,7 @@ class E233:
             T.cantrail(M, k, C.XW, CE1, [(5.39, 5.67), (14.56, 14.84)]); T.display(M, k, 9.455, 10.055, 3.06, 3.195); K.shoulder_strip(M, .56, CE1 - .05, k, HALF, y0=1.225, y1=1.365)
         T.roof(M, C.XW, CE1); T.floor_plate(M, C.XW, CE1); s.tail_end(M, CE1)
         T.interior(M, XP + .02, CE1 - .02, D, {k: v for k, v in W.items() if k[0] > 2.2}, True, semi, toilet)
-        C.front(M, lights, s.front, pillar=s.pillar, **s.displays); C.under_front(M, box); C.interior(M, XP)
+        C.front(M, lights, s.front, pillar=s.pillar, **s.displays); C.under_front(M, box, **skirt); C.interior(M, XP)
         s.underfloor(M, under, False, (2.83, 16.65)); ac(M, *AC["cab"]); s.cab_roof(M, more); return M
     def cab_roof(s, M, more=()):
         """slim post at the front, then the aerials: (x, y, whether it stands on an oval plate); more: further ones on this car alone"""

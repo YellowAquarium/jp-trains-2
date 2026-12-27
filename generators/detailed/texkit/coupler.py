@@ -28,6 +28,8 @@ KINDS = {"e257": _e257, "e259": dict(_e257, box=(.21, .43, .69)),
 
 # The E233 family and the E531. The skirts leave a little less room for the electric coupler there
 KINDS["e233"] = dict(KINDS["e231"], box=(.205, .485, .69), covers=[(.588, .075, .165, .0)], old=[("equip2", -.14, .06, -.17, .17, .68, 1.03), ("dark", -.06, .465, -.13, .08, .76, .96), ("black", .02, .07, -.13, .01, .76, .96)])
+# Cars 8 and 9 of the E233-0 of 8 + 4 cars: a bigger electric coupler, over the lower plate of their skirts
+KINDS["e233-500"] = dict(KINDS["e233"], box=(.245, .41, .69), covers=[(.545, .088, .16, .0)], shiny=False)
 # The E217: face and posts of the old coupler stand a little lower. The E235-1000: an electric coupler with two rows, one over the other
 KINDS["e217"] = dict(KINDS["e231"], old=[("equip2", -.12, .16, -.23, .23, .38, 1.03), ("dark", -.04, .465, -.15, .15, .52, .94), ("black", .04, .06, -.13, .01, .74, .94)])
 KINDS["e235"] = dict(KINDS["e231"], box=(.21, .497, .69), covers=[(.641, .044, .16, .0), (.546, .044, .16, .0)], old=[("equip2", -.21, .06, -.17, .17, .70, 1.05), ("dark", -.14, .465, -.13, .08, .78, .97), ("black", -.06, -.04, -.13, .01, .78, .97)])

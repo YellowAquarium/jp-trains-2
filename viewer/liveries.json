@@ -378,7 +378,8 @@
       {"id": "shonan", "name": "Shonan", "about": "", "lines": ["tokaido", "utsunomiya", "takasaki", "shonan-shinjuku", "ueno-tokyo", "ito"], "colours": {"stripe": "#16a85a", "stripe_2": "#f59626"}, "swatch": ["#16a85a", "#f59626"]}
     ],
     "e233-0": [
-      {"id": "chuo", "name": "Chuo Rapid", "about": "", "lines": ["chuo-rapid", "ome", "itsukaichi"], "colours": {"stripe": "#f06e28"}, "swatch": ["#f06e28"]}
+      {"id": "chuo", "name": "Chuo Rapid", "about": "Chuo Line Rapid, one set of 12 cars", "lines": ["chuo-rapid", "ome", "itsukaichi"], "colours": {"stripe": "#f06e28"}, "swatch": ["#f06e28"]},
+      {"id": "chuo-8-4", "name": "Chuo Rapid 8 + 4", "sets": true, "about": "Chuo Line Rapid, sets of 8 and 4 cars", "lines": ["chuo-rapid", "ome", "itsukaichi"], "colours": {"stripe": "#f06e28"}, "swatch": ["#f06e28"]}
     ],
     "e233-1000": [
       {"id": "keihin-tohoku", "name": "Keihin-Tohoku", "about": "", "lines": ["keihin-tohoku", "negishi"], "colours": {"stripe": "#00b2e5"}, "swatch": ["#00b2e5"]}

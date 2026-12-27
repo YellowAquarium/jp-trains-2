@@ -1,6 +1,6 @@
 # E233-0 (Chuo Line Rapid)
 
-The 12-car E233-0 with its two double-deck Green cars. Its cab, sides, doors, roof and air conditioners were rebuilt on 25 December and every car now carries a drawn picture. The body, cab and doors are the ones that the other E233 sets share, all but the E233-2000, which has its own front.
+The 12-car E233-0 with its two double-deck Green cars, and the six cars that make it a train of 8 + 4 cars. Its cab, sides, doors, roof and air conditioners were rebuilt on 25 December and every car now carries a drawn picture. The body, cab and doors are the ones that the other E233 sets share, all but the E233-2000, which has its own front.
 
 The cars in this repo are base models: liveries are coloured on afterwards, and the orange is a flat dark grey on its own material (`livery_stripe`), only to show where the livery goes. The generator also writes the full colour cars in the line's orange vermilion (240, 110, 40).
 
@@ -13,11 +13,11 @@ The cars in this repo are base models: liveries are coloured on afterwards, and 
 
 ## Formation
 
-Car 1 leads with its headlamps on, at the Tokyo end, and car 12 is turned round with its tail lamps on, at the Takao end. This is a 12-car T set; the sets that run as 8 and 4 cars are not modelled. formation.json lists the cars front to rear, with no extra gaps. Before, it listed car 12 first; the order of the cars is the same.
+Car 1 leads with its headlamps on, at the Tokyo end, and car 12 is turned round with its tail lamps on, at the Takao end. This is a 12-car T set. The train of two sets is below. formation.json lists the cars front to rear, with no extra gaps. Before, it listed car 12 first; the order of the cars is the same.
 
 | Car | File | Type | Notes | Triangles |
 |---|---|---|---|---|
-| 1 | `car01_kuha_e233_0` | KuHa E233-0 | cab, headlamps lit, wheelchair space | 9,117 |
+| 1 | `car01_kuha_e233_0` | KuHa E233-0 | cab, headlamps lit, wheelchair space | 9,869 |
 | 2 | `car02_moha_e233_0` | MoHa E233-0 | pantograph, and a spare folded down at the car 1 end | 6,686 |
 | 3 | `car03_moha_e232_0` | MoHa E232-0 |  | 6,372 |
 | 4 | `car04_saro_e233_0` | SaRo E233-0 | Green car, double deck, toilet | 9,724 |
@@ -28,8 +28,23 @@ Car 1 leads with its headlamps on, at the Tokyo end, and car 12 is turned round 
 | 9 | `car09_saha_e233_0` | SaHa E233-0 |  | 6,346 |
 | 10 | `car10_moha_e233_400` | MoHa E233-400 | pantograph | 6,576 |
 | 11 | `car11_moha_e232_400` | MoHa E232-400 |  | 6,286 |
-| 12 | `car12_kuha_e232_0` | KuHa E232-0 | cab, tail lamps lit, wheelchair space, turned round | 9,143 |
-| | Total | | | 89,452 |
+| 12 | `car12_kuha_e232_0` | KuHa E232-0 | cab, tail lamps lit, wheelchair space, turned round | 9,895 |
+| | Total | | | 90,956 |
+
+### The train of 8 + 4 cars
+
+The H sets run as 8 and 4 cars, which can part. Such a train has cars 1 to 5 and 12 of the table above and six cars of its own, modelled on set H57:
+
+| Car | File | Type | Notes | Triangles |
+|---|---|---|---|---|
+| 6 | `car06_moha_e233_800` | MoHa E233-800 | pantograph, toilet, wheelchair space | 6,469 |
+| 7 | `car07_moha_e232_200` | MoHa E232-200 | | 6,374 |
+| 8 | `car08_kuha_e232_500` | KuHa E232-500 | cab, electric coupler, lamps off, turned round | 10,133 |
+| 9 | `car09_kuha_e233_500` | KuHa E233-500 | cab, electric coupler, lamps off | 10,119 |
+| 10 | `car10_moha_e233_600` | MoHa E233-600 | pantograph, and a spare folded down at the car 9 end | 6,692 |
+| 11 | `car11_moha_e232_600` | MoHa E232-600 | | 6,354 |
+
+Cars 1 to 8 couple up with cars 9 to 12, with 0.5 m left free between cars 8 and 9. formation.json holds the 12-car set only; the order of the 8 + 4 is in `viewer/formations.json`. The cars that both trains share keep the numbers of set T23.
 
 ## Cab
 
@@ -71,13 +86,14 @@ Every passenger door opens, with the same nodes, names, extras and six clips (`d
 
 ## Known differences
 
-- The coupler is the plain one that the E231 family shares.
+- The coupler of the cab cars is a part of its own (node `coupler`), added by `coupler.py` in `generators/detailed/texkit/` as the last step: kind `e233-plain` for cars 1 and 12, `e233-500` for cars 8 and 9 of the 8 + 4, which have the electric coupler under it and only a low bar between the wings of the skirt.
+- The H sets have a newer air conditioner with other fan covers; here they have the one of the other cars.
 - The underfloor boxes are simple; the cooling fans and pipes of the real ones are left out or drawn.
 - Both sides of each car have the same underfloor boxes.
 
 ## Files
 
 - One .glb per car and `formation.json` (cars front to rear).
-- The generators are in `generators/detailed/e233/` (the family's cab, body and picture) and `generators/detailed/e233-0/` (`python e233_0_lowpoly.py <dir>`, then `python e233_0_textures.py <dir> <out dir>`, which writes full colour, base and plain cars).
+- The generators are in `generators/detailed/e233/` (the family's cab, body and picture) and `generators/detailed/e233-0/` (`python e233_0_lowpoly.py <dir>`, then `python e233_0_textures.py <dir> <out dir>`, which writes full colour, base and plain cars). The six cars of the 8 + 4 come from `e233_0_split_lowpoly.py` and `e233_0_split_textures.py`, used in the same way.
 
-Sources: Wikipedia (Japanese), "JR東日本E233系電車"; English Wikipedia, "E233 series"; 4gousya.net for the numbers of set T23.
+Sources: Wikipedia (Japanese), "JR東日本E233系電車"; English Wikipedia, "E233 series"; 4gousya.net for the numbers of set T23; railfile.jp and itreni.net for set H57 and its cars.
