@@ -370,6 +370,7 @@ DOOR_CLOSE_S = 2.5     # length of the doors_close_* clips, seconds
 COVER_S, SLIDE_S = 3.0, 1.0           # the cover halves turn back, then the coupler slides out; the other way round on closing
 NOSE_OPEN_S = NOSE_CLOSE_S = COVER_S + SLIDE_S      # length of the nose_open and nose_close clips, seconds
 
+TUCK = .001                                            # the size of a gangway part that stays away until its clip begins
 GANGWAY_S = 1.25      # length of the clips gangway_out and gangway_in, seconds
 GANGWAY_DOORS_S = 2.5 # and of gangway_doors_out, with the time in which the doors settle
 DOORS_OPEN = .8       # share of that clip after which they are open
@@ -493,6 +494,7 @@ def write_glb(M, path, name, generator="JP Trains 2 builder"):
         I = P["info"]
         if I.get("kind") != "gangway": continue
         meshes.append(dict(name=key, primitives=mesh(P["t"], I["ref"]))); nodes.append(dict(name=key, mesh=len(meshes) - 1, translation=_gl(I["ref"]), extras=dict(gangway={k: ([round(v, 4) for v in _gl(q)] if k == "slide" else q) for k, q in I.items() if k in ("slide", "stretch")}))); hoods.append((len(nodes) - 1, I))
+        if I.get("tuck"): nodes[-1]["scale"] = [TUCK] * 3
     if len(nodes) > 1: nodes[0]["children"] = list(range(1, len(nodes)))
     anims = []
     if tracks["left"] or tracks["right"]:
@@ -543,6 +545,9 @@ def write_glb(M, path, name, generator="JP Trains 2 builder"):
                         if which == "gangway_doors": P_ = K_[K_[:, 0] <= DOORS_OPEN + 1e-9]; T = P_[:, 0] / DOORS_OPEN
                         P_ = P_[::-1]; T = 1 - T[::-1]
                     end = secs * (DOORS_OPEN if verb == "in" and which == "gangway_doors" else 1); tk = add((T * end).reshape(-1, 1), typ="SCALAR", target=None, minmax=True); put = lambda arr, typ, pth: (samps.append(dict(input=tk, output=add(arr.astype(np.float32), typ=typ, target=None), interpolation="LINEAR")), chans.append(dict(sampler=len(samps) - 1, target=dict(node=ni, path=pth))))
+                    if I.get("tuck"):                  # folded pleats, seen edge-on, are drawn at the wrong depth and show as dots through the front: they stay away until the clip begins
+                        t_ = np.r_[0., .01, T[1:] * secs] if verb == "out" else np.r_[T[:-1] * secs, secs - .01, secs]; q = 1 + (I["stretch"] - 1) * (g if verb == "out" else g[::-1]); v = np.c_[q, 0 * q + 1, 0 * q + 1]; none = np.full((1, 3), TUCK)
+                        tk = add(t_.reshape(-1, 1), typ="SCALAR", target=None, minmax=True); put(np.r_[none, v] if verb == "out" else np.r_[v, none], "VEC3", "scale"); continue
                     if "stretch" in I: q = g if verb == "out" else g[::-1]; put(np.c_[1 + (I["stretch"] - 1) * q, 0 * q + 1, 0 * q + 1], "VEC3", "scale"); continue
                     if np.abs(P_[:, 1:4]).max() > 0: put(np.array([_gl(np.asarray(I["ref"]) + q) for q in P_[:, 1:4]]), "VEC3", "translation")
                     if np.abs(P_[:, 4]).max() > 0: h = np.radians(P_[:, 4]) / 2; put(np.c_[0 * h, np.sin(h), 0 * h, np.cos(h)], "VEC4", "rotation")

@@ -18,19 +18,19 @@ Car 12 leads towards Narita Airport.
 
 | Car | File | Type | Number | Notes | Triangles |
 |---|---|---|---|---|---|
-| 12 | `car12_kuro_e259` | KuRo E259 | E259-17 | Green car, cab leading, headlamps lit | 31,088 |
+| 12 | `car12_kuro_e259` | KuRo E259 | E259-17 | Green car, cab leading, headlamps lit | 29,986 |
 | 11 | `car11_moha_e259_500` | MoHa E259-500 | E259-517 | two pantographs, the rear one folded, wheelchair space | 11,339 |
 | 10 | `car10_moha_e258_500` | MoHa E258-500 | E258-517 |  | 10,156 |
 | 9 | `car09_moha_e259` | MoHa E259 | E259-17 | pantograph | 10,867 |
 | 8 | `car08_moha_e258` | MoHa E258 | E258-17 |  | 10,186 |
-| 7 | `car07_kuha_e258` | KuHa E258 | E258-17 | cab coupled to car 6, turned round | 31,760 |
-| 6 | `car06_kuro_e259` | KuRo E259 | E259-16 | Green car, cab coupled to car 7, 0.5 m gap before it | 31,148 |
+| 7 | `car07_kuha_e258` | KuHa E258 | E258-17 | cab coupled to car 6, turned round | 30,658 |
+| 6 | `car06_kuro_e259` | KuRo E259 | E259-16 | Green car, cab coupled to car 7, 0.5 m gap before it | 30,046 |
 | 5 | `car05_moha_e259_500` | MoHa E259-500 | E259-516 | two pantographs, the rear one folded, wheelchair space | 11,432 |
 | 4 | `car04_moha_e258_500` | MoHa E258-500 | E258-516 |  | 10,036 |
 | 3 | `car03_moha_e259` | MoHa E259 | E259-16 | pantograph | 10,852 |
 | 2 | `car02_moha_e258` | MoHa E258 | E258-16 |  | 10,069 |
-| 1 | `car01_kuha_e258` | KuHa E258 | E258-16 | cab at the rear, turned round, tail lamps lit | 31,762 |
-| | Total | | | | 210,695 |
+| 1 | `car01_kuha_e258` | KuHa E258 | E258-16 | cab at the rear, turned round, tail lamps lit | 30,660 |
+| | Total | | | | 206,287 |
 
 ## Body
 
@@ -54,6 +54,7 @@ Every cab car carries two door leaves in the black front and folded bellows behi
 
 - The leaves, `gangway_door_L` and `gangway_door_R`, hang on two arms each, `gangway_arm_top_` and `gangway_arm_low_` with the same letter. The arms turn on pins inside the opening and keep their length, and are bent round its edge. They lift the leaf out of the front, hold it for a moment, and swing it aside, and stay out of sight behind it from the side. There it springs back a little and comes to rest outside, in front of the white corner and clear of the lamps, with its lettering still facing forwards.
 - Then `gangway_head`, the frame, moves forward along the car, and `gangway`, the bellows, stretches behind it.
+- While they are folded, the bellows are scaled down to a thousandth, and a plain sleeve behind the frame stands in for them. They come back to full size in the first hundredth of a second of `gangway_out`. Folded that tightly they would show as dots through the white front.
 - Four clips: `gangway_doors_out` and `gangway_doors_in`, 2.5 seconds each, with the leaves open at 2.0 seconds, and `gangway_out` and `gangway_in` for the bellows, 1.25 seconds each. Play them only between two coupled sets that stand 0.54 m apart, once the couplers are at rest: the doors of both cars, the bellows of one. Fold it all in before the sets part. They are not part of the door clips.
 - `extras.gangway` on the car's root node lists the nodes, the clips and the times.
 

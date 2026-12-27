@@ -85,13 +85,14 @@ def gangway(M):
             M.prism("steel", "z", px, s * py, .012, pz - .05, pz + .05, n=8); a, b = sorted((s * (py - .018), s * .642)); [M.box("equip2", px - .010, px + .030, a, b, z, z + .012) for z in (pz - .048, pz + .036)]
     # the bellows, folded behind a frame. They come out of one of two coupled trains alone, and the frame meets the folded one of the other train
     out = lambda d=0.: rrect(-.415 - d, .415 + d, 1.175 - d, 3.12 + d, .10 + d, seg=3); f = lambda P, x: [A(x, u, v) for u, v in P]; X0, D = .40, .135; X1 = X0 - D; GAP = .54; reach = GAP + 2 * (X1 - .025) - .003
-    with M.part("gangway", kind="gangway", ref=A(X0 - .001, 0, 2.1), stretch=1 + reach / (D - .002)):
+    with M.part("gangway", kind="gangway", ref=A(X0 - .001, 0, 2.1), stretch=1 + reach / (D - .002), tuck=True):
         Z = [(X0 - .001 - (D - .002) * k / 14, 0. if k % 2 else -.040) for k in range(15)]
         for (xa, da), (xc, dc) in zip(Z, Z[1:]): M.ring_wall("bellows", f(out(da), xa), f(out(dc), xc)); M.ring_wall("bellows", f(out(-.075 + da * .5), xa), f(out(-.075 + dc * .5), xc))
+    for d in (.003, -.097): M.ring_wall("bellows", f(out(d), X1), f(out(d), X0 - .001))          # the sleeve that holds them
     with M.part("gangway_head", kind="gangway", ref=A(X1, 0, 2.1), slide=A(-reach, 0, 0)):
         o, i = out(.004), out(-.092); M.ring_wall("equip2", f(o, X1 - .025), f(o, X1)); M.ring_wall("equip2", f(i, X1 - .025), f(i, X1)); [M.holes("equip2", o, [i], lambda u, v, x=x: A(x, u, v)) for x in (X1 - .025, X1)]
-    # room behind the leaves: dark lining of the cheeks, back wall with the inner door
-    for s in (-1, 1): N.lay(M, "black", SH["area"].intersection(sbox(g["t"], 1.0, S.t_x(XJ), S.sh + .10).union(sbox(g["t"], S.sh, 1.75, S.sh + .45))).difference(SH["win"].buffer(.02)).difference(SH["screen"].buffer(.02)).difference(SH["lens"].buffer(.02)), s, -.022, True)
+    # room behind the leaves: dark lining of the cheeks where the side windows show it (further down the walls below close the room), back wall with the inner door
+    for s in (-1, 1): N.lay(M, "black", SH["area"].intersection(sbox(g["t"], 1.50, S.t_x(XJ), S.sh + .10).union(sbox(g["t"], S.sh, 1.75, S.sh + .45))).difference(SH["win"].buffer(.02)).difference(SH["screen"].buffer(.02)).difference(SH["lens"].buffer(.02)), s, -.022, True)
     w = rrect(-.24, .24, 1.95, 2.80, .04, seg=2); P = [(-.62, 1.02), (.62, 1.02), (.62, 3.24), (-.62, 3.24)]; M.holes("black", P, [w], lambda u, v: A(X0, u, v)); M.fan("cabgl", f(w, X0 + .01)); M.box("dark", X0 + .05, X0 + .06, -.42, .42, 1.02, 3.2)
     P = [(.325, 0), (.330, .40), (.350, .66), (.52, .78), (1.10, .95), (1.10, 0)]; [M.holes("black", [(x, q * y) for x, y in P], [], lambda u, v: A(u, v, 3.268)) for q in (-1, 1)]          # shelf under the windscreen
     # black cheeks of the opening, from its edge in the skin straight back to the wall
