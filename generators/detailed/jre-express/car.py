@@ -137,15 +137,15 @@ class Coach:
         """low box with a lid on two feet"""
         z = s.ztop(w) - .01; t = s.crown; P = rrect(-l / 2 + .06, l / 2 - .06, -w + .05, w - .05, .05, seg=2); L = rrect(-l / 2, l / 2, -w, w, .07, seg=2); f = lambda q, v: [A(x + u, y, v) for u, y in q]
         M.ring_wall(m, f(P, z), f(P, t + .15)); M.holes(m, L, [], lambda u, y: A(x + u, y, t + .15)); M.ring_wall(m, f(L, t + .15), f(L, t + .20)); T = rrect(-l / 2 + .04, l / 2 - .04, -w + .04, w - .04, .05, seg=2); M.ring_wall(m, f(L, t + .20), f(T, t + .23)); M.holes(m, T, [], lambda u, y: A(x + u, y, t + .23))
-    def panto(s, M, px, turned=False):
-        """single arm pantograph on four insulators"""
+    def panto(s, M, px, turned=False, up=True):
+        """single arm pantograph on four insulators; up: raised, otherwise folded"""
         g = -1 if turned else 1; X = lambda d: px + g * d; zb = s.crown + .20; b = lambda m, p, q, w, t: M.bar(m, (X(p[0]), p[1], p[2]), (X(q[0]), q[1], q[2]), w, t)
         for dx in (-.48, .48):
             for sd in (-1, 1): z = s.ztop(.48) - .01; [M.prism("insul", "z", X(dx), sd * .48, r, a, c, n=10) for r, a, c in ((.060, z, zb - .02), (.080, z + .045, z + .07), (.080, z + .105, z + .13))]
         for sd in (-1, 1): M.box("panto", px - .62, px + .62, sd * .44, sd * .52, zb - .02, zb + .05)
         for dx in (-.48, .48): M.box("panto", X(dx) - .04, X(dx) + .04, -.52, .52, zb - .015, zb + .045)
-        M.box("panto", *sorted((X(-.45), X(.30))), -.16, .16, zb + .045, zb + .17); knee, head = (-.86, 0, 4.17), (.42, 0, 4.86)
-        b("panto", (.36, 0, zb + .12), knee, .10, .09); b("panto", (.10, 0, zb + .10), (-.98, 0, 4.10), .035, .035)
+        M.box("panto", *sorted((X(-.45), X(.30))), -.16, .16, zb + .045, zb + .17); knee, head = ((-.86, 0, 4.17), (.42, 0, 4.86)) if up else ((-1.02, 0, zb + .20), (.42, 0, zb + .30))
+        b("panto", (.36, 0, zb + .12), knee, .10, .09); b("panto", (.10, 0, zb + .10), (-.98, 0, 4.10 if up else zb + .13), .035, .035)
         for sd in (-1, 1): b("panto", (knee[0], sd * .05, knee[2]), (head[0], sd * .30, head[2]), .035, .035)
         M.box("panto", *sorted((X(head[0] - .03), X(head[0] + .03))), -.42, .42, head[2] - .02, head[2] + .02)
         for dx in (-.14, .14):

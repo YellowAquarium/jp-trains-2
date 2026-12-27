@@ -486,7 +486,7 @@ def write_glb(M, path, name, generator="JP Trains 2 builder"):
         meshes.append(dict(name=key, primitives=mesh(P["t"], I["ref"]))); rest = np.asarray(I["ref"]) + np.asarray(I["rest"])
         nodes.append(dict(name=key, mesh=len(meshes) - 1, translation=_gl(rest), extras=dict(nose=dict(openOffset=[round(-v, 4) for v in _gl(I["rest"])]))))
         slides.append((len(nodes) - 1, I))
-    hoods = []                                         # gangway between two coupled sets: a hood that stretches along x, or a part that slides
+    hoods = []                                         # gangway between two coupled sets: a hood that stretches along x, or a part that slides, straight (slide) or along a path [(from 0 to 1, dx, dy, dz, turn in degrees)]
     for key, P in M.parts.items():
         I = P["info"]
         if I.get("kind") != "gangway": continue
@@ -531,8 +531,10 @@ def write_glb(M, path, name, generator="JP Trains 2 builder"):
                 a, b = I.get("when", (0, 1)); u = np.linspace(0, 1, 17); e = u * u * (3 - 2 * u); T = np.r_[0, a + (b - a) * u, 1]; e = np.r_[0, e, 1]; k = np.r_[True, np.diff(T) > 1e-6]; T, e = T[k], e[k]
                 if verb == "in": T, e = 1 - T[::-1], e[::-1]
                 tk = add((T * GANGWAY_S).reshape(-1, 1), typ="SCALAR", target=None, minmax=True)
-                arr, pth = (np.array([_gl(np.asarray(I["ref"]) + np.asarray(I["slide"]) * q) for q in e], np.float32), "translation") if "slide" in I else (np.array([(1 + (I["stretch"] - 1) * q, 1, 1) for q in e], np.float32), "scale")
+                arr, pth = (np.array([_gl(np.asarray(I["ref"]) + np.asarray(I["slide"]) * q) for q in e], np.float32), "translation") if "slide" in I else (np.array([_gl(np.asarray(I["ref"]) + [np.interp(q, *zip(*[(w[0], w[k]) for w in I["path"]])) for k in (1, 2, 3)]) for q in e], np.float32), "translation") if "path" in I else (np.array([(1 + (I["stretch"] - 1) * q, 1, 1) for q in e], np.float32), "scale")
                 samps.append(dict(input=tk, output=add(arr, target=None), interpolation="LINEAR")); chans.append(dict(sampler=len(samps) - 1, target=dict(node=ni, path=pth)))
+                if "path" in I:                        # a leaf that slides round a curve: it turns about an upright axis on the way
+                    h = np.radians(np.array([np.interp(q, *zip(*[(w[0], w[4]) for w in I["path"]])) for q in e])) / 2; samps.append(dict(input=tk, output=add(np.c_[0 * h, np.sin(h), 0 * h, np.cos(h)].astype(np.float32), typ="VEC4", target=None), interpolation="LINEAR")); chans.append(dict(sampler=len(samps) - 1, target=dict(node=ni, path="rotation")))
             anims.append(dict(name=f"gangway_{verb}", channels=chans, samplers=samps))
         nodes[0].setdefault("extras", {})["gangway"] = dict(parts=[nodes[n]["name"] for n, _ in hoods], clips=["gangway_out", "gangway_in"], seconds=GANGWAY_S)
     gl = dict(asset=dict(version="2.0", generator=generator), scene=0, scenes=[dict(nodes=[0])],

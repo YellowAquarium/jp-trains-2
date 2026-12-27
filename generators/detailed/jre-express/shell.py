@@ -12,15 +12,26 @@ cv = lambda P: Q(*zip(*sorted(set(P))))
 def _arc(P, n=400):
     """points along a line of points, evenly spaced"""
     P = np.asarray(P, float); s = np.r_[0, np.cumsum(np.hypot(*np.diff(P, axis=0).T))]; q = np.linspace(0, s[-1], n); return np.c_[Q(s, P[:, 0])(q), Q(s, P[:, 1])(q)]
+def _fair(R, T, gv, sh, prof, k=4):
+    """the surface above the shoulder with the least bending that stays close to R; both halves are taken together"""
+    from scipy.sparse import coo_matrix, diags; from scipy.sparse.linalg import splu; from scipy.interpolate import RectBivariateSpline as RB
+    i = np.unique(np.r_[np.arange(0, len(T), k), len(T) - 1]); j0 = int(np.searchsorted(gv, sh - .12)); j = np.unique(np.r_[np.arange(j0, len(gv), k), len(gv) - 1]); G = R[np.ix_(i, j)]; a, b = len(i), len(j); idx = np.arange(a * b).reshape(a, b); m = idx + a * b; m[0] = idx[0]; m[:, -1] = idx[:, -1]
+    P = np.concatenate([G.reshape(-1, 3), G.reshape(-1, 3) * (1, -1, 1)]); quad = lambda q: [np.stack([q[:-1, :-1], q[1:, :-1], q[1:, 1:]], -1).reshape(-1, 3), np.stack([q[:-1, :-1], q[1:, 1:], q[:-1, 1:]], -1).reshape(-1, 3)]; F = np.concatenate(quad(idx) + quad(m)); u, inv = np.unique(F, return_inverse=True); F = inv.reshape(-1, 3); P = P[u]; n = len(P)
+    A2 = np.linalg.norm(np.cross(P[F[:, 1]] - P[F[:, 0]], P[F[:, 2]] - P[F[:, 0]]), axis=1); k_ = A2 > 1e-9; F, A2 = F[k_], A2[k_]; L = coo_matrix((n, n)).tocsr(); M = np.full(n, 1e-7)
+    for c in range(3): p, q, r = F[:, c], F[:, (c + 1) % 3], F[:, (c + 2) % 3]; w = np.clip(((P[q] - P[p]) * (P[r] - P[p])).sum(1) / A2, .01, 20) / 2; L = L + coo_matrix((np.r_[w, w], (np.r_[q, r], np.r_[r, q])), (n, n)).tocsr(); np.add.at(M, p, A2 / 6)
+    L = diags(np.asarray(L.sum(1)).ravel()) - L; g = np.tile(gv[j], (a, 1)); up = np.clip((g - sh) / (gv[-1] - sh), 0, 1); r = np.interp(up, *zip(*prof)); r[g <= sh + 1e-6] = .004; r[-3:] = .004; r[:, -1] = np.minimum(r[:, -1], .10); lam = np.r_[r.ravel(), r.ravel()][u] ** -4.
+    K = (L.T @ diags(1 / M) @ L + diags(lam * M)).tocsc(); lu = splu(K); X = np.stack([lu.solve(lam * M * P[:, c]) for c in range(3)], -1); D = np.zeros((a * b, 3)); own = u < a * b; D[u[own]] = X[own] - P[own]; D = D.reshape(a, b, 3); D[0, :, 1] = D[:, -1, 1] = 0; O = R.copy()
+    for c in range(3): O[:, j0:, c] += RB(np.r_[-T[i][:0:-1], T[i]], gv[j], np.r_[D[:0:-1, :, c] * (-1 if c == 1 else 1), D[..., c]], kx=3, ky=3, s=0)(T, gv[j0:])
+    O[..., 1] = np.maximum(O[..., 1], 0); return O
 class Shell:
     """side  [(half width, z)] of the body from its foot to the shoulder        face  [(x, z)] middle of the face from the foot to the shoulder
     plan  [(x behind the middle of the face, share of the half width)]          nose  [(x, z)] middle line from the shoulder to the crown
     top   [(x, z)] middle line behind the crown                                 cab, body  [(half width, z)] sections above the shoulder, front and rear
     xe    rear end of the cab block      reach  [(share of t, x)] where the arcs meet the middle line     turn  (from, to) shares of t over which nose becomes section
     dent  [(t0, t1, fade, z, height, depth)] hollows pressed into the surface    soft  how far the shoulder is evened out
-    low  (z below which, z above which not, share) the corner of the foot is squarer than the rest"""
+    low  (z below which, z above which not, share, -x where it ends, -x where it is full) the corner of the foot is squarer than the rest    wide  above 1 the front stays broad further up    flow  how far, in metres, the arcs are evened out against each other towards the crown    fair  [(share of the way up, metres)] over what distance the surface above the shoulder is made fair"""
     D = .01
-    def __init__(s, side, face, plan, nose, top, cab, body, xe, reach, turn=(.25, .62), blend=(1.2, 2.9), dent=(), soft=.05, ts=(), vs=(), low=None):
+    def __init__(s, side, face, plan, nose, top, cab, body, xe, reach, turn=(.25, .62), blend=(1.2, 2.9), dent=(), soft=.05, ts=(), vs=(), low=None, wide=1., flow=0, fair=None):
         s.zb, s.sh, s.xe = side[0][1], side[-1][1], xe; W0 = max(y for y, _ in side); s._W = cv([(z, y) for y, z in side]); s._X = cv([(z, x) for x, z in face]); s._sec = body
         p = np.array(sorted(plan)) * (1, W0); p = np.r_[p, [[xe + .3, W0]]]; c = np.r_[0, np.cumsum(np.hypot(*np.diff(p, axis=0).T))]; t = np.arange(0, c[-1], .005); n = 80
         f = [Q(np.r_[-c[:0:-1], c], np.r_[g * p[:0:-1, k], p[:, k]])(t) for k, g in ((0, 1), (1, -1))]
@@ -32,21 +43,28 @@ class Shell:
         def sec(L): R = _arc([(-w, z) for w, z in L], m); return (R - R[0]) / (R[-1] - R[0])
         sc, sb = sec(cab), sec(body); g = lambda v, a, b: (lambda u: u * u * (3 - 2 * u))(np.clip((v - a) / (b - a), 0, 1)); G = np.empty((len(T), len(V0) + m, 3)); rc = cv([(u * s.te, q) for u, q in reach]); s.vf = s.sh + 1.0
         for i, ti in enumerate(T):
-            k = np.clip(1 - x[i] / (xe * .55), 0, 1); sq = 1 - low[2] * (1 - g(V0, *low[:2])) * g(-x[i], -.9, -.35) if low else 1.; G[i, :len(V0), 0] = x[i] * sq + s._X(V0) * k; G[i, :len(V0), 1] = y[i] / W0 * s._W(V0); G[i, :len(V0), 2] = V0
+            k = np.clip(1 - x[i] / (xe * .55), 0, 1); sq = 1 - low[2] * (1 - g(V0, *low[:2])) * g(-x[i], *(low[3:] or (-.9, -.35))) if low else 1.; G[i, :len(V0), 0] = x[i] * sq + s._X(V0) * k; G[i, :len(V0), 1] = y[i] / W0 * s._W(V0); G[i, :len(V0), 2] = V0
             S = np.array((x[i] + float(s._X(s.sh)) * k, y[i] / W0 * float(s._W(s.sh)), s.sh)); xc = float(rc(ti)); C = np.array((xc, 0, float(H(xc)))); w = g(ti / s.te, *turn); q = pn * (1 - w) + (sc * (1 - (h := g(x[i], *blend))) + sb * h) * w
-            G[i, len(V0):] = S + (C - S) * np.c_[q[:, 0], q[:, 0], q[:, 1]]
+            G[i, len(V0):] = S + (C - S) * np.c_[q[:, 0], q[:, 0] ** (1 + (wide - 1) * (1 - w)), q[:, 1]]
         V = np.r_[V0, s.sh + U]; vv = np.r_[V0, s.sh + U * 1.9]                                             # even spacing for smoothing
         gv = np.arange(vv[0], vv[-1], .01); R = np.empty((len(T), len(gv), 3))
         for c_ in range(3): R[..., c_] = np.array([np.interp(gv, vv, G[i, :, c_]) for i in range(len(T))])
         e = 3 * int(soft / .01) + 40; B = _blur(np.concatenate([2 * R[:, :1] - R[:, e:0:-1], R, R[:, -2:-e - 2:-1] * (1, -1, 1)], 1), soft / .01, axis=1)[:, e:-e]; k = np.clip(1.6 - np.abs(gv - s.sh - .05) / .30, 0, 1)[None, :, None]; k = np.where(gv[None, :, None] > s.sh, np.maximum(k, .35), k); R = R * (1 - k) + B * k
         e = 60; M = np.concatenate([R[e:0:-1] * (1, -1, 1), R, 2 * R[-1:] - R[-2:-e - 2:-1]], 0); B = _blur(M, 3.0, axis=0)[e:-e]; k = np.clip((gv - s.sh) / .15, 0, 1)[None, :, None]; R = R * (1 - k) + B * k; R[..., 1] = np.maximum(R[..., 1], 0)
-        s.T, s.V = T, np.where(gv <= s.sh, gv, s.sh + (gv - s.sh) / 1.9); s.R = R; s.V[-1] = s.vf; s.R[:, -1, 1] = 0; s._fin(dent); s.ts, s.vs = ts, vs
+        if flow:
+            e = min(int(4 * flow / .01), len(T) - 2); M = np.concatenate([R[e:0:-1] * (1, -1, 1), R, 2 * R[-1:] - R[-2:-e - 2:-1]], 0); top = R[:, -1].copy()
+            for j in np.where(gv > s.sh + .02)[0]: u = np.clip((gv[j] - s.sh) / (gv[-1] - s.sh) / .55, 0, 1); R[:, j] = _blur(M[:, j], 1 + flow / .01 * u * u * (3 - 2 * u), axis=0)[e:-e]
+            u = np.clip((gv - gv[-1] + .9) / .9, 0, 1); d = np.zeros_like(top); d[:, 2] = np.interp(R[:, -1, 0], top[:, 0], top[:, 2]) - R[:, -1, 2]; R += d[:, None] * (u * u * (3 - 2 * u))[None, :, None]; R[..., 1] = np.maximum(R[..., 1], 0); R[-1] = M[e + len(T) - 1]
+        if fair: R = _fair(R, T, gv, s.sh, fair)
+        s.T, s.V = T, np.where(gv <= s.sh, gv, s.sh + (gv - s.sh) / 1.9); s.R = R; s.V[-1] = s.vf; s.R[:, -1, 1] = 0; s.crown_ = bool(fair); s._fin(dent); s.ts, s.vs = ts, vs
     def _fin(s, dent=()):
         for k in range(2):
             n = np.cross(np.gradient(s.R, axis=1), np.gradient(np.concatenate([s.R[1:2] * (1, -1, 1), s.R], 0), axis=0)[1:]); n /= np.linalg.norm(n, axis=-1, keepdims=True) + 1e-12; n[:, -2:] = n[:, -3:-2] * (1, 0, 1); n /= np.linalg.norm(n, axis=-1, keepdims=True) + 1e-12
             if k or not dent: break
             for t0, t1, f0, f1, z, h, d in dent:
                 q = np.clip((s.T - t0) / f0, 0, 1) * np.clip((t1 - s.T) / f1, 0, 1); q = q * q * (3 - 2 * q); zc = np.array([z(t) for t in s.T]) if callable(z) else np.full(len(s.T), z); s.R = s.R - n * (d * q[:, None] * np.exp(-((s.R[..., 2] - zc[:, None]) / h) ** 2 * 1.0))[..., None]
+        if s.crown_:                                                      # the last stretch up to the middle line, where the arcs run into each other
+            x = s.R[:, -1, 0]; h = (s.H(x + .01) - s.H(x - .01)) / .02; e = np.stack([-h, 0 * h, 1 + 0 * h], -1); J = 16; w = np.linspace(0, 1, J)[None, :, None]; n[:, -J:] = n[:, -J:-J + 1] * (1 - w) + (e / np.linalg.norm(e, axis=-1, keepdims=True))[:, None] * w; n /= np.linalg.norm(n, axis=-1, keepdims=True) + 1e-12
         s.Nn = n; s._f = RG((s.T, s.V), s.R, bounds_error=False, fill_value=None); s._n = RG((s.T, s.V), n, bounds_error=False, fill_value=None)
         s._tt, s._vv = np.meshgrid(s.T, s.V, indexing="ij"); s._tree = cKDTree(s.R.reshape(-1, 3)); s._trees = {}
     def point(s, t, v): t, v = np.broadcast_arrays(np.asarray(t, float), np.asarray(v, float)); return s._f(np.stack([np.clip(t, 0, s.te), np.clip(v, s.zb, s.vf)], -1))
@@ -134,14 +152,14 @@ class Sheet:
                         for c3 in L:
                             p = [s.at(*w, off) for w in c3]; ccw = Polygon(c3).exterior.is_ccw; p = p if (ccw == (side < 0)) != inner else p[::-1]
                             if np.linalg.norm(np.cross(p[1] - p[0], p[2] - p[0])) > 1e-8: M.tri(mat, *(A(x, side * y, z) for x, y, z in p))
-    def edge(s, M, mat, shape, side, o0, o1, open_foot=False):
-        """wall round a shape between two distances from the surface; none along the middle line, where the two halves meet"""
+    def edge(s, M, mat, shape, side, o0, o1, open_foot=False, upto=9.):
+        """wall round a shape between two distances from the surface; none along the middle line, where the two halves meet, nor beyond t = upto"""
         for g in shapely.get_parts(shape):
             if g.geom_type != "Polygon": continue
             for ring, w in [(g.exterior, 1)] + [(r, -1) for r in g.interiors]:
                 R = list(ring.coords); c = [p for a, b in zip(R, R[1:]) for p in _split(a, b, s)] + [R[0]]; c = c if ring.is_ccw == (w > 0) else c[::-1]
                 for a, b in zip(c, c[1:]):
-                    if abs(a[0]) < 1e-6 and abs(b[0]) < 1e-6 or open_foot and max(a[1], b[1]) < s.zb + 1e-6: continue
+                    if abs(a[0]) < 1e-6 and abs(b[0]) < 1e-6 or open_foot and max(a[1], b[1]) < s.zb + 1e-6 or min(a[0], b[0]) > upto: continue
                     q = [s.at(*a, o0), s.at(*b, o0), s.at(*b, o1), s.at(*a, o1)]; q = [A(x, side * y, z) for x, y, z in q]; M.quad(mat, *(q if side < 0 else q[::-1]))
     def raised(s, M, mat, shape, side, off, base=0., wall=None): s.lay(M, mat, shape, side, off); s.edge(M, wall or mat, shape, side, base, off)
     def paint(s, M, layers, side, area):
@@ -150,3 +168,35 @@ class Sheet:
         for m, q in reversed(layers):
             p = q.intersection(left); left = left.difference(q)
             if m and not p.is_empty: s.lay(M, m, p, side)
+def seal(M, tol=.0022, weld=.0004):
+    """closes hairline seams: a point that lies on the open edge of a neighbouring triangle becomes a corner of that triangle as well"""
+    from scipy.sparse import coo_matrix; from scipy.sparse.csgraph import connected_components
+    V, back = np.unique(np.array([p for L in M.t.values() for t in L for p in t]), axis=0, return_inverse=True); pr = cKDTree(V).query_pairs(weld, output_type="ndarray"); c = connected_components(coo_matrix((np.ones(len(pr)), (pr[:, 0], pr[:, 1])), (len(V), len(V))))[1]
+    W = V[np.unique(c, return_index=True)[1]][c][back.ravel()].reshape(-1, 3, 3); i = 0                   # points closer than weld are one point
+    for m, L in M.t.items():
+        q = W[i:i + len(L)]; i += len(L); M.t[m] = [tuple(t) for t in q if np.linalg.norm(np.cross(t[1] - t[0], t[2] - t[0])) > 1e-9]
+    for _ in range(3):
+        F = [(m, t) for m, L in M.t.items() for t in L]; K = [[tuple(np.round(p * 1e5).astype(int)) for p in t] for _, t in F]; n = {}
+        for k in K:
+            for a in range(3): e = tuple(sorted((k[a], k[(a + 1) % 3]))); n[e] = n.get(e, 0) + 1
+        P = {}
+        for (_, t), k in zip(F, K):
+            for a in range(3):
+                if n[tuple(sorted((k[a], k[(a + 1) % 3])))] == 1: P[k[a]] = t[a]; P[k[(a + 1) % 3]] = t[(a + 1) % 3]
+        V = np.array(list(P.values())); tree = cKDTree(V); T = {m: [] for m in M.t}; done = 0
+        for (m, t), k in zip(F, K):
+            cut = None
+            for a in range(3):
+                p, q = t[a], t[(a + 1) % 3]
+                if n[tuple(sorted((k[a], k[(a + 1) % 3])))] != 1: continue
+                d = q - p; l = float(np.linalg.norm(d))
+                if l < .006: continue
+                on = []
+                for i in tree.query_ball_point((p + q) / 2, l / 2):
+                    u = float(np.dot(V[i] - p, d)) / l / l
+                    if .002 < u * l < l - .002 and np.linalg.norm(V[i] - p - u * d) < tol: on.append((u, i))
+                if on: cut = (a, [V[i] for _, i in sorted(on)]); break
+            if cut is None: T[m].append(t); continue
+            a, on = cut; c = t[(a + 2) % 3]; R = [t[a]] + on + [t[(a + 1) % 3]]; done += 1; T[m] += [(R[i], R[i + 1], c) for i in range(len(R) - 1)]
+        M.t.clear(); M.t.update(T)
+        if not done: break
