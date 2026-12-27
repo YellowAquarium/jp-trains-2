@@ -2,7 +2,7 @@
 
     python viewer/make_dots.py path/to/DotGothic16-Regular.ttf
 
-Needs Pillow. Run it when signs.js or the Japanese names in liveries.json get a character they did not have before. Japanese comes from
+Needs Pillow. Run it when signs.js, the Japanese names in liveries.json or the places in couples.json get a character they did not have before. Japanese comes from
 DotGothic16 (see lib/dotgothic16), 16 dots square. Capitals, digits and signs are drawn here, 7 dots wide and 15 tall, as on the boards of
 Japanese stations: a plain 0, a 1 without a foot.
 """
@@ -71,6 +71,7 @@ for ch, shape in LATIN.items():
     out[ch] = "".join("%02x" % int(x.replace("#", "1").replace(".", "0") + "0", 2) for x in r + ["......."])
 
 text = open(os.path.join(HERE, "signs.js"), encoding="utf-8").read() + "".join(n for names in json.load(open(os.path.join(HERE, "liveries.json"), encoding="utf-8"))["lines"].values() for n in names)
+text += "".join(p["to"][0] for p in json.load(open(os.path.join(HERE, "couples.json"), encoding="utf-8")) if p.get("to"))
 # Characters that the font does not have, put together from the left 6 dots of one and the right 10 of another
 MADE = {"仮": "住阪"}
 font = ImageFont.truetype(sys.argv[1], 16)

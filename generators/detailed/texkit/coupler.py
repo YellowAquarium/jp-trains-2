@@ -26,7 +26,9 @@ KINDS = {"e257": _e257, "e259": dict(_e257, box=(.21, .43, .69)),
          "e231": dict(face=-.25, end=.62, box=(.205, .45, .69), covers=[(.575, .085, .165, .0)], shiny=True, old=[("equip2", -.15, .16, -.22, .22, .38, 1.03), ("dark", -.07, .47, -.145, .145, .52, .95), ("black", .01, .03, -.13, .01, .76, .95)]),
          "223": dict(face=0., end=.84, head=.22, box=(.21, .37, .69), covers=[(.565, .085, .155, .0)], shiny=True, old=[("coupler", -.1, .6, -.2, .2, .4, 1.02), ("dark", .1, .56, -.27, .27, .71, .93)])}
 
-KINDS["e231-plain"] = dict(KINDS["e231"], box=None)            # a cab car that never couples up on its line, such as car 1 of the E231-1000
+# The E233 family and the E531. The skirts leave a little less room for the electric coupler there
+KINDS["e233"] = dict(KINDS["e231"], box=(.205, .485, .69), covers=[(.588, .075, .165, .0)], old=[("equip2", -.14, .06, -.17, .17, .68, 1.03), ("dark", -.06, .465, -.13, .08, .76, .96), ("black", .02, .07, -.13, .01, .76, .96)])
+KINDS.update({f"{k}-plain": dict(KINDS[k], box=None) for k in ("e231", "e233")})            # cab cars without an electric coupler, such as car 1 of the E231-1000
 
 def rrect(y0, y1, z0, z1, r, n=3):
     """rounded rectangle, anticlockwise with y to the right and z up"""

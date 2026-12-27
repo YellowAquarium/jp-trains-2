@@ -53,7 +53,7 @@ One cab shape for all three 223 sets:
 - Behind the windscreens the cab interior is dark, with the back wall and its door shut, so the glass reads as one even dark surface.
 - Rectangular lamp housings low down either side, each with two headlamps and the tail lamp strip along the bottom. The renewed 223-0 and 223-2500 have a smaller pair of lamps out by the corners instead.
 - The anti-fall plates at both corners: slim, flat, rectangular plates with rounded corners, curving in with the lower body as it tapers, silver with a dark rubber front edge. Each starts level with the coupler face, and its back edge follows the cab corner, so about 0.4 m stands ahead of the corner, from the bottom of the windscreen corner down to the ledge (fitted from 2015, so they are on every current train).
-- A silver ledge under the face and the dark under-front with the coupler and the electric coupler. The skirt is one smooth silver plate either side of the coupler, tucked in under the nose: it starts 0.50 m back at the top, behind the curve of the lower body, and angles back to 0.57 m at the lip across the bottom, with a low raised panel on each half.
+- A silver ledge under the face and the dark under-front with the coupler and the electric coupler. The coupler is a part of its own (node `coupler`) with a flat face, a tapered pole and a real hole, so the poles of cars 8 and 9 stand in each other's holes and the faces touch; `coupler.py` in the texture kit adds it as the last step (`python coupler.py 223 CAR.glb`). The skirt is one smooth silver plate either side of the coupler, tucked in under the nose: it starts 0.50 m back at the top, behind the curve of the lower body, and angles back to 0.57 m at the lip across the bottom, with a low raised panel on each half.
 
 ## Later fixes
 
@@ -78,7 +78,7 @@ Every passenger door opens, and a script can open and close the doors on either 
 
 ## Size
 
-Each car is 5,570 to 10,293 triangles; the whole set is 85,781.
+Each car is 5,570 to 11,157 triangles; the whole set is 89,237.
 
 ## Not checked
 

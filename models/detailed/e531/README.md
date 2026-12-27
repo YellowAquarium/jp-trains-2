@@ -12,7 +12,7 @@ The E531 keeps its colours here, because as far as I know it runs in one livery.
 
 ## Formation
 
-Car 1 is at the Ueno end and leads with its headlamps on. Cars 10 and 11 meet cab to cab with their lamps off, 0.4 m apart, and car 15 is turned round with its tail lamps on. formation.json lists the cars front to rear. Whole train 299.7 m.
+Car 1 is at the Ueno end and leads with its headlamps on. Cars 10 and 11 meet cab to cab with their lamps off, 0.5 m apart, and car 15 is turned round with its tail lamps on. formation.json lists the cars front to rear. Whole train 299.7 m.
 
 | Car | File | Type | Notes | Triangles |
 |---|---|---|---|---|
@@ -38,7 +38,7 @@ Car 1 is at the Ueno end and leads with its headlamps on. Cars 10 and 11 meet ca
 - **Shape:** one smooth surface with a slight curve in plan (5 cm at the edges), upright up to the waist and leaning back above it. The white frame is 4 cm wide beside the black panel and rounds softly into the side walls and the roof; it ends 0.485 m behind the front.
 - **Front:** a black panel level with the frame, with rounded upper corners and an arched top that follows the roof; the one-piece windscreen (2.32 to 3.115 m); above it a frame with the train number and destination displays between two square tail lamps, and a round headlamp on either side; two wipers.
 - **Below the panel:** the white band with the blue corners, level with the blue band on the sides (1.42 to 1.82 m), and the stainless foot with its shallow step and the cut-out for the coupler.
-- **Skirt:** a thin white plate that leans back, with short uprights beside the coupler. The space between skirt and cab is open, with only the coupler and the brackets in it.
+- **Skirt:** a thin white plate that leans back, with short uprights beside the coupler. The space between skirt and cab is open, with only the coupler and the brackets in it. The coupler is a part of its own (node `coupler`) with a flat face, a tapered pole and a real hole, so the poles of cars 10 and 11 stand in each other's holes and the faces touch. Cars 10, 11 and 15 have the electric coupler under it, car 1 has none. `coupler.py` in the texture kit adds it as the last step (`python coupler.py e233 CAR.glb`, `e233-plain` without the electric coupler).
 - **Sides:** the cab side window, a stainless crew door with a rail on each side and a step below it.
 - No JR mark, as on the other sets.
 

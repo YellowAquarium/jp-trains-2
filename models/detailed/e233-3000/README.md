@@ -38,7 +38,7 @@ Car 1 leads with its headlamps on and car 15 is at the rear with its tail lamps 
 
 - **Shape:** one smooth surface. The black panel reaches up to the roof and curves back into it under a dark cap. The white pillars widen towards the foot and round softly into the side walls 0.40 m back, in one curve from top to bottom.
 - **Lower lip:** a thin edge low on the front, 11 cm ahead of the stripes in the middle, that curves back and fades out before the corners. It has a hollow above it and a panel that slopes back below it, and each lower corner is cut back.
-- **Skirt:** a thin plate in two white wings with a grey plate between them and two slots at the viewer's right. The space between skirt and cab is open, with only the coupler and the brackets in it.
+- **Skirt:** a thin plate in two white wings with a grey plate between them and two slots at the viewer's right. The space between skirt and cab is open, with only the coupler and the brackets in it. The coupler is a part of its own (node `coupler`) with a flat face, a tapered pole and a real hole, so the poles of cars 10 and 11 stand in each other's holes and the faces touch. Cars 10 and 11 have the electric coupler under it, cars 1 and 15 have none. `coupler.py` in the texture kit adds it as the last step (`python coupler.py e233 CAR.glb`, `e233-plain` without the electric coupler).
 - **Sides:** the cab side window, and a crew door with a rail on each side, a step below it and the stripe running across it.
 - No JR mark, as on the other sets.
 - The shape is good to about 2 cm.
@@ -71,7 +71,7 @@ Every passenger door opens, with the same nodes, names, extras and six clips (`d
 
 ## Known differences
 
-- The coupler is the plain one that the E231 family shares.
+- The sizes of the coupler are those of the E231-1000. That only cars 10 and 11 have the electric one is from what enthusiasts write, not from a drawing.
 - The underfloor boxes are simple; the cooling fans and pipes of the real ones are left out or drawn.
 - Both sides of each car have the same underfloor boxes.
 
