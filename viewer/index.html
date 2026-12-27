@@ -21,16 +21,16 @@
 // The viewer has moved: links to the old address go to the same train at the new one
 if (location.hostname === 'yellowaquarium.github.io') location.replace('https://jptrains-viewer.pages.dev/' + location.hash);
 </script>
-<link rel="stylesheet" href="style.css?v=7e808ae2">
-<script type="importmap">{"imports": {"three": "./lib/three/three.module.js?v=39285d39", "./bars.js": "./bars.js?v=22e4b0ca", "./board.js": "./board.js?v=69d5548d", "./controls.js": "./controls.js?v=520a2756", "./dots.js": "./dots.js?v=c165f128", "./ends.js": "./ends.js?v=3052e90f", "./formation.js": "./formation.js?v=473f7a70", "./icons.js": "./icons.js?v=7ff78829", "./ja.js": "./ja.js?v=3c5f6e1d", "./lib/three/loaders/GLTFLoader.js": "./lib/three/loaders/GLTFLoader.js?v=717f7027", "./lib/three/three.core.js": "./lib/three/three.core.js?v=d1b39908", "./lib/three/three.module.js": "./lib/three/three.module.js?v=39285d39", "./lib/three/utils/BufferGeometryUtils.js": "./lib/three/utils/BufferGeometryUtils.js?v=fd5a27dc", "./lib/three/utils/SkeletonUtils.js": "./lib/three/utils/SkeletonUtils.js?v=b1632a70", "./lineup.js": "./lineup.js?v=2874d3dc", "./routes.js": "./routes.js?v=8667b3e9", "./signs.js": "./signs.js?v=2f204a55", "./sounds.js": "./sounds.js?v=ea297686", "./stage.js": "./stage.js?v=b7f040dd", "./words.js": "./words.js?v=e8203fd5"}}</script>
-<script type="module" src="app.js?v=9f00e06b"></script>
+<link rel="stylesheet" href="style.css?v=dd56dd1a">
+<script type="importmap">{"imports": {"three": "./lib/three/three.module.js?v=39285d39", "./bars.js": "./bars.js?v=22e4b0ca", "./board.js": "./board.js?v=69d5548d", "./controls.js": "./controls.js?v=520a2756", "./dots.js": "./dots.js?v=c165f128", "./ends.js": "./ends.js?v=3052e90f", "./formation.js": "./formation.js?v=473f7a70", "./icons.js": "./icons.js?v=7ff78829", "./ja.js": "./ja.js?v=5df8f08b", "./lib/three/loaders/GLTFLoader.js": "./lib/three/loaders/GLTFLoader.js?v=717f7027", "./lib/three/three.core.js": "./lib/three/three.core.js?v=d1b39908", "./lib/three/three.module.js": "./lib/three/three.module.js?v=39285d39", "./lib/three/utils/BufferGeometryUtils.js": "./lib/three/utils/BufferGeometryUtils.js?v=fd5a27dc", "./lib/three/utils/SkeletonUtils.js": "./lib/three/utils/SkeletonUtils.js?v=b1632a70", "./lineup.js": "./lineup.js?v=2874d3dc", "./routes.js": "./routes.js?v=8667b3e9", "./signs.js": "./signs.js?v=3c4dbb31", "./sounds.js": "./sounds.js?v=746ec976", "./stage.js": "./stage.js?v=3191d357", "./words.js": "./words.js?v=e8203fd5"}}</script>
+<script type="module" src="app.js?v=714dc901"></script>
 </head>
 <body>
 <div class="scrim" id="scrim"></div>
 <aside class="list" id="list" aria-label="Trains">
   <header>
     <i class="grip" aria-hidden="true"></i>
-    <p class="brand">Japanese Trains 2</p>
+    <button class="brand" id="home" type="button" title="Back to the start">Japanese Trains 2</button>
     <button class="languages" id="languages" type="button" role="switch" aria-checked="false" aria-label="Japanese / 日本語"><span data-lang="en" lang="en">EN</span><span data-lang="ja" lang="ja">日本語</span></button>
     <button class="plain close" id="close" type="button" aria-label="Close the list and go back to the train"><span data-room>Close</span></button>
     <h2 class="pick"><b lang="ja">車両をお選びください</b> Pick a train to start</h2>
@@ -79,6 +79,8 @@ if (location.hostname === 'yellowaquarium.github.io') location.replace('https://
   <div class="inside" lang="en-GB">
       <!-- The major things of each day, models included: one line for each, however often it was refined. Newest first, with the time of the push. The page puts them over the changes below -->
       <ul id="major">
+        <li><time datetime="2026-12-27T10:12Z"></time><span>Gave the gangways of the E259 and E257-500 their own sounds, and the doors of the E259 the arms that they swing on</span></li>
+        <li><time datetime="2026-12-27T10:12Z"></time><span>Added new brake sounds for trains that couple up</span></li>
         <li><time datetime="2026-12-27T05:47Z"></time><span>Gave the trains that couple up real couplers, with a pole and a hole that fit together</span></li>
         <li><time datetime="2026-12-27T05:47Z"></time><span>Turned the gangway doors the right way: outwards on the E259, inwards on the E257-500</span></li>
         <li><time datetime="2026-12-27T04:45Z"></time><span>Added the horn: press H, or its button on touch screens</span></li>
@@ -127,6 +129,12 @@ if (location.hostname === 'yellowaquarium.github.io') location.replace('https://
       </ul>
       <!-- Every change to the site itself, and none to the models. Newest first, with the time of the push -->
       <ul id="log">
+        <li><time datetime="2026-12-27T10:12Z"></time><span>Trains that couple up have new brake sounds, a low squeal that gives way to a high one.</span></li>
+        <li><time datetime="2026-12-27T10:12Z"></time><span>The gangway doors of the E259 swing open on arms, and spring back a little as they stop.</span></li>
+        <li><time datetime="2026-12-27T10:12Z"></time><span>The gangway between two trains comes out of one of them only, and its doors and bellows have sounds.</span></li>
+        <li><time datetime="2026-12-27T10:12Z"></time><span>The station sign names where two coupled trains run to: Tokyo for the E257-500, Narita Airport for the E259.</span></li>
+        <li><time datetime="2026-12-27T10:12Z"></time><span>The view goes back to the whole scene 2 seconds after two trains have coupled up.</span></li>
+        <li><time datetime="2026-12-27T10:12Z"></time><span>A click on the title goes back to the start.</span></li>
         <li><time datetime="2026-12-27T06:24Z"></time><span>As two trains couple, the view is now square on from the side, with more of the arriving train in the picture.</span></li>
         <li><time datetime="2026-12-27T06:24Z"></time><span>Uncoupling now starts only once the view has reached its place.</span></li>
         <li><time datetime="2026-12-27T06:24Z"></time><span>Shadows on a train seen close by no longer fall apart into fine stripes.</span></li>
@@ -301,7 +309,7 @@ if (location.hostname === 'yellowaquarium.github.io') location.replace('https://
   <p class="message notice" id="message" role="status" hidden></p>
   <p class="hidden" id="status" role="status"></p>
   <div class="foot">
-    <div class="what-is"><p class="car" id="car"></p><button class="plain" id="couple" type="button" data-pict="couple" hidden><span></span></button></div>
+    <div class="what-is"><p class="car" id="car"></p><button class="plain" id="couple" type="button" data-pict="couple" hidden><span></span></button><select id="partner" aria-label="Train to couple with" hidden></select></div>
     <div class="lines">
       <p class="hint mouse">Left drag to move, right drag to pan, mouse wheel to zoom. WASD moves. Space: doors and moving parts.</p>
       <p class="hint touch">One finger turns, two move and zoom, a double tap resets the view. The stick moves the camera.</p>

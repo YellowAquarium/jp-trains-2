@@ -43,31 +43,62 @@ def skirt(M):
         SK.paint(M, [("skirtd", SKIRT), ("white", UP), ("white", LOW)], s, SKIRT); SK.lay(M, "skirtd", SKIRT, s, -.03, True); SK.edge(M, "skirtd", SKIRT, s, -.03, 0)
         M.box("black", .16, .24, s * .70, s * .76, .48, C.zb + .02); M.box("equip2", .20, .28, s * .50, s * .60, .74, C.zb + .02); M.box("equip2", .22, .26, s * .53, s * .57, .60, .76)
     M.box("equip2", .20, .27, -.68, .68, .655, .725); M.box("equip", .98, 1.74, -1.14, 1.14, .32, C.zb + .02)
-# ---------------- the two leaves in front of the gangway: they step out of the front, then swing aside and stand outside, beside the gangway, nearly square to the track
-OUTSIDE = dict(step=.115, x=-.085, y=.470, turn=5.)     # metres that they step out; where the inner edge comes to rest, before the face and from the middle; and how far the leaf is turned there
-def _track(z=2.1, n=16):
-    g = F.GATE["t"]; a = _S.point(0., z).ravel()[:2]; b = _S.point(g, z).ravel()[:2]; th0 = np.degrees(np.arctan2(b[0] - a[0], b[1] - a[1])); o = OUTSIDE; out = []
-    for q in np.linspace(0, 1, n + 1):
-        k = min(q / .28, 1); k = k * k * (3 - 2 * k); w = max(q - .18, 0) / .82; w2 = w * w * (3 - 2 * w); x = -o["step"] * k + (o["x"] + o["step"]) * w2; out.append((float(q), float(x - a[0] * w2), float(o["y"] * w), 0., float((o["turn"] - th0) * w ** 1.25)))
-    return a, out
-PIVOT, TRACK = _track()
+# ---------------- the two leaves in front of the gangway. Each hangs on two arms of one length, on pivots inside the front: so it lifts straight out of the front, hangs in the
+# gap for a moment, swings aside and stands outside, beside the gangway, square to the track. In plan, for the leaf at +y; the other one is its mirror image
+OUTSIDE = (-.0875, .470)                                # metres that a leaf ends up out of the front, and away from the middle
+_d = np.hypot(*OUTSIDE); LINK = np.array([OUTSIDE[0] / 2 + .10 * OUTSIDE[1] / _d, OUTSIDE[1] / 2 - .10 * OUTSIDE[0] / _d])            # from the pin on the leaf to the pivot, with the leaf shut: the same for both arms, (x, y)
+_a = np.arctan2(OUTSIDE[0] - LINK[0], OUTSIDE[1] - LINK[1]) - np.arctan2(-LINK[0], -LINK[1]); SWING = float(np.degrees(_a % (2 * np.pi)))        # degrees that they turn, first out of the front and then aside
+# pivot (x, y, z), then the bow that takes the arm round the edge of the opening: its radius about the pivot, and where it begins and ends, in degrees before the pin.
+# The pins stand so close behind the leaf that nothing of the arms shows past it from the side, once it is open
+ARMS = dict(top=((.184, .476, 2.85), .155, 10.6, 2.8), low=((.120, .526, 1.95), .120, 24.5, 15.4))
+def _turn(p, a): a = np.radians(a); return np.array([np.cos(a) * p[0] + np.sin(a) * p[1], np.cos(a) * p[1] - np.sin(a) * p[0]])           # (x, y) turned from the middle outwards, by way of the front
+def _off(q): return _turn(-LINK, SWING * q)             # from a pivot to the pin of its arm, (x, y), once it has turned by the share q
+def _swing():
+    """[(time from 0 to 1, share of the swing)]: out, a short halt, aside; it springs back twice, less each time, as it settles"""
+    out = []; s = lambda v: v * v * (3 - 2 * v)
+    for t in np.r_[np.linspace(0, 1, 49), np.linspace(1, 1 / K.DOORS_OPEN, 21)[1:]]:
+        a = .30 * s(min(t / .17, 1)) + .05 * min(max((t - .10) / .32, 0), 1); w = max(t - .40, 0) / .60; b = min(t, 1) - 1; w = min(w, 1); q = a + (1 - a) * w * w * (1.7 - .7 * w); u = max(t - 1, 0) * K.DOORS_OPEN / (1 - K.DOORS_OPEN)
+        if t > 1: q = 1 - (.036 * np.sin(np.pi * u / .58) if u < .58 else .008 * np.sin(np.pi * (u - .58) / .42))
+        out.append((float(t * K.DOORS_OPEN), float(q)))
+    return out
+SWINGS = _swing()
+_ty = lambda y, z: float(np.interp(y, FRONT.point(np.linspace(0, 2.2, 89), np.full(89, z))[:, 1], np.linspace(0, 2.2, 89)))       # place on the front at y
+def _arm(M, s, key):
+    (px, py, pz), r, l1, l2 = ARMS[key]; P = np.array([px, py]); tip = P - LINK; u = -LINK / np.hypot(*LINK)          # as it stands with the leaf shut
+    L = np.array([P] + [P + _turn(u, -q) * r for q in np.linspace(l1, l2, 4)] + [tip])
+    for _ in range(2): L = np.r_[L[:1], np.stack([.75 * L[:-1] + .25 * L[1:], .25 * L[:-1] + .75 * L[1:]], 1).reshape(-1, 2)[1:-1], L[-1:]]          # an even bend in place of corners
+    line = shapely.LineString(L).simplify(.0015).buffer(.012, quad_segs=2).union(shapely.Point(*P).buffer(.020, quad_segs=2)).union(shapely.Point(*tip).buffer(.017, quad_segs=2)).simplify(.001); O = list(line.exterior.coords)[:-1]
+    with M.part(f"gangway_arm_{key}_{'L' if s < 0 else 'R'}", kind="gangway", doors=True, ref=A(px, s * py, pz), keys=[(t, 0., 0., 0., -s * SWING * q) for t, q in SWINGS]):
+        for z in (pz - .012, pz + .012): M.holes("equip2", O, [list(h.coords)[:-1] for h in line.interiors], lambda u, v: A(u, s * v, z))
+        M.ring_wall("equip2", [A(u, s * v, pz - .012) for u, v in O], [A(u, s * v, pz + .012) for u, v in O])
 def gangway(M):
     S, N = FRONT, NOSE; g = F.GATE; leaf = SH["gate"].buffer(-.008, join_style=2).union(sbox(0, F.GATE["z0"] + .008, .1, F.GATE["z1"] - .008)).intersection(sbox(.0008, 0, 9, 9))
     for s, n in ((-1, "L"), (1, "R")):
-        # in the build the leaves turn about an upright axis at the seam; y mirrored turns the other way
-        with M.part(f"gangway_door_{n}", kind="gangway", ref=A(PIVOT[0], 0, 2.1), path=[(q, x, s * y, z, -s * w) for q, x, y, z, w in TRACK], when=(0, .52)): N.lay(M, "nosep", leaf, s); N.lay(M, "black", leaf, s, -.028, True); N.edge(M, "steel", leaf, s, -.028, -.010); N.edge(M, "nosep", leaf, s, -.010, 0)
-    out = lambda d=0.: rrect(-.415 - d, .415 + d, 1.175 - d, 3.12 + d, .10 + d, seg=3); f = lambda P, x: [A(x, u, v) for u, v in P]; X0, D = .40, .135; X1 = X0 - D
-    with M.part("gangway", kind="gangway", ref=A(X0 - .001, 0, 2.1), stretch=(X0 + .269) / (D - .002), when=(.50, 1.)):
-        Z = [(X0 - .001 - (D - .002) * k / 10, 0. if k % 2 else -.040) for k in range(11)]
+        with M.part(f"gangway_door_{n}", kind="gangway", doors=True, ref=A(0, 0, 2.1), keys=[(t, *(_off(q) - _off(0)) * (1, s), 0., 0.) for t, q in SWINGS]):
+            N.lay(M, "nosep", leaf, s); N.lay(M, "black", leaf, s, -.028, True); N.edge(M, "steel", leaf, s, -.028, -.010); N.edge(M, "nosep", leaf, s, -.010, 0)
+            for (px, py, pz), *_ in ARMS.values():      # brackets for the tips of the arms: a web behind the leaf, with the pin at its end
+                y = py - LINK[1]; xp = px - LINK[0]; x = float(S.point(_ty(y, pz), pz).ravel()[0]) + .026; a, b = sorted((s * (y - .011), s * (y + .011)))
+                for z in (pz - .030, pz + .016): M.box("equip2", x, xp + .012, a, b, z, z + .014)
+                M.prism("steel", "z", xp, s * y, .009, pz - .034, pz + .034, n=8)
+        for key in ARMS: _arm(M, s, key)
+        for (px, py, pz), *_ in ARMS.values():          # pivots, held from the side of the opening
+            M.prism("steel", "z", px, s * py, .012, pz - .05, pz + .05, n=8); a, b = sorted((s * (py - .018), s * .642)); [M.box("equip2", px - .010, px + .030, a, b, z, z + .012) for z in (pz - .048, pz + .036)]
+    # the bellows, folded behind a frame. They come out of one of two coupled trains alone, and the frame meets the folded one of the other train
+    out = lambda d=0.: rrect(-.415 - d, .415 + d, 1.175 - d, 3.12 + d, .10 + d, seg=3); f = lambda P, x: [A(x, u, v) for u, v in P]; X0, D = .40, .135; X1 = X0 - D; GAP = .54; reach = GAP + 2 * (X1 - .025) - .003
+    with M.part("gangway", kind="gangway", ref=A(X0 - .001, 0, 2.1), stretch=1 + reach / (D - .002)):
+        Z = [(X0 - .001 - (D - .002) * k / 14, 0. if k % 2 else -.040) for k in range(15)]
         for (xa, da), (xc, dc) in zip(Z, Z[1:]): M.ring_wall("bellows", f(out(da), xa), f(out(dc), xc)); M.ring_wall("bellows", f(out(-.075 + da * .5), xa), f(out(-.075 + dc * .5), xc))
-        M.holes("bellows", out(-.040), [out(-.095)], lambda u, v: A(Z[-1][0], u, v))
+    with M.part("gangway_head", kind="gangway", ref=A(X1, 0, 2.1), slide=A(-reach, 0, 0)):
+        o, i = out(.004), out(-.092); M.ring_wall("equip2", f(o, X1 - .025), f(o, X1)); M.ring_wall("equip2", f(i, X1 - .025), f(i, X1)); [M.holes("equip2", o, [i], lambda u, v, x=x: A(x, u, v)) for x in (X1 - .025, X1)]
     # room behind the leaves: dark lining of the cheeks, back wall with the inner door
     for s in (-1, 1): N.lay(M, "black", SH["area"].intersection(sbox(g["t"], 1.0, S.t_x(XJ), S.sh + .10).union(sbox(g["t"], S.sh, 1.75, S.sh + .45))).difference(SH["win"].buffer(.02)).difference(SH["screen"].buffer(.02)).difference(SH["lens"].buffer(.02)), s, -.022, True)
-    w = rrect(-.24, .24, 1.95, 2.80, .04, seg=2); P = rrect(-.62, .62, 1.02, 3.24, .02, seg=1); M.holes("black", P, [w], lambda u, v: A(X0, u, v)); M.fan("cabgl", f(w, X0 + .01)); M.box("dark", X0 + .05, X0 + .06, -.62, .62, 1.02, 3.2)
+    w = rrect(-.24, .24, 1.95, 2.80, .04, seg=2); P = [(-.62, 1.02), (.62, 1.02), (.62, 3.24), (-.62, 3.24)]; M.holes("black", P, [w], lambda u, v: A(X0, u, v)); M.fan("cabgl", f(w, X0 + .01)); M.box("dark", X0 + .05, X0 + .06, -.42, .42, 1.02, 3.2)
     P = [(.325, 0), (.330, .40), (.350, .66), (.52, .78), (1.10, .95), (1.10, 0)]; [M.holes("black", [(x, q * y) for x, y in P], [], lambda u, v: A(u, v, 3.268)) for q in (-1, 1)]          # shelf under the windscreen
     # black cheeks of the opening, from its edge in the skin straight back to the wall
-    v = np.linspace(1.02, g["z1"] + .01, 16); q = S.point(np.full(16, g["t"] + .003), v); q[:, 0] += .003
-    for s in (-1, 1): [M.quad("black", *((A(*a), A(*b), A(X0 + .05, *b[1:]), A(X0 + .05, *a[1:])) if s > 0 else (A(*b), A(*a), A(X0 + .05, *a[1:]), A(X0 + .05, *b[1:])))) for a, b in zip(q * (1, s, 1), q[1:] * (1, s, 1))]
+    v = np.linspace(1.02, g["z1"] + .01, 16); q = S.point(np.full(len(v), g["t"] + .003), v); q[:, 0] += .003
+    for s in (-1, 1):
+        for a, b in zip(q * (1, s, 1), q[1:] * (1, s, 1)):
+            c = (A(*a), A(*b), A(X0 + .05, *b[1:]), A(X0 + .05, *a[1:])); M.quad("black", *(c if s > 0 else c[::-1]))
 def front(M, lights):
     S, N, P = FRONT, NOSE, SH; hd, tl = {"head": "head"}.get(lights, "headoff"), {"tail": "tail"}.get(lights, "tailoff")
     for s in (-1, 1):

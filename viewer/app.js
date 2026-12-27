@@ -41,6 +41,7 @@ const WIRE = { id: 'wireframe', name: 'Wireframe', about: 'every line of the mes
 const MESH = '<svg viewBox="0 0 20 16" preserveAspectRatio="none" aria-hidden="true"><path fill="#6d757b" d="M0 0h20v16H0z"/><path fill="none" stroke="#ffffff" stroke-width="1" d="M0 8H20M6.700 0V16M13.300 0V16M0 8L6.700 0M0 16L13.300 0M6.700 16L20 0M13.300 16L20 8"/></svg>';
 let wired = false;
 let picked = false; // whether the menu has made way for a train
+let left = false; // whether the visitor went back to the start from one, which the browser's way back then leads to
 const PLAIN = ['#f3f4f0']; // the boxes that stand in for trains
 
 function make(tag, props = {}, ...children) {
@@ -155,6 +156,7 @@ function take(train, to) {
 
 function leaveMenu() {
   picked = true;
+  left = false;
   page.classList.remove('menu');
   $('stage').inert = false;
   $('linked').hidden = true;
@@ -173,15 +175,44 @@ function showMenu() {
   $('close').focus({ preventScroll: true });
 }
 
+/** Back to the start, from the title: the menu, as if the page had just been opened. No train is loaded or marked, and nothing sounds or moves. */
+function restart() {
+  open.turn = {}; // whatever is on its way comes too late
+  if (sheet.on) sheet.leave();
+  hush();
+  sounds.hush();
+  sounds.stop();
+  stage.leave?.();
+  if (location.hash.length > 1) history.pushState(null, '', location.pathname + location.search);
+  now.train?.button.removeAttribute('aria-current');
+  now = { train: null, set: null, view: 'consist', car: 0, livery: null, mate: null };
+  picked = false;
+  left = true;
+  page.classList.add('menu');
+  page.classList.remove('again', 'line-up');
+  $('stage').inert = true;
+  stage.controls?.pause(true);
+  document.title = t('Japanese Trains 2 model viewer');
+  say('');
+  $('status').textContent = '';
+  $('search').value = '';
+  press('kinds', 'kind', '');
+  filter();
+  offer();
+  $('trains').scrollTop = 0;
+}
+
 /** The back button on phones. The phone's own way back leads from the first train to the menu as well, and from the menu to the train. */
 function back() {
   history.pushState(null, '', location.pathname + location.search);
   showMenu();
 }
 
-/** The address has changed: another train, or none, which is the menu on phones. */
+/** The address has changed: another train, or none, which is the menu. */
 function moved() {
-  if (picked) { if (narrow.matches && location.hash.length < 2) showMenu(); else open(); return; }
+  const none = location.hash.length < 2;
+  if (picked) { if (!none) open(); else if (narrow.matches) showMenu(); else restart(); return; }
+  if (left && !now.train && named().train) { leaveMenu(); open(); return; }
   if (!now.train || !named().train) { offer(); return; }
   leaveMenu();
   if (location.hash !== `#${shown()}`) open(); // the same one is still there, as it was
@@ -195,7 +226,7 @@ function offer() {
   drawRecent();
   if (!train) return;
   const [number, name] = file ? told(train, { file }) : [], car = train.cars?.[file] && (number ? t('car {0}, {1}', number, name) : name); // a car that only this livery has stays unnamed
-  const pair = mate && pairOf(train), cars = () => (pair ? plural(countOf(train, livery, true) + countOf(mate, null, true)) : countOf(train, livery));
+  const pair = mate && pairOf(train, mate), cars = () => (pair ? plural(countOf(train, livery, true) + countOf(mate, null, true)) : countOf(train, livery));
   const about = pair ? t(pair.about) : [train.liveries.length > 1 && livery ? (livery === GREY ? t('in grey') : t('{0} livery', t(livery.name))) : what(train, true), car].filter(Boolean).join(japanese() ? '、' : ', ');
   const edge = make('i', { className: 'edge' });
   colour(edge, coloursOf(train, livery));
@@ -211,12 +242,18 @@ const realOf = (train, livery) => {
   return formations[train.id]?.find((f) => !f.liveries || f.liveries.includes(id));
 };
 
-/** What a train couples up with, if anything: {mate, front, rear, gap, about}, and `face`, what the station sign calls the two. */
-function pairOf(train) {
-  const rule = couples.find((c) => c.front === train?.id || c.rear === train?.id);
-  if (!rule) return null;
-  const [front, rear] = [rule.front, rule.rear].map((id) => trains.find((t) => t.id === id));
-  return front && rear && { ...rule, front, rear, mate: front === train ? rear : front, face: together(train, front, rear) };
+/** The trains that a train couples up with, in the order of couples.json: [{mate, front, rear, gap, to, about}], each with `face`, what the station sign calls the two. */
+function pairsOf(train) {
+  return couples.filter((c) => c.front === train?.id || c.rear === train?.id).map((rule) => {
+    const [front, rear] = [rule.front, rule.rear].map((id) => trains.find((t) => t.id === id));
+    return front && rear && { ...rule, front, rear, mate: front === train ? rear : front, face: together(train, front, rear) };
+  }).filter(Boolean);
+}
+
+/** The pair of a train with another one: the one that it is coupled to, or else the one that is picked beside the button, or the first. Null if it has none. */
+function pairOf(train, mate = train === now.train ? now.mate : null) {
+  const all = pairsOf(train), wanted = mate?.id ?? $('partner').value;
+  return all.find((p) => p.mate.id === wanted) ?? (mate ? null : all[0] ?? null);
 }
 
 /** How many cars a train has, such as "10 or 11 cars" when that depends on the livery. */
@@ -338,7 +375,7 @@ function named(otherwise) {
   try { text = decodeURIComponent(location.hash.slice(1)); } catch { /* a broken address */ }
   const [which, file] = text.split('/'), [alone, other] = which.split('+'), [id, colours] = alone.split('@');
   const train = trains.find((t) => t.id === id) ?? otherwise;
-  return { train, livery: train?.liveries.length ? [...train.liveries, GREY].find((l) => l.id === colours) ?? train.liveries[0] : null, file, mate: other && pairOf(train)?.mate.id === other ? pairOf(train).mate : null };
+  return { train, livery: train?.liveries.length ? [...train.liveries, GREY].find((l) => l.id === colours) ?? train.liveries[0] : null, file, mate: (other && pairsOf(train).find((p) => p.mate.id === other)?.mate) || null };
 }
 
 async function open() {
@@ -417,7 +454,7 @@ async function open() {
     try {
       const answer = mate === train ? null : await fetch(new URL(`${mate.path}/formation.json`, root), { cache: 'no-cache' });
       if (answer && !answer.ok) throw new Error(answer.status);
-      const pair = pairOf(train), other = answer ? layOut(await answer.json(), realOf(mate)) : layOut(now.formation, pair.second ?? real);
+      const pair = pairOf(train, mate), other = answer ? layOut(await answer.json(), realOf(mate)) : layOut(now.formation, pair.second ?? real);
       if (open.turn !== turn) return;
       other.cars = other.cars.map((c) => ({ ...c, of: mate, guest: mate !== train }));
       const set = pair.front === train ? coupleUp(now.base, other, pair.gap, now.base) : coupleUp(other, now.base, pair.gap, now.base);
@@ -460,7 +497,7 @@ async function open() {
       hold: all,
       colours: livery?.colours ?? null,
       guest: guestLivery()?.colours ?? null,
-      joint: now.view === 'consist' && set.joint ? { ...set.joint, apart: !!comes && moves } : null,
+      joint: now.view === 'consist' && set.joint ? { ...set.joint, bellows: pairOf(train).bellows, apart: !!comes && moves } : null,
       outline: train.kind === 'placeholder',
       yard: now.yard,
       onProgress: (done, all) => { if (now.yard && open.turn === turn) board?.show(coming(train, done, all)); },
@@ -507,13 +544,17 @@ async function gather(show) {
 
 /** The other train comes in and couples up, or leaves, with its sounds: they are fetched first, as the movement goes by them. False when something else was picked meanwhile. */
 async function roll(joining, turn) {
-  const horn = sounds.hornOf(now.mate), loud = sounds.hornLevel(now.mate), met = sounds.contact();
-  await sounds.fetched(joining ? [sounds.BRAKE, horn, ...met.clips.map(([name]) => name)] : [horn, sounds.LEAVING], 3);
+  const horn = sounds.hornOf(now.mate), loud = sounds.hornLevel(now.mate), met = sounds.contact(), has = stage.gangway();
+  const doors = has?.doors ? sounds.gangwayDoors(joining) : null, bellows = has ? sounds.bellows() : null;
+  await sounds.fetched([horn, ...(joining ? [...sounds.BRAKES, ...met.clips.map(([name]) => name), ...(bellows ? [bellows.name] : [])] : [sounds.LEAVING]), ...(doors ?? []).map(({ name }) => name)], 3);
   if (open.turn !== turn) return false;
   if (joining) sounds.again(); // its arrival sound, as it sets off, every time
   await new Promise((ended) => {
-    const at = stage.couple(joining, { horn: sounds.lasts(horn), pole: met.pole, lock: met.lock }, ended, edge());
-    if (at) sounds.cue(joining ? [[sounds.BRAKE, at.brake], [horn, at.horn, loud], ...met.clips.map(([name, after]) => [name, at.clip + after])] : [[horn, at.horn, loud], [sounds.LEAVING, at.go]]);
+    const at = stage.couple(joining, { horn: sounds.lasts(horn), pole: met.pole, lock: met.lock, doors, bellows }, ended, edge());
+    if (at) sounds.cue([
+      [horn, at.horn, loud], ...(doors ?? []).map(({ name }, i) => [name, at.doors[i], sounds.vary()]),
+      ...(joining ? [...sounds.brakes(at.stop), ...met.clips.map(([name, after]) => [name, at.clip + after]), ...(bellows ? [[bellows.name, at.bellows, sounds.vary()]] : [])] : [[sounds.LEAVING, at.go]]),
+    ]);
   });
   return open.turn === turn;
 }
@@ -523,7 +564,13 @@ function coupleButton() {
   const pair = pairOf(now.train), b = $('couple');
   b.hidden = !pair || now.view !== 'consist';
   b.disabled = !!stage.roll;
-  if (pair) b.lastElementChild.textContent = now.mate ? t('Uncouple') : pair.mate === now.train ? t('Couple a second set') : t('Couple with {0}', called(pair.mate).replace(/^JR West /, ''));
+  const all = pair && !now.mate ? pairsOf(now.train) : [], pick = $('partner'); // with several partners, one of them is picked first
+  pick.hidden = b.hidden || all.length < 2;
+  pick.disabled = b.disabled;
+  if (!pick.hidden) {
+    pick.replaceChildren(...all.map(({ mate }) => new Option(called(mate).replace(/^JR West /, ''), mate.id, false, mate === pair.mate)));
+    b.lastElementChild.textContent = t('Couple with');
+  } else if (pair) b.lastElementChild.textContent = now.mate ? t('Uncouple') : pair.mate === now.train ? t('Couple a second set') : t('Couple with {0}', called(pair.mate).replace(/^JR West /, ''));
 }
 
 /** What the station sign shows: the train, or the two under one name. */
@@ -547,7 +594,7 @@ function drawSign(train, livery) {
 /** The lights of the station sign: what is on show. */
 function lights() {
   const { train, livery, set, view, singles } = now, car = view === 'car' ? singles[now.car] : null;
-  board?.show(rows(faceOf(train), livery, lines, aboutOf(train, livery), { trains: set.trains?.length, cars: set.cars.length, length: car?.length ?? set.length, car: car && (car.of ?? train).cars?.[car.file] && nameOf(train, car) }));
+  board?.show(rows(faceOf(train), livery, lines, aboutOf(train, livery), { trains: set.trains?.length, to: now.mate && pairOf(train)?.to, cars: set.cars.length, length: car?.length ?? set.length, car: car && (car.of ?? train).cars?.[car.file] && nameOf(train, car) }));
 }
 
 /** Sets the clock to the time of the visitor's device. */
@@ -1382,8 +1429,10 @@ async function start() {
   $('after').addEventListener('click', () => step(1));
   const close = () => { if (sheet.on) sheet.close(); else location.hash = shown(); }; // moved() does the rest
   $('close').addEventListener('click', close);
+  $('home').addEventListener('click', restart);
   $('doors').addEventListener('click', doors);
   $('couple').addEventListener('click', () => { location.hash = address(now.train, now.livery, '', now.mate ? null : pairOf(now.train).mate); });
+  $('partner').addEventListener('change', coupleButton);
   touch();
   aboutNote();
   document.querySelectorAll('.trains, .inside, .leaflet, .settings, .cars').forEach(bars);

@@ -1,7 +1,7 @@
 [
   {"front": "e5", "rear": "e6", "gap": -0.72, "to": ["東京", "Tokyo"], "about": "Hayabusa and Komachi, coupled between Tokyo and Morioka"},
   {"front": "223-0", "rear": "223-2500", "gap": 0, "to": ["天王寺", "Tennoji"], "about": "Kansai Airport and Kishuji rapids, coupled between Tennoji and Hineno"},
-  {"front": "e131-600", "rear": "e131-600", "gap": 0.5, "about": "Utsunomiya Line, two sets of 3 cars"},
-  {"front": "e257-500", "rear": "e257-500", "gap": 0.54, "about": "Boso limited express, two sets of 5 cars"},
-  {"front": "e259", "rear": "e259", "gap": 0.54, "about": "Narita Express, coupled between Tokyo and Narita Airport", "second": {"turned": true, "cars": ["car07_kuha_e258", "car08_moha_e258", "car09_moha_e259", "car10_moha_e258_500", "car11_moha_e259_500", "car12_kuro_e259"]}}
+  {"front": "e131-600", "rear": "e131-600", "gap": 0.5, "to": ["黒磯", "Kuroiso"], "about": "Utsunomiya Line, two sets of 3 cars"},
+  {"front": "e257-500", "rear": "e257-500", "gap": 0.54, "to": ["東京", "Tokyo"], "about": "Boso limited express, two sets of 5 cars"},
+  {"front": "e259", "rear": "e259", "gap": 0.54, "to": ["成田空港", "Narita Airport"], "about": "Narita Express, coupled between Tokyo and Narita Airport", "second": {"turned": true, "cars": ["car07_kuha_e258", "car08_moha_e258", "car09_moha_e259", "car10_moha_e258_500", "car11_moha_e259_500", "car12_kuro_e259"]}}
 ]

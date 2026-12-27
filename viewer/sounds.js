@@ -1,6 +1,6 @@
 // The sounds of the page: those of the doors, one for the train that the station sign announces, and those of trains that couple up or part.
 //
-// The arrival and door sounds are equally loud (-30.8 LUFS), but short chimes sound softer than that beside a melody, see LOUDER. For the brake,
+// The arrival and door sounds are equally loud (-30.8 LUFS), but short chimes sound softer than that beside a melody, see LOUDER. For the brakes,
 // the horns and the couplers it is the loudest point that counts: it lies at 80% of where it usually is in the others (-20.4 dBFS). e217a is as it came.
 // Each file in sounds/ is fetched when it is first needed. Two door sounds never play at once, nor do two arrival sounds: one that is asked for
 // while another is still playing is dropped, or cuts it short if both are among WITH_DOORS. A door sound and an arrival sound may
@@ -73,12 +73,38 @@ const HORNS = [
   ['horn-103', ({ names }) => /\b(JRW|JR West) /.test(names)],
   ['horn-e231', () => true],
 ];
-export const BRAKE = 'brake', LEAVING = 'e217a'; // for every train
+export const LEAVING = 'e217a'; // for every train
+// The brakes of every train that comes in to couple up: a low squeal from the moment it is there, and a high one over the last metres. Both files are loops, with a
+// little more than one round in them, so that the padding of an .mp3 makes no gap
+const SQUEALS = [{ name: 'brake-1', round: 2.4148 }, { name: 'brake-2', round: 1.58 }];
+const RISES = 3, TURNS = 4, CROSSES = 2.8, STOPS = 0.85; // seconds: the low one fades in; that long before the stop it starts to give way to the high one, and takes so long for it; the high one fades out up to the stop
+export const BRAKES = SQUEALS.map(({ name }) => name);
+
+/** The brakes of a train that stops after so many seconds, for cue(). As one squeal gives way to the other, they add up to an even loudness. Both are a little louder or softer each time. */
+export function brakes(stop) {
+  const share = (t, from, takes) => Math.min(1, Math.max(0, (t - from) / takes)), cross = Math.max(0, stop - TURNS), [low, high] = SQUEALS, loud = vary();
+  return [
+    [low.name, 0, (t) => loud * share(t, 0, RISES) * Math.cos((share(t, cross, CROSSES) * Math.PI) / 2), low.round, cross + CROSSES],
+    [high.name, cross, (t) => loud * Math.sin((share(t, 0, CROSSES) * Math.PI) / 2) * (1 - share(t, stop - cross - STOPS, STOPS)), high.round, stop - cross],
+  ];
+}
 const WHOLE = 0.6; // how often the couplers have a sound in one piece, and not one of two halves
 // Each with the seconds to its knock: the poles that go into the holes, and the lock that snaps in. `long`: where the second half joins on
 const COUPLERS = [{ name: 'couple-full-1', pole: 0.24, lock: 0.603 }, { name: 'couple-full-2', pole: 0.24, lock: 0.446 }, { name: 'couple-full-3', pole: 0.125, lock: 0.682 }];
 const POLES = [{ name: 'pole-insert-1', pole: 0.1, long: 0.485 }, { name: 'pole-insert-2', pole: 0.12, long: 0.392 }];
 const LOCKS = [{ name: 'latch-1', lock: 0.059 }, { name: 'latch-2', lock: 0.291 }];
+
+// The gangway between two trains, each with the seconds in which it is on the move: the doors in front of it as they open and shut, and the bellows as they come out. They go in without a sound
+const OPENS = [{ name: 'gangway-door-open-1', from: 0, to: 2.1 }, { name: 'gangway-door-open-2', from: 0, to: 2 }, { name: 'gangway-door-open-3', from: 0, to: 2.05 }];
+const SHUTS = [{ name: 'gangway-door-close-1', from: 0.1, to: 1.06 }, { name: 'gangway-door-close-2', from: 0, to: 3 }]; // the first one squeaks as the door sets off, and thuds as it shuts
+const BELLOWS = { name: 'gangway-out', from: 0.08, to: 1.335 }; // pushed out at the first peak, there at the second
+const last = {}; // the sound that each of the two had last
+
+/** Draws the sounds of the gangway doors of two trains, the one that stays first: never the same one twice running. */
+export function gangwayDoors(open) {
+  return [0, 1].map(() => (last[open] = any((open ? OPENS : SHUTS).filter((s) => s !== last[open]))));
+}
+export const bellows = () => BELLOWS;
 
 /** The horn of a train. */
 export function hornOf(train) {
@@ -89,6 +115,8 @@ export function hornOf(train) {
 /** How much louder than its file the horn of a train is: a fifth, but for Shinkansen and limited expresses. */
 export const hornLevel = (train) => (shinkansen(train) || express(train) ? 1 : 1.2);
 
+/** A sound that comes again and again is up to 5% louder or softer each time. */
+export const vary = () => 0.95 + 0.1 * Math.random();
 const any = (list) => list[Math.floor(Math.random() * list.length)];
 
 /** Draws the sound of couplers that meet: [[name, seconds from its start]], and where its two knocks are. Any of them can come twice in a row. */
@@ -350,19 +378,28 @@ export function fetched(names, most = 0) {
 /** How many seconds a sound is heard for. */
 export const lasts = (name) => { const s = ready.get(name); return s ? s.from + s.length : 1.5; };
 
-/** Plays sounds at their times: [[name, seconds from now, how loud]], 1 if left out. One that is still on its way joins in late, so that all keep to the movement. */
+/**
+ * Plays sounds at their times: [[name, seconds from now, how loud]], 1 if left out. One that is still on its way joins in late, so that all keep to the movement.
+ * A loop has how loud it is as a function of the seconds since its start, and then the seconds of a round and of the whole.
+ */
 export function cue(list) {
   hush();
   if (context?.state !== 'running') return;
   const gain = new GainNode(context), sources = new Set(), mine = (scene = { gain, sources }), start = context.currentTime - (context.outputLatency || context.baseLatency || 0);
   gain.connect(out);
-  for (const [name, at, level = 1] of list) {
+  for (const [name, at, level = 1, round, takes] of list) {
     load(name).then(({ buffer }) => {
       const late = Math.max(0, context.currentTime - start - at);
-      if (scene !== mine || late >= buffer.duration) return;
-      const source = new AudioBufferSourceNode(context, { buffer });
-      source.connect(new GainNode(context, { gain: level })).connect(gain);
-      source.start(Math.max(context.currentTime, start + at), late);
+      if (scene !== mine || late >= (takes ?? buffer.duration) - 0.05) return;
+      const source = new AudioBufferSourceNode(context, { buffer }), loud = new GainNode(context, { gain: round ? 0 : level }), from = Math.max(context.currentTime, start + at);
+      source.connect(loud).connect(gain);
+      if (round) {
+        const lead = (buffer.duration - round) / 2, left = takes - late, steps = Math.ceil(50 * left);
+        Object.assign(source, { loop: true, loopStart: lead, loopEnd: lead + round });
+        loud.gain.setValueCurveAtTime(Float32Array.from({ length: steps + 1 }, (_, k) => level(late + (k / steps) * left)), from, left);
+        source.start(from, lead + (late % round));
+        source.stop(from + left);
+      } else source.start(from, late);
       sources.add(source);
     }).catch(() => {});
   }

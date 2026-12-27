@@ -370,7 +370,9 @@ DOOR_CLOSE_S = 2.5     # length of the doors_close_* clips, seconds
 COVER_S, SLIDE_S = 3.0, 1.0           # the cover halves turn back, then the coupler slides out; the other way round on closing
 NOSE_OPEN_S = NOSE_CLOSE_S = COVER_S + SLIDE_S      # length of the nose_open and nose_close clips, seconds
 
-GANGWAY_S = 4.0       # length of the gangway_out and gangway_in clips, seconds
+GANGWAY_S = 1.25      # length of the clips gangway_out and gangway_in, seconds
+GANGWAY_DOORS_S = 2.5 # and of gangway_doors_out, with the time in which the doors settle
+DOORS_OPEN = .8       # share of that clip after which they are open
 
 def leaf(M, s, xa, xb, dirn, group, y, travel=None, plug=0.0, zc=2.0):
     """with leaf(...): draws one sliding door leaf from x = xa to xb on side s (+1 or -1 across the car). When the door
@@ -486,11 +488,11 @@ def write_glb(M, path, name, generator="JP Trains 2 builder"):
         meshes.append(dict(name=key, primitives=mesh(P["t"], I["ref"]))); rest = np.asarray(I["ref"]) + np.asarray(I["rest"])
         nodes.append(dict(name=key, mesh=len(meshes) - 1, translation=_gl(rest), extras=dict(nose=dict(openOffset=[round(-v, 4) for v in _gl(I["rest"])]))))
         slides.append((len(nodes) - 1, I))
-    hoods = []                                         # gangway between two coupled sets: a hood that stretches along x, or a part that slides, straight (slide) or along a path [(from 0 to 1, dx, dy, dz, turn in degrees)]
+    hoods = []                                         # gangway between two coupled sets: a hood that stretches along x, a part that slides (slide), or one that goes by keys, see below; doors: whether it is one of the doors in front of it
     for key, P in M.parts.items():
         I = P["info"]
         if I.get("kind") != "gangway": continue
-        meshes.append(dict(name=key, primitives=mesh(P["t"], I["ref"]))); nodes.append(dict(name=key, mesh=len(meshes) - 1, translation=_gl(I["ref"]), extras=dict(gangway={k: ([round(v, 4) for v in _gl(q)] if k == "slide" else q) for k, q in I.items() if k in ("slide", "stretch", "when")}))); hoods.append((len(nodes) - 1, I))
+        meshes.append(dict(name=key, primitives=mesh(P["t"], I["ref"]))); nodes.append(dict(name=key, mesh=len(meshes) - 1, translation=_gl(I["ref"]), extras=dict(gangway={k: ([round(v, 4) for v in _gl(q)] if k == "slide" else q) for k, q in I.items() if k in ("slide", "stretch")}))); hoods.append((len(nodes) - 1, I))
     if len(nodes) > 1: nodes[0]["children"] = list(range(1, len(nodes)))
     anims = []
     if tracks["left"] or tracks["right"]:
@@ -525,18 +527,28 @@ def write_glb(M, path, name, generator="JP Trains 2 builder"):
             anims.append(dict(name=f"nose_{verb}", channels=chans, samplers=samps))
         nodes[0].setdefault("extras", {})["nose"] = dict(parts=[nodes[n]["name"] for n, _ in turns + slides], clips=["nose_open", "nose_close"], openSeconds=NOSE_OPEN_S, closeSeconds=NOSE_CLOSE_S)
     if hoods:                                          # not for the doors key: these run only when a second set is coupled
-        for verb in ("out", "in"):
-            chans, samps = [], []
-            for ni, I in hoods:
-                a, b = I.get("when", (0, 1)); u = np.linspace(0, 1, 17); e = u * u * (3 - 2 * u); T = np.r_[0, a + (b - a) * u, 1]; e = np.r_[0, e, 1]; k = np.r_[True, np.diff(T) > 1e-6]; T, e = T[k], e[k]
-                if verb == "in": T, e = 1 - T[::-1], e[::-1]
-                tk = add((T * GANGWAY_S).reshape(-1, 1), typ="SCALAR", target=None, minmax=True)
-                arr, pth = (np.array([_gl(np.asarray(I["ref"]) + np.asarray(I["slide"]) * q) for q in e], np.float32), "translation") if "slide" in I else (np.array([_gl(np.asarray(I["ref"]) + [np.interp(q, *zip(*[(w[0], w[k]) for w in I["path"]])) for k in (1, 2, 3)]) for q in e], np.float32), "translation") if "path" in I else (np.array([(1 + (I["stretch"] - 1) * q, 1, 1) for q in e], np.float32), "scale")
-                samps.append(dict(input=tk, output=add(arr, target=None), interpolation="LINEAR")); chans.append(dict(sampler=len(samps) - 1, target=dict(node=ni, path=pth)))
-                if "path" in I:                        # a leaf that slides round a curve: it turns about an upright axis on the way
-                    h = np.radians(np.array([np.interp(q, *zip(*[(w[0], w[4]) for w in I["path"]])) for q in e])) / 2; samps.append(dict(input=tk, output=add(np.c_[0 * h, np.sin(h), 0 * h, np.cos(h)].astype(np.float32), typ="VEC4", target=None), interpolation="LINEAR")); chans.append(dict(sampler=len(samps) - 1, target=dict(node=ni, path="rotation")))
-            anims.append(dict(name=f"gangway_{verb}", channels=chans, samplers=samps))
-        nodes[0].setdefault("extras", {})["gangway"] = dict(parts=[nodes[n]["name"] for n, _ in hoods], clips=["gangway_out", "gangway_in"], seconds=GANGWAY_S)
+        # two pairs of clips: gangway_doors_* for the doors in front of it, gangway_* for what joins the trains. Shut or folded at 0; the doors are open at DOORS_OPEN of their clip and only settle after that
+        ease = lambda v: v * v * (3 - 2 * v); lists = {}
+        for which, secs in (("gangway_doors", GANGWAY_DOORS_S), ("gangway", GANGWAY_S)):
+            mine = [(n, I) for n, I in hoods if I.get("doors", False) == (which == "gangway_doors")]
+            if not mine: continue
+            for verb in ("out", "in"):
+                chans, samps = [], []
+                for ni, I in mine:
+                    if "keys" in I: K_ = np.array(I["keys"], float)          # [(from 0 to 1 of the clip, dx, dy, dz, turn in degrees about an upright axis)]
+                    else:
+                        u = np.linspace(0, 1, 17); K_ = np.c_[u, [ease(q) * np.asarray(I["slide"]) if "slide" in I else (0, 0, 0) for q in u], 0 * u]; g = ease(u)
+                    T, P_ = K_[:, 0], K_
+                    if verb == "in":
+                        if which == "gangway_doors": P_ = K_[K_[:, 0] <= DOORS_OPEN + 1e-9]; T = P_[:, 0] / DOORS_OPEN
+                        P_ = P_[::-1]; T = 1 - T[::-1]
+                    end = secs * (DOORS_OPEN if verb == "in" and which == "gangway_doors" else 1); tk = add((T * end).reshape(-1, 1), typ="SCALAR", target=None, minmax=True); put = lambda arr, typ, pth: (samps.append(dict(input=tk, output=add(arr.astype(np.float32), typ=typ, target=None), interpolation="LINEAR")), chans.append(dict(sampler=len(samps) - 1, target=dict(node=ni, path=pth))))
+                    if "stretch" in I: q = g if verb == "out" else g[::-1]; put(np.c_[1 + (I["stretch"] - 1) * q, 0 * q + 1, 0 * q + 1], "VEC3", "scale"); continue
+                    if np.abs(P_[:, 1:4]).max() > 0: put(np.array([_gl(np.asarray(I["ref"]) + q) for q in P_[:, 1:4]]), "VEC3", "translation")
+                    if np.abs(P_[:, 4]).max() > 0: h = np.radians(P_[:, 4]) / 2; put(np.c_[0 * h, np.sin(h), 0 * h, np.cos(h)], "VEC4", "rotation")
+                anims.append(dict(name=f"{which}_{verb}", channels=chans, samplers=samps))
+            lists[which] = dict(parts=[nodes[n]["name"] for n, _ in mine], clips=[f"{which}_out", f"{which}_in"], seconds=secs, **(dict(openAt=round(secs * DOORS_OPEN, 3)) if which == "gangway_doors" else {}))
+        nodes[0].setdefault("extras", {})["gangway"] = {**lists.get("gangway", {}), **({"doors": lists["gangway_doors"]} if "gangway_doors" in lists else {})}
     gl = dict(asset=dict(version="2.0", generator=generator), scene=0, scenes=[dict(nodes=[0])],
               nodes=nodes, meshes=meshes, materials=mats,
               accessors=accs, bufferViews=views, buffers=[dict(byteLength=len(bin_))])

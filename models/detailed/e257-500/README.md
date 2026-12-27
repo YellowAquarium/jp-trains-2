@@ -15,12 +15,12 @@ The cars in this repo are base models: liveries are coloured on afterwards. The 
 
 | Car | File | Type | Number | Notes | Triangles |
 |---|---|---|---|---|---|
-| 1 | `car01_kuha_e256_500` | KuHa E256-500 | E256-505 | gangway cab, headlamps lit | 19,444 |
+| 1 | `car01_kuha_e256_500` | KuHa E256-500 | E256-505 | gangway cab, headlamps lit | 18,630 |
 | 2 | `car02_moha_e257_1500` | MoHa E257-1500 | E257-1505 | pantograph, wheelchair space | 9,518 |
 | 3 | `car03_moha_e256_500` | MoHa E256-500 | E256-505 |  | 9,202 |
 | 4 | `car04_moha_e257_500` | MoHa E257-500 | E257-505 | pantograph | 9,636 |
-| 5 | `car05_kuha_e257_500` | KuHa E257-500 | E257-505 | gangway cab with the moving gangway, tail lamps lit, turned round | 20,623 |
-| | Total | | | | 66,627 |
+| 5 | `car05_kuha_e257_500` | KuHa E257-500 | E257-505 | gangway cab with the moving gangway, tail lamps lit, turned round | 19,809 |
+| | Total | | | | 66,795 |
 
 ## Body
 
@@ -47,8 +47,8 @@ The KuHa E257-500, car 5, carries the gangway that joins it to car 1 of the next
 
 - First `gangway_door` swings 88 degrees inwards on its hinges, on both cab cars, and rests along the side of the passage.
 - Then two nodes of car 5 move: `gangway_head`, the frame, slides 0.335 m forwards, and `gangway`, the bellows, stretches along the car to 11.4 times its folded length. Each carries `extras.gangway` with its move.
-- Two clips, 4.0 seconds each: `gangway_out` and `gangway_in`. Play them only between two coupled sets that stand 0.54 m apart, once the couplers are at rest, and fold the gangway in before the sets part. They are not part of the door clips.
-- `extras.gangway` on the car's root node lists the nodes, the clips and the time.
+- Four clips: `gangway_doors_out` and `gangway_doors_in` on both cab cars, 2.5 seconds each, with the door open at 2.0 seconds, and `gangway_out` and `gangway_in` on car 5, 1.25 seconds each. Play them only between two coupled sets that stand 0.54 m apart, once the couplers are at rest, and fold the gangway in before the sets part. They are not part of the door clips.
+- `extras.gangway` on the root node of car 5 lists the nodes, the clips and the times.
 
 ## Doors
 

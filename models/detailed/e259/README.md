@@ -18,19 +18,19 @@ Car 12 leads towards Narita Airport.
 
 | Car | File | Type | Number | Notes | Triangles |
 |---|---|---|---|---|---|
-| 12 | `car12_kuro_e259` | KuRo E259 | E259-17 | Green car, cab leading, headlamps lit | 29,047 |
+| 12 | `car12_kuro_e259` | KuRo E259 | E259-17 | Green car, cab leading, headlamps lit | 29,397 |
 | 11 | `car11_moha_e259_500` | MoHa E259-500 | E259-517 | two pantographs, the rear one folded, wheelchair space | 10,482 |
 | 10 | `car10_moha_e258_500` | MoHa E258-500 | E258-517 |  | 9,256 |
 | 9 | `car09_moha_e259` | MoHa E259 | E259-17 | pantograph | 9,962 |
 | 8 | `car08_moha_e258` | MoHa E258 | E258-17 |  | 9,276 |
-| 7 | `car07_kuha_e258` | KuHa E258 | E258-17 | cab coupled to car 6, turned round | 29,746 |
-| 6 | `car06_kuro_e259` | KuRo E259 | E259-16 | Green car, cab coupled to car 7, 0.5 m gap before it | 29,077 |
+| 7 | `car07_kuha_e258` | KuHa E258 | E258-17 | cab coupled to car 6, turned round | 30,096 |
+| 6 | `car06_kuro_e259` | KuRo E259 | E259-16 | Green car, cab coupled to car 7, 0.5 m gap before it | 29,427 |
 | 5 | `car05_moha_e259_500` | MoHa E259-500 | E259-516 | two pantographs, the rear one folded, wheelchair space | 10,544 |
 | 4 | `car04_moha_e258_500` | MoHa E258-500 | E258-516 |  | 9,176 |
 | 3 | `car03_moha_e259` | MoHa E259 | E259-16 | pantograph | 9,952 |
 | 2 | `car02_moha_e258` | MoHa E258 | E258-16 |  | 9,198 |
-| 1 | `car01_kuha_e258` | KuHa E258 | E258-16 | cab at the rear, turned round, tail lamps lit | 29,747 |
-| | Total | | | | 203,279 |
+| 1 | `car01_kuha_e258` | KuHa E258 | E258-16 | cab at the rear, turned round, tail lamps lit | 30,097 |
+| | Total | | | | 196,863 |
 
 ## Body
 
@@ -50,11 +50,12 @@ Car 12 leads towards Narita Airport.
 
 ## Gangway between two sets
 
-Every cab car carries its half of the gangway: two door leaves in the black front and the bellows behind them.
+Every cab car carries two door leaves in the black front and folded bellows behind them. Only one of the two sets sends its bellows out, over to the folded frame of the other.
 
-- Three nodes move: `gangway_door_L` and `gangway_door_R` step 0.12 m out of the front, part in the middle and move aside, and come to rest outside, in front of the white corners and clear of the lamps, with their lettering still facing forwards. Then `gangway`, the bellows, stretches forward along the car. Each carries `extras.gangway`.
-- Two clips, 4.0 seconds each: `gangway_out` and `gangway_in`. Play them only between two coupled sets that stand 0.54 m apart, once the couplers are at rest, and fold the gangway in before the sets part. They are not part of the door clips.
-- `extras.gangway` on the car's root node lists the nodes, the clips and the time.
+- The leaves, `gangway_door_L` and `gangway_door_R`, hang on two arms each, `gangway_arm_top_` and `gangway_arm_low_` with the same letter. The arms turn on pins inside the opening and keep their length, and are bent round its edge. They lift the leaf out of the front, hold it for a moment, and swing it aside, and stay out of sight behind it from the side. There it springs back a little and comes to rest outside, in front of the white corner and clear of the lamps, with its lettering still facing forwards.
+- Then `gangway_head`, the frame, moves forward along the car, and `gangway`, the bellows, stretches behind it.
+- Four clips: `gangway_doors_out` and `gangway_doors_in`, 2.5 seconds each, with the leaves open at 2.0 seconds, and `gangway_out` and `gangway_in` for the bellows, 1.25 seconds each. Play them only between two coupled sets that stand 0.54 m apart, once the couplers are at rest: the doors of both cars, the bellows of one. Fold it all in before the sets part. They are not part of the door clips.
+- `extras.gangway` on the car's root node lists the nodes, the clips and the times.
 
 ## Doors
 
@@ -100,7 +101,7 @@ Each clip is a translation track per leaf with eased keys (slow start, slow fini
 
 ## Simplified or not known
 
-- The path of the door leaves between shut and open, the number of folds in the bellows and the pace of the gangway are estimates.
+- The shape of the arms and the places of their pins, the number of folds in the bellows and the pace of the gangway are estimates, and so is which of the two sets sends its bellows out.
 - Which part of the lamp cover shows red at the rear is an estimate.
 - Bogies, equipment boxes, seats and the cab desk are simple blocks.
 
