@@ -89,11 +89,11 @@ export function brakes(stop) {
     [high.name, cross, (t) => loud * Math.sin((share(t, 0, CROSSES) * Math.PI) / 2) * (1 - share(t, stop - cross - STOPS, STOPS)), high.round, stop - cross],
   ];
 }
-const WHOLE = 0.6; // how often the couplers have a sound in one piece, and not one of two halves
+const WHOLE = 0.5; // how often the couplers have a sound in one piece, and not one of two halves
 // Each with the seconds to its knock: the poles that go into the holes, and the lock that snaps in. `long`: where the second half joins on
-const COUPLERS = [{ name: 'couple-full-1', pole: 0.24, lock: 0.603 }, { name: 'couple-full-2', pole: 0.24, lock: 0.446 }, { name: 'couple-full-3', pole: 0.125, lock: 0.682 }];
-const POLES = [{ name: 'pole-insert-1', pole: 0.1, long: 0.485 }, { name: 'pole-insert-2', pole: 0.12, long: 0.392 }];
-const LOCKS = [{ name: 'latch-1', lock: 0.059 }, { name: 'latch-2', lock: 0.291 }];
+const COUPLERS = [{ name: 'couple-full-1', pole: 0.24, lock: 0.603 }, { name: 'couple-full-3', pole: 0.125, lock: 0.682 }];
+const POLES = [{ name: 'pole-insert-1', pole: 0.1, long: 0.485 }, { name: 'pole-insert-2', pole: 0.12, long: 0.392 }, { name: 'pole-insert-3', pole: 0.007, long: 0.417 }];
+const LOCKS = [{ name: 'latch-1', lock: 0.059 }, { name: 'latch-2', lock: 0.291 }, { name: 'couple-full-2', lock: 0.446 }]; // the last one whole: its first knock goes with the poles
 
 // The gangway between two trains, each with the seconds in which it is on the move: the doors in front of it as they open and shut, and the bellows as they come out. They go in without a sound
 const OPENS = [{ name: 'gangway-door-open-1', from: 0, to: 2.1 }, { name: 'gangway-door-open-2', from: 0, to: 2 }, { name: 'gangway-door-open-3', from: 0, to: 2.05 }];
