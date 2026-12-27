@@ -16,15 +16,15 @@ A 6-car Yakumo set. Car 6 leads with its headlamps on. Car 1 is turned round (`f
 
 | Car | Type | Number | File | Windows a side | Triangles |
 |---|---|---|---|---|---|
-| 6 | KuMoHa 381 (Mc) | 381-507 | `car6_kumoha_381` | 8 | 15,846 |
-| 5 | MoHa 380 (M'), two pantographs | 380-66 | `car5_moha_380` | 9 | 9,916 |
-| 4 | SaHa 381 (T) | 381-231 | `car4_saha_381` | 6 wide, 2 small | 8,224 |
-| 3 | MoHa 381 (M) | 381-71 | `car3_moha_381` | 9 and a small one | 8,750 |
-| 2 | MoHa 380 (M'), two pantographs | 380-71 | `car2_moha_380` | 9 | 9,882 |
-| 1 | KuHa 381 (Tc) | 381-138 | `car1_kuha_381` | 8 | 16,122 |
-| | Total | | | | 68,740 |
+| 6 | KuMoHa 381 (Mc) | 381-507 | `car6_kumoha_381` | 8 | 16,746 |
+| 5 | MoHa 380 (M'), two pantographs | 380-66 | `car5_moha_380` | 9 | 10,797 |
+| 4 | SaHa 381 (T) | 381-231 | `car4_saha_381` | 6 wide, 2 small | 9,077 |
+| 3 | MoHa 381 (M) | 381-71 | `car3_moha_381` | 9 and a small one | 9,643 |
+| 2 | MoHa 380 (M'), two pantographs | 380-71 | `car2_moha_380` | 9 | 10,746 |
+| 1 | KuHa 381 (Tc) | 381-138 | `car1_kuha_381` | 8 | 16,966 |
+| | Total | | | | 73,975 |
 
-Spare, not in `formation.json`: `spare_kuha_381_0_gangway` (17,522 triangles), a KuHa 381-0 with a gangway door set back in the same nose, headlamps on. It can replace car 1 or car 6.
+Spare, not in `formation.json`: `spare_kuha_381_0_gangway` (18,422 triangles), a KuHa 381-0 with a gangway door set back in the same nose, headlamps on. It can replace car 1 or car 6.
 
 `formation.json` has a `length` field on each car: cab cars are 21.05 m (body 20.80 m plus the rear coupler), intermediate cars 21.30 m.
 

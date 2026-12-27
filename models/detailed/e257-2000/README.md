@@ -17,16 +17,16 @@ Car 1 is at the Izukyu-Shimoda end.
 
 | Car | File | Type | Number | Notes | Triangles |
 |---|---|---|---|---|---|
-| 1 | `car01_kuha_e256_2000` | KuHa E256-2000 | E256-2016 | streamlined cab, headlamps lit | 22,473 |
-| 2 | `car02_moha_e256_2100` | MoHa E256-2100 | E256-2116 |  | 8,808 |
-| 3 | `car03_moha_e257_2100` | MoHa E257-2100 | E257-2116 | pantograph | 9,934 |
-| 4 | `car04_saro_e257_2000` | SaRo E257-2000 | E257-2016 | Green car | 9,118 |
-| 5 | `car05_saha_e257_2000` | SaHa E257-2000 | E257-2016 | wheelchair space | 8,650 |
-| 6 | `car06_moha_e257_3000` | MoHa E257-3000 | E257-3016 | pantograph | 9,948 |
-| 7 | `car07_moha_e256_2000` | MoHa E256-2000 | E256-2016 |  | 8,766 |
-| 8 | `car08_moha_e257_2000` | MoHa E257-2000 | E257-2016 | pantograph | 9,954 |
-| 9 | `car09_kuha_e257_2100` | KuHa E257-2100 | E257-2116 | gangway cab, tail lamps lit, turned round | 23,108 |
-| | Total | | | | 110,759 |
+| 1 | `car01_kuha_e256_2000` | KuHa E256-2000 | E256-2016 | streamlined cab, headlamps lit | 23,281 |
+| 2 | `car02_moha_e256_2100` | MoHa E256-2100 | E256-2116 |  | 9,636 |
+| 3 | `car03_moha_e257_2100` | MoHa E257-2100 | E257-2116 | pantograph | 10,791 |
+| 4 | `car04_saro_e257_2000` | SaRo E257-2000 | E257-2016 | Green car | 9,935 |
+| 5 | `car05_saha_e257_2000` | SaHa E257-2000 | E257-2016 | wheelchair space | 9,495 |
+| 6 | `car06_moha_e257_3000` | MoHa E257-3000 | E257-3016 | pantograph | 10,812 |
+| 7 | `car07_moha_e256_2000` | MoHa E256-2000 | E256-2016 |  | 9,573 |
+| 8 | `car08_moha_e257_2000` | MoHa E257-2000 | E257-2016 | pantograph | 10,821 |
+| 9 | `car09_kuha_e257_2100` | KuHa E257-2100 | E257-2116 | gangway cab, tail lamps lit, turned round | 23,970 |
+| | Total | | | | 118,314 |
 
 ## Body
 

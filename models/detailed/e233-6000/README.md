@@ -17,15 +17,15 @@ Car 1 leads with its headlamps on, at the Higashi-Kanagawa end, and car 8 is tur
 
 | Car | File | Type | Notes | Triangles |
 |---|---|---|---|---|
-| 1 | `car01_kuha_e232_6000` | KuHa E232-6000 | cab, headlamps lit, wheelchair space, two short aerials near the gangway end | 9,427 |
-| 2 | `car02_saha_e233_6200` | SaHa E233-6200 |  | 6,396 |
-| 3 | `car03_moha_e232_6000` | MoHa E232-6000 |  | 6,454 |
-| 4 | `car04_moha_e233_6000` | MoHa E233-6000 | pantograph, and a spare folded down at the other end | 6,758 |
-| 5 | `car05_saha_e233_6000` | SaHa E233-6000 |  | 6,430 |
-| 6 | `car06_moha_e232_6400` | MoHa E232-6400 |  | 6,468 |
-| 7 | `car07_moha_e233_6400` | MoHa E233-6400 | pantograph | 6,546 |
-| 8 | `car08_kuha_e233_6000` | KuHa E233-6000 | cab, tail lamps lit, wheelchair space, turned round | 9,294 |
-| | Total | | | 57,773 |
+| 1 | `car01_kuha_e232_6000` | KuHa E232-6000 | cab, headlamps lit, wheelchair space, two short aerials near the gangway end | 10,285 |
+| 2 | `car02_saha_e233_6200` | SaHa E233-6200 |  | 7,274 |
+| 3 | `car03_moha_e232_6000` | MoHa E232-6000 |  | 7,361 |
+| 4 | `car04_moha_e233_6000` | MoHa E233-6000 | pantograph, and a spare folded down at the other end | 7,625 |
+| 5 | `car05_saha_e233_6000` | SaHa E233-6000 |  | 7,325 |
+| 6 | `car06_moha_e232_6400` | MoHa E232-6400 |  | 7,382 |
+| 7 | `car07_moha_e233_6400` | MoHa E233-6400 | pantograph | 7,403 |
+| 8 | `car08_kuha_e233_6000` | KuHa E233-6000 | cab, tail lamps lit, wheelchair space, turned round | 10,211 |
+| | Total | | | 64,866 |
 
 ## Cab
 

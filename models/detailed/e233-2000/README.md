@@ -17,17 +17,17 @@ Car 1 leads with its headlamps on, at the Yoyogi-Uehara end, and car 10 is turne
 
 | Car | File | Type | Notes | Triangles |
 |---|---|---|---|---|
-| 1 | `car01_kuha_e232_2000` | KuHa E232-2000 | cab, headlamps lit | 7,979 |
-| 2 | `car02_moha_e232_2200` | MoHa E232-2200 | wheelchair space | 5,606 |
-| 3 | `car03_moha_e233_2200` | MoHa E233-2200 | pantograph | 5,844 |
-| 4 | `car04_saha_e233_2000` | SaHa E233-2000 |  | 5,536 |
-| 5 | `car05_moha_e232_2000` | MoHa E232-2000 |  | 5,640 |
-| 6 | `car06_moha_e233_2000` | MoHa E233-2000 | pantograph, and a spare folded down at the other end | 6,050 |
-| 7 | `car07_saha_e233_2200` | SaHa E233-2200 |  | 5,516 |
-| 8 | `car08_moha_e232_2400` | MoHa E232-2400 |  | 5,684 |
-| 9 | `car09_moha_e233_2400` | MoHa E233-2400 | pantograph, wheelchair space | 5,854 |
-| 10 | `car10_kuha_e233_2000` | KuHa E233-2000 | cab, tail lamps lit, turned round | 8,028 |
-| | Total | | | 61,737 |
+| 1 | `car01_kuha_e232_2000` | KuHa E232-2000 | cab, headlamps lit | 8,837 |
+| 2 | `car02_moha_e232_2200` | MoHa E232-2200 | wheelchair space | 6,484 |
+| 3 | `car03_moha_e233_2200` | MoHa E233-2200 | pantograph | 6,751 |
+| 4 | `car04_saha_e233_2000` | SaHa E233-2000 |  | 6,403 |
+| 5 | `car05_moha_e232_2000` | MoHa E232-2000 |  | 6,535 |
+| 6 | `car06_moha_e233_2000` | MoHa E233-2000 | pantograph, and a spare folded down at the other end | 6,964 |
+| 7 | `car07_saha_e233_2200` | SaHa E233-2200 |  | 6,373 |
+| 8 | `car08_moha_e232_2400` | MoHa E232-2400 |  | 6,601 |
+| 9 | `car09_moha_e233_2400` | MoHa E233-2400 | pantograph, wheelchair space | 6,766 |
+| 10 | `car10_kuha_e233_2000` | KuHa E233-2000 | cab, tail lamps lit, turned round | 8,935 |
+| | Total | | | 70,649 |
 
 ## Cab
 

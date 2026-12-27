@@ -17,22 +17,22 @@ Car 1 leads with its headlamps on and car 15 is at the rear with its tail lamps 
 
 | Car | File | Type | Notes | Triangles |
 |---|---|---|---|---|
-| 1 | `car01_kuha_e232_3000` | KuHa E232-3000 | cab, headlamps lit, toilet, wheelchair space | 9,448 |
-| 2 | `car02_moha_e232_3400` | MoHa E232-3400 |  | 6,904 |
-| 3 | `car03_moha_e233_3000` | MoHa E233-3000 | pantograph, and a spare folded down | 6,794 |
-| 4 | `car04_saro_e232_3000` | SaRo E232-3000 | Green car, double deck | 9,954 |
-| 5 | `car05_saro_e233_3000` | SaRo E233-3000 | Green car, double deck, toilet | 9,762 |
-| 6 | `car06_moha_e232_3800` | MoHa E232-3800 | toilet | 6,333 |
-| 7 | `car07_moha_e233_3400` | MoHa E233-3400 | pantograph | 6,502 |
-| 8 | `car08_moha_e232_3000` | MoHa E232-3000 |  | 6,442 |
-| 9 | `car09_moha_e233_3200` | MoHa E233-3200 | pantograph | 7,152 |
-| 10 | `car10_kuha_e233_3000` | KuHa E233-3000 | cab, lamps off, toilet, wheelchair space | 9,497 |
-| 11 | `car11_kuha_e232_3500` | KuHa E232-3500 | cab, lamps off, toilet, wheelchair space | 9,094 |
-| 12 | `car12_moha_e232_3600` | MoHa E232-3600 |  | 6,376 |
-| 13 | `car13_moha_e233_3600` | MoHa E233-3600 | pantograph, and a spare folded down | 6,806 |
-| 14 | `car14_saha_e233_3000` | SaHa E233-3000 |  | 6,858 |
-| 15 | `car15_kuha_e233_3500` | KuHa E233-3500 | cab, tail lamps lit, wheelchair space | 9,594 |
-| | Total | | | 117,464 |
+| 1 | `car01_kuha_e232_3000` | KuHa E232-3000 | cab, headlamps lit, toilet, wheelchair space | 11,058 |
+| 2 | `car02_moha_e232_3400` | MoHa E232-3400 |  | 7,782 |
+| 3 | `car03_moha_e233_3000` | MoHa E233-3000 | pantograph, and a spare folded down | 7,701 |
+| 4 | `car04_saro_e232_3000` | SaRo E232-3000 | Green car, double deck | 11,688 |
+| 5 | `car05_saro_e233_3000` | SaRo E233-3000 | Green car, double deck, toilet | 11,552 |
+| 6 | `car06_moha_e232_3800` | MoHa E232-3800 | toilet | 7,247 |
+| 7 | `car07_moha_e233_3400` | MoHa E233-3400 | pantograph | 7,359 |
+| 8 | `car08_moha_e232_3000` | MoHa E232-3000 |  | 7,359 |
+| 9 | `car09_moha_e233_3200` | MoHa E233-3200 | pantograph | 8,064 |
+| 10 | `car10_kuha_e233_3000` | KuHa E233-3000 | cab, lamps off, toilet, wheelchair space | 11,276 |
+| 11 | `car11_kuha_e232_3500` | KuHa E232-3500 | cab, lamps off, toilet, wheelchair space | 10,830 |
+| 12 | `car12_moha_e232_3600` | MoHa E232-3600 |  | 7,260 |
+| 13 | `car13_moha_e233_3600` | MoHa E233-3600 | pantograph, and a spare folded down | 7,719 |
+| 14 | `car14_saha_e233_3000` | SaHa E233-3000 |  | 7,731 |
+| 15 | `car15_kuha_e233_3500` | KuHa E233-3500 | cab, tail lamps lit, wheelchair space | 11,247 |
+| | Total | | | 135,873 |
 
 ## Cab
 

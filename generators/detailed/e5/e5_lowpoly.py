@@ -421,7 +421,8 @@ def build_mid(no):
     room = (main[0][0] - .42, main[-1][1] + .42); passenger_doors(M, dl, win, x0, x1, [room]); end_wall(M, x0, -1); end_wall(M, x1, 1); interior(M, *room, win, cls, pitch=1.157 if cls == "green" else 1.048, seats=(main[0][0] - .2, main[-1][0] - .1))
     if no == 9: [M.quad("lining", A(x, -LIN, FLOOR), A(x, LIN, FLOOR), A(x, LIN, 3.05), A(x, -LIN, 3.05)) for x in (.9, 2.1)]
     if no % 2: toilets(M, dl[-1][0] + dl[-1][1] / 2 + .3, x1 - .05, 0)
-    if dl[0][0] > 1.5: toilets(M, x0 + .05, dl[0][0] - dl[0][1] / 2 - .3, 0)
+    if dl[0][0] > 1.5:                                         # rooms from the car end to the door, on both sides of the saloon where it lies between them
+        a, b = x0 + .05, dl[0][0] - dl[0][1] / 2 - .3; [toilets(M, p, q, 0) for p, q in ([(a, room[0]), (room[1], b)] if room[1] < b else [(a, b)])]
     for bc in MID_BOGIES: bogie(M, bc, True)
     skirt(M, x0, x1, MID_BOGIES); a, b = 1.3, 23.7
     if "panto" in c: xb, sg, up = c["panto"]; shield(M, 17.83, 24.60); pantograph(M, xb, sg, up); b = min(xb, xb + sg * 1.7) - 1.0

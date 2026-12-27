@@ -16,22 +16,22 @@ Car 1 is at the Ueno end and leads with its headlamps on. Cars 10 and 11 meet ca
 
 | Car | File | Type | Notes | Triangles |
 |---|---|---|---|---|
-| 1 | `car01_kuha_e530_0` | KuHa E530-0 | cab, headlamps lit, toilet, semi cross seats | 7,309 |
-| 2 | `car02_moha_e530_0` | MoHa E530-0 | semi cross seats | 6,310 |
-| 3 | `car03_moha_e531_1000` | MoHa E531-1000 | pantograph | 6,376 |
-| 4 | `car04_saro_e530_0` | SaRo E530-0 | double-deck Green car | 8,872 |
-| 5 | `car05_saro_e531_0` | SaRo E531-0 | double-deck Green car, toilet | 8,672 |
-| 6 | `car06_saha_e530_2000` | SaHa E530-2000 | | 5,758 |
-| 7 | `car07_moha_e530_2000` | MoHa E530-2000 | | 5,728 |
-| 8 | `car08_moha_e531_2000` | MoHa E531-2000 | pantograph | 6,396 |
-| 9 | `car09_saha_e531_0` | SaHa E531-0 | semi cross seats | 6,294 |
-| 10 | `car10_kuha_e531_0` | KuHa E531-0 | cab (coupled end), toilet, semi cross seats, turned round | 7,358 |
-| 11 | `car11_kuha_e530_2000` | KuHa E530-2000 | cab (coupled end), toilet | 6,955 |
-| 12 | `car12_moha_e530_1000` | MoHa E530-1000 | | 5,782 |
-| 13 | `car13_moha_e531_0` | MoHa E531-0 | pantograph, semi cross seats | 6,928 |
-| 14 | `car14_saha_e531_0` | SaHa E531-0 | semi cross seats | 6,216 |
-| 15 | `car15_kuha_e531_1000` | KuHa E531-1000 | cab, tail lamps lit, semi cross seats, turned round | 7,548 |
-| | Total | | | 102,450 |
+| 1 | `car01_kuha_e530_0` | KuHa E530-0 | cab, headlamps lit, toilet, semi cross seats | 8,906 |
+| 2 | `car02_moha_e530_0` | MoHa E530-0 | semi cross seats | 7,158 |
+| 3 | `car03_moha_e531_1000` | MoHa E531-1000 | pantograph | 7,253 |
+| 4 | `car04_saro_e530_0` | SaRo E530-0 | double-deck Green car | 10,546 |
+| 5 | `car05_saro_e531_0` | SaRo E531-0 | double-deck Green car, toilet | 10,402 |
+| 6 | `car06_saha_e530_2000` | SaHa E530-2000 | | 6,642 |
+| 7 | `car07_moha_e530_2000` | MoHa E530-2000 | | 6,555 |
+| 8 | `car08_moha_e531_2000` | MoHa E531-2000 | pantograph | 7,283 |
+| 9 | `car09_saha_e531_0` | SaHa E531-0 | semi cross seats | 7,176 |
+| 10 | `car10_kuha_e531_0` | KuHa E531-0 | cab (coupled end), toilet, semi cross seats, turned round | 9,124 |
+| 11 | `car11_kuha_e530_2000` | KuHa E530-2000 | cab (coupled end), toilet | 8,678 |
+| 12 | `car12_moha_e530_1000` | MoHa E530-1000 | | 6,636 |
+| 13 | `car13_moha_e531_0` | MoHa E531-0 | pantograph, semi cross seats | 7,811 |
+| 14 | `car14_saha_e531_0` | SaHa E531-0 | semi cross seats | 7,059 |
+| 15 | `car15_kuha_e531_1000` | KuHa E531-1000 | cab, tail lamps lit, semi cross seats, turned round | 9,291 |
+| | Total | | | 120,520 |
 
 ## Cab
 
