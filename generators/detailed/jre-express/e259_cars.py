@@ -24,29 +24,40 @@ def sk_normal(t, z):
 _m = int(np.argmax(_Y > .9995)); sk_y = lambda y, z: float(np.interp(y / (1.345 - (.85 - z) * .19), _Y[:_m], _t[:_m])); sk_x = lambda x: float(np.interp(x - .02, _X, _t))
 SK = Sheet(sorted({0, .3, .55, .72, .86, .98, 1.08, 1.18, 1.28, 1.38, 1.48, 1.60, 1.75, 1.95, TS}), SK_Z, sk_point, sk_normal)
 _q = lambda L: [(sk_y(y, z), z) for y, z in L]
-UP = Polygon(_q([(.665, .85), (.655, .52), (.640, .455), (.585, .395), (.565, .345), (.72, .350), (.86, .395), (1.00, .475), (1.12, .565)]) + [(sk_x(.66), .70), (sk_x(.93), .835), (sk_x(.93), .85)]).buffer(0)          # upper wing, white
-LOW = Polygon(_q([(.70, .15), (.84, .185), (1.00, .285), (1.13, .395)]) + [(sk_x(.70), .488), (sk_x(.95), .575), (sk_x(.93), .53), (sk_x(.70), .37), (sk_x(.50), .235), (sk_x(.38), .15)]).buffer(0)     # lower wing, white
-LIP = Polygon([(0, .15)] + _q([(.70, .15), (.84, .185), (1.00, .285), (1.13, .395)]) + [(sk_x(.70), .488), (sk_x(.95), .575), (sk_x(.62), .60), (sk_x(.50), .60)] + _q([(1.12, .565), (1.00, .475), (.86, .395), (.72, .350), (.565, .345)]) + [(0, .345)]).buffer(.0005)
+def _curve(P, n=6):
+    """smooth line through the points (t, z)"""
+    P = np.array(P, float); Q = np.vstack([2 * P[0] - P[1], P, 2 * P[-1] - P[-2]]); u = np.linspace(0, 1, n, endpoint=False)[:, None]; out = []
+    for a, b, c, d in zip(Q, Q[1:], Q[2:], Q[3:]):
+        k = [np.linalg.norm(q) ** .5 + 1e-9 for q in (b - a, c - b, d - c)]; m1 = (c - b) + k[1] * ((b - a) / k[0] - (c - a) / (k[0] + k[1])); m2 = (c - b) + k[1] * ((d - c) / k[2] - (d - b) / (k[1] + k[2]))
+        out.append((2 * u**3 - 3 * u**2 + 1) * b + (u**3 - 2 * u**2 + u) * m1 + (3 * u**2 - 2 * u**3) * c + (u**3 - u**2) * m2)
+    return [tuple(q) for q in np.vstack(out + [P[-1:]])]
+# the lines between the colours, each one curve: inner edge of the upper wing, lip under the upper wing, lip over the lower wing
+_IN = _q([(.665, .85)]) + _curve(_q([(.655, .52), (.640, .455), (.605, .397), (.565, .345)])); _HI = _curve(_q([(.565, .345), (.72, .350), (.86, .395), (1.00, .475), (1.12, .565)]) + [(sk_x(.66), .70), (sk_x(.93), .835)])
+_LO = _curve(_q([(.70, .15), (.84, .185), (1.00, .285), (1.13, .395)]) + [(sk_x(.70), .488), (sk_x(.95), .575)])
+UP = Polygon(_IN + _HI[1:] + [(sk_x(.93), .85)]).buffer(0)          # upper wing, white
+LOW = Polygon(_LO + [(sk_x(.93), .53), (sk_x(.70), .37), (sk_x(.50), .235), (sk_x(.38), .15)]).buffer(0)     # lower wing, white
+_k = min(range(len(_HI)), key=lambda i: abs(_HI[i][1] - .60)); LIP = Polygon([(0, .15)] + _LO + _HI[_k::-1] + [(0, .345)]).buffer(.0005)
 SKIRT = unary_union([UP, LOW, LIP]).buffer(0)
 def skirt(M):
     for s in (-1, 1):
         SK.paint(M, [("skirtd", SKIRT), ("white", UP), ("white", LOW)], s, SKIRT); SK.lay(M, "skirtd", SKIRT, s, -.03, True); SK.edge(M, "skirtd", SKIRT, s, -.03, 0)
         M.box("black", .16, .24, s * .70, s * .76, .48, C.zb + .02); M.box("equip2", .20, .28, s * .50, s * .60, .74, C.zb + .02); M.box("equip2", .22, .26, s * .53, s * .57, .60, .76)
     M.box("equip2", .20, .27, -.68, .68, .655, .725); M.box("equip", .98, 1.74, -1.14, 1.14, .32, C.zb + .02)
-# ---------------- the two leaves in front of the gangway: they step in, then slide apart behind the white cheeks, turning with the curve of the front
-def _track(z=2.1, inset=.075, end=.72, n=12):
-    t = np.arange(0, 2.2, .005); p = _S.point(t, np.full(len(t), z)); nn = _S.normal(t, np.full(len(t), z)); g = F.GATE["t"]; a0 = _S.point(0., z).ravel()[:2]; b0 = _S.point(g, z).ravel()[:2]; L = np.hypot(*(b0 - a0)); th0 = np.arctan2(b0[0] - a0[0], b0[1] - a0[1]); out = []
+# ---------------- the two leaves in front of the gangway: they step out of the front, then swing aside and stand outside, beside the gangway, nearly square to the track
+OUTSIDE = dict(step=.115, x=-.085, y=.470, turn=5.)     # metres that they step out; where the inner edge comes to rest, before the face and from the middle; and how far the leaf is turned there
+def _track(z=2.1, n=16):
+    g = F.GATE["t"]; a = _S.point(0., z).ravel()[:2]; b = _S.point(g, z).ravel()[:2]; th0 = np.degrees(np.arctan2(b[0] - a[0], b[1] - a[1])); o = OUTSIDE; out = []
     for q in np.linspace(0, 1, n + 1):
-        k = min(q / .22, 1); k = k * k * (3 - 2 * k); c = (p - nn * inset * k)[:, :2]; y = end * max(q - .10, 0) / .90; a = np.array([np.interp(y, c[:, 1], c[:, 0]), y]); d = np.hypot(*(c - a).T); d = np.where(c[:, 1] > y, d, 0); b = np.array([np.interp(L, d, c[:, 0]), np.interp(L, d, c[:, 1])]); th = np.arctan2(b[0] - a[0], b[1] - a[1]); out.append((float(q), float(a[0] - a0[0]), float(a[1] - a0[1]), 0., float(np.degrees(th - th0))))
-    return a0, out
+        k = min(q / .28, 1); k = k * k * (3 - 2 * k); w = max(q - .18, 0) / .82; w2 = w * w * (3 - 2 * w); x = -o["step"] * k + (o["x"] + o["step"]) * w2; out.append((float(q), float(x - a[0] * w2), float(o["y"] * w), 0., float((o["turn"] - th0) * w ** 1.25)))
+    return a, out
 PIVOT, TRACK = _track()
 def gangway(M):
     S, N = FRONT, NOSE; g = F.GATE; leaf = SH["gate"].buffer(-.008, join_style=2).union(sbox(0, F.GATE["z0"] + .008, .1, F.GATE["z1"] - .008)).intersection(sbox(.0008, 0, 9, 9))
     for s, n in ((-1, "L"), (1, "R")):
         # in the build the leaves turn about an upright axis at the seam; y mirrored turns the other way
-        with M.part(f"gangway_door_{n}", kind="gangway", ref=A(PIVOT[0], 0, 2.1), path=[(q, x, s * y, z, -s * w) for q, x, y, z, w in TRACK], when=(0, .55)): N.lay(M, "nosep", leaf, s); N.lay(M, "black", leaf, s, -.028, True); N.edge(M, "nosep", leaf, s, -.028, 0, upto=leaf.bounds[2] - .03)
-    out = lambda d=0.: rrect(-.560 - d, .560 + d, 1.10 - d, 3.12 + d, .10 + d, seg=3); f = lambda P, x: [A(x, u, v) for u, v in P]; X0, D = .40, .135; X1 = X0 - D
-    with M.part("gangway", kind="gangway", ref=A(X0 - .001, 0, 2.1), stretch=(X0 + .276) / (D - .002), when=(.42, 1.)):
+        with M.part(f"gangway_door_{n}", kind="gangway", ref=A(PIVOT[0], 0, 2.1), path=[(q, x, s * y, z, -s * w) for q, x, y, z, w in TRACK], when=(0, .52)): N.lay(M, "nosep", leaf, s); N.lay(M, "black", leaf, s, -.028, True); N.edge(M, "steel", leaf, s, -.028, -.010); N.edge(M, "nosep", leaf, s, -.010, 0)
+    out = lambda d=0.: rrect(-.415 - d, .415 + d, 1.175 - d, 3.12 + d, .10 + d, seg=3); f = lambda P, x: [A(x, u, v) for u, v in P]; X0, D = .40, .135; X1 = X0 - D
+    with M.part("gangway", kind="gangway", ref=A(X0 - .001, 0, 2.1), stretch=(X0 + .269) / (D - .002), when=(.50, 1.)):
         Z = [(X0 - .001 - (D - .002) * k / 10, 0. if k % 2 else -.040) for k in range(11)]
         for (xa, da), (xc, dc) in zip(Z, Z[1:]): M.ring_wall("bellows", f(out(da), xa), f(out(dc), xc)); M.ring_wall("bellows", f(out(-.075 + da * .5), xa), f(out(-.075 + dc * .5), xc))
         M.holes("bellows", out(-.040), [out(-.095)], lambda u, v: A(Z[-1][0], u, v))
@@ -54,11 +65,9 @@ def gangway(M):
     for s in (-1, 1): N.lay(M, "black", SH["area"].intersection(sbox(g["t"], 1.0, S.t_x(XJ), S.sh + .10).union(sbox(g["t"], S.sh, 1.75, S.sh + .45))).difference(SH["win"].buffer(.02)).difference(SH["screen"].buffer(.02)).difference(SH["lens"].buffer(.02)), s, -.022, True)
     w = rrect(-.24, .24, 1.95, 2.80, .04, seg=2); P = rrect(-.62, .62, 1.02, 3.24, .02, seg=1); M.holes("black", P, [w], lambda u, v: A(X0, u, v)); M.fan("cabgl", f(w, X0 + .01)); M.box("dark", X0 + .05, X0 + .06, -.62, .62, 1.02, 3.2)
     P = [(.325, 0), (.330, .40), (.350, .66), (.52, .78), (1.10, .95), (1.10, 0)]; [M.holes("black", [(x, q * y) for x, y in P], [], lambda u, v: A(u, v, 3.268)) for q in (-1, 1)]          # shelf under the windscreen
-    # black pocket that takes the open leaves: a wall behind them from the bellows to the end of their path, closed at the end, the top and the foot
-    a, b, c, d = .60, g["t"] + .80, 1.02, g["z1"] + .01; q = S.point(np.full(12, .62), np.linspace(c, d, 12)); R = [(x + .165, z) for x, _, z in q] + [(X0 + .5, q[-1][2]), (X0 + .5, c)]; pocket = sbox(a, c, b, d).difference(SH["win"].buffer(.03))
-    for s in (-1, 1):
-        M.holes("black", R, [], lambda u, v: A(u, s * .62, v)); N.lay(M, "black", pocket, s, -.17); N.lay(M, "black", pocket, s, -.172, True)
-        for q in (sbox(b - .004, c, b, d), sbox(a, c, b, c + .004), sbox(a, d - .004, b, d)): N.edge(M, "black", q.intersection(pocket), s, -.17, -.024)
+    # black cheeks of the opening, from its edge in the skin straight back to the wall
+    v = np.linspace(1.02, g["z1"] + .01, 16); q = S.point(np.full(16, g["t"] + .003), v); q[:, 0] += .003
+    for s in (-1, 1): [M.quad("black", *((A(*a), A(*b), A(X0 + .05, *b[1:]), A(X0 + .05, *a[1:])) if s > 0 else (A(*b), A(*a), A(X0 + .05, *a[1:]), A(X0 + .05, *b[1:])))) for a, b in zip(q * (1, s, 1), q[1:] * (1, s, 1))]
 def front(M, lights):
     S, N, P = FRONT, NOSE, SH; hd, tl = {"head": "head"}.get(lights, "headoff"), {"tail": "tail"}.get(lights, "tailoff")
     for s in (-1, 1):

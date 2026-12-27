@@ -1,6 +1,6 @@
 # E259 (Narita Express, 12 cars, 6 + 6)
 
-The E259 as the 12-car Narita Express, two sets of six coupled cab to cab: white, with a black window band, red roof shoulders, a dark cab top and the black N'EX front. The whole set was rebuilt on 27 December, and the front door now slides open for a gangway between two coupled sets.
+The E259 as the 12-car Narita Express, two sets of six coupled cab to cab: white, with a black window band, red roof shoulders, a dark cab top and the black N'EX front. The whole set was rebuilt on 27 December, and the front door now opens outwards for a gangway between two coupled sets.
 
 The cars carry their full colours. The generator also writes them with the red in grey (`livery_stripe`), to be recoloured.
 
@@ -18,18 +18,18 @@ Car 12 leads towards Narita Airport.
 
 | Car | File | Type | Number | Notes | Triangles |
 |---|---|---|---|---|---|
-| 12 | `car12_kuro_e259` | KuRo E259 | E259-17 | Green car, cab leading, headlamps lit | 31,001 |
+| 12 | `car12_kuro_e259` | KuRo E259 | E259-17 | Green car, cab leading, headlamps lit | 29,047 |
 | 11 | `car11_moha_e259_500` | MoHa E259-500 | E259-517 | two pantographs, the rear one folded, wheelchair space | 10,482 |
 | 10 | `car10_moha_e258_500` | MoHa E258-500 | E258-517 |  | 9,256 |
 | 9 | `car09_moha_e259` | MoHa E259 | E259-17 | pantograph | 9,962 |
 | 8 | `car08_moha_e258` | MoHa E258 | E258-17 |  | 9,276 |
-| 7 | `car07_kuha_e258` | KuHa E258 | E258-17 | cab coupled to car 6, turned round | 31,700 |
-| 6 | `car06_kuro_e259` | KuRo E259 | E259-16 | Green car, cab coupled to car 7, 0.5 m gap before it | 31,031 |
+| 7 | `car07_kuha_e258` | KuHa E258 | E258-17 | cab coupled to car 6, turned round | 29,746 |
+| 6 | `car06_kuro_e259` | KuRo E259 | E259-16 | Green car, cab coupled to car 7, 0.5 m gap before it | 29,077 |
 | 5 | `car05_moha_e259_500` | MoHa E259-500 | E259-516 | two pantographs, the rear one folded, wheelchair space | 10,544 |
 | 4 | `car04_moha_e258_500` | MoHa E258-500 | E258-516 |  | 9,176 |
 | 3 | `car03_moha_e259` | MoHa E259 | E259-16 | pantograph | 9,952 |
 | 2 | `car02_moha_e258` | MoHa E258 | E258-16 |  | 9,198 |
-| 1 | `car01_kuha_e258` | KuHa E258 | E258-16 | cab at the rear, turned round, tail lamps lit | 31,701 |
+| 1 | `car01_kuha_e258` | KuHa E258 | E258-16 | cab at the rear, turned round, tail lamps lit | 29,747 |
 | | Total | | | | 203,279 |
 
 ## Body
@@ -45,13 +45,14 @@ Car 12 leads towards Narita Airport.
 - **Colours:** the black panel and the dark cab top meet the white in one even curve from the foot of the front to the roof, and a white arch stands between them and the side windows. Every colour border, window and lamp cover is cut into the surface, so nothing floats above it or flickers.
 - **Lamps:** a dark five-sided cover either side, with two lit units over a slim tail lamp.
 - **Skirt:** a thin plate with a white wing above and below a dark lip that runs round the front, and open space behind it. The gap between it and the body is open too, with the coupler standing in it.
+- **Coupler:** the tight-lock kind, a node of its own called `coupler` on both cab cars. A square tapered pole stands 0.19 m out of one half of the flat face and a matching hole lies in the other half, so two of them fit into each other and the faces touch when two sets stand 0.54 m apart. The electric coupler hangs under it, with one roll cover.
 - **Cab:** a desk under the windscreen, two side windows either side with a slanted post, a seat, and a dark back wall behind the crew doors.
 
 ## Gangway between two sets
 
 Every cab car carries its half of the gangway: two door leaves in the black front and the bellows behind them.
 
-- Three nodes move: `gangway_door_L` and `gangway_door_R` step in, part in the middle and slide behind the white corners, turning with the curve of the front, and then `gangway`, the bellows, stretches forward along the car. Each carries `extras.gangway`.
+- Three nodes move: `gangway_door_L` and `gangway_door_R` step 0.12 m out of the front, part in the middle and move aside, and come to rest outside, in front of the white corners and clear of the lamps, with their lettering still facing forwards. Then `gangway`, the bellows, stretches forward along the car. Each carries `extras.gangway`.
 - Two clips, 4.0 seconds each: `gangway_out` and `gangway_in`. Play them only between two coupled sets that stand 0.54 m apart, once the couplers are at rest, and fold the gangway in before the sets part. They are not part of the door clips.
 - `extras.gangway` on the car's root node lists the nodes, the clips and the time.
 
@@ -99,7 +100,7 @@ Each clip is a translation track per leaf with eased keys (slow start, slow fini
 
 ## Simplified or not known
 
-- The path of the door leaves behind the corners, the number of folds in the bellows and the pace of the gangway are estimates.
+- The path of the door leaves between shut and open, the number of folds in the bellows and the pace of the gangway are estimates.
 - Which part of the lamp cover shows red at the rear is an estimate.
 - Bogies, equipment boxes, seats and the cab desk are simple blocks.
 

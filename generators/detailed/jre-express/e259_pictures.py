@@ -65,9 +65,9 @@ NUM = {k: "E25" + {"kuha": "8-16", "kuro": "9-16", "m1": "9-16", "m2": "8-16", "
 for k in NUM: n = 16 if D.CARS[k]["unit"] == 1 else 17; NUM[k] = NUM[k][:5] + str(n + (500 if "500" in k else 0))
 def _skirt():
     def draw(c):
-        c.rect(-1, 0, 9, 9, D.MAT["skirtd"]["c"]); [c.poly(r, WHITE) for w in (D.UP, D.LOW) for r in E(w)]; None
+        c.rect(-1, 0, 9, 9, D.MAT["skirtd"]["c"])
         for t in np.arange(.10, .62, .16): c.disc(t, .245, .010, (84, 89, 98))
-    return SkirtPiece(D.SK, D.sk_point, draw)
+    return SkirtPiece(D.SK, D.sk_point, draw, plain=("white",))          # the wings are cut into the skirt, so their edges stay sharp
 def book():
     B = Book(D, {"red": ("livery_stripe", (110, 110, 110))}, {"red": RED, "cap": CAP}, NUM, nose, signs, lambda p: D.FRONT, lambda p: D.SH, lambda n: (10.3, 1.24) if not D.plan(n)["cab"] else (12.4, 1.24), ink=(96, 100, 106), skirt=_skirt(), extra={}, sided=True, own={"nexjet": nexjet}, blank_ends=True)
     B.spec.base["nosep"] = (38, 43, 52); B.spec.base["roof"] = D.MAT["roof"]["c"]; B.spec.base["skirtd"] = (44, 48, 57); B.spec.fac["skirtd"] = SAME; return B

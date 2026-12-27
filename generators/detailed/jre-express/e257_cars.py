@@ -58,7 +58,7 @@ def front(M, kind, lights, boso, moving=False):
     M.quad("black", *(A(x, y, zt - .002) for x, y in ((.03, -a), (1., -a), (1., a), (.03, a)))); M.quad("black", *(A(1., y, q) for y, q in ((-a, C.zb), (a, C.zb), (a, zt), (-a, zt)))); coupler(M, -.25, .86); skirt(M, boso); wipers(M, S, kind)
     if kind == "gw": hood(M, boso, moving); M.box("equip2", -.30, .06, -.23, .23, .42, .68); M.box("dark", -.312, -.30, -.17, .17, .47, .63); [M.box("equip2", -.10, -.04, s * .15, s * .19, .66, .76) for s in (-1, 1)]          # jumper box under the coupler
     # inside: floor, desk, seat, wall behind the driver
-    zf = 1.62; M.box("floor", .42, 2.60, -1.25, 1.25, zf - .04, zf, faces="top"); M.extrude_xz("desk", [(.42, 2.10), (1.02, 2.10), (1.02, 2.24), (.80, 2.38), (.42, 2.40)], -1.18 if kind == "sl" else .56, 1.18)
+    zf = 1.62; [M.box("floor", *q, zf - .04, zf, faces="top") for q in ([(.42, 1.75, .47, 1.25), (.42, 1.75, -1.25, -.47), (1.75, 2.60, -1.25, 1.25)] if boso else [(.42, 2.60, -1.25, 1.25)])]; M.extrude_xz("desk", [(.42, 2.10), (1.02, 2.10), (1.02, 2.24), (.80, 2.38), (.42, 2.40)], -1.18 if kind == "sl" else .56, 1.18)
     if kind == "gw": M.extrude_xz("desk", [(.42, 2.10), (1.02, 2.10), (1.02, 2.24), (.80, 2.38), (.42, 2.40)], -1.18, -.56); [M.box("lining", .20, 1.75, sd * .50, sd * .53, 1.20, 3.10) for sd in (-1, 1)]
     M.box("seatg", 1.42, 1.86, .52, .98, 2.04, 2.16); M.box("seatg", 1.80, 1.92, .54, .96, 2.14, 2.82); M.box("dark", 1.58, 1.70, .70, .80, zf, 2.04); M.fan("lining", [A(2.60, y, z) for y, z in C.ring()])
 def wipers(M, S, kind):
@@ -73,14 +73,20 @@ def hood(M, boso, moving):
     """Gangway: a door set back in a deep frame. moving: the hood that joins it to the next set, folded behind its head frame"""
     OUT = lambda d=0.: rrect(-.495 - d, .495 + d, 1.05 - d, 3.20 + d, .11 + d, seg=3); INN = lambda d=0.: rrect(-.365 - d, .365 + d, 1.12 - d, 3.03 + d, .05 + d, seg=3); f = lambda P, x: [A(x, u, v) for u, v in P]; m = "silver" if boso else "nosep"; xb = .16
     M.ring_wall("bellows", f(OUT(), .09), f(OUT(), -.02)); M.holes("bellows", OUT(), [INN(.03)], lambda u, v: A(-.02, u, v)); M.ring_wall("dark", f(INN(.03), -.02), f(INN(.03), xb))
-    with (M.part("gangway_head", kind="gangway", ref=A(-.02, 0, 2.1), slide=A(-.335, 0, 0), when=(.05, 1.0)) if moving else K._nullpart()):
+    with (M.part("gangway_head", kind="gangway", ref=A(-.02, 0, 2.1), slide=A(-.335, 0, 0), when=(.42, 1.0)) if moving else K._nullpart()):
         _ring(M, "nosep", OUT(-.004), INN(), -.085, -.022); M.holes("nosep", OUT(-.004), [INN()], lambda u, v: A(-.022, u, v)); _ring(M, m, INN(.062), INN(), -.108, -.084)
     if moving:
-        with M.part("gangway", kind="gangway", ref=A(-.021, 0, 2.1), stretch=11.4, when=(.05, 1.0)):
+        with M.part("gangway", kind="gangway", ref=A(-.021, 0, 2.1), stretch=11.4, when=(.42, 1.0)):
             Z = [(-.021 - .030 * k / 12, 0. if k % 2 else -.045) for k in range(13)]
             for (xa, da), (xc, dc) in zip(Z, Z[1:]): M.ring_wall("bellows", f(OUT(-.012 + da), xa), f(OUT(-.012 + dc), xc)); M.ring_wall("bellows", f(OUT(-.058 + da * .6), xa), f(OUT(-.058 + dc * .6), xc))
-    d = "silver" if boso else "nosep"; w = rrect(-.235, .235, 2.06, 2.96, .03, seg=2); g = rrect(-.170, .170, 1.46, 1.905, .012, seg=1); DR = INN(.03); M.holes(d, DR, [w, g], lambda u, v: A(xb, u, v)); M.ring_wall("rubber", f(w, xb), f(w, xb + .02)); M.fan("cabgl", f(w, xb + .012)); M.fan("display_front_destination", f(g, xb))
-    P = [(.27 * np.cos(a), 1.155 + .20 * np.sin(a)) for a in np.linspace(0, np.pi, 11)]; q = "steel" if boso else "equip2"; M.fan(q, [A(xb - .035, u, v) for u, v in P]); M.ring_wall(q, f(P, xb - .035), f(P, xb)); M.box("steel", xb - .05, xb, -.30, -.18, 1.955, 1.985)
+    # the door. On the sets that run coupled it swings inwards, on the hinges at its +y side, into a passage through the cab
+    d = "silver" if boso else "nosep"; w = rrect(-.235, .235, 2.06, 2.96, .03, seg=2); g = rrect(-.170, .170, 1.46, 1.905, .012, seg=1); DR = INN(.026 if boso else .03)
+    with (M.part("gangway_door", kind="gangway", ref=A(xb + .02, .391, 2.1), path=[(0., 0., 0., 0., 0.), (1., 0., 0., 0., 88.)], when=(0., .42)) if boso else K._nullpart()):
+        M.holes(d, DR, [w, g], lambda u, v: A(xb, u, v)); M.ring_wall("rubber", f(w, xb), f(w, xb + .02)); M.fan("cabgl", f(w, xb + .012)); M.fan("display_front_destination", f(g, xb))
+        P = [(.27 * np.cos(a), 1.155 + .20 * np.sin(a)) for a in np.linspace(0, np.pi, 11)]; q = "steel" if boso else "equip2"; M.fan(q, [A(xb - .035, u, v) for u, v in P]); M.ring_wall(q, f(P, xb - .035), f(P, xb)); M.box("steel", xb - .05, xb, -.30, -.18, 1.955, 1.985)
+        if boso: M.ring_wall(d, f(DR, xb), f(DR, xb + .035)); M.holes("lining", DR, [w], lambda u, v: A(xb + .035, u, v)); M.ring_wall("rubber", f(w, xb + .02), f(w, xb + .035))
+    if boso:
+        T = rrect(-.465, .465, 1.06, 3.13, .05, seg=2); M.holes("dark", T, [INN(.03)], lambda u, v: A(xb, u, v)); M.ring_wall("lining", f(T, xb), f(T, 1.74)); v = rrect(-.22, .22, 2.0, 2.75, .03, seg=2); M.holes("lining", T, [v], lambda u, z: A(1.74, u, z)); M.fan("cabgl", f(v, 1.74))
 # ---------------- liveries of the sides
 xo = lambda p: (p - 263) / PX; xr = lambda p: (1222 - p) / PX; xm = lambda p: .25 + (p - 283) / PX; W1, B1, K0, K1, B2 = 1.46, 1.76, 1.76, 2.72, 3.22
 def curve(P, n=14): x, z = zip(*P); q = np.linspace(x[0], x[-1], n); return [(float(a), float(b)) for a, b in zip(q, Q(x, z)(q))]

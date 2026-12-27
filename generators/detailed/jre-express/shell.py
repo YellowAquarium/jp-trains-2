@@ -90,10 +90,29 @@ class Shell:
         if ax[0] == 1 or ax[1] == 1: j = 0 if ax[0] == 1 else 1; Pc = [tuple(max(q, 0) if k == j else q for k, q in enumerate(p)) for p in Pc]
         return Polygon(s._see(ax, Pc)).buffer(0)
     def before(s, x):
-        """everything ahead of the upright plane at x, down the sides and over the roof"""
-        v = np.r_[np.arange(s.zb, s.sh, .03), s.sh]; X = s.point(s.T[:, None], v[None])[..., 0]; a = [(float(np.interp(x, X[:, j], s.T)), float(q)) for j, q in enumerate(v)]; b = []
-        for t in np.linspace(a[-1][0], 0, 40)[1:]: vv = np.linspace(s.sh, s.vf, 300); q = s.point(t, vv)[:, 0]; b.append((float(t), float(np.interp(x, q, vv))))
-        return Polygon([(0, s.zb)] + a + b).buffer(0)
+        """everything ahead of the upright plane at x, down the sides and over the roof. Measured on the flat pieces that the sheet is made of, and with a corner wherever
+        the border goes over an edge between two of them: so it is one straight line on the finished front, also where the surface folds in at the foot"""
+        N = s.sheet(); X = lambda t, v: N.at(t, v)[0]
+        def root(f, lo, hi):
+            for _ in range(40): m = (lo + hi) / 2; lo, hi = (m, hi) if f(m) < x else (lo, m)
+            return (lo + hi) / 2
+        def thin(P):
+            """without the corners that lie on a straight line"""
+            out = [P[0]]
+            for a, b in zip(P[1:], P[2:]):
+                o = out[-1]; d = np.hypot(b[0] - o[0], b[1] - o[1])
+                if abs((a[0] - o[0]) * (b[1] - o[1]) - (a[1] - o[1]) * (b[0] - o[0])) > 2e-5 * d: out.append(a)
+            return out + [P[-1]]
+        ts, vs = N.ts, N.vs; k = lambda t: int(np.clip(np.searchsorted(ts, t, "right") - 1, 0, len(ts) - 2)); a = []
+        for q in sorted({*np.round(np.arange(s.zb, s.sh, .004), 5), *(v for v in vs if v <= s.sh), s.sh}): a.append((root(lambda t: X(t, q), 0, s.te), float(q)))
+        full = [a[0]]                                                       # and where it goes over the slanting edge inside a field of the grid
+        for (t0, v0), (t1, v1) in zip(a, a[1:]):
+            i, j = k((t0 + t1) / 2), int(np.clip(np.searchsorted(vs, (v0 + v1) / 2, "right") - 1, 0, len(vs) - 2)); g = lambda t, v: (t - ts[i]) / (ts[i + 1] - ts[i]) - (v - vs[j]) / (vs[j + 1] - vs[j]); g0, g1 = g(t0, v0), g(t1, v1)
+            if g0 * g1 < 0: v = root(lambda q: x + (g(root(lambda t: X(t, q), 0, s.te), q)) * (1 if g1 > g0 else -1), v0, v1); full.append((root(lambda t: X(t, v), 0, s.te), v))
+            full.append((t1, v1))
+        b = []
+        for t in np.linspace(full[-1][0], 0, 160)[1:]: b.append((float(t), float(root(lambda v: X(t, v), s.sh, s.vf))))
+        return Polygon([(0, s.zb)] + thin(full) + thin(b)).buffer(0)
     def t_x(s, x): return float(np.interp(x, s._px, s._pt))             # place on the side at x
     def line(s, P, d=.05):
         """places along a line of points (x, y, z) in space"""

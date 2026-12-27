@@ -49,6 +49,7 @@ One cab shape for all three 223 sets:
 - The original front, as built for the Kansai Airport and Kishuji Rapid sets: one large round headlamp low in each corner of the face, about 1.42 m up and 1.0 m out from the centre, with the tail lamps on the bumper ledge below.
 - No anti-fall plates: the 223-0 is shown as built (the 223-2500 and 223-2000 have the plates).
 - A silver bumper ledge under the face, with the coupler, the electric coupler and the gear left open below it, and a low silver skirt plate either side of the coupler, angled back, above the lip across the bottom.
+- **Coupler:** the tight-lock kind, a node of its own called `coupler` on both cab cars. A square tapered pole stands 0.19 m out of one half of the flat face and a matching hole lies in the other half, so two of them fit into each other and the faces touch. The electric coupler hangs under it, with one roll cover of bright metal.
 
 ## Later fixes
 
@@ -71,7 +72,7 @@ Every passenger door opens, and a script can open and close the doors on either 
 
 ## Size
 
-Each car is 6,092 to 9,382 triangles; the whole set is 30,671.
+Each car is 6,092 to 10,246 triangles; the whole set is 32,399.
 
 ## Not checked
 

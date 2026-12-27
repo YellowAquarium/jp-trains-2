@@ -1,6 +1,6 @@
 # E257-500 (Boso limited express, 5-car set)
 
-The 5-car E257-500 in the Boso livery: white, with yellow fronts and doors, a dark window band over Boso blue, and yellow squares on the sides. Both ends have the cab with the gangway door. The whole set was rebuilt on 27 December, and two sets couple up with a gangway that slides out between them.
+The 5-car E257-500 in the Boso livery: white, with yellow fronts and doors, a dark window band over Boso blue, and yellow squares on the sides. Both ends have the cab with the gangway door. The whole set was rebuilt on 27 December, and two sets couple up with a gangway that comes out between them.
 
 The cars in this repo are base models: liveries are coloured on afterwards. The blue is flat dark grey (`livery_stripe`) and the yellow flat mid grey (`livery_stripe_2`), only to show where each colour goes, and the picture holds neither. The generator also writes the full colour cars, in blue (40, 81, 173) and yellow (248, 207, 39).
 
@@ -15,11 +15,11 @@ The cars in this repo are base models: liveries are coloured on afterwards. The 
 
 | Car | File | Type | Number | Notes | Triangles |
 |---|---|---|---|---|---|
-| 1 | `car01_kuha_e256_500` | KuHa E256-500 | E256-505 | gangway cab, headlamps lit | 18,546 |
+| 1 | `car01_kuha_e256_500` | KuHa E256-500 | E256-505 | gangway cab, headlamps lit | 19,444 |
 | 2 | `car02_moha_e257_1500` | MoHa E257-1500 | E257-1505 | pantograph, wheelchair space | 9,518 |
 | 3 | `car03_moha_e256_500` | MoHa E256-500 | E256-505 |  | 9,202 |
 | 4 | `car04_moha_e257_500` | MoHa E257-500 | E257-505 | pantograph | 9,636 |
-| 5 | `car05_kuha_e257_500` | KuHa E257-500 | E257-505 | gangway cab with the moving gangway, tail lamps lit, turned round | 19,725 |
+| 5 | `car05_kuha_e257_500` | KuHa E257-500 | E257-505 | gangway cab with the moving gangway, tail lamps lit, turned round | 20,623 |
 | | Total | | | | 66,627 |
 
 ## Body
@@ -36,21 +36,23 @@ The cars in this repo are base models: liveries are coloured on afterwards. The 
 - Every colour border, window, lamp cover and frame is cut into that surface, so nothing floats above it or flickers.
 - **Colours:** yellow round the outside and over the top, ending in one clean upright line 0.57 m behind the face. The face is light grey under two windscreens in a dark frame.
 - **Lamps:** a dark cover in each lower corner with two headlamps, a round tail lamp beside it, and two small lamps in an oval above the gangway.
-- **Gangway:** the door is set back in a deep frame, with a window, a handle and a dark display panel.
+- **Gangway:** the door is set back in a deep frame, with a window, a handle and a dark display panel. It is on hinges and swings inwards, into a passage through the cab.
+- **Coupler:** the tight-lock kind, a node of its own called `coupler` on both cab cars. A square tapered pole stands 0.19 m out of one half of the flat face and a matching hole lies in the other half, so two of them fit into each other and the faces touch when two sets stand 0.54 m apart. The electric coupler hangs under it, with one roll cover.
 - **Skirt:** a thin plate, folded along its side, with open space behind it. The gap between it and the body is open too, with the coupler and its frame standing in it. Yellow, with its two notches beside the coupler.
 - **Cab:** a desk under the windscreens, dark side windows with a post, and a back wall behind the crew doors, visible through the glass.
 
 ## Gangway between two sets
 
-The KuHa E257-500, car 5, carries the gangway that joins it to car 1 of the next set, folded behind the frame of its door.
+The KuHa E257-500, car 5, carries the gangway that joins it to car 1 of the next set, folded round its door. The doors of both cars open for it.
 
-- Two nodes move: `gangway_head`, the frame, slides 0.335 m forwards, and `gangway`, the bellows, stretches along the car to 11.4 times its folded length. Each carries `extras.gangway` with its move.
+- First `gangway_door` swings 88 degrees inwards on its hinges, on both cab cars, and rests along the side of the passage.
+- Then two nodes of car 5 move: `gangway_head`, the frame, slides 0.335 m forwards, and `gangway`, the bellows, stretches along the car to 11.4 times its folded length. Each carries `extras.gangway` with its move.
 - Two clips, 4.0 seconds each: `gangway_out` and `gangway_in`. Play them only between two coupled sets that stand 0.54 m apart, once the couplers are at rest, and fold the gangway in before the sets part. They are not part of the door clips.
 - `extras.gangway` on the car's root node lists the nodes, the clips and the time.
 
 ## Doors
 
-Every passenger door opens, and a script can open and close the doors on either side. Crew doors and the gangway doors are left shut and stay part of the body. Each leaf slides 0.97 m to the solid wall beside its doorway.
+Every passenger door opens, and a script can open and close the doors on either side. Crew doors are left shut and stay part of the body. The gangway doors have a clip of their own, see above. Each leaf slides 0.97 m to the solid wall beside its doorway.
 
 ### How the doors are built
 

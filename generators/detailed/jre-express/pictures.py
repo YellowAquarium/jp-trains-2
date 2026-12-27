@@ -127,7 +127,7 @@ class Book:
             if not cover[i]: R[i] = (None, None, "glass_inner" if m == "glass" else m); continue
             if np.isfinite(TV[i]).all() and ds[i].max() < .02 and abs(n[i] * (1, sd, 1) @ fr.normal(*TV[i].mean(0)).ravel()) > .7:
                 up = TV[i][:, 1].mean() > fr.sh + 1e-4; TV[i][:, 1] = (np.maximum if up else np.minimum)(TV[i][:, 1], fr.sh); k = ("nose", bool(up), sd if s.sided else 0); R[i] = (ch(k, lambda: s.nose_chart(p, fr, up, sd)), TV[i], m); continue
-            if s.skirt and cab and hi(Z[i]) < C.zb - .02 and X[i].max() < 1.8 and np.isfinite(q := s.skirt.uv(T[i])).all(): R[i] = (ch("skirt", s.skirt.chart), q, m); continue
+            if s.skirt and cab and m not in s.skirt.plain and hi(Z[i]) < C.zb - .02 and X[i].max() < 1.8 and np.isfinite(q := s.skirt.uv(T[i])).all(): R[i] = (ch("skirt", s.skirt.chart), q, m); continue
             off = Wd[i] - np.abs(Y[i])
             if ny > .4 and hi(Z[i]) < C.eaves + 1e-3 and X[i].min() > (D.XJ if cab else x0) - 1e-3:
                 if door[i] and np.abs(off - C.di).max() < .006:
@@ -167,7 +167,7 @@ def sign(c, kind, x, z, k):
     elif kind == "green": K.mark(c, "green_car", x, z, k, {})
     else: K.mark(c, kind, x, z, k, {})
 class SkirtPiece:
-    """picture of the skirt: sheet from shell.Sheet, draw(chart) adds the lines"""
-    def __init__(s, sheet, point, draw, du=170): s.sheet, s.draw, s.du = sheet, draw, du; from scipy.spatial import cKDTree; t = np.arange(0, sheet.ts[-1], .01); z = np.arange(sheet.vs[0], sheet.vs[-1] + 1e-9, .01); s.tt, s.zz = np.meshgrid(t, z, indexing="ij"); s.P = point(s.tt, s.zz).reshape(-1, 3); s.tree = cKDTree(s.P)
+    """picture of the skirt: sheet from shell.Sheet, draw(chart) adds the lines; faces of the materials in plain get no picture"""
+    def __init__(s, sheet, point, draw, du=170, plain=()): s.sheet, s.draw, s.du, s.plain = sheet, draw, du, plain; from scipy.spatial import cKDTree; t = np.arange(0, sheet.ts[-1], .01); z = np.arange(sheet.vs[0], sheet.vs[-1] + 1e-9, .01); s.tt, s.zz = np.meshgrid(t, z, indexing="ij"); s.P = point(s.tt, s.zz).reshape(-1, 3); s.tree = cKDTree(s.P)
     def uv(s, T): d, i = s.tree.query(T * (1, 1, 1) if T[:, 1].mean() > 0 else T * (1, -1, 1)); q = np.c_[s.tt.flat[i], T[:, 2]]; q[d > .02] = np.nan; return q
     def chart(s): c = K.Chart(0, s.sheet.ts[-1], s.sheet.vs[0], s.sheet.vs[-1], s.du, fac="white", bg=(255, 255, 255)); s.draw(c); return bleed(c)

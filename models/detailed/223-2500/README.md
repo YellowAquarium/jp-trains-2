@@ -45,6 +45,7 @@ One cab shape for all three 223 sets:
 - A small pair of headlamps out by each corner, 1.45 m up, in a small dark surround with the tail lamp strip along its bottom, as on the renewed sets. The 223-2000 has the wider housings further in.
 - The anti-fall plates at both corners: slim, flat, rectangular plates with rounded corners, curving in with the lower body as it tapers, silver with a dark rubber front edge. Each starts level with the coupler face, and its back edge follows the cab corner, so about 0.4 m stands ahead of the corner, from the bottom of the windscreen corner down to the ledge (fitted from 2015, so they are on every current train).
 - A silver ledge under the face and the dark under-front with the coupler and the electric coupler. The skirt is one smooth silver plate either side of the coupler, tucked in under the nose: it starts 0.50 m back at the top, behind the curve of the lower body, and angles back to 0.57 m at the lip across the bottom, with a low raised panel on each half.
+- **Coupler:** the tight-lock kind, a node of its own called `coupler` on both cab cars. A square tapered pole stands 0.19 m out of one half of the flat face and a matching hole lies in the other half, so two of them fit into each other and the faces touch. The electric coupler hangs under it, with one roll cover of bright metal.
 
 ## Later fixes
 
@@ -67,7 +68,7 @@ Every passenger door opens, and a script can open and close the doors on either 
 
 ## Size
 
-Each car is 5,356 to 8,454 triangles; the whole set is 27,467.
+Each car is 5,356 to 9,318 triangles; the whole set is 29,195.
 
 ## Not checked
 

@@ -39,6 +39,7 @@ Car 1 leads; car 3 is turned round (`"flip": true`). Order and car types from Wi
 - The through door in the middle: a black leaf with its window, in a silver frame 0.86 m wide up to 3.14 m; the destination display above it.
 - The dot pattern below each windscreen (see Livery).
 - Below the panel: white either side of the door down to the sill, then the dark under-front with the coupler and the electric coupler box, and a black skirt in two blocks that slope back towards the bottom, with chamfered outer corners.
+- **Coupler:** the tight-lock kind, a node of its own called `coupler` on both cab cars. A square tapered pole stands 0.19 m out of one half of the flat face and a matching hole lies in the other half, so two of them fit into each other and the faces touch when two sets stand 0.5 m apart. The electric coupler hangs under it, with two roll covers.
 
 ## Doors
 
