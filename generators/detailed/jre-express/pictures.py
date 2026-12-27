@@ -27,7 +27,10 @@ class Book:
     """D: the module with the cars (plan, build, FRONT, C ...). livery {material: (name, grey)}. nose(kind, chart_lower, chart_upper): draws the front.
     signs(name): [(kind, x, z, side or 0, *more)] on the sides; ink: colour of the type and number"""
     density = 190
-    def __init__(s, D, livery, colours, numbers, nose, signs, front_of, shapes_of, type_at, ink=(44, 46, 50), skirt=None, extra={}, sided=False, own={}, blank_ends=False):
+    def __init__(s, D, livery, colours, numbers, nose, signs, front_of, shapes_of, type_at, ink=(44, 46, 50), skirt=None, extra={}, sided=False, own={}, blank_ends=False, more=None, lines={}, apart=()):
+        s.apart, s.group = apart, None                                       # groups of materials on the front that get a drawing of their own, so that no colour runs over a border
+        s.lines = lines                                                      # {material: (seam, soft)} colours of the lines drawn on it
+        s.more = more                                                        # more(book, car, plan, i, normal): place of a triangle of a part that only this set has, as (key, draw, places), or None
         s.sided, s.own, s.white_ends = sided, own, blank_ends                 # sided: the two halves of the front carry different pictures; own {sign: draw(chart, side, x, z, more)}
         s.D, s.livery, s.colours, s.numbers, s.nose, s.signs, s.front_of, s.shapes_of, s.type_at, s.ink, s.skirt = D, livery, colours, numbers, nose, signs, front_of, shapes_of, type_at, ink, skirt; s.C = D.C
         fac = {m: SAME for m in ("white", "nosep", "silver", "band", "endg")}; fac.update({m: SAME for m in colours if m not in livery}); fac.update(roof=(170, 173, 176))
@@ -44,12 +47,14 @@ class Book:
         """the whole side of a car as seen from outside"""
         D, C = s.D, s.C; p = D.plan(name); f = -sd; x0, x1 = (D.XJ if p["cab"] else p["body"][0]), p["body"][1]; c = s.chart(*sorted((x0 * f, x1 * f)), C.zb, C.eaves); u = lambda x, z=0: x * f; P = lambda x, z: (x * f, z)
         s.paint(c, p["paint"](sd), P); on = lambda x, z: any(m in s.livery and g.contains(shapely.Point(x, z)) for m, g in p["paint"](sd)); band = next((g for m, g in p["paint"](sd) if m == "band"), None)
+        def tone(x, z, k, plain):
+            m = next((m for m, g in p["paint"](sd) if g.contains(shapely.Point(x, z))), None) if s.lines else None; return s.lines[m][k] if m in s.lines else plain
         def vline(x, z0, z1, w=.006, soft=True):
-            for a in np.arange(z0, z1, .06): c.vline(u(x), (LSOFT if soft else LSEAM) if on(x, a + .03) else (SOFT if soft else SEAM), w, a, min(a + .06, z1))
+            for a in np.arange(z0, z1, .06): c.vline(u(x), tone(x, a + .03, int(soft), (LSOFT if soft else LSEAM) if on(x, a + .03) else (SOFT if soft else SEAM)), w, a, min(a + .06, z1))
         def rr(a, b, z0, z1, r, col, lcol, w):
             """rounded outline, darker or lighter where it crosses a coloured area"""
             q = shapely.Polygon(K_rr(a, b, z0, z1, r)); L = list(q.exterior.segmentize(.05).coords)
-            for m, n in zip(L, L[1:]): v = ((m[0] + n[0]) / 2, (m[1] + n[1]) / 2); c.line(*P(*m), *P(*n), lcol if on(*v) else col, w)
+            for m, n in zip(L, L[1:]): v = ((m[0] + n[0]) / 2, (m[1] + n[1]) / 2); c.line(*P(*m), *P(*n), tone(*v, 0, lcol if on(*v) else col), w)
         c.hline(C.zb + .012, (150, 153, 157), .010); W = p["wins"]
         for w in W: a, b = w[:2]; z0, z1 = w[2] if len(w) > 2 else C.wz; q = sorted((u(a), u(b))); c.rr(q[0] - .020, z0 - .020, q[1] + .020, z1 + .020, C.wr + .018, (72, 75, 80)); c.rr(q[0] - .012, z0 - .012, q[1] + .012, z1 + .012, C.wr + .010, (14, 14, 16))
         for d in p["disps"]: q = sorted((u(d[0]), u(d[1]))); c.rr(q[0] - .024, d[2] - .024, q[1] + .024, d[3] + .024, .035, (120, 124, 129)); c.rr(q[0] - .014, d[2] - .014, q[1] + .014, d[3] + .014, .028, (22, 23, 26)); c.ld.rectangle(c.B(q[0] - .024, d[2] - .024, q[1] + .024, d[3] + .024), fill=0) if on((d[0] + d[1]) / 2, d[2]) else None
@@ -72,9 +77,11 @@ class Book:
         a, b, sl, mats = s.D.plan(name)["doors"][i]; C = s.C; m0 = (a + b) / 2; f = -sd; h = (b - a) / 2; c = s.chart(-h, h, *C.dz); P = lambda x, z: ((x - m0) * f, z)
         s.paint(c, mats, P); e = -sl * h * f; q = sorted((e, e - np.sign(e) * .034)); c.rect(q[0], C.dz[0], q[1], C.dz[1], RUB); c.ld.rectangle(c.B(q[0], C.dz[0], q[1], C.dz[1]), fill=0); wx = C.dwin_dx(sl) * f; w, z0, z1, r = C.dwin
         lv = lambda z: any(m in s.livery and g.contains(shapely.Point(m0, z)) for m, g in mats)
-        for d, col in ((.040, SEAM), (.032, HI), (.018, RUB)):
+        ln = next((s.lines[m] for m, g in mats if m in s.lines and g.contains(shapely.Point(m0, 2.2))), None)
+        for d, col in (((.028, ln[0]),) if ln else ((.040, SEAM), (.032, HI))) + ((.018, RUB),):
             c.rr(wx - w - d, z0 - d, wx + w + d, z1 + d, r + d, (LSEAM if col == SEAM else (255, 255, 255)) if lv(2.2) and col != RUB else col)
             if col == RUB: c.ld.rounded_rectangle(c.B(wx - w - d, z0 - d, wx + w + d, z1 + d), radius=(r + d) * c.du * SS, fill=0)
+        if ln: return bleed(c)
         g = LSEAM if lv(1.3) else SEAM; c.hline(C.dz[0] + .03, g, .008); hx = e * .80; c.rr(hx - .030, 1.95, hx + .030, 2.10, .02, LSEAM if lv(2.) else SEAM); return bleed(c)
     def roof(s, L):
         G = s.spec.base["roof"]; a, b = tuple(q - 15 for q in G), tuple(q + 14 for q in G); c = K.Chart(0, L, 0, s.C.grey + .02, 60, 110, fac="roof", bg=G)
@@ -121,13 +128,14 @@ class Book:
             m, x = M[i], c_[i, 0]; sd = 1 if c_[i, 1] > 0 else -1; ny = abs(n[i, 1])
             if other[i]: R[i] = (None, None, m); continue
             if m == "wheel" and ny > .9: xc = wheels[i]; R[i] = (ch("wheel", lambda: K.Painter.wheel(_F(s.spec))), np.c_[X[i] - xc, Z[i] - .43] / .46, m); continue
+            if s.more and (q := s.more(s, car, p, i, n[i])): R[i] = (ch(q[0], q[1]), q[2], m); continue
             if m in ("equip", "equip2") and ny > .9 and hi(Z[i]) < C.zb + .05 and np.abs(np.abs(Y[i]) - np.array([[1.14], [1.12], [1.165]])).max(1).min() < 1e-3 and np.ptp(X[i]) > .2:
                 w, h = round(float(np.ptp(X[i])), 2), round(float(np.ptp(Z[i])), 2); kd = "grid" if abs(abs(Y[i, 0]) - 1.12) < 1e-3 or abs(abs(Y[i, 0]) - 1.165) < 1e-3 else "cool" if w > 3 else "box"; R[i] = (ch(("box", w, h, m, kd), lambda: s.box(w, h, m, kd)), np.c_[(X[i] - X[i].min()) if sd < 0 else (X[i].max() - X[i]), Z[i] - Z[i].min()], m); continue
             if m == "roof" and n[i, 2] > .3 and np.ptp(X[i]) > 5: R[i] = (ch("roof", lambda: s.roof(D.CAB_BODY - D.XE if cab else x1 - x0)), np.c_[X[i] - (D.XE if cab else x0), np.abs(Y[i])], m); continue
             if m == ("white" if s.white_ends else "endg") and abs(n[i, 0]) > .99 and np.ptp(Y[i]) > .05: R[i] = (ch("end", s.end), np.c_[Y[i] * (1 if x > 10 else -1), Z[i]], m); continue
             if not cover[i]: R[i] = (None, None, "glass_inner" if m == "glass" else m); continue
             if np.isfinite(TV[i]).all() and ds[i].max() < .02 and abs(n[i] * (1, sd, 1) @ fr.normal(*TV[i].mean(0)).ravel()) > .7:
-                up = TV[i][:, 1].mean() > fr.sh + 1e-4; TV[i][:, 1] = (np.maximum if up else np.minimum)(TV[i][:, 1], fr.sh); k = ("nose", bool(up), sd if s.sided else 0); R[i] = (ch(k, lambda: s.nose_chart(p, fr, up, sd)), TV[i], m); continue
+                up = TV[i][:, 1].mean() > fr.sh + 1e-4; TV[i][:, 1] = (np.maximum if up else np.minimum)(TV[i][:, 1], fr.sh); gr = next((q for q in s.apart if m in q), None); k = ("nose", bool(up), sd if s.sided else 0) + ((gr,) if s.apart else ()); R[i] = (ch(k, lambda: s.nose_chart(p, fr, up, sd, gr)), TV[i], m); continue
             if s.skirt and cab and m not in s.skirt.plain and hi(Z[i]) < C.zb - .02 and X[i].max() < 1.8 and np.isfinite(q := s.skirt.uv(T[i])).all(): R[i] = (ch("skirt", s.skirt.chart), q, m); continue
             off = Wd[i] - np.abs(Y[i])
             if ny > .4 and hi(Z[i]) < C.eaves + 1e-3 and X[i].min() > (D.XJ if cab else x0) - 1e-3:
@@ -136,17 +144,23 @@ class Book:
                 if not door[i] and np.abs(off).max() < .030: R[i] = (ch(("side", sd), lambda: s.side(name, sd)), np.c_[X[i] * -sd, Z[i]], m); continue
             R[i] = (None, None, m)
         return SimpleNamespace(C=L, notes={}), R
-    def nose_chart(s, p, fr, up, sd=0):
+    def nose_chart(s, p, fr, up, sd=0, group=None):
         """the front unrolled: across it the way round the plan, upwards the height, or the way up the arc above the shoulder"""
-        c = s.chart(0, fr.te if up else fr.t_x(s.D.XJ), fr.sh if up else fr.zb, fr.vf if up else fr.sh, 190, 330 if up else 190); P = s.shapes_of(p); s.nose(s, c, p, fr, P, up, *([sd] if s.sided else [])); a = np.array(c.im); return bleed(c)
+        c = s.chart(0, fr.te if up else fr.t_x(s.D.XJ), fr.sh if up else fr.zb, fr.vf if up else fr.sh, 190, 330 if up else 190); P = s.shapes_of(p); s.group = group; s.nose(s, c, p, fr, P, up, *([sd] if s.sided else [])); a = np.array(c.im); return bleed(c)
     def surface(s, car):
         """Corner directions of the shell and the sides, taken from the smooth surface instead of the flat faces"""
         out = np.full(car.T.shape, np.nan); T = car.T; D, C = s.D, s.C; k = np.isin(car.M, [*s.cover, "roof", "cabgl", "glass", "display_front_destination", "display_side_destination", "headoff", "head", "tail", "tailoff"]) & (T[:, :, 2].min(1) > C.zb - 1e-4); n, _ = K.normals(T); cab = car.cab; fr = s.front_of(None)
         if cab:
-            f8 = next((s.front_of(D.plan(q)) for q in s.numbers if q == s._name(car)), fr); f = k & (T[:, :, 0].max(1) <= D.XE + 1e-4); q = f8.normals(T[f].reshape(-1, 3)).reshape(-1, 3, 3); q[np.abs((q * n[f][:, None]).sum(-1)).min(1) < .75] = np.nan; out[f] = q
-        f = k & (T[:, :, 0].min(1) >= (D.XJ if cab else 0) - 1e-4) & (np.abs(n[:, 0]) < .02) & ~(cab & hasattr(D, "CREASE") & (T[:, :, 0].max(1) <= D.XE + 1e-4) & (T[:, :, 2].min(1) >= fr.sh - 1e-3)); P = T[f].copy(); P[..., 0] = D.XE - .02; d = np.interp(P[..., 2], C.z, C.y) - np.abs(P[..., 1]); d = np.where(np.abs(d) < .075, d, 0); P[..., 1] += np.sign(P[..., 1]) * d
+            f8 = next((s.front_of(D.plan(q)) for q in s.numbers if q == s._name(car)), fr); f = k & (T[:, :, 0].max(1) <= D.XE + 1e-4); q = f8.normals(s._crisp(T[f], T[f], fr.sh).reshape(-1, 3)).reshape(-1, 3, 3); q[np.abs((q * n[f][:, None]).sum(-1)).min(1) < .75] = np.nan; out[f] = q
+        f = k & (T[:, :, 0].min(1) >= (D.XJ if cab else 0) - 1e-4) & (np.abs(n[:, 0]) < .02) & ~(cab & (hasattr(D, "CREASE") or hasattr(D, "CRISP")) & (T[:, :, 0].max(1) <= D.XE + 1e-4) & (T[:, :, 2].min(1) >= fr.sh - 1e-3)); P = T[f].copy(); P[..., 0] = D.XE - .02; d = np.interp(P[..., 2], C.z, C.y) - np.abs(P[..., 1]); d = np.where(np.abs(d) < .075, d, 0); P[..., 1] += np.sign(P[..., 1]) * d
         if cab and hasattr(D, "CREASE"): P[..., 2] = np.where((T[f][..., 2].max(1) < fr.sh + 1e-3)[:, None] & (P[..., 2] > D.CREASE), D.CREASE, P[..., 2]); P[..., 1] = np.sign(P[..., 1]) * np.interp(P[..., 2], C.z, C.y)      # the shoulder of the cab is an edge
+        P = s._crisp(P, T[f], fr.sh, not cab)
         q = fr.normals(P.reshape(-1, 3)).reshape(-1, 3, 3); q[..., 0] = 0; q /= np.linalg.norm(q, axis=-1, keepdims=True); q[np.abs((q * n[f][:, None]).sum(-1)).min(1) < .75] = np.nan; out[f] = np.where(np.isfinite(q), q, out[f]); return out * np.where((out * n[:, None]).sum(-1) < 0, -1, 1)[..., None]
+    def _crisp(s, P, T, sh, all_=False):
+        """D.CRISP = (x, x, z, z): between the two places along the car the crease under the roof turns from round to a sharp edge: each side of it then takes its direction from beyond the two heights"""
+        if not hasattr(s.D, "CRISP"): return P
+        x0, x1, lo, hi_ = s.D.CRISP; w = np.ones(P.shape[:2]) if all_ else np.clip((T[..., 0] - x0) / (x1 - x0), 0, 1); w = w * w * (3 - 2 * w); up = (T[..., 2].min(1) > sh - 1e-3)[:, None]; dn = (T[..., 2].max(1) < sh + 1e-3)[:, None]; z = P[..., 2]
+        z1 = np.where(up, np.maximum(z, hi_), np.where(dn & (z > sh - .25), np.minimum(z, lo), z)); z1 = z + (z1 - z) * w; Q = P.copy(); g = np.sign(P[..., 1]); Q[..., 1] = np.where(z1 != z, P[..., 1] + g * (np.interp(z1, s.C.z, s.C.y) - np.interp(z, s.C.z, s.C.y)), P[..., 1]); Q[..., 2] = z1; return Q
     def _name(s, car): return car.js["nodes"][0]["name"]
 hi = lambda a: float(a.max())
 def split(g):
@@ -167,6 +181,17 @@ def sign(c, kind, x, z, k):
         c.rr(x - k, z - k, x + k, z + k, .012, (250, 250, 250), line=(200, 60, 56), lw=.007); c.disc(x, z, .72 * k, None, (206, 34, 40), .17 * k); c.line(x - .46 * k, z - .04 * k, x + .46 * k, z - .04 * k, (60, 62, 66), .16 * k); c.line(x - .48 * k, z + .48 * k, x + .48 * k, z - .48 * k, (206, 34, 40), .16 * k)
     elif kind == "green": K.mark(c, "green_car", x, z, k, {})
     else: K.mark(c, kind, x, z, k, {})
+def text(s, cap, slant=0., wide=1., weight="bold"):
+    """outlines of a line of text with capitals cap high, baseline at 0, from 0 on: [polygon], and its length"""
+    from matplotlib.textpath import TextPath; from matplotlib.font_manager import FontProperties
+    f = FontProperties(family="Liberation Sans", weight=weight); k = cap / TextPath((0, 0), "H", size=1., prop=f).get_extents().height; t = TextPath((0, 0), s, size=k, prop=f); g = shapely.Polygon()
+    for q in t.to_polygons(closed_only=True):
+        if len(q) > 3: g = g.symmetric_difference(shapely.Polygon(q).buffer(0))
+    return [shapely.Polygon([(x * wide + slant * z, z) for x, z in p]) for q in split(g) for p in [list(q.exterior.coords)[:-1]]], t.get_extents().x1 * wide
+def fine_(P, d=.05):
+    out = []
+    for a, b in zip(P, P[1:]): n = max(1, int(np.ceil(np.hypot(a[0] - b[0], a[1] - b[1]) / d))); out += [(a[0] + (b[0] - a[0]) * k / n, a[1] + (b[1] - a[1]) * k / n) for k in range(n)]
+    return out + [P[-1]]
 class SkirtPiece:
     """picture of the skirt: sheet from shell.Sheet, draw(chart) adds the lines; faces of the materials in plain get no picture"""
     def __init__(s, sheet, point, draw, du=170, plain=()): s.sheet, s.draw, s.du, s.plain = sheet, draw, du, plain; from scipy.spatial import cKDTree; t = np.arange(0, sheet.ts[-1], .01); z = np.arange(sheet.vs[0], sheet.vs[-1] + 1e-9, .01); s.tt, s.zz = np.meshgrid(t, z, indexing="ij"); s.P = point(s.tt, s.zz).reshape(-1, 3); s.tree = cKDTree(s.P)

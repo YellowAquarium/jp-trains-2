@@ -29,9 +29,10 @@ class Shell:
     top   [(x, z)] middle line behind the crown                                 cab, body  [(half width, z)] sections above the shoulder, front and rear
     xe    rear end of the cab block      reach  [(share of t, x)] where the arcs meet the middle line     turn  (from, to) shares of t over which nose becomes section
     dent  [(t0, t1, fade, z, height, depth)] hollows pressed into the surface    soft  how far the shoulder is evened out
-    low  (z below which, z above which not, share, -x where it ends, -x where it is full) the corner of the foot is squarer than the rest    wide  above 1 the front stays broad further up    flow  how far, in metres, the arcs are evened out against each other towards the crown    fair  [(share of the way up, metres)] over what distance the surface above the shoulder is made fair"""
+    low  (z below which, z above which not, share, -x where it ends, -x where it is full) the corner of the foot is squarer than the rest    wide  above 1 the front stays broad further up    flow  how far, in metres, the arcs are evened out against each other towards the crown    fair  [(share of the way up, metres)] over what distance the surface above the shoulder is made fair
+    ease  (x, x, metres) ahead of the first place the shoulder is rounded over that distance; behind the second it stays an edge"""
     D = .01
-    def __init__(s, side, face, plan, nose, top, cab, body, xe, reach, turn=(.25, .62), blend=(1.2, 2.9), dent=(), soft=.05, ts=(), vs=(), low=None, wide=1., flow=0, fair=None):
+    def __init__(s, side, face, plan, nose, top, cab, body, xe, reach, turn=(.25, .62), blend=(1.2, 2.9), dent=(), soft=.05, ts=(), vs=(), low=None, wide=1., flow=0, fair=None, ease=None):
         s.zb, s.sh, s.xe = side[0][1], side[-1][1], xe; W0 = max(y for y, _ in side); s._W = cv([(z, y) for y, z in side]); s._X = cv([(z, x) for x, z in face]); s._sec = body
         p = np.array(sorted(plan)) * (1, W0); p = np.r_[p, [[xe + .3, W0]]]; c = np.r_[0, np.cumsum(np.hypot(*np.diff(p, axis=0).T))]; t = np.arange(0, c[-1], .005); n = 80
         f = [Q(np.r_[-c[:0:-1], c], np.r_[g * p[:0:-1, k], p[:, k]])(t) for k, g in ((0, 1), (1, -1))]
@@ -50,6 +51,8 @@ class Shell:
         gv = np.arange(vv[0], vv[-1], .01); R = np.empty((len(T), len(gv), 3))
         for c_ in range(3): R[..., c_] = np.array([np.interp(gv, vv, G[i, :, c_]) for i in range(len(T))])
         e = 3 * int(soft / .01) + 40; B = _blur(np.concatenate([2 * R[:, :1] - R[:, e:0:-1], R, R[:, -2:-e - 2:-1] * (1, -1, 1)], 1), soft / .01, axis=1)[:, e:-e]; k = np.clip(1.6 - np.abs(gv - s.sh - .05) / .30, 0, 1)[None, :, None]; k = np.where(gv[None, :, None] > s.sh, np.maximum(k, .35), k); R = R * (1 - k) + B * k
+        if ease:
+            w = ease[2] / .01; e = int(4 * w); B = _blur(np.concatenate([2 * R[:, :1] - R[:, e:0:-1], R, R[:, -2:-e - 2:-1] * (1, -1, 1)], 1), w, axis=1)[:, e:-e]; j = int(np.searchsorted(gv, s.sh)); k = (np.clip(1.5 - np.abs(gv - s.sh - .05) / (3 * ease[2]), 0, 1) * (1 - g(R[:, j, :1], *ease[:2])))[..., None]; R = R * (1 - k) + B * k
         e = 60; M = np.concatenate([R[e:0:-1] * (1, -1, 1), R, 2 * R[-1:] - R[-2:-e - 2:-1]], 0); B = _blur(M, 3.0, axis=0)[e:-e]; k = np.clip((gv - s.sh) / .15, 0, 1)[None, :, None]; R = R * (1 - k) + B * k; R[..., 1] = np.maximum(R[..., 1], 0)
         if flow:
             e = min(int(4 * flow / .01), len(T) - 2); M = np.concatenate([R[e:0:-1] * (1, -1, 1), R, 2 * R[-1:] - R[-2:-e - 2:-1]], 0); top = R[:, -1].copy()
@@ -89,7 +92,7 @@ class Shell:
         P = fine(list(g.exterior.coords)[:-1], d); Pc = [(p[0], p[1]) for p in P]
         if ax[0] == 1 or ax[1] == 1: j = 0 if ax[0] == 1 else 1; Pc = [tuple(max(q, 0) if k == j else q for k, q in enumerate(p)) for p in Pc]
         return Polygon(s._see(ax, Pc)).buffer(0)
-    def before(s, x):
+    def before(s, x, n=160):
         """everything ahead of the upright plane at x, down the sides and over the roof. Measured on the flat pieces that the sheet is made of, and with a corner wherever
         the border goes over an edge between two of them: so it is one straight line on the finished front, also where the surface folds in at the foot"""
         N = s.sheet(); X = lambda t, v: N.at(t, v)[0]
@@ -111,7 +114,7 @@ class Shell:
             if g0 * g1 < 0: v = root(lambda q: x + (g(root(lambda t: X(t, q), 0, s.te), q)) * (1 if g1 > g0 else -1), v0, v1); full.append((root(lambda t: X(t, v), 0, s.te), v))
             full.append((t1, v1))
         b = []
-        for t in np.linspace(full[-1][0], 0, 160)[1:]: b.append((float(t), float(root(lambda v: X(t, v), s.sh, s.vf))))
+        for t in np.linspace(full[-1][0], 0, n)[1:]: b.append((float(t), float(root(lambda v: X(t, v), s.sh, s.vf))))
         return Polygon([(0, s.zb)] + thin(full) + thin(b)).buffer(0)
     def t_x(s, x): return float(np.interp(x, s._px, s._pt))             # place on the side at x
     def line(s, P, d=.05):

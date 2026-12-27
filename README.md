@@ -195,7 +195,7 @@ The models here are base models: liveries are coloured on afterwards, so a train
 - JNR 381 (Yakumo) and N700S: no distinct liveries to strip, so they keep their colours. Both carry one drawn picture per car, made by their own `jnr_381_textures.py` and `n700s_textures.py` with `generators/detailed/texkit/`, and their displays are blank panels on their own materials.
 - Odakyu 4000: as far as I know it runs in one livery only (the blue band), so it keeps its colours.
 - E531 and E259: as far as I know each runs in one livery in regular service (Joban blue on the E531, the current black nosed N'EX livery on the E259), so they keep their colours. The E531 carries one drawn picture per car, made by its own `e531_textures.py` with `generators/detailed/texkit/`, and its displays are blank panels on their own materials.
-- 255: it runs in one livery only (Boso View Express), so it keeps its colours.
+- 255: it runs in one livery only (Boso View Express), so it keeps its colours. It carries one drawn picture per car, made by its own `jre255_textures.py` with `generators/detailed/texkit/`, and its side displays are blank panels on their own material.
 - E5: one livery, so it keeps its colours. It carries one drawn picture per car, made by its own `e5_textures.py`, and its displays are blank panels on their own material. The stripe is a material of its own.
 - E6: one livery, so it keeps its colours. It carries one drawn picture per car, made by its own `e6_textures.py`, and its displays are blank panels on their own material.
 - Placeholders: plain white, so nothing to strip.

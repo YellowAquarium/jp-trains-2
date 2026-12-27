@@ -4,13 +4,6 @@ import e259_cars as D, e259_front as F
 from pictures import *
 E = lambda g: [list(p.exterior.coords)[:-1] for p in shapely.get_parts(shapely.get_parts(g)) if p.geom_type == "Polygon"]
 RED, CAP, INK, NEXW, NEXG = (208, 28, 44), (46, 51, 59), (44, 47, 54), (238, 239, 236), (108, 114, 122)
-def text(s, cap, slant=0., wide=1., weight="bold"):
-    """outlines of a line of text with capitals cap high, baseline at 0, from 0 on: [polygon], and its length"""
-    from matplotlib.textpath import TextPath; from matplotlib.font_manager import FontProperties
-    f = FontProperties(family="Liberation Sans", weight=weight); k = cap / TextPath((0, 0), "H", size=1., prop=f).get_extents().height; t = TextPath((0, 0), s, size=k, prop=f); g = shapely.Polygon()
-    for q in t.to_polygons(closed_only=True):
-        if len(q) > 3: g = g.symmetric_difference(shapely.Polygon(q).buffer(0))
-    return [shapely.Polygon([(x * wide + slant * z, z) for x, z in p]) for q in split(g) for p in E(q)], t.get_extents().x1 * wide
 def nex(h, L, slant=0.):
     """the N'EX lettering, h high and L long: [strokes], red diamond"""
     k = L / 1.34; v = h / .37; P = lambda *q: shapely.Polygon([(a * k + slant * b * v, b * v) for a, b in q])
@@ -43,10 +36,6 @@ def nose(B, c, p, S, P, up, sd):
             z = lambda s, w: (s * 1.135 - .52, 2.660 + w * 1.12); j = shapely.Polygon([z(*q) for q in JET]).intersection(shapely.box(0, 0, 9, 9)); [c.poly([tuple(r) for r in S._see((1, 2), list(shapely.Polygon(q).exterior.segmentize(.05).coords)[:-1])], NEXG) for q in E(j)]
             for s, cap, y, zz, wd in (("JR", .076, .452, 1.352, 1.22), ("EAST JAPAN RAILWAY COMPANY", .018, .125, 1.312, 1.13)):
                 for q in text(s, cap, 0, wd)[0]: c.poly([tuple(r) for r in S._see((1, 2), [(y + u, zz + v) for u, v in q.exterior.coords[:-1]])], (150, 155, 162))
-def fine_(P, d=.05):
-    out = []
-    for a, b in zip(P, P[1:]): n = max(1, int(np.ceil(np.hypot(a[0] - b[0], a[1] - b[1]) / d))); out += [(a[0] + (b[0] - a[0]) * k / n, a[1] + (b[1] - a[1]) * k / n) for k in range(n)]
-    return out + [P[-1]]
 def signs(name):
     p = D.plan(name); L = []; kd = p["kind"]; f = p["x"]; q = {"kuro": [(440, 466)], "kuha": [(1019, 1044), (428, 453)]}.get(kd, [(341, 366), (1118, 1143)])
     for a, b in q: a, b = sorted((f(a), f(b))); L.append(("flap", a, 1.17, 0, b - a, .20))

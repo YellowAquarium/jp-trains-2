@@ -22,6 +22,10 @@ class Coach:
     def __init__(s, sec, flat, eaves=3.35, grey=1.147, floor=1.13, lin=1.36, wz=(1.81, 2.68), wr=.06, dz=(1.10, 2.95), dwin=(.23, 1.62, 2.80, .09), di=.05, crew_win=(2.10, 2.76), body=(.25, 20.25), pitch=.96, wb=1.075, bogies=(3.18, 17.32), top=3.0, gw=.42, gtop=2.95, door_r=.05):
         s.sec = [p for p in sec if not flat[0] + .01 < p[1] < flat[1] - .01]; s.z, s.y = np.array([p[1] for p in s.sec]), np.array([p[0] for p in s.sec]); s.zb = s.sec[0][1]; s.eaves = min((z for _, z in s.sec if z > eaves - .04), key=lambda z: abs(z - eaves)); s.grey = grey
         s.floor, s.lin, s.wz, s.wr, s.dz, s.dwin, s.di, s.crew_win, s.body, s.pitch, s.wb, s.bogies, s.top, s.gw, s.gtop, s.door_r = floor, lin, wz, wr, dz, dwin, di, crew_win, body, pitch, wb, bogies, top, gw, gtop, door_r; s.crown = s.sec[-1][1]
+    run = None              # how far a leaf slides; without it, its own width and 3 cm
+    sill = 0.               # how far the frame of the gangway door stands in from the floor and the ceiling
+    leaf_back = False                                       # leaves with a lining on their inside
+    crew_mats, crew_in = (), .115                         # colours of the crew door, and how far its window stays from the edges
     def width(s, z): return float(np.interp(z, s.z, s.y))
     def ztop(s, y): k = s.z >= s.eaves - 1e-6; return float(np.interp(-abs(y), -s.y[k], s.z[k]))
     def rows(s, z0, z1, extra=()): q = sorted({round(float(z), 4) for z in (*s.z, *extra) if z0 + .004 < z < z1 - .004}); return [z0, *q, z1]
@@ -44,16 +48,21 @@ class Coach:
         for h in H: M.ring_wall("rubber", [f(*p) for p in h], [f(*p, -.022) for p in h]); M.ring_wall("lining", [f(*p, -.022) for p in h], [lin(*p) for p in h]); s.lay(M, "glass", sd, Polygon(h), -.012)
         for d in disps: s.lay(M, "display_side_destination", sd, Polygon(rrect(*d, .02, seg=1)))
         for a, b, sl, mats in doors: s.door(M, sd, a, b, sl, mats)
-        if crew: s.door(M, sd, *crew, 0, [], crew=True)
+        if crew: s.door(M, sd, *crew, 0, s.crew_mats, crew=True)
     def door(s, M, sd, x0, x1, slide, mats, crew=False):
         """Recessed leaf that follows the curve of the side. crew: stays shut"""
         out = rrect(x0, x1, *s.dz, s.door_r, seg=3); di = .022 if crew else s.di; f = lambda u, v, o=0.: A(u, sd * (s.width(v) + o), v); xm = (x0 + x1) / 2; hw = (x1 - x0) / 2
-        w = rrect(x0 + .115, x1 - .115, *s.crew_win, .05, seg=3) if crew else rrect(xm - s.dwin[0] + s.dwin_dx(slide), xm + s.dwin[0] + s.dwin_dx(slide), *s.dwin[1:3], s.dwin[3], seg=3); W = Polygon(w)
-        with (K.leaf(M, sd, x0, x1, slide, group=("door", sd, round(xm, 3)), y=s.width(2.) - di, travel=2 * hw + .03) if not crew else K._nullpart()):
+        w = rrect(x0 + s.crew_in, x1 - s.crew_in, *s.crew_win, .05, seg=3) if crew else rrect(xm - s.dwin[0] + s.dwin_dx(slide), xm + s.dwin[0] + s.dwin_dx(slide), *s.dwin[1:3], s.dwin[3], seg=3); W = Polygon(w)
+        with (K.leaf(M, sd, x0, x1, slide, group=("door", sd, round(xm, 3)), y=s.width(2.) - di, travel=s.run or 2 * hw + .03) if not crew else K._nullpart()):
             rest = Polygon(out).difference(W); g = rest
             for m, q in mats: s.lay(M, m, sd, g.intersection(q), -di, *s.dz); g = g.difference(q)
             s.lay(M, "white", sd, g, -di, *s.dz); s.lay(M, "glass" if not crew else "cabgl", sd, W, -di - .008); M.ring_wall("rubber", [f(u, v, -di) for u, v in w], [f(u, v, -di - .03) for u, v in w])
+            if s.leaf_back and not crew: s._back(M, sd, rest, di + .032)
         P = [p for a, b in zip(out, out[1:] + out[:1]) for p in s._cut(a, b)]; M.ring_wall("reveal", [f(*p) for p in P], [f(u, v, -di - .02) for u, v in P])
+    def _back(s, M, sd, g, d):
+        R = s.rows(*s.dz)
+        for a, c in zip(R, R[1:]):
+            for t in tris(g.intersection(sbox(-9, a, 40, c))): M.tri("lining", *(A(u, sd * (s.width(v) - d), v) for u, v in (t if sd > 0 else t[::-1])))
     def dwin_dx(s, slide): return -slide * .10                      # the window sits towards the closing edge
     def _cut(s, a, b):
         if abs(a[1] - b[1]) < .3: return [a]
@@ -73,7 +82,7 @@ class Coach:
     @property
     def out(s): return [(-y, z) for y, z in s.sec] + [(y, z) for y, z in s.sec[-2::-1]]
     def end_wall(s, M, xe, sg, m="endg", hood=.23):
-        gw = rrect(-s.gw, s.gw, s.floor, s.gtop, .06); M.holes(m, s.out, [gw], lambda u, v: A(xe, u, v)); xd = xe - sg * .06; gl = rrect(-.22, .22, 2., 2.72, .07)
+        gw = rrect(-s.gw, s.gw, s.floor + s.sill, s.gtop - s.sill, .06); M.holes(m, s.out, [gw], lambda u, v: A(xe, u, v)); xd = xe - sg * .06; gl = rrect(-.22, .22, 2., 2.72, .07)
         M.holes("lining", gw, [gl], lambda u, v: A(xd, u, v)); M.fan("glass", [A(xd, u, v) for u, v in gl]); M.ring_wall("lining", [A(xe, u, v) for u, v in gw], [A(xd, u, v) for u, v in gw])
         r = lambda d: rrect(-.56 - d, .56 + d, 1.02 - d, 3.05 + d, .10 + d, seg=3); n = max(3, round(hood / .06)); P = r(0); Z = [(k * hood / n, .07 if k % 2 == 0 else .035) for k in range(n + 1)]; Z[-1] = (hood, .07)
         for (a, da), (b, db) in zip(Z, Z[1:]): M.ring_wall("bellows", [A(xe + sg * a, u, v) for u, v in r(da)], [A(xe + sg * b, u, v) for u, v in r(db)])
