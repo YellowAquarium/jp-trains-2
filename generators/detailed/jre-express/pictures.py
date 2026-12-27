@@ -105,7 +105,7 @@ class Book:
         def ch(k, f):
             if k not in L: L[k] = f()
             return k
-        x0, x1 = p["body"]; bogies = (3.38, 17.53) if cab and not hasattr(D, "BOGIES") else D.BOGIES[bool(cab)] if hasattr(D, "BOGIES") else C.bogies; cover = np.isin(M, s.cover); Wd = np.interp(Z, C.z, C.y); door = np.isin(car.N, list(car.door)); names = [q.get("name", "") for q in car.js["nodes"]]; other = np.isin(car.N, [i for i, q in enumerate(names) if q.startswith("gangway") and not q.startswith("gangway_door") or q.startswith("front_door")])
+        x0, x1 = p["body"]; cover = np.isin(M, s.cover); Wd = np.interp(Z, C.z, C.y); door = np.isin(car.N, list(car.door)); names = [q.get("name", "") for q in car.js["nodes"]]; other = np.isin(car.N, [i for i, q in enumerate(names) if q.startswith("gangway") and not q.startswith("gangway_door") or q.startswith("front_door")])
         TV = np.full((len(T), 3, 2), np.nan); ds = np.full((len(T), 3), 9.)
         if cab: k = cover & (X.max(1) < D.XE + 1e-3) & (Z.min(1) > C.zb - 1e-3) & ~door & ~other & ((X.max(1) < D.XJ + 1e-3) | (Z.min(1) > fr.sh - 1e-3)); q = T[k].reshape(-1, 3).copy(); q[:, 1] = np.abs(q[:, 1]); tv, d = fr.tv(q); TV[k] = tv.reshape(-1, 3, 2); ds[k] = d.reshape(-1, 3)
         for m_ in ("display_front_destination", "display_side_destination"):
@@ -115,11 +115,12 @@ class Book:
                     if not len(g): continue
                     q = Y[g] * -1 if "front" in m_ else X[g] * -sd
                     for i in g: v = Y[i] * -1 if "front" in m_ else X[i] * -sd; R[i] = (None, np.c_[(v - q.min()) / np.ptp(q), (Z[g].max() - Z[i]) / np.ptp(Z[g])], m_)
+        wheels = {i: (X[g].min() + X[g].max()) / 2 for g in car.groups((M == "wheel") & (np.abs(n[:, 1]) > .9)) for i in g}      # the middle of every wheel, from the wheel itself
         for i in range(len(T)):
             if R[i] is not None: continue
             m, x = M[i], c_[i, 0]; sd = 1 if c_[i, 1] > 0 else -1; ny = abs(n[i, 1])
             if other[i]: R[i] = (None, None, m); continue
-            if m == "wheel" and ny > .9: bc = min(bogies, key=lambda q: abs(q - x)); xc = bc + (C.wb if x > bc else -C.wb); R[i] = (ch("wheel", lambda: K.Painter.wheel(_F(s.spec))), np.c_[X[i] - xc, Z[i] - .43] / .46, m); continue
+            if m == "wheel" and ny > .9: xc = wheels[i]; R[i] = (ch("wheel", lambda: K.Painter.wheel(_F(s.spec))), np.c_[X[i] - xc, Z[i] - .43] / .46, m); continue
             if m in ("equip", "equip2") and ny > .9 and hi(Z[i]) < C.zb + .05 and np.abs(np.abs(Y[i]) - np.array([[1.14], [1.12], [1.165]])).max(1).min() < 1e-3 and np.ptp(X[i]) > .2:
                 w, h = round(float(np.ptp(X[i])), 2), round(float(np.ptp(Z[i])), 2); kd = "grid" if abs(abs(Y[i, 0]) - 1.12) < 1e-3 or abs(abs(Y[i, 0]) - 1.165) < 1e-3 else "cool" if w > 3 else "box"; R[i] = (ch(("box", w, h, m, kd), lambda: s.box(w, h, m, kd)), np.c_[(X[i] - X[i].min()) if sd < 0 else (X[i].max() - X[i]), Z[i] - Z[i].min()], m); continue
             if m == "roof" and n[i, 2] > .3 and np.ptp(X[i]) > 5: R[i] = (ch("roof", lambda: s.roof(D.CAB_BODY - D.XE if cab else x1 - x0)), np.c_[X[i] - (D.XE if cab else x0), np.abs(Y[i])], m); continue
