@@ -8,5 +8,7 @@
   {"front": "e231-0", "rear": "e231-0", "split": 10, "gap": 0.5, "to": ["上野", "Ueno"]},
   {"front": "e233-3000", "rear": "e233-3000", "split": 10, "gap": 0.5, "to": ["熱海", "Atami"]},
   {"front": "e531", "rear": "e531", "split": 10, "gap": 0.5, "to": ["品川", "Shinagawa"]},
-  {"front": "223-2000", "rear": "223-2000", "split": 8, "gap": 0, "to": ["姫路", "Himeji"]}
+  {"front": "223-2000", "rear": "223-2000", "split": 8, "gap": 0, "to": ["姫路", "Himeji"]},
+  {"front": "e217", "rear": "e217", "split": 11, "gap": 0.5, "to": ["千葉", "Chiba"]},
+  {"front": "e235-1000", "rear": "e235-1000", "split": 11, "gap": 0.5, "to": ["千葉", "Chiba"]}
 ]

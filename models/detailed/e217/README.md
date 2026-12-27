@@ -15,15 +15,11 @@ The cars in this repo are base models: liveries are coloured on afterwards. The 
 
 ## Formation
 
-formation.json lists the cars front to rear, car 増4 first, with a 0.4 m gap where the two sets meet (between cars 増1 and 11). Car 1 is at the Kurihama end.
+formation.json lists the cars front to rear, car 11 first, with a 0.5 m gap where the two sets meet: car 1 and car 増4. Car 11 is at the Chiba end and car 増1 at the Kurihama end, as on the line.
 
 | Car | File | Type | Notes |
 |---|---|---|---|
-| 増4 | `car_p4_kuha_e217_2000` | KuHa E217-2000 | cab, headlights lit |
-| 増3 | `car_p3_moha_e217_2000` | MoHa E217-2000 | pantograph |
-| 増2 | `car_p2_moha_e216_2000` | MoHa E216-2000 | |
-| 増1 | `car_p1_kuha_e216_2000` | KuHa E216-2000 | cab (coupled end, lamps off), toilet, turned round |
-| 11 | `car11_kuha_e217_0` | KuHa E217 | cab (coupled end, lamps off), toilet, semi cross seats |
+| 11 | `car11_kuha_e217_0` | KuHa E217 | cab, headlights lit, toilet, semi cross seats |
 | 10 | `car10_saha_e217_0` | SaHa E217 | semi cross seats |
 | 9 | `car09_moha_e217_0` | MoHa E217 | pantograph, semi cross seats |
 | 8 | `car08_moha_e216_1000` | MoHa E216-1000 | |
@@ -33,14 +29,18 @@ formation.json lists the cars front to rear, car 増4 first, with a 0.4 m gap wh
 | 4 | `car04_saro_e216_0` | SaRo E216 | double-deck Green car |
 | 3 | `car03_moha_e217_2000` | MoHa E217-2000 | pantograph |
 | 2 | `car02_moha_e216_2000` | MoHa E216-2000 | |
-| 1 | `car01_kuha_e216_2000` | KuHa E216-2000 | cab, tail lamps lit, toilet, turned round |
+| 1 | `car01_kuha_e216_2000` | KuHa E216-2000 | cab (coupled end, lamps off), toilet, turned round |
+| 増4 | `car_p4_kuha_e217_2000` | KuHa E217-2000 | cab (coupled end, lamps off) |
+| 増3 | `car_p3_moha_e217_2000` | MoHa E217-2000 | pantograph |
+| 増2 | `car_p2_moha_e216_2000` | MoHa E216-2000 | |
+| 増1 | `car_p1_kuha_e216_2000` | KuHa E216-2000 | cab, tail lamps lit, toilet, turned round |
 
 ## Cab
 
 - **Shape:** one smooth surface, curved in plan, upright up to the waist and leaning back above it. A crisp edge down each side, 1.27 m from the middle, then soft cheeks that run into the side walls 0.56 m behind the front. The silver cap over the roof ends 1.65 m behind the front, with the silver plates on the roof's shoulders behind it.
 - **Front:** a black panel level with the face (1.90 to 3.54 m, large round lower corners, its top following the roof) with the two windscreens, the gangway door with its window, two wipers, footholds and one unit with three headlights above the door. The train number display is behind the windscreen on the viewer's left, the destination display on the right.
 - **Stripes on the face:** blue 1.41 to 1.52 m, cream 1.52 to 1.71 m and blue 1.71 to 1.775 m, from 0.49 m beside the middle round the corners onto the sides without a step.
-- **Below the face:** two silver foot boards, the tail lamps in the cut-out above the coupler, and a thin silver skirt with uprights and a bar that stands further forward. The space between skirt and cab is open, with only the coupler, its box and the brackets in it. Car 増4 has its headlights lit and car 1 its tail lamps; the cabs where the two sets meet have both off.
+- **Below the face:** two silver foot boards, the tail lamps in the cut-out above the coupler, and a thin silver skirt with uprights and a bar that stands further forward. The space between skirt and cab is open, with only the coupler, its box and the brackets in it. Car 11 has its headlights lit and car 増1 its tail lamps; the cabs where the two sets meet, cars 1 and 増4, have both off. The coupler is a part of its own (node `coupler`) with a flat face, a tapered pole and a real hole, so the poles of cars 1 and 増4 stand in each other's holes and the faces touch. Car 11 has no electric coupler, as on the Yokosuka Line's sets. `coupler.py` in the texture kit adds the part as the last step (`python coupler.py e217 CAR.glb`, `e217-plain` for car 11).
 - **Sides:** the cab side window with a slanted front edge and a black rubber frame, the joint of the cab cap 0.87 m behind the front, and a plain stainless crew door with a rail on each side and a step below it.
 - No JR mark and no E217 logo, as on the E531 and the E231 sets.
 

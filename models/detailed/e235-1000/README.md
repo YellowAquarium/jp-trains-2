@@ -12,26 +12,26 @@ The cars in this repo are base models: liveries are coloured on afterwards. The 
 
 ## Formation
 
-Car 1 leads with its headlamps on and the last car of the 4-car set is at the rear with its tail lamps on. Cars 11 and +1 meet cab to cab with their lamps off. formation.json lists the cars front to rear.
+Car 11, at the Chiba end, leads with its headlamps on, and car +1, at the Kurihama end, is at the rear with its tail lamps on. Cars 1 and +4 meet cab to cab with their lamps off, 0.5 m apart, as on the line. formation.json lists the cars front to rear.
 
 | Car | File | Type | Notes | Triangles |
 |---|---|---|---|---|
-| 1 | `car01_kuha_e234_1000` | KuHa E234-1000 | cab, headlamps lit, toilet | 14,069 |
-| 2 | `car02_moha_e234_1300` | MoHa E234-1300 | two air tanks on the roof | 7,200 |
-| 3 | `car03_moha_e235_1300` | MoHa E235-1300 | pantograph, and a spare folded down | 7,588 |
-| 4 | `car04_saro_e234_1000` | SaRo E234-1000 | double-deck Green car, crew room | 9,802 |
-| 5 | `car05_saro_e235_1000` | SaRo E235-1000 | double-deck Green car, toilet | 9,610 |
-| 6 | `car06_moha_e234_1200` | MoHa E234-1200 | two air tanks on the roof, toilet | 7,115 |
-| 7 | `car07_moha_e235_1200` | MoHa E235-1200 | pantograph | 7,296 |
-| 8 | `car08_saha_e235_1000` | SaHa E235-1000 |  | 7,176 |
-| 9 | `car09_moha_e234_1000` | MoHa E234-1000 |  | 7,178 |
+| 11 | `car11_kuha_e235_1000` | KuHa E235-1000 | cab, headlamps lit | 15,114 |
 | 10 | `car10_moha_e235_1000` | MoHa E235-1000 | pantograph | 7,348 |
-| 11 | `car11_kuha_e235_1000` | KuHa E235-1000 | cab, turned round, lamps off | 14,198 |
-| +1 | `car_p1_kuha_e234_1100` | KuHa E234-1100 | cab, lamps off, toilet; 0.4 m gap in front, cab to cab | 14,155 |
-| +2 | `car_p2_moha_e234_1100` | MoHa E234-1100 |  | 7,284 |
+| 9 | `car09_moha_e234_1000` | MoHa E234-1000 |  | 7,178 |
+| 8 | `car08_saha_e235_1000` | SaHa E235-1000 |  | 7,176 |
+| 7 | `car07_moha_e235_1200` | MoHa E235-1200 | pantograph | 7,296 |
+| 6 | `car06_moha_e234_1200` | MoHa E234-1200 | two air tanks on the roof, toilet | 7,115 |
+| 5 | `car05_saro_e235_1000` | SaRo E235-1000 | double-deck Green car, toilet | 9,610 |
+| 4 | `car04_saro_e234_1000` | SaRo E234-1000 | double-deck Green car, crew room | 9,802 |
+| 3 | `car03_moha_e235_1300` | MoHa E235-1300 | pantograph, and a spare folded down | 7,588 |
+| 2 | `car02_moha_e234_1300` | MoHa E234-1300 | two air tanks on the roof | 7,200 |
+| 1 | `car01_kuha_e234_1000` | KuHa E234-1000 | cab, turned round, lamps off, toilet | 14,985 |
+| +4 | `car_p4_kuha_e235_1100` | KuHa E235-1100 | cab, lamps off | 15,203 |
 | +3 | `car_p3_moha_e235_1100` | MoHa E235-1100 | pantograph | 7,508 |
-| +4 | `car_p4_kuha_e235_1100` | KuHa E235-1100 | cab, turned round, tail lamps lit | 14,287 |
-| | Total | | | 141,814 |
+| +2 | `car_p2_moha_e234_1100` | MoHa E234-1100 |  | 7,284 |
+| +1 | `car_p1_kuha_e234_1100` | KuHa E234-1100 | cab, turned round, tail lamps lit, toilet | 15,071 |
+| | Total | | | 145,478 |
 
 For the 11-car set alone, leave out the four `car_p` cars.
 
@@ -40,7 +40,7 @@ For the 11-car set alone, leave out the four `car_p` cars.
 - **Frame:** one rounded rim round the whole front, 8 cm wide, with true curves at all four corners. Its top is flat and stands 7 cm over the roof, its back edge is one straight upright line 0.38 m behind the front, and its foot slopes back under the car.
 - **Front panel:** black and flat, 4.5 cm behind the rim, with a pale bar between the destination display and the windscreen. The lamps are square units, headlamp above and tail lamp below.
 - **Lower panel:** cream, with 16 rows of blue squares that grow until they meet like a chess board and then turn into gaps that shrink. They are cut into the panel, so no layer lies on another.
-- **Below:** a hollow between the panel and the rim, an opening for the coupler, and a skirt made as one bent plate with a notch. The space behind the skirt is open.
+- **Below:** a hollow between the panel and the rim, an opening for the coupler, and a skirt made as one bent plate with a notch. The space behind the skirt is open. The coupler is a part of its own (node `coupler`) with a flat face, a tapered pole and a real hole, so the poles of cars 1 and +4 stand in each other's holes and the faces touch. All four cab cars have an electric coupler with two rows, as sets F-01 and J-01 were built; later sets have it on cars 1 and +4 only. `coupler.py` in the texture kit adds the part as the last step (`python coupler.py e235 CAR.glb`).
 - No JR mark, as on the other sets.
 
 ## Body

@@ -112,9 +112,9 @@ def number(name):
 
 def formation(d, lead=1):
     """The cars of a set in place, from its formation.json, and the set's length. Car 1 always leads, at x = 0, because the special
-    cars (the Green cars of the JR East commuter sets) are near it; lead=None keeps the file's own order."""
+    cars (the Green cars of the JR East commuter sets) are near it; lead=None keeps the file's own order, and so does a set with cars added beyond car 1, such as the E217."""
     F = json.load(open(os.path.join(d, "formation.json"))); n = [number(c["file"]) for c in F]
-    if lead is not None and lead in n and n.index(lead) > n[::-1].index(lead):          # turn the whole set end for end, with the gaps between the same cars
+    if lead is not None and lead in n and n.index(lead) > n[::-1].index(lead) and not (any(c["file"].startswith("car_p") for c in F) and n[-1] != lead):          # turn the whole set end for end, with the gaps between the same cars
         g = [c.get("gap", 0.0) for c in F]; F = [dict(c, flip=not c.get("flip"), gap=g[len(F) - i] if i else 0.0) for i, c in enumerate(reversed(F))]
     x, cars = 0.0, []
     for c in F: L = c.get("length", 20.0); x += c.get("gap", 0.0); cars.append((os.path.join(d, c["file"] + ".glb"), x, bool(c.get("flip")), 0.0, L)); x += L

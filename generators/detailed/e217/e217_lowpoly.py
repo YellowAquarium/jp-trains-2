@@ -93,23 +93,23 @@ def tidy(M):
         for m in t: t[m] = [q for q in t[m] if np.linalg.norm(np.cross(q[1] - q[0], q[2] - q[0])) > 1e-8]
     return M
 
-# front to rear: the 4-car add-on set leads (Tokyo / Chiba end), then the 11-car basic set with car 1 at the Kurihama
-# end. Add-on cars show 増1 to 増4 (file names car_p1 to car_p4), as on the E235-1000.
+# front to rear: the 11-car basic set with car 11 at the Tokyo / Chiba end, then the 4-car add-on set at the Kurihama end, so that car 1
+# meets car 増4. Add-on cars show 増1 to 増4 (file names car_p1 to car_p4), as on the E235-1000.
 FORMATION = [
-    ("car_p4_kuha_e217_2000", lambda: cab_car("head", False, 0), False), ("car_p3_moha_e217_2000", lambda: mid("M", True), False),
-    ("car_p2_moha_e216_2000", lambda: mid("Mp"), False), ("car_p1_kuha_e216_2000", lambda: cab_car("off", False, 1), True),
-    ("car11_kuha_e217_0", lambda: cab_car("off", True, 1), False), ("car10_saha_e217_0", lambda: mid("T", False, True), False),
+    ("car11_kuha_e217_0", lambda: cab_car("head", True, 1), False), ("car10_saha_e217_0", lambda: mid("T", False, True), False),
     ("car09_moha_e217_0", lambda: mid("M", True, True), False), ("car08_moha_e216_1000", lambda: mid("Mp"), False),
     ("car07_saha_e217_2000", lambda: mid("T"), False), ("car06_saha_e217_2000", lambda: mid("T"), False),
     ("car05_saro_e217_0", lambda: green(G.END_2, G.FAR_3, True, [(0.45, 1.35, 0.17, "equip"), (18.55, 19.25, 0.23, "equip2")], 19.64), False),
     ("car04_saro_e216_0", lambda: green(G.END_3, G.FAR_2S, False, [(18.55, 19.25, 0.23, "equip2")], 0.36), False),
     ("car03_moha_e217_2000", lambda: mid("M", True), False), ("car02_moha_e216_2000", lambda: mid("Mp"), False),
-    ("car01_kuha_e216_2000", lambda: cab_car("tail", False, -1), True)]
-CAB_GAP = 0.4    # between car 増1's and car 11's cab faces
+    ("car01_kuha_e216_2000", lambda: cab_car("off", False, -1), True),
+    ("car_p4_kuha_e217_2000", lambda: cab_car("off", False, 0), False), ("car_p3_moha_e217_2000", lambda: mid("M", True), False),
+    ("car_p2_moha_e216_2000", lambda: mid("Mp"), False), ("car_p1_kuha_e216_2000", lambda: cab_car("tail", False, 1), True)]
+CAB_GAP = 0.5    # between the cab faces of car 1 and car 増4, for the couplers of ../texkit/coupler.py
 if __name__ == "__main__":
     OUT, only, man = sys.argv[1], set(sys.argv[2:]), []; os.makedirs(OUT, exist_ok=True)
     for name, fn, flip in FORMATION:
-        man.append(dict(file=name, flip=flip, gap=CAB_GAP if name.startswith("car11") else 0.0))
+        man.append(dict(file=name, flip=flip, gap=CAB_GAP if name.startswith("car_p4") else 0.0))
         if only and name not in only: continue
         print(name, write_glb(tidy(fn()), f"{OUT}/{name}.glb", name), "tris")
     json.dump(man, open(f"{OUT}/formation.json", "w"), indent=1)

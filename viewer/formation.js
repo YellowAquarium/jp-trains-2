@@ -22,7 +22,8 @@ export function carNumber(file) {
 /**
  * The cars in the order they are shown, each with x, the place of its front end in metres.
  * Car 1 always leads, at x = 0. When the file lists the set the other way round, the whole set is
- * turned end for end, and every gap stays between the same two cars.
+ * turned end for end, and every gap stays between the same two cars. Trains with cars added beyond car 1,
+ * such as the E217 with 11 to 1 and +4 to +1, stay as their file has them.
  */
 export function layOut(formation, real) {
   if (real) return place(realCars(formation, real));
@@ -33,7 +34,8 @@ export function layOut(formation, real) {
     length: Number(c.length) || DEFAULT_LENGTH,
   }));
   const numbers = cars.map((c) => carNumber(c.file));
-  if (numbers.includes(1) && numbers.indexOf(1) > numbers.length - 1 - numbers.lastIndexOf(1)) {
+  const within = cars.some((c) => /^car_p\d/.test(c.file)) && numbers.at(-1) !== 1; // cars added at the car 1 end: the file has them in their place
+  if (!within && numbers.includes(1) && numbers.indexOf(1) > numbers.length - 1 - numbers.lastIndexOf(1)) {
     const n = cars.length;
     cars = cars
       .map((c, i) => ({ ...c, flip: !c.flip, gap: i + 1 < n ? cars[i + 1].gap : 0 }))

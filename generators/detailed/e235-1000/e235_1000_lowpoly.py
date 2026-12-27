@@ -1,4 +1,4 @@
-"""JR East E235-1000 (Yokosuka and Sobu Rapid lines), 11-car set with a 4-car set behind it, car 1 leading -> one .glb per car plus formation.json.
+"""JR East E235-1000 (Yokosuka and Sobu Rapid lines), 11-car set with car 11 leading and a 4-car set behind car 1, at the Kurihama end -> one .glb per car plus formation.json.
 usage: python e235_1000_lowpoly.py OUTDIR [car names ...]
 Body, cab and doors are the family's (e235 folder); the double-deck Green cars are the E231-1000's, with this train's stripes and air conditioners. Toilets in cars 1, 5, 6 and
 the first car of the 4-car set. The motor cars of cars 2, 3, 6 and 7 carry batteries under the floor, so cars 2 and 6 have their air tanks on the roof."""
@@ -40,8 +40,11 @@ def green(*q):
 
 M, Mp, Tr = lambda k, *p: (lambda: T.mid(k, True, p)), lambda k, **q: (lambda: T.mid(k, True, **q)), lambda k, **q: (lambda: T.mid(k, **q))
 cab = lambda lights, under="Tc", wc=0: (lambda: T.cab(lights, under, toilet=wc, aerials=AER, roof=VENTS))
-FORMATION = [("car01_kuha_e234_1000", cab("head", "TcW", -1), False), ("car02_moha_e234_1300", Mp("Mpb", roof=TANKS + ((4.60, 4.98, 0., .16, .06, "dark"),)), False), ("car03_moha_e235_1300", M("Mb", P0, P1), False),
+FORMATION = [("car01_kuha_e234_1000", cab("off", "TcW", -1), False), ("car02_moha_e234_1300", Mp("Mpb", roof=TANKS + ((4.60, 4.98, 0., .16, .06, "dark"),)), False), ("car03_moha_e235_1300", M("Mb", P0, P1), False),
              ("car04_saro_e234_1000", lambda: green(G.END_3, G.FAR_2S, False, [(18.45, 19.20, .23, "equip2")], .36), False), ("car05_saro_e235_1000", lambda: green(G.END_2, G.FAR_3, True, [(.45, 1.35, .17, "equip"), (18.55, 19.20, .23, "equip2")], .36), False),
              ("car06_moha_e234_1200", Mp("MpbW", toilet=-1, turn=True, roof=TANKS), False), ("car07_moha_e235_1200", M("Mb", P0), False), ("car08_saha_e235_1000", Tr("T"), False), ("car09_moha_e234_1000", Mp("Mp"), False), ("car10_moha_e235_1000", M("M", P0), False),
-             ("car11_kuha_e235_1000", cab("off"), True), ("car_p1_kuha_e234_1100", cab("off", "TcW", -1), False, 0.4), ("car_p2_moha_e234_1100", Mp("Mp"), False), ("car_p3_moha_e235_1100", M("M", P0), False), ("car_p4_kuha_e235_1100", cab("tail"), True)]
+             ("car11_kuha_e235_1000", cab("head"), True), ("car_p1_kuha_e234_1100", cab("tail", "TcW", -1), False), ("car_p2_moha_e234_1100", Mp("Mp"), False), ("car_p3_moha_e235_1100", M("M", P0), False), ("car_p4_kuha_e235_1100", cab("off"), True)]
+# The cars above stand with car 1 and car +1 in front. On the rails both sets are the other way round, and car +4 meets car 1, 0.5 m apart for the couplers of ../texkit/coupler.py
+turned = lambda part, *gap: [(name, make, not flip, *(gap if i == 0 else ())) for i, (name, make, flip) in enumerate(reversed(part))]
+FORMATION = turned(FORMATION[:11]) + turned(FORMATION[11:], 0.5)
 if __name__ == "__main__": E.run(FORMATION)
