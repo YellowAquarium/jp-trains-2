@@ -190,7 +190,7 @@ It needs only Python 3, and [Cloudflare Pages](https://developers.cloudflare.com
 | `signage/` | The signs and icons of the page as .svg and .png files of their own, free to use, see its [README](signage/README.md). The page does not load them. |
 | `make_signage.mjs`, `make_signage_png.mjs` | Write `signage/`: the .svg files, and the .png files from them |
 | `trains.json` | The list of trains, written by `build_list.py` |
-| `build_site.py` | Packs the public site, see above |
+| `build_site.py` | Packs the public site, see above. With `--check` it only looks whether every car still has its coupler and the materials for its liveries: run it before every push. The site is not built when one is missing |
 | `make_routes.py` | Writes `routes.json` and `routes-close.json` from a copy of station_database and a map of Japan, see the top of the file |
 | `stamp.py` | Gives changed page files a new address, so that browsers fetch them at once |
 | `lib/dotgothic16/` | The licence of [DotGothic16](https://github.com/fontworks-fonts/DotGothic16) (SIL Open Font License), the font that the Japanese letters of the lights come from. The capitals and digits were drawn for this page. |

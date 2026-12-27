@@ -12,10 +12,11 @@ It writes the folder site/ in the main folder of the repo (not part of the repo 
   one is unpacked again here and compared with the original
 - the licences
 
-It stops with an error when a file is missing, so that a broken site is never published. A car that has not changed comes out
+It stops with an error when a file is missing, or when a car has lost a part that the page works with, see check() below, so
+that a broken site is never published. `--check` only looks, and builds nothing: run it before every push. A car that has not changed comes out
 the same every time, so visitors only fetch the ones that have. It needs only Python 3.
 """
-import concurrent.futures, gzip, json, os, re, shutil, sys
+import concurrent.futures, gzip, json, os, re, shutil, struct, sys
 
 HERE = os.path.dirname(os.path.abspath(__file__)); ROOT = os.path.dirname(HERE); SITE = os.path.join(ROOT, "site")
 LEFT_OUT = (".py", ".mjs", ".md", ".pyc") # of the files in viewer/, besides the folder signage/
@@ -67,7 +68,29 @@ def cars_of(train):
     with open(os.path.join(ROOT, train["path"], "formation.json"), encoding="utf-8") as f: cars = [c["file"] for c in json.load(f)]
     return [f"{train['path']}/{c}.glb" for c in dict.fromkeys(cars + train.get("spare", []))]
 
+def check(trains):
+    """What is easily lost when a car is built anew, as other scripts add it at the end: the couplers of trains that couple up, and the names of the materials that take the colours of a livery."""
+    with open(os.path.join(HERE, "couples.json"), encoding="utf-8") as f: pairs = json.load(f)
+    with open(os.path.join(HERE, "liveries.json"), encoding="utf-8") as f: liveries = json.load(f)["trains"]
+    with open(os.path.join(HERE, "formations.json"), encoding="utf-8") as f: sets = json.load(f)
+    paths = {t["id"]: t["path"] for t in trains}; lost = []
+    def parts(path):
+        with open(os.path.join(ROOT, *path.split("/")), "rb") as f: j = json.loads(f.read(struct.unpack("<5I", f.read(20))[3]))
+        return {n.get("name") for n in j["nodes"]}, {m["name"] for m in j["materials"]}
+    for id in sorted({p[k] for p in pairs for k in ("front", "rear")}):
+        with open(os.path.join(ROOT, paths[id], "formation.json"), encoding="utf-8") as f: cars = [c["file"] for c in json.load(f)]
+        trains_of = [cars] + [q["cars"] for q in sets.get(id, []) + [p.get("second", {}) for p in pairs if id in (p["front"], p["rear"])] if q.get("cars")]
+        ends = {c if isinstance(c, str) else c["file"] for q in trains_of for c in (q[0], q[-1])}
+        lost += [f"{paths[id]}/{c}.glb has no coupler: run generators/detailed/texkit/coupler.py on it" for c in sorted(ends) if "coupler" not in parts(f"{paths[id]}/{c}.glb")[0]]
+    for t in trains:
+        names = {f"livery_{k}" for l in liveries.get(t["id"], []) for k in l.get("colours") or {}}
+        if names: lost += [f"{c} has none of the materials {', '.join(sorted(names))}: it is not the version for the liveries" for c in cars_of(t) if not names & parts(c)[1]]
+    if lost: raise ValueError("\n  ".join(["a car has lost something:", *lost]))
+
 def main():
+    with open(os.path.join(HERE, "trains.json"), encoding="utf-8") as f: trains = json.load(f)
+    check(trains)
+    if "--check" in sys.argv: print("The cars have their couplers and the materials for their liveries"); return
     if os.path.isdir(SITE): shutil.rmtree(SITE)
     page = 0
     for folder, _, names in os.walk(HERE):
@@ -81,7 +104,6 @@ def main():
     for n in ("LICENSE", "ASSETS-LICENSE.md"): page += write(n, read(os.path.join(ROOT, n)))
     page += write("_redirects", REDIRECTS.encode()) + write("404.html", NOT_FOUND.encode())
 
-    with open(os.path.join(HERE, "trains.json"), encoding="utf-8") as f: trains = json.load(f)
     cars = []
     for t in trains:
         cars += cars_of(t)

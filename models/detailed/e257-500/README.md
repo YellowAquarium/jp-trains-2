@@ -15,12 +15,12 @@ The cars in this repo are base models: liveries are coloured on afterwards. The 
 
 | Car | File | Type | Number | Notes | Triangles |
 |---|---|---|---|---|---|
-| 1 | `car01_kuha_e256_500` | KuHa E256-500 | E256-505 | gangway cab, headlamps lit | 18,630 |
+| 1 | `car01_kuha_e256_500` | KuHa E256-500 | E256-505 | gangway cab, headlamps lit | 19,444 |
 | 2 | `car02_moha_e257_1500` | MoHa E257-1500 | E257-1505 | pantograph, wheelchair space | 9,518 |
 | 3 | `car03_moha_e256_500` | MoHa E256-500 | E256-505 |  | 9,202 |
 | 4 | `car04_moha_e257_500` | MoHa E257-500 | E257-505 | pantograph | 9,636 |
-| 5 | `car05_kuha_e257_500` | KuHa E257-500 | E257-505 | gangway cab with the moving gangway, tail lamps lit, turned round | 19,809 |
-| | Total | | | | 66,795 |
+| 5 | `car05_kuha_e257_500` | KuHa E257-500 | E257-505 | gangway cab with the moving gangway, tail lamps lit, turned round | 20,623 |
+| | Total | | | | 68,423 |
 
 ## Body
 
