@@ -393,6 +393,7 @@ async function open() {
     [...$('cars').querySelectorAll('.plate')].forEach((p, i) => colour(p, plateOf(row[i]), true));
     stage.paint(livery?.colours ?? null, guestLivery()?.colours ?? null);
     stage.setWire(wired);
+    sounds.hush();
     stage.swing(false, false);
     doorButton();
     return;
@@ -401,16 +402,19 @@ async function open() {
   if (stage.roll) { sounds.hush(); sounds.stop(); } // whatever was on the move makes way
   // Another train couples up with the one on show, or draws away from it: both move, unless they are on the move already
   const change = train === now.train && real === now.real && !file && now.view === 'consist' && !mate !== !now.mate && !stage.roll;
+  if (!change) sounds.hush(); // also that of a gangway on its own
   const joins = change && !!mate, parts = change && !mate, moves = change && !still.matches;
   if (parts && moves) { // the view goes to the place where they part, before anything else moves
     $('couple').disabled = true;
     await stage.meet({ edge: edge(), leaves: true });
     if (open.turn !== turn) return;
   }
-  if (moves && stage.doors.at) { // the doors shut first
+  if (moves && !stage.shut) { // the doors shut first, and the gangways fold in
     if (stage.doors.open) doors();
     $('couple').disabled = true;
-    while (stage.doors.at) await new Promise(requestAnimationFrame);
+    folding = true;
+    while (!stage.shut) await new Promise(requestAnimationFrame);
+    folding = false;
     if (open.turn !== turn) return;
   }
   if (parts && moves) {
@@ -515,7 +519,7 @@ async function open() {
   coupleButton();
   $('status').textContent = '';
   remember(train, livery);
-  if (stage.hasDoors) sounds.prepare(train);
+  if (stage.hasDoors) sounds.prepare(train, stage.hasEnds);
   doorButton();
   if (comes && moves) {
     $('couple').disabled = true;
@@ -786,11 +790,17 @@ function change(view) {
   location.hash = address(now.train, now.livery, view === 'car' ? file : '', now.mate);
 }
 
+let folding = false; // whether everything shuts because two trains are about to couple up or part
+
 /** Opens or closes the doors, with their sound: the two end together, or start together, see sounds.js. Doors that the visitor wants without movement do not wait for it. */
 function doors() {
-  if (!stage.hasDoors || stage.roll) return; // not while the trains are on the move
+  if (!stage.hasDoors || stage.roll || folding) return; // not while the trains are on the move, or about to be
   const open = !stage.doors.open, wait = sounds.doors(now.train, open, still.matches ? 0 : open ? stage.opening : stage.closing);
   stage.swing(open, !still.matches, wait);
+  if (stage.hasEnds && !still.matches) { // the gangways too, one sound for both ends
+    const [door] = sounds.gangwayDoors(open), bellows = sounds.bellows(), at = stage.reach(open, door, bellows);
+    sounds.cue([[door.name, at.doors], [bellows.name, at.bellows]].filter(([, due]) => due !== null).map(([name, due]) => [name, due, sounds.vary()]));
+  }
   doorButton();
 }
 

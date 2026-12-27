@@ -350,9 +350,9 @@ export function horn(train) {
   play('horn', hornOf(train), null, hornLevel(train));
 }
 
-/** Fetches the door sounds of a train, so that they are here when its doors move. */
-export function prepare(train) {
-  if (context) for (const name of doorsOf(train)) load(name).catch(() => {});
+/** Fetches the door sounds of a train, so that they are here when its doors move. gangway: whether it has one that opens with them. */
+export function prepare(train, gangway = false) {
+  if (context) for (const name of [...doorsOf(train), ...(gangway ? [...OPENS, ...SHUTS, BELLOWS].map((s) => s.name) : [])]) load(name).catch(() => {});
 }
 
 /**
@@ -395,11 +395,12 @@ export const lasts = (name) => { const s = ready.get(name); return s ? s.from + 
  */
 export function cue(list) {
   hush();
-  if (context?.state !== 'running') return;
-  const gain = new GainNode(context), sources = new Set(), mine = (scene = { gain, sources }), start = context.currentTime - (context.outputLatency || context.baseLatency || 0);
+  if (!context) return;
+  const gain = new GainNode(context), sources = new Set(), mine = (scene = { gain, sources }), asked = performance.now();
+  const awake = Promise.resolve(context.state === 'running' || context.resume()).then(() => context.currentTime - (performance.now() - asked) / 1000 - (context.outputLatency || context.baseLatency || 0)); // when it all starts, in its time
   gain.connect(out);
   for (const [name, at, level = 1, round, takes] of list) {
-    load(name).then(({ buffer }) => {
+    Promise.all([load(name), awake]).then(([{ buffer }, start]) => {
       const late = Math.max(0, context.currentTime - start - at);
       if (scene !== mine || late >= (takes ?? buffer.duration) - 0.05) return;
       const source = new AudioBufferSourceNode(context, { buffer }), loud = new GainNode(context, { gain: round ? 0 : level }), from = Math.max(context.currentTime, start + at);

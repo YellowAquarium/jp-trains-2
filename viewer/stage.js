@@ -49,7 +49,8 @@ const TURN = 6; // how quickly doors that are called back slow down and turn, ea
 
 /**
  * How the parts of a car move: from its doors_open_both clip and every other clip that ends in _open. All take as long as the doors, so that everything opens and shuts together.
- * The clips of the gangway that joins two coupled trains, gangway_doors_out and gangway_out, go by the coupling alone.
+ * The clips of the gangway at the end of a train, gangway_doors_out and gangway_out, go at the pace of their sounds: with the coupling where two trains meet, see between(),
+ * and with the doors at an end that is free, see reach().
  */
 function moves(clips) {
   return clips.filter((c) => /^doors_open_both$|^gangway(_doors)?_out$|_open$/.test(c.name)).flatMap((c) => c.tracks.filter((t) => /\.(position|quaternion|scale)$/.test(t.name)).map((t) => ({
@@ -343,6 +344,7 @@ export class Stage {
     this.train = null;
     this.places = [];
     this.doors = { open: false, at: 0, pace: 0, last: null, timed: false }; // at: seconds into the opening
+    this.ends = { doors: 0, out: 0, plan: null }; // the gangways at the free ends: how far the clip of their doors is, from 0 to 1, how far their bellows are out, and how they go on
     this.clips = new WeakMap(); // loaded car: how its doors open, and whatever else moves, see load()
     this.leaves = new WeakMap(); // car on show: its door leaves
     this.joint = null; // where two trains are coupled, see show()
@@ -371,7 +373,7 @@ export class Stage {
     this.#shade();
     this.dirty = true;
     if (this.loading || !this.train) return; // show() is at it, and starts again by itself
-    const doors = { ...this.doors, last: null, timed: false }, ended = this.roll?.ended;
+    const doors = { ...this.doors, last: null, timed: false }, ends = { doors: +this.doors.open, out: +this.doors.open, plan: null }, ended = this.roll?.ended;
     this.train.visible = false;
     const [cars, track, options] = this.asked;
     if (options.joint) options.joint = { ...options.joint, apart: false };
@@ -379,6 +381,7 @@ export class Stage {
       if (!await this.show(cars, track, { ...options, colours: this.colours, guest: this.guest })) return;
     } catch { /* without the cars that did not load */ }
     Object.assign(this.doors, doors);
+    this.ends = ends;
     this.#pose();
     ended?.(); // trains that were on the move have got there meanwhile
   }
@@ -667,6 +670,7 @@ export class Stage {
     for (const p of this.places) if (p) b.union(p);
     if (b.isEmpty()) b.set(new Vector3(0, 0, -1.4), new Vector3(20, 3.6, 1.4));
     Object.assign(this.doors, { open: false, at: 0, pace: 0 });
+    this.ends = { doors: 0, out: 0, plan: null };
     this.joint = joint && { ...joint, open: joint.apart ? [0, 0] : [1, 1], doors: joint.apart ? [0, 0] : [1, 1], out: joint.apart ? 0 : 1, push: 0 };
     this.there = joint?.apart ? 0 : 1;
     // The track of the train that stays is the one it has by itself. The other one stands on a piece that carries on from there, long enough for it to leave on
@@ -807,6 +811,7 @@ export class Stage {
     d.timed = wait > 0;
     if (smooth) return;
     d.at = open ? OPENING : 0;
+    this.ends = { doors: +open, out: +open, plan: null };
     this.#doorsStop();
   }
 
@@ -831,15 +836,52 @@ export class Stage {
     this.dirty = true;
   }
 
+  /** Whether a train on show has a gangway at an end that is not joined to another one. */
+  get hasEnds() { return !!this.train && this.train.children.some(({ userData: { at, file } }) => !this.#meets(at) && this.clips.get(file)?.some((m) => m.door || m.gangway)); }
+
+  /** Whether everything is shut, or folded in. */
+  get shut() { return !this.doors.at && !this.ends.doors && !this.ends.out; }
+
+  /**
+   * Opens the gangways at the free ends of the train, or shuts them: first the doors and then the bellows, and back the other way round. With the seconds in which their sounds have them on
+   * the move, see gangwayDoors() and bellows() in sounds.js. From halfway they go on from where they are, and take as long. Returns when each sound is due, or null for one that is not.
+   */
+  reach(open, doors, bellows) {
+    const e = this.ends, from = { doors: Math.min(OPENED, e.doors), out: e.out }, plan = (e.plan = { open, from, start: performance.now(), doors: null, bellows: null });
+    if (open) {
+      if (from.doors < OPENED) plan.doors = [doors.from, doors.to];
+      const due = plan.doors ? doors.to + SETTLED : 0;
+      if (from.out < 1) plan.bellows = [due + bellows.from, due + bellows.to];
+      return { doors: plan.doors && 0, bellows: plan.bellows && due };
+    }
+    if (from.out) plan.bellows = [0, FOLDS * from.out];
+    const due = from.out ? FOLDS * from.out + 0.1 : 0;
+    if (from.doors) plan.doors = [due + doors.from, due + doors.to];
+    return { doors: plan.doors && due, bellows: null };
+  }
+
+  /** The next step of those gangways. They keep to the clock, as their sounds do. */
+  #reach(now) {
+    const e = this.ends, { open, from, start, doors, bellows } = e.plan, t = Math.max(0, now - start) / 1000, share = ([a, b]) => Math.min(1, Math.max(0, (t - a) / (b - a)));
+    if (doors) e.doors = open ? from.doors + (OPENED - from.doors) * share(doors) + (1 - OPENED) * share([doors[1], doors[1] + SETTLED]) : from.doors * (1 - share(doors));
+    if (bellows) e.out = open ? from.out + (1 - from.out) * share(bellows) : from.out * (1 - share(bellows));
+    const quick = now - (e.plan.last ?? now) < 30;
+    e.plan.last = now;
+    if (t >= Math.max(doors ? doors[1] + (open ? SETTLED : 0) : 0, bellows?.[1] ?? 0)) e.plan = null;
+    this.#pose();
+    if (quick || !e.plan) this.#shade(); // a slow graphics card gets the new shadows at the end
+    this.dirty = true;
+  }
+
   /** Puts every door leaf, and every other part that moves, where it is at this moment of the opening. */
   #pose() {
     const { second, side, open, doors, out, push } = this.joint ?? {}, bellows = this.gangway()?.car;
     for (const car of this.train?.children ?? []) for (const body of car.children) {
-      const met = second !== undefined && (car.userData.at === second || car.userData.at === second - 1); // its nose is at the joint, and does not follow the doors
+      const met = this.#meets(car.userData.at); // its nose is at the joint, and does not follow the doors
       if (!this.leaves.has(body)) this.leaves.set(body, (this.clips.get(car.userData.file) ?? []).map((m) => ({ ...m, node: body.getObjectByName(m.name) })).filter((l) => l.node));
       for (const { node, what, nose, gangway, door, times, values } of this.leaves.get(body)) {
         const comes = +(car.userData.at < second === side < 0); // 1 for the train that comes and goes
-        const at = gangway ? (car.userData.at === bellows ? out * OPENING : 0) : door ? (met ? doors[comes] * OPENING : 0) : nose && met ? open[comes] * OPENING : this.doors.at;
+        const at = gangway ? (!met ? this.ends.out * OPENING : car.userData.at === bellows ? out * OPENING : 0) : door ? (met ? doors[comes] : this.ends.doors) * OPENING : nose && met ? open[comes] * OPENING : this.doors.at;
         let i = 1;
         while (i < times.length - 1 && times[i] < at) i++;
         const k = Math.min(1, Math.max(0, (at - times[i - 1]) / (times[i] - times[i - 1])));
@@ -853,6 +895,9 @@ export class Stage {
   }
 
   // -------------------------------------------------------------- coupling
+
+  /** Whether a car is one of the two that meet where trains are coupled. */
+  #meets(at) { return !!this.joint && (at === this.joint.second || at === this.joint.second - 1); }
 
   /** Whether a car belongs to the train that comes and goes. */
   #moves(at) { return at < this.joint.second === this.joint.side < 0; }
@@ -1179,6 +1224,7 @@ export class Stage {
     if (this.roll) this.#roll(now);
     if (this.back && now >= this.back.at) this.#go(this.#along(this.back.edge), true, NEARS);
     if (this.doors.pace || this.doors.at !== (this.doors.open ? OPENING : 0)) this.#slide(now);
+    if (this.ends.plan) this.#reach(now);
     if (!this.dirty) return;
     this.dirty = false;
     this.draw();
