@@ -16,6 +16,7 @@ import { pictogram, staff, signsOf } from './icons.js';
 import { strip, rows, coming, announcement, groups, coloursOf, together, seriesOf, carName } from './signs.js';
 import * as sounds from './sounds.js';
 import { bars } from './bars.js';
+import { backdrop } from './daylight.js';
 import { japanese, listed, speak, t, write } from './words.js';
 
 const FIRST = 'e231-1000'; // the train on show when the address names none
@@ -525,7 +526,7 @@ async function open() {
     sounds.fetched([sounds.LEAVING]); // for when they part
     return;
   }
-  if (comes) sounds.again();
+  if (comes) sounds.join();
   lights();
   if (parts && moves) return; // the view stays where it is
   stage.home({ consist: now.view === 'consist', edge: edge(), sign: sign() });
@@ -548,7 +549,7 @@ async function roll(joining, turn) {
   const doors = has?.doors ? sounds.gangwayDoors(joining) : null, bellows = has ? sounds.bellows() : null;
   await sounds.fetched([horn, ...(joining ? [...sounds.BRAKES, ...met.clips.map(([name]) => name), ...(bellows ? [bellows.name] : [])] : [sounds.LEAVING]), ...(doors ?? []).map(({ name }) => name)], 3);
   if (open.turn !== turn) return false;
-  if (joining) sounds.again(); // its arrival sound, as it sets off, every time
+  if (joining) sounds.join(); // its arrival sound, as it sets off, unless one is still on
   await new Promise((ended) => {
     const at = stage.couple(joining, { horn: sounds.lasts(horn), pole: met.pole, lock: met.lock, doors, bellows }, ended, edge());
     if (at) sounds.cue([
@@ -597,13 +598,58 @@ function lights() {
   board?.show(rows(faceOf(train), livery, lines, aboutOf(train, livery), { trains: set.trains?.length, to: now.mate && pairOf(train)?.to, cars: set.cars.length, length: car?.length ?? set.length, car: car && (car.of ?? train).cars?.[car.file] && nameOf(train, car) }));
 }
 
-/** Sets the clock to the time of the visitor's device. */
+// The light: 0 as in a studio, 1 by the time of the visitor's clock, 2 by a time picked with the slider, in minutes
+const time = { step: 0, picked: 720 };
+const TIMES = ['Light the train by the time of your clock', 'Set the time of day by hand', 'Back to the normal light']; // what the next click on the clock does
+
+/** Sets the clock to the time of the visitor's device, or to that of the slider, and the light with it. */
 function tick() {
-  const now = new Date(), h = now.getHours(), m = now.getMinutes(), text = `${h}:${String(m).padStart(2, '0')}`;
+  const now = new Date(), all = time.step === 2 ? time.picked : 60 * now.getHours() + now.getMinutes(), h = Math.floor(all / 60), m = all % 60, text = `${h}:${String(m).padStart(2, '0')}`;
   $('hour').setAttribute('transform', `rotate(${(h % 12) * 30 + m / 2} 50 50)`);
   $('minute').setAttribute('transform', `rotate(${m * 6} 50 50)`);
   $('time').textContent = t('The time is {0}', text);
+  $('then').textContent = text;
+  $('when').setAttribute('aria-valuetext', text);
+  $('clock').title = t(TIMES[time.step]);
+  $('clock').setAttribute('aria-label', $('clock').title);
   board.setTime($('board').classList.contains('wide') ? '' : text);
+  if (time.step) shine(all / 60);
+}
+
+/** Lights the train and the backdrop as at an hour, or as in a studio: null. */
+function shine(hour, once = still.matches || time.held) {
+  stage.setHour(hour, once);
+  $('stage').classList.toggle('timed', hour !== null);
+  if (hour === null) return;
+  const { sky, ground, bright } = backdrop(hour, page.dataset.mode === 'dark');
+  $('sky').style.background = sky;
+  $('stage').style.setProperty('--ground', ground);
+  $('stage').style.setProperty('--letters', bright ? '#0b0d0f' : '#ffffff');
+}
+
+/** The clock: a click lights the train by the visitor's own time, a second one brings a slider for any other, and a third one leads back. The choice is remembered on the device, like the mode. */
+function clockwork() {
+  const keep = () => { try { localStorage.setItem('time', time.step === 2 ? `at ${time.picked}` : String(time.step)); } catch { /* storage switched off: it lasts until the page closes */ } };
+  const set = (step) => {
+    time.step = step;
+    $('clock').classList.toggle('on', step > 0);
+    $('hours').hidden = step !== 2;
+    $('when').value = time.picked;
+    if (!step) shine(null);
+    tick();
+  };
+  $('clock').addEventListener('click', () => {
+    if (time.step === 1) { const now = new Date(); time.picked = 60 * now.getHours() + now.getMinutes(); }
+    set((time.step + 1) % 3);
+    keep();
+  });
+  $('when').addEventListener('input', () => { time.picked = $('when').valueAsNumber; time.held = true; tick(); time.held = false; });
+  $('when').addEventListener('change', keep);
+  let kept = null;
+  try { kept = localStorage.getItem('time'); } catch { /* storage switched off */ }
+  const [, at] = /^at (\d{1,4})$/.exec(kept) ?? [];
+  if (at && at <= 1440) time.picked = Number(at);
+  set(at ? 2 : kept === '1' ? 1 : 0);
 }
 
 /** A choice in the row of colours: the wireframe, or a livery, which leaves the wireframe. */
@@ -970,6 +1016,7 @@ function setMode(mode) { // the script at the top of index.html has picked the f
   $('mode').classList.toggle('dark', mode === 'dark');
   $('mode').title = t(mode === 'dark' ? 'Switch to light mode' : 'Switch to dark mode');
   stage?.setMode(mode);
+  if (board) tick(); // the backdrop of the time of day has both modes
 }
 
 function pickMode(mode) {
@@ -1366,7 +1413,7 @@ async function start() {
   } catch {
     // The list and the names still work, with an empty stage
     const no = t('This browser could not start 3D graphics (WebGL 2), which the viewer needs.');
-    stage = { setMode() {}, setWire() {}, resize() {}, frame() {}, clear() {}, paint() {}, home() {}, visit() {}, swing() {}, couple(joining, at, ended) { ended(); }, meet() {}, show: async () => { setTimeout(say, 0, no, '3D表示をご利用になれません'); return true; } };
+    stage = { setMode() {}, setHour() {}, setWire() {}, resize() {}, frame() {}, clear() {}, paint() {}, home() {}, visit() {}, swing() {}, couple(joining, at, ended) { ended(); }, meet() {}, show: async () => { setTimeout(say, 0, no, '3D表示をご利用になれません'); return true; } };
     say(no, '3D表示をご利用になれません');
   }
   const size = () => stage.resize($('canvas').clientWidth, $('canvas').clientHeight, devicePixelRatio);
@@ -1381,7 +1428,7 @@ async function start() {
     const wide = board.resize(room - frame) + frame, tall = parseFloat($('lights').style.height) + frame + 46; // 46: the strip, see .sign
     const beside = wide + tall <= room && !narrow.matches;
     $('board').classList.toggle('wide', beside);
-    $('board').style.width = `${beside ? wide + tall : wide}px`;
+    $('board').style.width = $('hours').style.width = `${beside ? wide + tall : wide}px`;
     $('clock').style.width = $('board').querySelector('.sign').style.marginRight = beside ? `${tall}px` : '';
     tick();
   };
@@ -1391,6 +1438,7 @@ async function start() {
   fit();
   // The minute hand steps with the minute. A tab in the background may sleep through some, so look again on the way back
   const next = () => { tick(); setTimeout(next, 60000 - (Date.now() % 60000) + 20); };
+  clockwork();
   next();
   document.addEventListener('visibilitychange', tick);
   try {

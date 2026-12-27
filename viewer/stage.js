@@ -6,6 +6,7 @@ import {
   AddEquation, ConstantAlphaFactor, CustomBlending, FramebufferTexture, OneMinusConstantAlphaFactor, OrthographicCamera, Quaternion, SRGBColorSpace, Vector3, WebGLRenderer, BackSide, DoubleSide, ShaderChunk,
 } from 'three';
 import { Controls } from './controls.js';
+import { daylight } from './daylight.js';
 import { RAIL_HEAD, bed, box, bufferStops, lengths, lengthsOn } from './ends.js';
 import { GLTFLoader } from './lib/three/loaders/GLTFLoader.js';
 
@@ -38,6 +39,9 @@ const WIRE = {
   light: { body: 0xc6cbcf, lines: 0x10151a },
   dark: { body: 0x5a6268, lines: 0xffffff },
 };
+const OVER = 1; // seconds from one light to another, see setHour()
+const INSIDE = /^(ceiling|lining|floor|carpet|curtain|inner|lcd|cabint|cablin|g?seat[a-z]*)$/, DISPLAY = /^(display_.*|disp|dest)$/; // what shines at night, by the names of the materials in the files
+const WARM = new Color(1, 0.9, 0.72); // the light of the lamps
 const WIDEST = 52; // degrees, up and down: the widest lens for a line-up, in tall pictures
 const LOW = 0.6; // the opening view: how much of the height left over goes under the train
 const OPENING = 2, CLOSING = 2.5; // seconds, as in the cars' own clips
@@ -308,6 +312,7 @@ export class Stage {
     this.scene.add((this.glow = new HemisphereLight(0xf4f8ff, 0x77746f)));
     // The sun, and the open sky above, which makes it dark under the cars and in the gaps. The second pair lights the train that stays, while another one fades, see draw()
     this.lamps = [0, 1].map(() => [this.#lamp(0xfffaf2, 1), this.#lamp(0xf1f6ff, 0.15)]);
+    this.from = SUN.clone(); // where the sun stands
     this.sunny = []; // for either pair: the box that it lights, and the part of it that the sun's shadows cover, see #follow()
     this.stale = [true, true]; // whether the shadows of either pair have to be drawn afresh
 
@@ -318,6 +323,7 @@ export class Stage {
     this.wire = false;
     this.lines = wireLines();
     this.bodies = [wireBody(FrontSide), wireBody(DoubleSide)];
+    this.hour = null; // the hour of the light, or null for that of a studio, see setHour()
     this.setMode('light');
 
     this.camera = new PerspectiveCamera(FIELD_OF_VIEW, 1, 0.1, 5000);
@@ -379,15 +385,74 @@ export class Stage {
 
   /** 'light' or 'dark' */
   setMode(mode) {
-    const l = LIGHT[mode], m = this.ground.material;
-    for (const [sun, overhead] of this.lamps) { sun.intensity = l.sun; overhead.intensity = l.overhead; }
-    this.glow.intensity = l.glow;
-    this.scene.environmentIntensity = l.sky;
-    m.color.set(l.shadow);
-    m.opacity = l.depth;
+    this.mode = mode;
+    this.change = null;
+    this.#shine(this.#look());
     this.lines.uniforms.colour.value.set(WIRE[mode].lines);
     for (const b of this.bodies) b.color.set(WIRE[mode].body);
     this.dirty = true;
+  }
+
+  /** Lights the train as at an hour of the day, 0 to 24, or as in a studio again: null. It goes over smoothly, or at once. */
+  setHour(hour, once = false) {
+    if (hour === this.hour) return;
+    this.hour = hour;
+    const to = this.#look();
+    if (once) { this.change = null; this.#shine(to); } else this.change = { from: this.look, to, start: performance.now() };
+    this.dirty = true;
+  }
+
+  /** The light as it is to be: `from` is where the sun stands; the colours are [red, green, blue, strength]. */
+  #look() {
+    if (this.hour !== null) return daylight(this.hour);
+    const l = LIGHT[this.mode];
+    return { from: (this.yard?.sun ?? SUN).toArray(), sun: [255, 250, 242, l.sun], above: [241, 246, 255, l.overhead], sky: l.sky, air: [244, 248, 255, l.glow], depth: l.depth, lamps: 0 };
+  }
+
+  /** Lights the scene. */
+  #shine(l) {
+    const moved = l.from.some((v, i) => Math.abs(v - this.from.getComponent(i)) > 1e-4), m = this.ground.material;
+    const tint = (lamp, [red, green, blue, strength]) => { lamp.color.setRGB(red / 255, green / 255, blue / 255, SRGBColorSpace); lamp.intensity = strength; };
+    this.look = l;
+    for (const [sun, overhead] of this.lamps) {
+      tint(sun, l.sun);
+      tint(overhead, l.above);
+      sun.shadow.intensity = Math.min(1, l.sun[3]); // the shadows go with the light that throws them
+    }
+    tint(this.glow, l.air);
+    this.scene.environmentIntensity = l.sky;
+    m.color.set(LIGHT[this.mode].shadow);
+    m.opacity = l.depth;
+    this.from.fromArray(l.from);
+    if (moved) this.sunny.forEach((part, pair) => { if (part) this.#sunlight(pair, part); });
+    this.#lamplight();
+    this.dirty = true;
+  }
+
+  /** Goes over from one light to the next. */
+  #dawn(now) {
+    const { from, to, start } = this.change, k = Math.min(1, Math.max(0, (now - start) / 1000 / OVER)), share = k * k * (3 - 2 * k);
+    const mix = (a, b) => (Array.isArray(a) ? a.map((v, i) => mix(v, b[i])) : a + (b - a) * share);
+    if (k === 1) this.change = null;
+    this.#shine(k === 1 ? to : Object.fromEntries(Object.keys(to).map((key) => [key, mix(from[key], to[key])])));
+  }
+
+  /** The lamps in the cars: in the dark, what is inside shines in its own colours, and so do the displays. */
+  #lamplight() {
+    const on = this.look.lamps;
+    for (const car of this.shown ?? []) {
+      if (!on && !car.userData.lit) continue;
+      if (!car.userData.lit) {
+        const lit = (car.userData.lit = new Set());
+        car.traverse((o) => { for (const m of [].concat(o.material ?? [])) if (INSIDE.test(m.name) || DISPLAY.test(m.name)) lit.add(m); });
+      }
+      for (const m of car.userData.lit) {
+        if (m.map && !m.emissiveMap) { m.emissiveMap = m.map; m.needsUpdate = true; }
+        m.emissive.copy(m.color);
+        if (!DISPLAY.test(m.name)) m.emissive.multiply(WARM);
+        m.emissiveIntensity = on * (DISPLAY.test(m.name) ? 1 : 1.5);
+      }
+    }
   }
 
   /** Switches the wireframe view on or off. It stays as it is when another train comes on. The cars' own materials are never touched. */
@@ -572,6 +637,7 @@ export class Stage {
     this.loading = false;
     this.guests = new Set(cars.filter((c) => c.guest).map((c) => loaded.get(c.url)));
     this.paint(this.colours, this.guest);
+    this.#lamplight();
     const train = (this.train = new Group());
     const edges = [];
     this.places = cars.map((c, i) => {
@@ -636,15 +702,24 @@ export class Stage {
 
   /** Points a pair of lamps at a train and its track. */
   #light(pair, train, { ground, reach }, track) {
-    const lit = train.clone(), [sun, overhead] = this.lamps[pair];
+    const lit = train.clone(), [, overhead] = this.lamps[pair];
     [lit.min.x, lit.max.x] = reach;
     lit.min.y = ground;
     lit.min.z = Math.min(lit.min.z, -3.3);
     lit.max.z = Math.max(lit.max.z, 3.3);
     lit.max.y += track.kind === 'girder' ? 2 : 0;
-    this.#aim(sun, this.yard?.sun ?? SUN, lit, 2.5);
+    if (this.hour === null && !this.change) this.from.fromArray((this.look = this.#look()).from); // a line-up has a sun of its own
     this.#aim(overhead, new Vector3(0, 1, 0.12), lit, 9);
-    this.sunny[pair] = { lit, from: lit.min.x, to: lit.max.x };
+    this.#sunlight(pair, (this.sunny[pair] = { lit, from: lit.min.x, to: lit.max.x }));
+  }
+
+  /** Points the sun of a pair at the part of the train that its shadows cover. */
+  #sunlight(pair, { lit, from, to }) {
+    const part = lit.clone();
+    part.min.x = from;
+    part.max.x = to;
+    this.#aim(this.lamps[pair][0], this.from, part, 2.5);
+    this.stale[pair] = true;
   }
 
   /**
@@ -662,19 +737,18 @@ export class Stage {
       if (v.z < 0 && Math.abs(v.x) <= -v.z * wide) { from = Math.min(from, x); to = Math.max(to, x); }
     }
     if (from > to) from = to = this.controls.target.x; // so close that the picture falls between two of the places looked at
-    from = Math.max(lit.min.x, from - step - 5); // what stands beside the picture throws its shadow into it
-    to = Math.min(lit.max.x, to + step + 5);
+    const far = step + Math.max(5, (5 * Math.abs(this.from.x)) / this.from.y); // what stands beside the picture throws its shadow into it
+    from = Math.max(lit.min.x, from - far);
+    to = Math.min(lit.max.x, to + far);
     const need = to - from, inside = now.from <= from && now.to >= to;
     if (inside && (this.flight || now.to - now.from <= 2.5 * need)) return;
     from = Math.max(lit.min.x, from - need / 4);
     to = Math.min(lit.max.x, to + need / 4);
     if (to - from > 0.8 * all) { from = lit.min.x; to = lit.max.x; }
     if (from === now.from && to === now.to) return;
-    const part = lit.clone();
-    part.min.x = now.from = from;
-    part.max.x = now.to = to;
-    this.#aim(this.lamps[pair][0], SUN, part, 2.5);
-    this.stale[pair] = true;
+    now.from = from;
+    now.to = to;
+    this.#sunlight(pair, now);
   }
 
   /** Has the shadows drawn afresh with the next picture. */
@@ -1100,6 +1174,7 @@ export class Stage {
   frame(now = 0) {
     requestAnimationFrame(this.frame);
     this.controls.step(now, !!this.flight);
+    if (this.change) this.#dawn(now);
     if (this.flight) this.#fly(now);
     if (this.roll) this.#roll(now);
     if (this.back && now >= this.back.at) this.#go(this.#along(this.back.edge), true, NEARS);

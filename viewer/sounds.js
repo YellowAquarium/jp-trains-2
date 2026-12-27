@@ -77,12 +77,13 @@ export const LEAVING = 'e217a'; // for every train
 // The brakes of every train that comes in to couple up: a low squeal from the moment it is there, and a high one over the last metres. Both files are loops, with a
 // little more than one round in them, so that the padding of an .mp3 makes no gap
 const SQUEALS = [{ name: 'brake-1', round: 2.4148 }, { name: 'brake-2', round: 1.58 }];
+const SQUEAL = 0.8; // how loud both are, of what is in their files
 const RISES = 3, TURNS = 4, CROSSES = 2.8, STOPS = 0.85; // seconds: the low one fades in; that long before the stop it starts to give way to the high one, and takes so long for it; the high one fades out up to the stop
 export const BRAKES = SQUEALS.map(({ name }) => name);
 
 /** The brakes of a train that stops after so many seconds, for cue(). As one squeal gives way to the other, they add up to an even loudness. Both are a little louder or softer each time. */
 export function brakes(stop) {
-  const share = (t, from, takes) => Math.min(1, Math.max(0, (t - from) / takes)), cross = Math.max(0, stop - TURNS), [low, high] = SQUEALS, loud = vary();
+  const share = (t, from, takes) => Math.min(1, Math.max(0, (t - from) / takes)), cross = Math.max(0, stop - TURNS), [low, high] = SQUEALS, loud = SQUEAL * vary();
   return [
     [low.name, 0, (t) => loud * share(t, 0, RISES) * Math.cos((share(t, cross, CROSSES) * Math.PI) / 2), low.round, cross + CROSSES],
     [high.name, cross, (t) => loud * Math.sin((share(t, 0, CROSSES) * Math.PI) / 2) * (1 - share(t, stop - cross - STOPS, STOPS)), high.round, stop - cross],
@@ -98,11 +99,11 @@ const LOCKS = [{ name: 'latch-1', lock: 0.059 }, { name: 'latch-2', lock: 0.291 
 const OPENS = [{ name: 'gangway-door-open-1', from: 0, to: 2.1 }, { name: 'gangway-door-open-2', from: 0, to: 2 }, { name: 'gangway-door-open-3', from: 0, to: 2.05 }];
 const SHUTS = [{ name: 'gangway-door-close-1', from: 0.1, to: 1.06 }, { name: 'gangway-door-close-2', from: 0, to: 3 }]; // the first one squeaks as the door sets off, and thuds as it shuts
 const BELLOWS = { name: 'gangway-out', from: 0.08, to: 1.335 }; // pushed out at the first peak, there at the second
-const last = {}; // the sound that each of the two had last
+let last = null; // the sound that doors opened with last
 
-/** Draws the sounds of the gangway doors of two trains, the one that stays first: never the same one twice running. */
+/** Draws the sounds of the gangway doors of two trains, the one that stays first. They never open with the same one twice running, and shut with any. */
 export function gangwayDoors(open) {
-  return [0, 1].map(() => (last[open] = any((open ? OPENS : SHUTS).filter((s) => s !== last[open]))));
+  return [0, 1].map(() => (open ? (last = any(OPENS.filter((s) => s !== last))) : any(SHUTS)));
 }
 export const bellows = () => BELLOWS;
 
@@ -325,12 +326,22 @@ export function again() {
   sample(pick);
 }
 
-/** Another train is about to couple up with the one on show: picks its sound, never silence, and fetches it. again() plays it as the train sets off. */
+let taken = false; // whether an arrival sound was on as the visitor had the trains couple up
+
+/** Another train is about to couple up with the one on show: picks its sound, never silence, and fetches it. join() plays it as the train sets off. */
 export function expect(train, livery) {
+  taken = playing.has('arrival');
   list = arrivalsOf(train, livery);
   choose();
   certain();
   if (context) load(pick).catch(() => {});
+}
+
+/** The sound of the train that couples up, after expect(). It is left out if another was still on: that one plays to its end. again() has it all the same. */
+export function join() {
+  if (taken || playing.has('arrival')) return;
+  count();
+  play('arrival', pick);
 }
 
 /** Sounds the horn of a train. One that still sounds makes way, so that it starts afresh. */

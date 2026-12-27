@@ -99,7 +99,7 @@ export default {
   'The train before in this group': 'このグループの前の車両',
   'The next train in this group': 'このグループの次の車両',
   '{0}, pick another train': '{0}、ほかの車両を選ぶ',
-  'The time is {0}': '現在時刻 {0}',
+  'The time is {0}': '現在時刻 {0}', 'Time of day': '時刻', 'Light the train by the time of your clock': '現在時刻に合わせた明るさにする', 'Set the time of day by hand': '時刻を手動で選ぶ', 'Back to the normal light': '通常の明るさに戻す',
   'Placeholder: a plain box at true size, not a finished model': '仮モデル：実寸大の簡単な箱で、完成品ではありません',
   'Settings': '設定',
   'Hide controls': 'ボタンを隠す',
