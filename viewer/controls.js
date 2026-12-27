@@ -31,8 +31,8 @@ export class Controls {
    * scene() gives what is on show: {box, solid, ground, farthest, rows}: the train's box, the objects that can be taken hold of,
    * the height of the baseboard, the longest distance from the train, and where the trains of a line-up stand, from side to side.
    */
-  constructor(camera, canvas, { scene, onChange, onStart, onReset, onMode, onDoors }) {
-    Object.assign(this, { camera, canvas, scene, onChange, onStart, onReset, onMode, onDoors });
+  constructor(camera, canvas, { scene, onChange, onStart, onReset, onMode, onDoors, onHorn }) {
+    Object.assign(this, { camera, canvas, scene, onChange, onStart, onReset, onMode, onDoors, onHorn });
     this.target = new Vector3(); // the point straight ahead that the view was set up with; it moves along with the camera
     this.fingers = new Map();
     this.drag = null;
@@ -217,10 +217,11 @@ export class Controls {
     this.fast = e.shiftKey;
     if (e.code === 'Tab') this.tabbed = true;
     if (e.defaultPrevented || typing(e.target) || !this.scene().box || this.paused) return; // no box: no train has been picked yet
-    if (e.code === 'KeyC' || (e.code === 'Space' && !this.#presses(e))) {
+    if (e.code === 'KeyC' || e.code === 'KeyH' || (e.code === 'Space' && !this.#presses(e))) {
       e.preventDefault(); // Space would scroll the page or press the button that was clicked last
       if (e.repeat) return;
       if (e.code === 'KeyC') this.setFirstPerson(!this.firstPerson);
+      else if (e.code === 'KeyH') this.onHorn();
       else this.onDoors();
       return;
     }

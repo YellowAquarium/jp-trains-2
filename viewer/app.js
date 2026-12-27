@@ -15,7 +15,7 @@ import { Board } from './board.js';
 import { pictogram, staff, signsOf } from './icons.js';
 import { strip, rows, coming, announcement, groups, coloursOf, together, seriesOf, carName } from './signs.js';
 import * as sounds from './sounds.js';
-import { japanese, listed, speak, t } from './words.js';
+import { japanese, listed, speak, t, write } from './words.js';
 
 const FIRST = 'e231-1000'; // the train on show when the address names none
 const $ = (id) => document.getElementById(id);
@@ -77,7 +77,7 @@ const lineWords = (ids) => simple(ids.flatMap((id) => lines[id] ?? [id]).join(' 
 
 function drawList() {
   for (const [jp, name, all] of groups(trains)) {
-    const fold = make('button', { type: 'button', className: 'fold' }, make('b', { lang: 'ja', textContent: jp }), make('span', { textContent: japanese() && name.startsWith('Placeholders: ') ? t('Placeholders') : t(name) === jp ? '' : t(name) }), make('small'));
+    const fold = make('button', { type: 'button', className: 'fold' }, make('b', { lang: 'ja', textContent: jp }), write(make('span'), () => (japanese() && name.startsWith('Placeholders: ') ? t('Placeholders') : t(name) === jp ? '' : t(name))), make('small'));
     const body = make('section', {}, make('h2', {}, fold));
     fold.setAttribute('aria-expanded', 'true');
     fold.addEventListener('click', () => {
@@ -92,33 +92,38 @@ function drawList() {
 }
 
 function drawTrain(train, body) {
-  const b = make('button', { type: 'button', className: `train ${train.kind}` }, make('span', { className: 'name', textContent: called(train) }), make('span', { className: 'count', textContent: countOf(train) }));
+  const b = make('button', { type: 'button', className: `train ${train.kind}` }, write(make('span', { className: 'name' }), () => called(train)), make('span', { className: 'count' }));
   train.remark = make('span', { className: 'note' });
   train.edge = make('i', { className: 'edge' });
   b.append(train.remark, train.edge);
   colour(train.edge, coloursOf(train, train.liveries[0]));
   b.addEventListener('click', () => take(train, address(train, train.found)));
-  body.append(isShow(train) ? make('div', { className: 'show' }, b, ...aboutShow(train)) : b);
+  body.append(isShow(train) ? make('div', { className: 'show' }, b, aboutShow(train)) : b);
   train.button = b;
   train.words = `${simple([train.name, train.note, train.search, train.id, train.group, train.kind, ...train.services].join(' '))} ${lineWords(train.lines ?? [])}`;
   for (const l of train.liveries) l.words = `${simple([l.name, l.about].join(' '))} ${lineWords(l.lines)}`;
   remark(train);
 }
 
-/** The button beside a line-up in the list, and the few words that it folds out: what the line-up is, with a link to the photo that it follows. */
+/** The button beside a line-up in the list, and its note: what the line-up is, with a link to the photo that it follows. It floats beside the button, or under or over it where there is no room. */
 function aboutShow(train) {
   const link = make('a', { href: train.photo, target: '_blank', rel: 'noopener', textContent: t('See the original photo on Wikipedia') });
-  const words = make('div', { className: 'words', id: `about-${train.id}`, hidden: true }, make('p', { textContent: t(train.about) }), make('p', {}, link));
-  const ask = make('button', { type: 'button', className: 'info', innerHTML: pictogram('ask'), title: t('About this line-up') });
+  const title = make('h2', {}, make('b', { lang: 'ja', textContent: '展示' }), japanese() ? '' : ' About this line-up');
+  const note = make('div', { className: 'leaflet beside', id: `about-${train.id}`, popover: 'manual', tabIndex: -1, hidden: true }, title, make('p', { textContent: t(train.about) }), make('p', {}, link));
+  const ask = make('button', { type: 'button', className: 'info', innerHTML: pictogram('ask') }), box = make('div', {}, ask, note);
   ask.setAttribute('aria-label', t('About this line-up'));
-  ask.setAttribute('aria-controls', words.id);
+  ask.setAttribute('aria-controls', note.id);
   ask.setAttribute('aria-expanded', 'false');
-  ask.addEventListener('click', () => {
-    words.hidden = !words.hidden;
-    ask.setAttribute('aria-expanded', String(!words.hidden));
-    if (!words.hidden) words.scrollIntoView({ block: 'nearest' }); // it can be the last thing in the list
+  const show = floats(box, ask, note, (on) => {
+    if (!on) { note.hidePopover?.(); return; }
+    note.showPopover?.();
+    const at = ask.getBoundingClientRect(), { offsetWidth: wide, offsetHeight: high } = note, right = at.right + 6;
+    const [x, y] = right + wide + 8 <= innerWidth ? [right, at.top] : [at.right - wide, at.bottom + high + 8 <= innerHeight ? at.bottom : at.top - high];
+    note.style.left = `${Math.max(8, x)}px`;
+    note.style.top = `${Math.max(8, Math.min(y, innerHeight - high - 8))}px`;
+    $('trains').addEventListener('scroll', () => show(false), { once: true });
   });
-  return [ask, words];
+  return box;
 }
 
 /** On phones only the group with the train on show is open at first, so that all the headings are close by. */
@@ -189,11 +194,11 @@ function offer() {
   drawRecent();
   if (!train) return;
   const [number, name] = file ? told(train, { file }) : [], car = train.cars?.[file] && (number ? t('car {0}, {1}', number, name) : name); // a car that only this livery has stays unnamed
-  const pair = mate && pairOf(train), cars = pair && plural(countOf(train, livery, true) + countOf(mate, null, true));
+  const pair = mate && pairOf(train), cars = () => (pair ? plural(countOf(train, livery, true) + countOf(mate, null, true)) : countOf(train, livery));
   const about = pair ? t(pair.about) : [train.liveries.length > 1 && livery ? (livery === GREY ? t('in grey') : t('{0} livery', t(livery.name))) : what(train, true), car].filter(Boolean).join(japanese() ? '、' : ', ');
   const edge = make('i', { className: 'edge' });
   colour(edge, coloursOf(train, livery));
-  const b = make('button', { type: 'button', className: `train ${train.kind}` }, make('span', { className: 'name', textContent: called(pair ? pair.face : train) }), make('span', { className: 'count', textContent: cars || countOf(train, livery) }), make('span', { className: 'note', textContent: about, hidden: !about }), edge);
+  const b = make('button', { type: 'button', className: `train ${train.kind}` }, make('span', { className: 'name', textContent: called(pair ? pair.face : train) }), write(make('span', { className: 'count' }), cars), make('span', { className: 'note', textContent: about, hidden: !about }), edge);
   b.addEventListener('click', () => take(train, address(train, livery, file, mate)));
   $('linked').querySelector('button')?.remove();
   $('linked').append(b);
@@ -238,10 +243,9 @@ function what(train, own = false) {
 /** The small print under a train in the list: the livery that a search has found, or else what the train is. */
 function remark(train) {
   const { liveries, found, remark: line } = train;
-  const text = liveries.length > 1 ? (found ? t('{0} livery', t(found.name)) : liveries.map((l) => t(l.name)).join(japanese() ? '、' : ', ')) : what(train, true);
-  line.textContent = text;
-  line.hidden = !text;
-  line.previousElementSibling.textContent = countOf(train, found);
+  write(line, () => (liveries.length > 1 ? (found ? t('{0} livery', t(found.name)) : liveries.map((l) => t(l.name)).join(japanese() ? '、' : ', ')) : what(train, true)));
+  line.hidden = !line.textContent;
+  write(line.previousElementSibling, () => countOf(train, found));
 }
 
 function filter() {
@@ -359,7 +363,7 @@ async function open() {
   // Another train couples up with the one on show, or draws away from it: both move, unless they are on the move already
   const change = train === now.train && real === now.real && !file && now.view === 'consist' && !mate !== !now.mate && !stage.roll;
   const joins = change && !!mate, parts = change && !mate, moves = change && !still.matches;
-  if (parts && moves) stage.meet({ edge: edge() }); // the view goes to the place where they part
+  if (parts && moves) stage.meet({ edge: edge(), leaves: true }); // the view goes to the place where they part
   if (moves && stage.doors.at) { // the doors shut first
     if (stage.doors.open) doors();
     $('couple').disabled = true;
@@ -503,7 +507,7 @@ async function roll(joining, turn) {
   if (open.turn !== turn) return false;
   if (joining) sounds.again(); // its arrival sound, as it sets off, every time
   await new Promise((ended) => {
-    const at = stage.couple(joining, { horn: sounds.lasts(horn), pole: met.pole, lock: met.lock }, ended);
+    const at = stage.couple(joining, { horn: sounds.lasts(horn), pole: met.pole, lock: met.lock }, ended, edge());
     if (at) sounds.cue(joining ? [[sounds.BRAKE, at.brake], [horn, at.horn], ...met.clips.map(([name, after]) => [name, at.clip + after])] : [[horn, at.horn], [sounds.LEAVING, at.go]]);
   });
   return open.turn === turn;
@@ -692,6 +696,13 @@ function doors() {
   doorButton();
 }
 
+/** Sounds the horn of the train on show. As two couple up or part it waits until theirs has sounded. */
+function horn() {
+  const { roll } = stage;
+  if (!picked || !now.train || sheet.on || (roll && performance.now() - roll.start < 1000 * (roll.at.horn + sounds.lasts(sounds.hornOf(now.mate ?? now.train))))) return;
+  sounds.horn(now.train);
+}
+
 /** The button for the doors: only for trains that have some, and lit while they are open. */
 function doorButton() {
   $('doors').hidden = !stage.hasDoors;
@@ -715,7 +726,7 @@ function phones() {
   const clear = (on) => {
     page.classList.toggle('bare', on);
     hide.innerHTML = pictogram(on ? 'show' : 'hide');
-    hide.append(t(on ? 'Show controls' : 'Hide controls'));
+    hide.append(write(make('span'), () => t(on ? 'Show controls' : 'Hide controls')));
     open(false);
   };
   phones.speak = () => clear(page.classList.contains('bare'));
@@ -863,7 +874,7 @@ function drawRecent() {
 
 // ---------------------------------------------------------------- touch screens
 
-/** The thumb stick and the button for the doors: on phones and tablets, and on any other screen from the first touch on. */
+/** The thumb stick, the button for the horn and that for the doors: on phones and tablets, and on any other screen from the first touch on. */
 function touch() {
   const show = () => page.classList.add('touch'), stick = $('stick'), knob = $('knob');
   if (matchMedia('(hover: none) and (pointer: coarse)').matches) show();
@@ -891,7 +902,12 @@ function touch() {
   });
   stick.addEventListener('pointermove', (e) => { if (e.pointerId === thumb) lean(e); });
   for (const type of ['pointerup', 'pointercancel', 'lostpointercapture']) stick.addEventListener(type, letGo);
-  stick.addEventListener('contextmenu', (e) => e.preventDefault()); // a long press
+  // The horn sounds as it is touched: with a thumb on the stick, the browser makes no click of a tap
+  let pressed = false;
+  $('horn').addEventListener('pointerdown', () => { pressed = true; horn(); });
+  $('horn').addEventListener('click', () => { if (!pressed) horn(); }); // the keyboard, or a screen reader
+  for (const type of ['pointerup', 'pointercancel']) $('horn').addEventListener(type, () => setTimeout(() => { pressed = false; }, 50));
+  for (const e of [stick, $('horn')]) e.addEventListener('contextmenu', (e) => e.preventDefault()); // a long press
 }
 
 // ---------------------------------------------------------------- light and dark
@@ -1172,24 +1188,47 @@ function drawPlaylists() {
 
 /** The note about the site: opens under a mouse, with the keyboard's focus or on a tap. */
 function aboutNote() {
-  const about = $('guide'), ask = $('ask');
-  let wait, finger = false;
-  const show = (on) => { clearTimeout(wait); $('note').hidden = !on; ask.setAttribute('aria-expanded', String(on)); if (on) seen(); };
+  const ask = $('ask');
   // On a first visit the button pulses, until the note has been opened
-  const seen = () => { if (ask.classList.replace('new', 'known')) try { localStorage.setItem('note', 'seen'); } catch { /* it pulses again the next time */ } };
   let known = null;
   try { known = localStorage.getItem('note'); } catch { /* storage switched off */ }
   if (!known) ask.classList.add('new');
   $('built').textContent = trains.filter((t) => t.kind === 'detailed').length;
-  about.addEventListener('pointerenter', (e) => { if (e.pointerType === 'mouse') show(true); });
-  about.addEventListener('pointerleave', (e) => { if (e.pointerType === 'mouse') wait = setTimeout(show, 200, false); });
+  popups(floats($('guide'), ask, $('note'), (on) => {
+    if (on && ask.classList.replace('new', 'known')) try { localStorage.setItem('note', 'seen'); } catch { /* it pulses again the next time */ }
+  }));
+}
+
+/**
+ * A note that floats over the page. It is open while the mouse is over its button or over the note itself, and opens with the keyboard or on a tap as well; Esc or a tap
+ * elsewhere closes it. box holds the button and the note, turned(on) is told each time. Returns what opens it, or closes it with false.
+ */
+function floats(box, ask, note, turned) {
+  let wait, finger = false;
+  const elsewhere = (e) => { if (!box.contains(e.target)) show(false); };
+  const escape = (e) => {
+    if (e.key !== 'Escape') return;
+    if (note.contains(document.activeElement)) ask.focus();
+    show(false);
+    e.stopImmediatePropagation();
+  };
+  const show = (on) => {
+    clearTimeout(wait);
+    if (on !== note.hidden) return;
+    note.hidden = !on;
+    ask.setAttribute('aria-expanded', String(on));
+    const listen = on ? addEventListener : removeEventListener;
+    listen('pointerdown', elsewhere);
+    listen('keydown', escape, true);
+    turned(on);
+  };
+  box.addEventListener('pointerenter', (e) => { if (e.pointerType === 'mouse') show(true); });
+  box.addEventListener('pointerleave', (e) => { if (e.pointerType === 'mouse') wait = setTimeout(show, 200, false); });
   ask.addEventListener('pointerdown', (e) => { finger = e.pointerType !== 'mouse'; });
   ask.addEventListener('focus', () => { if (ask.matches(':focus-visible')) show(true); });
-  about.addEventListener('focusout', (e) => { if (!about.contains(e.relatedTarget)) show(false); });
-  ask.addEventListener('click', (e) => show(finger || !e.detail ? $('note').hidden : true)); // a mouse has opened it already
-  addEventListener('pointerdown', (e) => { if (!about.contains(e.target)) show(false); });
-  addEventListener('keydown', (e) => { if (e.key === 'Escape' && !$('note').hidden) { show(false); e.stopImmediatePropagation(); } }, true);
-  popups(show);
+  box.addEventListener('focusout', (e) => { if (!box.contains(e.relatedTarget)) show(false); });
+  ask.addEventListener('click', (e) => show(finger || !e.detail ? note.hidden : true)); // a mouse has opened it already
+  return show;
 }
 
 /** The count at the end of the note: visits in all and this month, kept by functions/visits.js. Without an answer the line stays hidden. */
@@ -1217,16 +1256,21 @@ async function language() {
   try { await speak(kept); } catch { /* it stays English */ }
   page.classList.remove('waiting');
   notice($('none'), '該当する車両はありません', t('No train matches that search.'));
-  for (const b of $('languages').children) b.addEventListener('click', () => pickLanguage(b.dataset.lang));
-  press('languages', 'lang', japanese() ? 'ja' : 'en');
+  $('languages').addEventListener('click', () => pickLanguage(japanese() ? 'en' : 'ja'));
+  languageSwitch();
+}
+
+/** The switch: a click anywhere on it changes to the other language, and it says so in that one. */
+function languageSwitch() {
+  $('languages').setAttribute('aria-checked', String(japanese()));
+  $('languages').title = japanese() ? 'Switch to English' : '日本語に切り替え';
 }
 
 /** Switches the language, with everything on the page as it was. */
 async function pickLanguage(to) {
-  if ((to === 'ja') === japanese()) return;
   try { await speak(to); } catch { return; } // the words did not come
   try { localStorage.setItem('language', to); } catch { /* it lasts until the page closes */ }
-  press('languages', 'lang', to);
+  languageSwitch();
   const list = $('trains'), top = list.scrollTop, shut = [...list.children].map((s) => s.classList.contains('shut'));
   notice($('none'), '該当する車両はありません', t('No train matches that search.'));
   list.replaceChildren();
@@ -1326,6 +1370,7 @@ async function start() {
   $('cars').addEventListener('wheel', wheelCars, { passive: false });
   stage.onReset = reset;
   stage.onDoors = doors;
+  stage.onHorn = horn;
   stage.onMode = (firstPerson) => { $('turns').textContent = t(firstPerson ? 'round the train' : 'first person'); stage.personal = firstPerson; };
   $('open').addEventListener('click', back);
   $('before').addEventListener('click', () => step(-1));

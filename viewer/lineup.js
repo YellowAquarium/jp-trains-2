@@ -71,7 +71,7 @@ function melt(car, slides) {
   let map = null;
   for (const { name, times, values } of slides) {
     const by = Array.from(values, (x, i) => x - values[i % 3]), key = String([...times, ...by].map((x) => Math.round(1000 * x)));
-    if (!ways.has(key)) ways.set(key, { name: `way${ways.size}`, turns: false, nose: false, times, values: new Float32Array(by) });
+    if (!ways.has(key)) ways.set(key, { name: `way${ways.size}`, what: 'position', nose: false, times, values: new Float32Array(by) });
     wayOf.set(name, ways.get(key).name);
   }
   car.traverse((o) => {

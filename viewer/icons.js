@@ -24,6 +24,8 @@ const SHAPES = {
   // to play a sound, and to stop it
   play: `<path fill="${INK}" d="M7.4 4.6L19 12L7.4 19.4z"/>`,
   stop: `<path fill="${INK}" d="M6 6H18V18H6z"/>`,
+  // the horn of a train, as it is blown
+  horn: `<path fill="${INK}" d="M2.6 8.6H5.8V10.7H10Q14.6 10.7 16.2 5.8H17.8V17.8H16.2Q14.6 12.9 10 12.9V15.8H12.4V17.4H5.8V15.8H8.200V12.9H5.800V15H2.600z"/><path fill="none" stroke="${INK}" stroke-width="1.6" d="M19.6 11.8H22M19.4 8L21.4 6.800M19.4 15.600L21.4 16.800"/>`,
   // to play a sound once more: an arrow going round, and a note in it
   again: `<path fill="none" stroke="${INK}" stroke-width="2" d="M17.2 6.2A7.8 7.8 0 1 0 19.8 12"/><path fill="${INK}" d="M20.2 3V8.8H14.400z"/><path fill="${INK}" d="M11.2 8.4H12.700Q13 10.200 14.900 10.900V12.500Q13.500 12.300 12.700 11.500V14.800A2 1.700 0 1 1 11.200 13.200z"/>`,
   // an eye, and one with a stroke through it

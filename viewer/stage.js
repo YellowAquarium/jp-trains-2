@@ -62,9 +62,11 @@ const RUN = 46, STOP = 2.4, POLE = 0.15; // metres: how far off the train comes 
 const SLOWS = 7.5, CLOSES = 4.2, SETTLES = 3, SHOWS = 1.6; // seconds: until it stops, from there to the poles, for the dampers, and for the track to come up
 const BRAKE = 2.7; // seconds: how long the brakes are heard before the stop
 const GANGWAY = 4; // seconds: for the gangway to come out, or to fold in
+const LOOKS = 2, NEARS = 2.4; // seconds: from the start of the horn until the view goes to the couplers, and for how long it is on its way
 const PUSH = 0.11, EASE = 4; // the dampers: how many metres they give, and how briskly they ease out
-const PULL = 2 / 3.6, LEAVES = 16, FADES = 9; // the E217 gains 2 km/h a second; seconds of its sound, and where the fading starts
-const AWAY = (PULL * LEAVES ** 2) / 2; // metres: how far the train gets in that time
+const LEAVES = 16, FADES = 9; // seconds of the sound of the one that leaves, and where the fading starts
+const away = (t) => (t ** 2 + t ** 3 / 24) / 3.6; // metres: how far it gets in t seconds. It sets off at 2 km/h a second, like the E217 of the sound, pulls harder and harder, and does 64 km/h at the end
+const AWAY = away(LEAVES);
 
 /** When everything happens, in seconds from the start. horn: how long it sounds. pole and lock: where the two knocks are in the sound of the couplers. gangway: whether the trains have one between them. */
 function timesOf(joining, { horn, pole = 0, lock = 1 }, gangway) {
@@ -84,7 +86,7 @@ function between(t, at) {
   const share = (from, to) => Math.min(1, Math.max(0, (t - from) / (to - from)));
   if (!at.joining) {
     const { go, end } = at, gone = Math.min(LEAVES, Math.max(0, t - go));
-    return { gap: (PULL * gone ** 2) / 2, push: 0, open: [1 - share(go + 4, go + 7.2), 1 - share(go + 2.4, go + 5.4)], out: 1 - share(0, GANGWAY), there: 1 - share(go + FADES, end), over: t >= end };
+    return { gap: away(gone), push: 0, open: [1 - share(go + 4, go + 7.2), 1 - share(go + 2.4, go + 5.4)], out: 1 - share(0, GANGWAY), there: 1 - share(go + FADES, end), over: t >= end };
   }
   const { close, touch, pace, end } = at, k = share(close, close + CLOSES), over = t >= end, rest = touch + SETTLES;
   let gap = STOP + RUN * (1 - share(0, SLOWS)) ** 2, push = 0;
@@ -326,10 +328,11 @@ export class Stage {
     this.controls = new Controls(this.camera, canvas, {
       scene: () => ({ box: this.box, solid: [this.train, this.track, this.more].filter(Boolean), ground: this.ground.position.y, farthest: this.farthest, rows: this.yard?.rows }),
       onChange: () => { this.dirty = true; },
-      onStart: () => { this.flight = null; },
+      onStart: () => { this.flight = null; if (this.roll) this.roll.closer = null; }, // from here on the view is the visitor's own
       onReset: () => this.onReset?.(), // the page puts its own buttons back as well, see app.js
       onMode: (firstPerson) => this.onMode?.(firstPerson),
       onDoors: () => this.onDoors?.(),
+      onHorn: () => this.onHorn?.(),
     });
 
     this.pencil = new LineBasicMaterial({ color: 0x8d979b });
@@ -749,12 +752,14 @@ export class Stage {
   /**
    * Lets the second train come in and couple up, or draw away again when joining is false. Both are on show already, see show(). Calls ended() when
    * they stand still. Returns when each sound is due, in seconds from now, see timesOf() for these and for what it needs to know of the sounds.
+   * closer: the free edges for the view of the couplers, which the camera goes to after the horn, unless it has been moved by then.
    */
-  couple(joining, sounds, ended = () => {}) {
+  couple(joining, sounds, ended = () => {}, closer = null) {
     if (!this.joint) { ended(); return null; }
-    const gangway = this.train.children.some((car) => (car.userData.at === this.joint.second || car.userData.at === this.joint.second - 1) && this.clips.get(car.userData.file)?.some((m) => m.gangway));
+    const has = (part) => this.train.children.some((car) => (car.userData.at === this.joint.second || car.userData.at === this.joint.second - 1) && this.clips.get(car.userData.file)?.some((m) => m[part]));
+    const gangway = has('gangway');
     const at = timesOf(joining, sounds, gangway);
-    this.roll = { at, start: performance.now(), ended };
+    this.roll = { at, start: performance.now(), ended, closer: joining && closer, gangway, nose: has('nose') };
     this.#roll(this.roll.start);
     return at;
   }
@@ -764,7 +769,8 @@ export class Stage {
 
   /** The next step of trains that are on the move. They keep to the clock, as the sound does. */
   #roll(now) {
-    const { joint, roll } = this, { gap, push, open, out, there, over } = between(Math.max(0, now - roll.start) / 1000, roll.at);
+    const { joint, roll } = this, t = (now - roll.start) / 1000, { gap, push, open, out, there, over } = between(Math.max(0, t), roll.at);
+    if (roll.closer && !over && t >= roll.at.horn + LOOKS) this.#closer(roll);
     const moved = String([open, out, push]) !== String([joint.open, joint.out, joint.push]);
     for (const car of this.train.children) if (this.#moves(car.userData.at)) car.position.x = car.userData.x + joint.side * gap;
     if (moved) { Object.assign(joint, { open, out, push }); this.#pose(); }
@@ -775,13 +781,24 @@ export class Stage {
     if (over) { this.roll = null; this.#shade(); roll.ended(); }
   }
 
-  /** Moves to the place where two trains couple up: over the end of the one that stays, looking along the track that the other one comes and goes on. From the side that the camera is on. */
-  meet({ edge = [0.12, 0.05, 0.16, 0.05], smooth = true } = {}) {
+  /**
+   * Moves to the place where two trains couple up or part: over the end of the one that stays, looking along the track that the other one comes and goes on. From the
+   * side that the camera is on. The one that leaves is soon a long way off, so that the view for it is further back, and closer to the line of the track.
+   */
+  meet({ edge = [0.12, 0.05, 0.16, 0.05], leaves = false, smooth = true } = {}) {
     const { x, side } = this.joint, b = this.box.clone(), near = this.camera.position.z < 0 ? -1 : 1;
-    const tall = this.camera.aspect < 0.9, [here, on] = tall ? [6, 30] : [7, 34]; // metres of either train
+    const tall = this.camera.aspect < 0.9, [here, on] = leaves ? [7, away(FADES + 3.5)] : tall ? [6, 30] : [7, 34]; // metres of either train, or until it is half gone
     b.min.x = x - (side > 0 ? here : on);
     b.max.x = x + (side > 0 ? on : here);
-    this.#go(this.#fit(b, (tall ? new Vector3(-0.85 * side, 0.35, 0.4 * near) : new Vector3(-0.66 * side, 0.24, 0.68 * near)).normalize(), edge), smooth);
+    const [along, up, across] = leaves ? (tall ? [0.93, 0.3, 0.22] : [0.86, 0.25, 0.45]) : tall ? [0.85, 0.35, 0.4] : [0.66, 0.24, 0.68];
+    this.#go(this.#fit(b, new Vector3(-along * side, up, across * near).normalize(), edge), smooth);
+  }
+
+  /** Glides up to the couplers and looks at them from the side, a little from above, with a nose on either side. */
+  #closer({ closer, gangway, nose }) {
+    const { x } = this.joint, near = this.camera.position.z < 0 ? -1 : 1, wide = this.camera.aspect < 0.9 ? 1.6 : nose ? 3.4 : 2.3, ground = Math.min(0, this.box.min.y);
+    const b = new Box3(new Vector3(x - wide, ground, -1.45), new Vector3(x + wide, ground + (gangway ? 3.4 : 2.2), 1.45));
+    this.#go(this.#fit(b, new Vector3(0, 0.26, near).normalize(), closer), true, NEARS);
   }
 
   // -------------------------------------------------------------- camera
@@ -868,10 +885,11 @@ export class Stage {
     return { eye: cam.position.clone(), target };
   }
 
-  #go(to, smooth) {
+  #go(to, smooth, time = 0.55) {
     this.flight = null;
+    if (this.roll) this.roll.closer = null;
     if (smooth) {
-      this.flight = { from: { eye: this.camera.position.clone(), target: this.controls.target.clone() }, to, start: null };
+      this.flight = { from: { eye: this.camera.position.clone(), target: this.controls.target.clone() }, to, time, start: null };
     } else {
       this.camera.position.copy(to.eye);
       this.controls.target.copy(to.target);
@@ -931,7 +949,7 @@ export class Stage {
   #fly(now) {
     const f = this.flight;
     f.start ??= now;
-    const k = Math.min(1, (now - f.start) / 550), e = k * k * (3 - 2 * k);
+    const k = Math.min(1, (now - f.start) / (1000 * f.time)), e = k * k * (3 - 2 * k);
     this.camera.position.lerpVectors(f.from.eye, f.to.eye, e);
     this.controls.target.lerpVectors(f.from.target, f.to.target, e);
     this.camera.lookAt(this.controls.target);

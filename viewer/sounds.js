@@ -11,7 +11,7 @@ const FULL = 0.6; // of the level of the files, at full volume: a chime and an a
 const FADE = 0.004; // seconds: the bell stops dead at its end, just softly enough not to click
 const CUT = 0.06; // seconds: the fade of a door sound that the next one cuts short, as a sudden stop would click
 const QUIET = 0.0115; // the silence at both ends of a file is anything below this share of its loudest point
-const LATE = { doors: 1, arrival: 4 }; // seconds: a sound that takes longer than this to load no longer fits what is on show
+const LATE = { doors: 1, arrival: 4, horn: 2 }; // seconds: a sound that takes longer than this to load no longer fits what is on show
 
 // Limited expresses whose names in trains.json do not say so
 const LIMITED = new Set(['e257-500', 'e257-2000', 'e259', 'jp-261-hokkaido', 'jp-271-haruka', 'jp-273-yakumo', 'jp-281-haruka', 'jp-285-sunrise',
@@ -64,7 +64,7 @@ export function doorsOf({ id, name, search = '' }) {
   return /^JRE /.test(name) || EAST.test(id) ? ['door-open', 'door-close'] : ['door-chime', 'door-chime'];
 }
 
-// Trains that couple up or part. The horn is that of the train that moves; the first line that fits counts
+// The horns: of the train that moves as two couple up or part, and of the one on show at a press of a key. The first line that fits counts
 const HORNS = [
   ['horn-shinkansen', ({ id, names }) => /shinkansen/i.test(names) || [EAST_SHINKANSEN, TOKAIDO_SHINKANSEN, WEST_SHINKANSEN].some((s) => s.test(id))],
   ['horn-e257', ({ id, names, east }) => east && (LIMITED.has(id) || /limited express/i.test(names))], // limited expresses of JR East
@@ -103,7 +103,7 @@ let out = null; // every sound goes through this gain
 let level = 0; // the volume, from 0 to 1
 const files = new Map(); // name: promise of the sound
 const ready = new Map(); // name: the sound, once it is here
-const playing = new Map(); // 'doors' or 'arrival': what plays, and when it starts
+const playing = new Map(); // 'doors', 'arrival' or 'horn': what plays, and when it starts
 
 /** Starts the sound of the browser, or wakes it up again. Safari allows that only during a click or key press. */
 function wake() {
@@ -299,6 +299,12 @@ export function expect(train, livery) {
   choose();
   certain();
   if (context) load(pick).catch(() => {});
+}
+
+/** Sounds the horn of a train. One that still sounds makes way, so that it starts afresh. */
+export function horn(train) {
+  if (playing.has('horn')) cutShort('horn');
+  play('horn', hornOf(train));
 }
 
 /** Fetches the door sounds of a train, so that they are here when its doors move. */

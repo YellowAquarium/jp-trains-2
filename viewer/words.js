@@ -11,6 +11,17 @@ export const t = (english, ...values) => (ja?.[english] ?? english).replace(/\{(
 /** A list of phrases with commas between them, each looked up by itself. */
 export const listed = (english) => (ja && !(english in ja) ? english.split(', ').map((part) => t(part)).join('、') : t(english));
 
+/** Writes what say() gives, and keeps the room that it takes in English, see [data-room] in style.css. In index.html data-room alone does it. */
+export function write(e, say) {
+  const words = ja, text = e.textContent = say();
+  ja = null;
+  const english = say();
+  ja = words;
+  if (english === text) delete e.dataset.room;
+  else e.dataset.room = english;
+  return e;
+}
+
 /** Finds the words of index.html, before the scripts have added any. */
 function collect() {
   fixed = [];
@@ -31,6 +42,7 @@ export async function speak(language) {
   for (const [n, name, english] of fixed) {
     const said = ja?.[english.trim()];
     if (name) n.setAttribute(name, said ?? english);
+    else if (n.parentElement?.dataset.room !== undefined) { n.data = said ?? english; n.parentElement.dataset.room = said ? english : ''; }
     else n.data = ja && n.previousSibling?.lang === 'ja' ? '' : said ?? english; // a heading that has the Japanese already
   }
 }
