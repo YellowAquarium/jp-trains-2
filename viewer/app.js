@@ -570,15 +570,15 @@ async function gather(show) {
 /** The other train comes in and couples up, or leaves, with its sounds: they are fetched first, as the movement goes by them. False when something else was picked meanwhile. */
 async function roll(joining, turn) {
   const horn = sounds.hornOf(now.mate), loud = sounds.hornLevel(now.mate), met = sounds.contact(), has = stage.gangway();
-  const doors = has?.doors ? sounds.gangwayDoors(joining) : null, bellows = has ? sounds.bellows() : null;
-  await sounds.fetched([horn, ...(joining ? [...sounds.BRAKES, ...met.clips.map(([name]) => name), ...(bellows ? [bellows.name] : [])] : [sounds.LEAVING]), ...(doors ?? []).map(({ name }) => name)], 3);
+  const doors = has?.doors ? sounds.gangwayDoors(joining) : null, bellows = has ? sounds.bellows(joining) : null;
+  await sounds.fetched([horn, ...(joining ? [...sounds.BRAKES, ...met.clips.map(([name]) => name)] : [sounds.LEAVING]), ...(doors ?? []).map(({ name }) => name), ...(bellows ? [bellows.name] : [])], 3);
   if (open.turn !== turn) return false;
   if (joining) sounds.join(); // its arrival sound, as it sets off, unless one is still on
   await new Promise((ended) => {
     const at = stage.couple(joining, { horn: sounds.lasts(horn), pole: met.pole, lock: met.lock, doors, bellows }, ended, edge());
     if (at) sounds.cue([
-      [horn, at.horn, loud], ...(doors ?? []).map(({ name }, i) => [name, at.doors[i], sounds.vary()]),
-      ...(joining ? [...sounds.brakes(at.stop), ...met.clips.map(([name, after]) => [name, at.clip + after]), ...(bellows ? [[bellows.name, at.bellows, sounds.vary()]] : [])] : [[sounds.LEAVING, at.go]]),
+      [horn, at.horn, loud], ...(doors ?? []).map(({ name }, i) => [name, at.doors[i], sounds.vary()]), ...(bellows ? [[bellows.name, at.bellows, sounds.vary()]] : []),
+      ...(joining ? [...sounds.brakes(at.stop), ...met.clips.map(([name, after]) => [name, at.clip + after])] : [[sounds.LEAVING, at.go]]),
     ]);
   });
   return open.turn === turn;
@@ -821,7 +821,7 @@ function doors() {
   const open = !stage.doors.open, wait = sounds.doors(now.train, open, still.matches ? 0 : open ? stage.opening : stage.closing);
   stage.swing(open, !still.matches, wait);
   if (stage.hasEnds && !still.matches) { // the gangways too, one sound for both ends
-    const [door] = sounds.gangwayDoors(open), bellows = sounds.bellows(), at = stage.reach(open, door, bellows);
+    const [door] = sounds.gangwayDoors(open), bellows = sounds.bellows(open), at = stage.reach(open, door, bellows);
     sounds.cue([[door.name, at.doors], [bellows.name, at.bellows]].filter(([, due]) => due !== null).map(([name, due]) => [name, due, sounds.vary()]));
   }
   doorButton();

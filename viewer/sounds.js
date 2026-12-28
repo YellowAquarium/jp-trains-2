@@ -95,17 +95,17 @@ const COUPLERS = [{ name: 'couple-full-1', pole: 0.24, lock: 0.603 }, { name: 'c
 const POLES = [{ name: 'pole-insert-1', pole: 0.1, long: 0.485 }, { name: 'pole-insert-2', pole: 0.12, long: 0.392 }, { name: 'pole-insert-3', pole: 0.007, long: 0.417 }];
 const LOCKS = [{ name: 'latch-1', lock: 0.059 }, { name: 'latch-2', lock: 0.291 }, { name: 'couple-full-2', lock: 0.446 }]; // the last one whole: its first knock goes with the poles
 
-// The gangway between two trains, each with the seconds in which it is on the move: the doors in front of it as they open and shut, and the bellows as they come out. They go in without a sound
+// The gangway between two trains, each with the seconds in which it is on the move: the doors in front of it as they open and shut, and the bellows as they come out and go in
 const OPENS = [{ name: 'gangway-door-open-1', from: 0, to: 2.1 }, { name: 'gangway-door-open-2', from: 0, to: 2 }, { name: 'gangway-door-open-3', from: 0, to: 2.05 }];
 const SHUTS = [{ name: 'gangway-door-close-1', from: 0.1, to: 1.06 }, { name: 'gangway-door-close-2', from: 0, to: 3 }]; // the first one squeaks as the door sets off, and thuds as it shuts
-const BELLOWS = { name: 'gangway-out', from: 0.08, to: 1.335 }; // pushed out at the first peak, there at the second
+const BELLOWS = [{ name: 'gangway-out', from: 0.08, to: 1.335 }, { name: 'gangway-in', from: 0.17, to: 1.24 }]; // out, and back in: each sets off at the first peak, and is there at the second
 let last = null; // the sound that doors opened with last
 
 /** Draws the sounds of the gangway doors of two trains, the one that stays first. They never open with the same one twice running, and shut with any. */
 export function gangwayDoors(open) {
   return [0, 1].map(() => (open ? (last = any(OPENS.filter((s) => s !== last))) : any(SHUTS)));
 }
-export const bellows = () => BELLOWS;
+export const bellows = (open) => BELLOWS[open ? 0 : 1];
 
 /** The horn of a train. */
 export function hornOf(train) {
@@ -352,7 +352,7 @@ export function horn(train) {
 
 /** Fetches the door sounds of a train, so that they are here when its doors move. gangway: whether it has one that opens with them. */
 export function prepare(train, gangway = false) {
-  if (context) for (const name of [...doorsOf(train), ...(gangway ? [...OPENS, ...SHUTS, BELLOWS].map((s) => s.name) : [])]) load(name).catch(() => {});
+  if (context) for (const name of [...doorsOf(train), ...(gangway ? [...OPENS, ...SHUTS, ...BELLOWS].map((s) => s.name) : [])]) load(name).catch(() => {});
 }
 
 /**

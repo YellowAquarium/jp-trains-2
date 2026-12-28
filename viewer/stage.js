@@ -69,7 +69,7 @@ const RUN = 46, STOP = 2.4; // metres: how far off the train comes into sight an
 const POLE = 0.19, ROUND = 0.15; // metres: how far the poles of the couplers stand out, the square ones and the round ones of the Shinkansen
 const SLOWS = 7.5, CLOSES = 4.2, SETTLES = 3, SHOWS = 1.6; // seconds: until it stops, from there to the poles, for the dampers, and for the track to come up
 const OPENED = 0.8, SETTLED = 0.5; // the doors of a gangway: the share of their clip after which they are open, and the seconds in which they come to rest
-const AFTER = 1, FOLDS = 1.25; // seconds: how much later the doors of the second train move, and for the bellows to go in
+const AFTER = 1, IN = 0.1; // seconds: how much later the doors of the second train move, and how long after the bellows are in the first ones shut
 const LOOKS = 2, NEARS = 2.4, STAYS = 1, GOES = 1.2, BACK = 2; // seconds: from the start of the horn until the view goes to the couplers, for how long it is on its way, how long it stays there once a gangway has folded in, how long it takes to where two trains are about to part, and after how long it goes back once two trains are coupled
 const CLOSE = 11.6, WIDTH = 3.4, JOINT = 0.38; // the view of the couplers: metres from the track, the least that it shows along it, and how far across the picture the joint stands
 const PUSH = 0.11, EASE = 4; // the dampers: how many metres they give, and how briskly they ease out
@@ -86,8 +86,8 @@ function timesOf(joining, { horn, pole = 0, lock = 1, doors = null, bellows = nu
   const from = (at) => (doors ?? []).map((_, i) => at + i * AFTER), on = (at) => (doors ?? []).map((d, i) => [at + i * AFTER + d.from, at + i * AFTER + d.to]), over = (at) => Math.max(at, ...on(at).map(([, to]) => to));
   if (!joining) {
     if (!bellows) return { joining, horn: 0, go: horn + 0.25, end: horn + 0.25 + LEAVES, looks: Infinity };
-    const shut = FOLDS + 0.1, looks = (doors ? over(shut) : FOLDS) + STAYS, sounds = looks + 0.5, go = Math.max(looks + NEARS, sounds + horn) + 0.25; // it sets off once the view is back from the couplers
-    return { joining, horn: sounds, go, end: go + LEAVES, looks, doors: from(shut), moves: { doors: on(shut), bellows: [0, FOLDS] } };
+    const shut = bellows.to + IN, looks = (doors ? over(shut) : bellows.to) + STAYS, sounds = looks + 0.5, go = Math.max(looks + NEARS, sounds + horn) + 0.25; // it sets off once the view is back from the couplers
+    return { joining, horn: sounds, go, end: go + LEAVES, looks, doors: from(shut), bellows: 0, moves: { doors: on(shut), bellows: [bellows.from, bellows.to] } };
   }
   const sounds = SLOWS + 0.5, close = sounds + horn + 0.3, clip = close + CLOSES - pole, touch = clip + lock, rest = touch + SETTLES;
   const out = (doors ? over(rest) + SETTLED : rest), end = bellows ? out + bellows.to : rest;
@@ -837,7 +837,9 @@ export class Stage {
   }
 
   /** Whether a train on show has a gangway at an end that is not joined to another one. */
-  get hasEnds() { return !!this.train && this.train.children.some(({ userData: { at, file } }) => !this.#meets(at) && this.clips.get(file)?.some((m) => m.door || m.gangway)); }
+  get hasEnds() { return this.#ends((m) => m.door || m.gangway); }
+
+  #ends(fits) { return !!this.train && this.train.children.some(({ userData: { at, file } }) => !this.#meets(at) && this.clips.get(file)?.some(fits)); }
 
   /** Whether everything is shut, or folded in. */
   get shut() { return !this.doors.at && !this.ends.doors && !this.ends.out; }
@@ -854,10 +856,10 @@ export class Stage {
       if (from.out < 1) plan.bellows = [due + bellows.from, due + bellows.to];
       return { doors: plan.doors && 0, bellows: plan.bellows && due };
     }
-    if (from.out) plan.bellows = [0, FOLDS * from.out];
-    const due = from.out ? FOLDS * from.out + 0.1 : 0;
+    if (from.out) plan.bellows = [bellows.from, bellows.to];
+    const due = from.out ? bellows.to + IN : 0;
     if (from.doors) plan.doors = [due + doors.from, due + doors.to];
-    return { doors: plan.doors && due, bellows: null };
+    return { doors: plan.doors && due, bellows: plan.bellows && this.#ends((m) => m.gangway) ? 0 : null }; // a car with a door but no bellows folds nothing in
   }
 
   /** The next step of those gangways. They keep to the clock, as their sounds do. */
