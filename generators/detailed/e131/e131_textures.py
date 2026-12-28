@@ -1,4 +1,4 @@
-"""Pictures for the wide E131 sets (-0, -200, -500, -600). The sets' own scripts (e131_0_textures.py and the like) add their numbers and signs."""
+"""Pictures for the wide E131 sets (-0, -200, -500, -600, -800). The sets' own scripts (e131_0_textures.py and the like) add their numbers and signs."""
 import sys, os
 HERE = os.path.dirname(os.path.abspath(__file__)); sys.path[:0] = [HERE, os.path.join(HERE, "..", "texkit"), os.path.join(HERE, "..", "e231-1000")]
 import numpy as np
@@ -83,11 +83,11 @@ def spec(e, cars, **k):
     global E_
     E_ = e; soft = ("white", "e131_thick", "skirt")
     p = K.Spec(livery={"e131_thick": K.GREY1, "e131_thin": K.GREY2, "e131_dot1": ("livery_dot", (200, 200, 200)), "e131_dot2": ("livery_dot_2", (110, 110, 110))}, cars=cars, nose=("white", "skirt"), jamb=E.J, shoulder_from=3.33, plate_w=.28,
-                  base={"white": WHITE, "skirt": tuple(E.MAT["skirt"]["c"]), "rbox": (168, 171, 176), "roof": (122, 125, 131)}, fac={"white": (250, 250, 248), "roof": (176, 179, 186)}, face=face, face_box=(-1.45, 1.45, .90, 3.60), face_depth=.42, bars=lambda w, h: (.37,) if w > 1.9 else (.5,) if w > .77 and h < .7 else (), **k)
+                  base={"white": WHITE, "skirt": tuple(E.MAT["skirt"]["c"]), "rbox": (168, 171, 176), "roof": (122, 125, 131)}, fac={"white": (250, 250, 248), "roof": (176, 179, 186)}, face=k.pop("face", face), face_box=(-1.45, 1.45, .90, 3.60), face_depth=.42, bars=lambda w, h: (.37,) if w > 1.9 else (.5,) if w > .77 and h < .7 else (), **k)
     def surface(car):
         """the frame shades as one soft surface with the front; glass, dots and lamps follow the curve of the front; the sides stay flat right up to the cab"""
         out = np.full(car.T.shape, np.nan); n = K.smooth(car, p, 50); low = car.T[:, :, 0].max(1) < E.C.XW + .01; f = np.isin(car.M, soft) & low; out[f] = n[f]; f = car.M == "skirt"; out[f] = K.smooth(car, p, e.skirt.crease)[f]
-        X = C.C.X; V = car.T.reshape(-1, 3); h = 1e-3; Q = np.array([(X(y, z), X(y + h, z) - X(y - h, z), X(y, z + h) - X(y, z - h)) if x < .2 and z > C.LEDGE + .003 else (9, 0, 0) for x, y, z in V]); on = (np.abs(Q[:, 0] - V[:, 0]).reshape(-1, 3) < .004)
+        X = e.shape.C.X; V = car.T.reshape(-1, 3); h = 1e-3; Q = np.array([(X(y, z), X(y + h, z) - X(y - h, z), X(y, z + h) - X(y, z - h)) if x < .2 and z > C.LEDGE + .003 else (9, 0, 0) for x, y, z in V]); on = (np.abs(Q[:, 0] - V[:, 0]).reshape(-1, 3) < .004)
         q = np.c_[-np.ones(len(V)), Q[:, 1:] / (2 * h)]; q = (q / np.linalg.norm(q, axis=1, keepdims=True)).reshape(-1, 3, 3); g = (on.sum(1) == 3) & np.isin(car.M, ["black", "cabgl", "led_o", "head", "tail", "headoff", "tailoff", "e131_dot1", "e131_dot2"]); out[g] = q[g]
         return out
     p.surface = surface; return p

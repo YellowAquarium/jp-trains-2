@@ -1,4 +1,4 @@
-"""JR East E131, the wide sets (-0, -200, -500, -600): body, doors and cars that they share. The cab is in e131_cab.py. e131_0_lowpoly.py and the like hold
+"""JR East E131, the wide sets (-0, -200, -500, -600, -800): body, doors and cars that they share. The cab is in e131_cab.py, that of the -800 in e131_800_cab.py. e131_0_lowpoly.py and the like hold
 each set's livery, dots and formation. Shared parts come from the texkit, e231-1000 and e233 folders."""
 import sys, os
 import numpy as np
@@ -48,10 +48,10 @@ UNDER = {"Tc": [(4.63, 5.17, .20, "equip2"), (5.26, 5.46, .57, "equip2"), (5.52,
 
 class E131:
     """dots: [(distance from the middle, height, 1 or 2)]; frame: material round the front; skirt: e131_cab.Skirt; coupler: the electric coupler hangs under the coupler"""
-    def __init__(s, dots, thin, thick, dot1, dot2, seat, frame="white", skirt=None, r=.039, post="tall"):
+    def __init__(s, dots, thin, thick, dot1, dot2, seat, frame="white", skirt=None, r=.039, post="tall", shape=C, leaf_r=.05):
         MAT.update({"e131_thin": dict(c=thin, metal=0.0, rough=0.45), "e131_thick": dict(c=thick, metal=0.0, rough=0.45), "e131_dot1": dict(c=dot1, metal=0.0, rough=0.4), "e131_dot2": dict(c=dot2, metal=0.0, rough=0.4), "seat": dict(c=seat, metal=0.0, rough=0.85)})
-        s.post = post; s.dots = [(y, z, f"e131_dot{n}") for y, z, n in dots]; s.frame, s.skirt, s.r = frame, skirt or C.Skirt(), r
-        s.T = commuter.Train(win=(1.865, 2.868), bands=[(1.398, 1.642, "e131_thick"), (1.642, 1.764, "e131_thin")], cant=[(3.005, 3.088, "e131_thin"), (3.088, 3.172, "e131_thick")], door_top=2.96, leaf_win=(1.90, 2.82), leaf_r=.05, jamb=J, roof_from=3.33)
+        s.shape = shape; s.post = post; s.dots = [(y, z, f"e131_dot{n}") for y, z, n in dots]; s.frame, s.skirt, s.r = frame, skirt or C.Skirt(), r
+        s.T = commuter.Train(win=(1.865, 2.868), bands=[(1.398, 1.642, "e131_thick"), (1.642, 1.764, "e131_thin")], cant=[(3.005, 3.088, "e131_thin"), (3.088, 3.172, "e131_thick")], door_top=2.96, leaf_win=(1.90, 2.82), leaf_r=leaf_r, jamb=J, roof_from=3.33)
     def pod(s, M, k, x, z=3.03, d=1):
         """camera on the edge of the roof"""
         q = lambda a, r: [A(x + d * a, k * (FLAT + .030) + r * np.cos(t), z + .02 - .16 * a + r * np.sin(t)) for t in np.linspace(0, 2 * np.pi, 10, endpoint=False)]; R = [q(-.085, .030), q(-.065, .046), q(.070, .046), q(.085, .034)]
@@ -65,8 +65,8 @@ class E131:
     def strip(s, M, x):
         """gutter on the roof beside the rear half of the air conditioner and a little beyond"""
         for k in (-1, 1): K.shoulder_strip(M, *x, k, HALF, y0=1.155, y1=1.235, h=.028, lead=.05)
-    def cab(s, lights, under="Tc", toilet=0, pant=(), box=(), mast=False, conduit=False):
-        """pant: [(x, raised)]; box: [(x0, x1)] brake resistors in their own housing on the roof; mast: a slim aerial in front of the air conditioner; conduit: cable along the roof from the front pantograph"""
+    def cab(s, lights, under="Tc", toilet=0, pant=(), box=(), mast=False, conduit=False, atacs=False):
+        """pant: [(x, raised)]; box: [(x0, x1)] brake resistors in their own housing on the roof; mast: a slim aerial in front of the air conditioner; conduit: cable along the roof from the front pantograph; atacs: a second aerial at the inner end"""
         M = Mesh(); T = s.T; W = CAB_WINS
         for k in (-1, 1):
             T.panel(M, k, C.XW, CREW - CH - CJ, [(.43, 1.21, None, 2.08, 2.70)]); T.crew_door(M, k, CREW, CH, (1.525, 1.925, 2.03, 2.83), jamb=CJ, rails=False)
@@ -75,17 +75,19 @@ class E131:
             s.pod(M, k, 1.89); s.pod(M, k, 19.24, d=-1)
         T.roof(M, C.XW, CE1); T.floor_plate(M, C.XW, CE1); s.tail_end(M, CE1); s.strip(M, (10.65, 13.65))
         T.interior(M, XP + .02, CE1 - .02, CAB_DOORS, W, True, False, toilet)
-        C.front(M, lights, s.dots, s.frame, s.r); C.under_front(M, s.skirt); C.interior(M, XP); s.underfloor(M, under, under == "Mc", (2.89, 16.60)); ac(M, *AC["cab"]); s.cab_roof(M)
+        s.shape.front(M, lights, s.dots, s.frame, s.r); C.under_front(M, s.skirt); C.interior(M, XP); s.underfloor(M, under, under == "Mc", (2.89, 16.60)); ac(M, *AC["cab"]); s.cab_roof(M)
         if mast: K._rings(M, 'aerial', 7.74, 0., [(.050, 3.57), (.050, 3.72), (.024, 3.73), (.020, 3.94)], 8)
         if conduit: s.conduit(M)
+        if atacs: K.aerial(M, HALF, 16.90, 0., (.34, .22), .30)
         if toilet: M.box('equip', 18.33, 19.25, -.95, .95, .29, .98)
         for x, up in pant: pantograph(M, x) if up else folded(M, x)
         for i, t in enumerate(M.t.get("panto", [])): M.t["panto"][i] = [A(min(p[0], CE1 - .08), p[1], p[2]) for p in t]           # the cable ends at the car's own end wall
         resistors(M, box)
         return M
     def cab_roof(s, M):
-        """aerial and horn over the cab, a second aerial further back, and by the set a tall dark post with a collar, a low one with a round head, or none"""
-        K.aerial(M, HALF, 1.09, .39, (.34, .22), .36); 
+        """aerial and horn over the cab, a second aerial further back, and by the set a tall dark post with a collar, a low one with a round head, or none; dark: the aerial itself is a thick dark post"""
+        if s.post == "dark": r = float(K.roof_curve(HALF)(.405)); K._rings(M, "equip2", 1.14, .405, [(.064, r - .02), (.062, r + .25), (.050, r + .275), (.050, r + .315), (.004, r + .320)], 12)
+        else: K.aerial(M, HALF, 1.09, .39, (.34, .22), .36)
         if s.post == "tall": K.post_aerials(M, HALF, None, (.70, -.60))
         if s.post == "low": r = float(K.roof_curve(HALF)(.60)); K._rings(M, "equip2", .95, -.60, [(.045, r - .02), (.040, r + .075), (.080, r + .095), (.085, r + .140), (.050, r + .185), (.004, r + .195)], 10)
         K.aerial(M, HALF, 6.10, 0., (.34, .22), .36)

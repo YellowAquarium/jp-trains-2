@@ -1,67 +1,61 @@
-# E131-800 (Senseki Line)
+# E131-800 (Senseki line)
 
-4 cars (set N1), built with the shared kit like the 209 and E233 sets, at the same detail level: see-through windows, a lit interior, bogies, roof gear and passenger doors that open. The E131-800 is the Senseki Line version of the E131 (Sendai area, in service since December 2025, replacing the 205-3100). It has the wide E131 body and its own cab front with no gangway door.
+The 4-car E131-800 of the Senseki line round Sendai, in service since December 2025. It is the E131 without a door in its front. The whole set was rebuilt on 28 December: a smooth cab front, an arched air conditioner that sits on the roof, open space behind the skirt, and every car now carries a drawn picture. The E131-0, E131-200, E131-500, E131-600 and E131-800 share one body, and all but the E131-800 one cab.
 
-## In this repo: base livery
+The livery colours are flat greys in this repo, so that a livery can be coloured on: the sky blue band is dark grey (`livery_stripe`) and the violet band is mid grey (`livery_stripe_2`). On the front, the dots are light grey and grey: sky blue inside and along the middle (`livery_dot`), violet along the upper edge of the pattern and in its lowest row in the middle (`livery_dot_2`). The bare stainless stays as it is. The white frame round the front stays white.
 
-The cars in this repo are base models: liveries are coloured on afterwards. The livery colours are flat greys, only to show where each colour goes: the sky blue is dark grey (`livery_stripe`), the blue line is mid grey (`livery_stripe_2`), and the light blue and darker blue dots on the cab front are light grey (`livery_dot`) and grey (`livery_dot_2`), as on the other E131 sets. Nothing else changed. The colours below describe the full colour cars that the generator builds; `generators/detailed/base_livery.py` turns those into these base models.
+## Picture and displays
+
+- Every car carries one 4096 x 2048 picture inside its .glb, drawn in code in the style of a model railway car: window frames, door outlines and sill plates, pressed lines, the wheelchair and pushchair signs, door buttons, the ribbed mats and gutters of the roof, air conditioner louvres and fans, underfloor box doors, bogie and wheel faces, and the glazing, lamps and vents of the cab front.
+- The destination displays are plain dark panels, left blank, each kind with its own material: `display_front_destination` and `display_side_destination`.
+- Car numbers are those of set N1: クハE130-801, モハE130-801, サハE131-801 and クモハE131-801, with "N1" behind the windscreen and the plate "ID-151" of the train control system on the other side.
 
 ## Formation
 
-Car 1 leads; car 4 is turned round (`"flip": true`). Order and car types follow the N1 set list: car 1 at the Aoba-dori end, car 4 at the Ishinomaki end.
+Car 1 leads with its headlamps on, at the Aoba-dori end. Car 4 is at the rear with its tail lamps on and is turned round (`"flip": true`). formation.json lists the cars front to rear.
 
-| Car | Type | Notes |
-|---|---|---|
-| 1 | KuHa E130-800 | cab, ATACS aerial on the roof |
-| 2 | MoHa E130-800 | single arm pantograph at the car 3 end |
-| 3 | SaHa E131-800 | |
-| 4 | KuMoHa E131-800 | cab, single arm pantograph at the car 3 end, toilet |
+| Car | File | Type | Notes | Triangles |
+|---|---|---|---|---|
+| 1 | `car01_kuha_e130_800` | KuHa E130-800 | cab, headlamps lit, a second radio aerial at its inner end | 13,413 |
+| 2 | `car02_moha_e130_800` | MoHa E130-800 | middle car, single arm pantograph at the car 3 end | 7,648 |
+| 3 | `car03_saha_e131_800` | SaHa E131-800 | middle car, no motors | 7,459 |
+| 4 | `car04_kumoha_e131_800` | KuMoHa E131-800 | cab, tail lamps lit, single arm pantograph and toilet at its inner end (no window there) | 13,400 |
+| | Total | | | 41,920 |
+
+## Cab
+
+- **Shape:** one smooth surface. The white frame rounds over from the front into the sides and the roof, and the black panel in it is gently bowed, upright at the bottom and leaning back towards the top.
+- **Windscreen:** three panes in a black border, with no gangway door. The middle one is flat and the two outer ones turn back towards the corners. The destination display stands at the top of the middle pane, and a round headlamp and three small tail lamps at the top of each outer one.
+- **Dots:** 55 of them in one pattern right across the front, high at both sides and two rows deep in the middle.
+- **White band:** one piece below the panel, cut out for the coupler, with a small slot over it. It stands about 6 cm proud of the panel and fades into the corners.
+- **Skirt:** one black piece with raised sides and widely rounded corners, leaning back towards its foot. No electric coupler. The space behind it is open.
+- **Roof:** a thick dark radio aerial and the horn cover.
+- The front is good to about 2 cm.
 
 ## Body
 
-- Width 2.95 m (the wide E131 body), height to the roof 3.625 m, floor 1.165 m, cars 20 m over the couplers, on 1,067 mm gauge (1,000 mm back to back, as the other sets).
-- The lower body curves in down to the sill at 0.89 m; the sides are straight from 1.55 m to 3.10 m, and the roof shoulder is fuller than on the E233.
-- Cab cars: cab side window, crew door at 1.68 m, then four double doors at 3.74, 7.41, 12.43 and 17.43 m; a small window between the first two doors, wide windows split by an upright about a third of the way along, and a small window at the far end. The layout is the E131-0's.
-- Middle cars: four double doors at 2.50, 7.50, 12.50 and 17.50 m, wide windows between them and a small window at each end.
-- Door windows with well rounded corners, which the E131-800 has and the other E131 sets do not.
-- Toilet: in the KuMoHa E131, between its first two doors, on the side that is on the left looking towards Ishinomaki; that panel has no window on that side.
-- Roof: one air conditioning unit; a train radio aerial on both cab cars; the pantograph on the KuMoHa E131 sits 17.35 m from the cab.
-- A destination display on each side, in the top band above the middle wide window.
-
-## Cab front
-
-- A white frame round a black panel, set back 3 cm, with wide rounded corners at the top. The cab corners are one rounded edge all the way round, from the sill over the top corners and across the roof, as on the E233 sets.
-- No gangway door: a three part windscreen with two pillars and a slightly wider centre pane, the destination display at the top of the centre pane, a headlight and a tail lamp in the top outer corner of each side pane, the train number display at the bottom of the left pane and the ATACS ID display at the bottom of the right pane, and two wipers.
-- The Senseki dot pattern on the lower black panel: four rows of light blue and darker blue dots, rising at each side and running across the middle.
-- A white band below the panel, then the dark under-front with the coupler, and a dark grey skirt (snowplough) with chamfered lower corners.
-- No JR mark, as on the other sets.
-
-## Livery
-
-- Sides, all cars: a blue line (1.63 to 1.75 m) over sky blue (1.39 to 1.63 m) under the windows, broken at the doors and the crew door; sky blue (3.08 to 3.18 m) over a blue line (3.00 to 3.08 m) along the top of the side, the length of the car and over the doors.
-- Seats: long benches with dark blue cushions and sky blue backs.
+- Width 2.95 m, roof 3.60 m, 3.99 m over the air conditioner, on 1,067 mm gauge. The side curves in towards the foot, as on the E233.
+- The door windows have rounder corners than on the other E131 sets.
+- Four double doors a side, 1.30 m wide: at 3.73, 7.32, 12.26 and 17.20 m from the front on the cab cars, and at 2.59, 7.53, 12.47 and 17.41 m on the middle cars. The cab side window and the crew door stand in front of the first one. The cab car with the toilet has a plain wall in place of the last window on that side.
+- A violet line over the sky blue band under the windows, broken at the doors, and a sky blue line over a violet one along the top of the side.
+- Air conditioner: one unit per car with an arched lid, 4.12 m long. It was a square box before.
+- Pantographs: one each on cars 2 and 4, raised.
 
 ## Doors
 
-Every passenger door opens, and a script can open and close the doors on either side, the same way as on the other sets (see the E231-0 README for the node names, `extras` and the six clips `doors_open_left`, `doors_open_right`, `doors_open_both` and `doors_close_*`). Every car has four double doors a side (16 leaves). Crew doors stay shut.
+Every passenger door opens, with the same nodes, names, extras and six clips (`doors_open_left`, `doors_open_right`, `doors_open_both`, `doors_close_left`, `doors_close_right`, `doors_close_both`) as on the other sets; the Doors section in the E235-1000 README has the full description. Crew doors stay shut and part of the body.
 
-## QC check
+## Known differences
 
-- Cab face join on both cab cars: no see-through points (`tools/e131_800_wholecheck.py`, which runs `tools/gapcheck.py` with this cab's shape).
-- Whole-car check on all 4 cars, full colour and base: all pass.
-- Close-ups of both cab corners on both cab cars, the doors fully open and the joint between cars 1 and 2 from both sides were looked over (`tools/corners.py`, `tools/e131_800_doors_joint.py`, `tools/e131_800_cabviews.py`).
+- The seats are plain long benches.
+- The positions of the doors and windows of the middle cars, and the boxes under the floor, are those of the other E131 sets.
+- The gangway bellows are not modelled, only their frame.
+- The underfloor boxes are simple, and both sides of each car have the same ones.
+- The bogies are the ones that the E231 family shares.
 
 ## Files
 
 - One .glb per car and `formation.json` (cars front to rear).
-- The generator is in `generators/detailed/e131-800/` (`python e131_800_lowpoly.py <out dir>`); it builds the full colour cars, and `python generators/detailed/base_livery.py <out dir>` then turns them into the base models in this folder. Name the out dir `e131-800` so the script picks the right greys.
+- The generator is in `generators/detailed/e131/` (`python e131_800_lowpoly.py <dir>`, then `python e131_800_textures.py <dir> <out dir>`, which writes full colour, recolourable and plain cars). It also uses parts from `e231-1000/`, `e233/` and `texkit/`.
 
-## Not checked
-
-- The MoHa E130's pantograph end is assumed (the car 3 end); the sources say only that the MoHa E130 and the KuMoHa E131 each have one pantograph.
-- The middle cars' door and window positions are not confirmed; they follow the even layout of the E131 wide body.
-- The position of the ATACS aerial on the KuHa E130 roof, and the exact toilet room size, are estimates.
-- Underfloor equipment is the kit's standard layout for each car type, not the real E131-800 layout.
-- Wheelchair spaces are not modelled.
-
-Sources: JR East Sendai press release of 23 December 2024 (4-car sets, 2.95 m body, seat colours); Wikipedia, "E131 series" (body sizes); 4gousya.net and jreastseries600.hatenablog.com (formation N1 and car order); e233-3000tokaidoline.blogspot.com and jreastseries600.hatenablog.com (toilet in the KuMoHa E131); modelernahibi.blog.jp (which side the toilet is on); 4gousya.net forum and a model review on ameblo.jp (pantographs on the MoHa E130 and the KuMoHa E131).
+Sources: JR East, press release of 23 December 2024 and its article on the Senseki line of April 2026; Wikipedia, "E131 series"; 4gousya.net (set list); nukezo.sakura.ne.jp (toilet and wheelchair spaces); modelernahibi.blog.jp (aerials, side of the toilet).

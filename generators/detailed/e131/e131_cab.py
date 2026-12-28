@@ -85,11 +85,14 @@ class Skirt:
     """The plates of one side, as heights and what lies there. inner, outer: [(z, y)] inner and outer edge; lean: [(z, x)] how far back the plate is; rear: [(z, x)] rear edge of the
     wing; bar: a plate runs right across the middle up to this height (0: two separate blocks); crease: sharper bends than this many degrees stay edges;
     fold: ((z, y), (z, y)) outer and inner end of a slanting fold, the heights of everything else are those at its outer end; lip: (x, y, z0, z1) front of a strip across the bottom, its half width
-    and heights; more: other plates that belong to it"""
-    def __init__(s, inner=((.150, .425), (.62, .650)), outer=((.150, 1.060), (.42, 1.290), (.62, 1.290)), lean=((.150, .006), (.185, -.012), (.225, -.014), (.42, .056), (.62, .130)), rear=((.150, .60), (.62, .93)), bar=0., rows=(.167, .185, .205, .225, .30, .52), mat="skirt", crease=75, fold=None, lip=None, more=()):
-        s.fold, s.lip, s.more = fold, lip, more
+    and heights; more: other plates that belong to it; corner: how far the bend round to the side reaches back and in"""
+    def __init__(s, inner=((.150, .425), (.62, .650)), outer=((.150, 1.060), (.42, 1.290), (.62, 1.290)), lean=((.150, .006), (.185, -.012), (.225, -.014), (.42, .056), (.62, .130)), rear=((.150, .60), (.62, .93)), bar=0., rows=(.167, .185, .205, .225, .30, .52), mat="skirt", crease=75, fold=None, lip=None, more=(), corner=(.20, .15)):
+        s.fold, s.lip, s.more, s.corner = fold, lip, more, corner
         s.inner, s.outer, s.rear, s._x, s.bar, s.mat, s.crease = inner, outer, rear, Q(*zip(*lean)), bar, mat, crease; s.z0, s.z1 = lean[0][0], lean[-1][0]; s.rows = sorted({*rows, *(z for z, _ in (*inner, *outer) if s.z0 <= z <= s.z1), s.z0, s.z1, *([bar] if bar else [])})
     at = staticmethod(lambda P, z: float(np.interp(z, *zip(*P))))
+    def back(s, y, z):
+        """how far back the plate is at y"""
+        c, r = s.corner; return float(s._x(z)) + c * (1 - np.sqrt(1 - min(1., max(0., (y - s.at(s.outer, z) + r) / r)) ** 2))
     def lift(s, p):
         """height with the slant of the fold"""
         if not s.fold: return p
@@ -98,11 +101,11 @@ class Skirt:
     def col(s, z, u): return s.lift(s._col(z, u))
     def _col(s, z, u):
         """u -1 to 0 across the middle, 0 to 1 across the plate, 1 to 2 round the corner, 2 to 3 back along the side"""
-        r = .15; w = s.at(s.outer, z); x = float(s._x(z)); a, b = s.at(s.inner, z), w - r
+        c, r = s.corner; w = s.at(s.outer, z); x = float(s._x(z)); a, b = s.at(s.inner, z), w - r
         if u < 0: return np.array((x, a * (u + 1), z))
         if u <= 1: return np.array((x, a + (b - a) * u, z))
-        if u <= 2: t = (u - 1) * np.pi / 2; return np.array((x + .20 * (1 - np.cos(t)), b + r * np.sin(t), z))
-        return np.array((x + .20 + (s.at(s.rear, z) - x - .20) * (u - 2), w, z))
+        if u <= 2: t = (u - 1) * np.pi / 2; return np.array((x + c * (1 - np.cos(t)), b + r * np.sin(t), z))
+        return np.array((x + c + (s.at(s.rear, z) - x - c) * (u - 2), w, z))
     def build(s, M, t=.030):
         for q in s.more: q.build(M, t)
         U = (0, .5, 1, 1.17, 1.34, 1.5, 1.67, 1.84, 2, 3); F, I = [], {}; key = lambda p: tuple(np.round(p, 5)); lo, hi = s.z0, s.z1
@@ -122,7 +125,7 @@ def under_front(M, skirt, foot=.44):
     for s in (-1, 1):
         M.box("equip", .27, .36, s * .420, s * .560, .600, ZB + .01); M.box("black", .262, .27, s * .465, s * .515, .700, .820)                    # spring boxes beside the coupler
         for y0, y1, x0, x1 in ((.80, .87, .30, .37), (1.02, 1.09, .30, .37), (1.18, 1.25, .62, .70)): M.box("dark", x0, x1, s * y0, s * y1, foot, ZB + .01)            # posts that carry the skirt
-        for y0, y1 in ((.80, .87), (1.02, 1.09)): M.box("dark", .10, .30, s * y0, s * y1, foot, foot + .06)
+        for y0, y1 in ((.80, .87), (1.02, 1.09)): M.box("dark", max(.10, skirt.back(y1, foot) + .035), .30, s * y0, s * y1, foot, foot + .06)
     M.box("equip", .24, .32, -.62, .62, .545, .620)                                                      # cross beam
     M.prism("equip2", "x", -1.02, .765, .070, .10, .28, n=10); M.box("dark", .16, .22, -1.05, -.99, .765, ZB + .01)                                    # air cock at the viewer's right
     M.box("dark", .55, 1.35, -.24, .24, .74, 1.0)
