@@ -16,7 +16,9 @@ Thank you for helping. This page covers how to claim a train, what a model needs
 
 - One folder per set, `models/detailed/<set>/`, in lower case, for example `e231-1000`. It holds one .glb per car, `formation.json` and a `README.md`.
 - If the cars come from a script, put it in `generators/detailed/<set>/`.
-- Add a row for the set to the "Detailed sets" table in the main `README.md`, then run `python viewer/build_list.py`, so that the viewer lists it.
+- Add a row for the set to the "Detailed sets" table in the main `README.md`. Under "Mod entry", name the placeholder that your set takes the place of, with its id from `models/trains.csv`, or write "none yet".
+- Remove that placeholder: run `python viewer/build_list.py --check`, and it says what to change until no train is there twice.
+- Then run `python viewer/build_list.py`, so that the viewer lists your set.
 
 **Size and position**
 

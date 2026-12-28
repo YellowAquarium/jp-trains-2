@@ -719,10 +719,10 @@ Run it with Blender: `blender --background --python blender_preview.py -- car01.
    ```
 
    List everything guessed under "Not checked", and the sources with links.
-2. **The main README:** add a row to the "Detailed sets" table: `| E000-0 (Example Line, 10 cars, livery in grey) | none yet | 1,067 mm |`.
-3. **The viewer's list:** run `python viewer/build_list.py` in the repo's main folder. It must not print a note about the new set.
+2. **The main README:** add a row to the "Detailed sets" table: `| E000-0 (Example Line, 10 cars, livery in grey) | JRE E000 Commuter (`tyo-e000-commuter`) | 1,067 mm |`. The middle column names the placeholder that the set takes the place of, with its name and id from `models/trains.csv`. Look there for the train under other names too, such as "Commuter" or "Suburban" for a subseries, and ask the contributor if it isn't clear. Write `none yet` only if there is no placeholder for it.
+3. **The placeholder and the viewer's list:** run `python viewer/build_list.py --check` in the repo's main folder. If the train still has its placeholder, it names each thing to change: the folder to remove, the row in `models/trains.csv` and the ids in `viewer/liveries.json`. Do those and run it again until it passes. Then run `python viewer/build_list.py`. It must not print a note about the new set.
 4. **Look at it in the viewer:** run `python -m http.server` in the same folder and open http://localhost:8000/viewer/. Look at every car, open the doors with the space bar, and try the wireframe.
-5. **Pull request:** the contributor forks the repo on GitHub, adds the set's folder, the script, the two README changes and `viewer/trains.json` on a new branch, and opens the pull request. Change nothing else.
+5. **Pull request:** the contributor forks the repo on GitHub, adds the set's folder, the script, the two README changes, what the check in step 3 asked for and `viewer/trains.json` on a new branch, and opens the pull request. Change nothing else.
 6. **The checklist in the pull request is the contributor's to read and tick,** not yours. It covers ownership and the licence. Send only work that they made, parts reused from this repo with their credit, or work that they have written permission to submit. [CONTRIBUTING.md](https://github.com/YellowAquarium/jp-trains-2/blob/main/CONTRIBUTING.md#3-ownership-licence-and-trademarks) has the terms.
 
 ## 12. Before you say it is finished
@@ -740,5 +740,6 @@ Answer each of these with yes, no or not checked:
 9. Does it hold up beside the baseline set, from the same angles?
 10. Does the README name its author, its sources and what wasn't checked?
 11. If parts come from other sets in the repo, does the README name the parts, the set, its author, and whether they were changed?
+12. Does `python viewer/build_list.py --check` pass, so that no placeholder of this train is left?
 
 Now ask the contributor which train they want to build and what they have for it.

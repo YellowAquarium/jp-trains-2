@@ -29,7 +29,7 @@ Prefer to work without an LLM? [CONTRIBUTING.md](CONTRIBUTING.md) has everything
 | Folder | What it holds |
 |---|---|
 | `models/detailed/` | The detailed sets, one folder per set. Each folder has the car .glb files, `formation.json` and the set's own README. |
-| `models/placeholders/<city>/<train id>/` | One placeholder per train: `<train id>.glb` and `formation.json`. The city folders match the mod's `src/data/trains/cities/` files. |
+| `models/placeholders/<city>/<train id>/` | One placeholder for each train that has no detailed set yet: `<train id>.glb` and `formation.json`. The city folders match the mod's `src/data/trains/cities/` files. |
 | `models/trains.csv` | Every train in the mod: which model it uses, its track gauge and where the gauge came from, car length, width and height, car counts and the wheel layout used. |
 | `generators/detailed/` | The Python generators for the detailed sets (with the shared `lowpoly_kit.py`), and `texkit/`, the texture kit, which draws the picture on the sets that have one. |
 | `generators/placeholders/` | `placeholder_builder.py`, which builds every placeholder from the mod's train data, and `quickview.py`, a small side and front view renderer used for checking. |
@@ -61,7 +61,7 @@ Prefer to work without an LLM? [CONTRIBUTING.md](CONTRIBUTING.md) has everything
 | JR West 223-1000 (Kobe and Kyoto lines, 8 cars, livery in grey) | none yet (JPT2 name JRW 223-1000) | 1,067 mm |
 | JR West 223-5000 (Marine Liner, 2 cars, livery in grey) | none yet (JPT2 name JRW 223-5000) | 1,067 mm |
 | JR West 223-5500 (Fukuchiyama area, 2 cars, livery in grey) | none yet (JPT2 name JRW 223-5500) | 1,067 mm |
-| E231-500 (11 cars, stripe in grey) | JRE E231-500 6 Door (`tyo-e231-500-6-door`) | 1,067 mm |
+| E231-500 (11 cars, stripe in grey) | JRE E231 Urban (`tyo-e231-urban`), JRE E231-500 6 Door (`tyo-e231-500-6-door`) | 1,067 mm |
 | E233-0 (Chuo Line Rapid, 12 cars, livery in grey) | none yet (JPT2 name JRE E233-0) | 1,067 mm |
 | E233-1000 (Keihin-Tohoku and Negishi lines, 10 cars, livery in grey) | JRE E233 Urban (`tyo-e233-urban`) | 1,067 mm |
 | E233-2000 (Joban Line local trains, through to the Chiyoda and Odakyu lines, 10 cars, livery in grey) | JRE E233-2000 Joban (`tyo-e233-2000`) | 1,067 mm |
@@ -85,13 +85,13 @@ Prefer to work without an LLM? [CONTRIBUTING.md](CONTRIBUTING.md) has everything
 | E6 (Akita Shinkansen, 7 cars) | JP E6 Komachi (`jp-e6-komachi`) | 1,435 mm |
 | N700S (J set, 16 cars) | JP N700S Shinkansen (`jp-n700s-shinkansen`) | 1,435 mm |
 
-The E231-500 set has the standard four door cars; it is mapped to the E231-500 entry because that is the only E231-500 entry in the mod.
+The E231-500 set has the standard four door cars. It stands for the mod's E231 Urban entry, and for the E231-500 6 Door entry too, because the mod has no other E231-500.
 
 The E235-0 set has the 11 cars of the Yamanote Line. The Chuo-Sobu Line runs it with 10 cars, without car 10 and the other way round.
 
 The E233-1000 set has the 10 cars of the Keihin-Tohoku Line; the mod's E233 Urban entry allows up to 12 cars. It is mapped to that entry because the mod has no separate Keihin-Tohoku E233.
 
-The mod's E217 Commuter, E233-2000 Joban and E257 Limited Express entries have placeholders too, which are left as they are. The E257 entry allows 2 to 14 cars and is mapped to the 9-car E257-2000.
+The mod's E257 Limited Express entry allows 2 to 14 cars and is mapped to the 9-car E257-2000.
 
 The Keikyu New 1000 set is an 8-car stainless set in the red film livery; the mod's KQ New 1000 entry allows 4 to 12 cars.
 
@@ -216,7 +216,7 @@ The preview renders and the full colour models stay outside this repo. `generato
 Needs Python 3 with numpy (and mapbox_earcut for the detailed sets).
 
 ```
-python generators/placeholders/placeholder_builder.py <japanese-trains repo> <out dir> tyo-e231-500-6-door,tyo-e233-commuter,odq-4000-emu,jp-jnr-381-limited-express,jp-n700s-shinkansen,jp-e5-shinkansen,jp-e6-komachi,tyo-e235-yamanote,tyo-e235-1000,tyo-e231-commuter,tyo-e233-urban,tyo-e531-commuter,tyo-e259-narita-express
+python generators/placeholders/placeholder_builder.py <japanese-trains repo> <out dir> tyo-e231-500-6-door,tyo-e233-commuter,odq-4000-emu,jp-jnr-381-limited-express,jp-n700s-shinkansen,jp-e5-shinkansen,jp-e6-komachi,tyo-e235-yamanote,tyo-e235-1000,tyo-e231-commuter,tyo-e233-urban,tyo-e531-commuter,tyo-e259-narita-express,jre-e131-1000-tsurumi,jre-e131-500-sagami,kq-new-1000-emu,osa-jr-223-kansai,tyo-209-chiba,tyo-209-suburban,tyo-255-limited-express,tyo-e217-commuter,tyo-e231-800,tyo-e231-urban,tyo-e233-2000,tyo-e257-limited-express
 python generators/detailed/base_livery.py models/detailed/e233-3000 models/detailed/e233-1000
 ```
 

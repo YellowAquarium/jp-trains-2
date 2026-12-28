@@ -393,7 +393,9 @@ function named(otherwise) {
   let text = '';
   try { text = decodeURIComponent(location.hash.slice(1)); } catch { /* a broken address */ }
   const [which, file] = text.split('/'), [alone, other] = which.split('+'), [id, colours] = alone.split('@');
-  const train = trains.find((t) => t.id === id) ?? otherwise;
+  const known = trains.find((t) => t.id === id), set = !known && id && trains.find((t) => t.kind === 'detailed' && t.search.includes(`(${id})`));
+  if (set) { history.replaceState(history.state, '', `#${set.id}`); return named(otherwise); } // an old link to the placeholder that this set has taken the place of
+  const train = known ?? otherwise;
   const livery = train?.liveries.length ? [...train.liveries, GREY].find((l) => l.id === colours) ?? train.liveries[0] : null;
   const mate = partsOf(train, livery) ? other !== 'none' && train : other && pairsOf(train, livery).find((p) => p.mate.id === other)?.mate;
   return { train, livery, file, mate: mate || null };

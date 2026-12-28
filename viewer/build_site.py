@@ -13,7 +13,8 @@ It writes the folder site/ in the main folder of the repo (not part of the repo 
 - the licences
 
 It stops with an error when a file is missing, or when a car has lost a part that the page works with, see check() below, so
-that a broken site is never published. `--check` only looks, and builds nothing: run it before every push. A car that has not changed comes out
+that a broken site is never published. `--check` only looks, and builds nothing: run it before every push. It also stops at a
+placeholder whose train has a detailed set, see build_list.py. A car that has not changed comes out
 the same every time, so visitors only fetch the ones that have. It needs only Python 3.
 """
 import concurrent.futures, gzip, json, os, re, shutil, struct, sys
@@ -96,7 +97,7 @@ def check(trains):
 def main():
     with open(os.path.join(HERE, "trains.json"), encoding="utf-8") as f: trains = json.load(f)
     check(trains)
-    if "--check" in sys.argv: print("The cars have their couplers and the materials for their liveries"); return
+    if "--check" in sys.argv: import build_list; build_list.once(); print("The cars have their couplers and the materials for their liveries, and no train is listed twice"); return
     if os.path.isdir(SITE): shutil.rmtree(SITE)
     page = 0
     for folder, _, names in os.walk(HERE):

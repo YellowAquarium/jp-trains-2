@@ -75,7 +75,7 @@ The web page where you can explore every train in this repo in 3D, car by car or
 - **Scroll bars:** E231-1000 trains. Under the row of cars, from the side: the ten-car basic set, with car 1 on the left and the two double-deck Green Cars. Beside the list and in the popups, from above: two cab cars, and on a longer bar as many middle cars between them as fit, up to 15 cars in all, so that no car is stretched (`bars.js`). Firefox shows plain bars.
 - **Light and dark:** the button beside Reset view, or in the settings on phones, switches between light and dark mode, for the page and the scene round the train. The page opens in dark mode, in the colours of the game (near black, dark grey, white and orange), and remembers the choice on that device.
 - **Phones:** windows up to 820 pixels wide, and touch screens up to 500 pixels high, get a layout of their own, with the list as a page before the train and as a sheet over it. Its groups are folded up at first, all but the one with the train on show, and the last five trains looked at stand at its top, in their liveries. The phone remembers them, and nobody else learns of them. Held sideways, a phone has the sign on the left and the buttons on the right. Tablets have the layout of computers.
-- **Links:** the address in the browser names what is on show, so it can be copied, for example `#e231-1000` or `#e231-1000/car04_saro_e230_1000`. A livery other than the first goes behind an @, for example `#209-500@keihin-tohoku`, or `@grey`. A train that is coupled up goes behind a +, for example `#e5+e6`. The two sets of one train, such as the E231-1000, need no naming while they are coupled; `#e231-1000+none` has the first of them by itself. A line-up has an address like a train: `#e233-line-up`.
+- **Links:** the address in the browser names what is on show, so it can be copied, for example `#e231-1000` or `#e231-1000/car04_saro_e230_1000`. A livery other than the first goes behind an @, for example `#209-500@keihin-tohoku`, or `@grey`. A train that is coupled up goes behind a +, for example `#e5+e6`. The two sets of one train, such as the E231-1000, need no naming while they are coupled; `#e231-1000+none` has the first of them by itself. A line-up has an address like a train: `#e233-line-up`. A link to a placeholder that has made way for a detailed set opens that set, by the mod's id in the "Detailed sets" table of the main README.
 
 ## Liveries
 
@@ -85,7 +85,7 @@ Only the colours change, so a livery is listed only when its stripes sit in the 
 
 `services` holds the names of the trains' services, such as Odoriko and 踊り子, each with the ids of the trains that run or ran under it. Only services that the Japanese Wikipedia articles of the series or their lines give are listed.
 
-`lines` holds the names of the railway lines that the search knows, and `others` the lines of the trains without liveries, placeholders included. The placeholders' lines come from the descriptions in the mod; a placeholder whose description names no line is found by its name and city only.
+`lines` holds the names of the railway lines that the search knows, and `others` the lines of the trains without liveries, placeholders included, and the Musashino Line of the 209-500, whose livery there is left out. The placeholders' lines come from the descriptions in the mod; a placeholder whose description names no line is found by its name and city only.
 
 Sets without `livery_` materials (255, E259, E531, E5, E6, JNR 381, N700S, Odakyu 4000) keep the colours of their files.
 
@@ -146,6 +146,8 @@ New words in an entry need their Japanese in `ja.js`. The cars come from the mod
 
 `build_list.py` needs only Python 3. It takes the names from the tables in the READMEs and from `models/trains.csv`, and prints a note about anything it could not find there.
 
+**A train is listed once.** A placeholder goes when its train has a detailed set. The column "Mod entry" of the "Detailed sets" table in the main README says which placeholders a set stands for. `python viewer/build_list.py --check` stops and says what to put right when one of them is still there, when `models/trains.csv` or `liveries.json` still name it, or when a set has no row in that table. `build_list.py` and `build_site.py --check` look for the same.
+
 ## Trying it on your own computer
 
 The page has to come from a web server, because browsers do not let a page opened as a file read other files. From the repo's main folder:
@@ -197,7 +199,7 @@ It needs only Python 3, and [Cloudflare Pages](https://developers.cloudflare.com
 | `signage/` | The signs and icons of the page as .svg and .png files of their own, free to use, see its [README](signage/README.md). The page does not load them. |
 | `make_signage.mjs`, `make_signage_png.mjs` | Write `signage/`: the .svg files, and the .png files from them |
 | `trains.json` | The list of trains, written by `build_list.py` |
-| `build_site.py` | Packs the public site, see above. With `--check` it only looks whether every car still has its coupler and the materials for its liveries: run it before every push. The site is not built when one is missing |
+| `build_site.py` | Packs the public site, see above. With `--check` it only looks whether every car still has its coupler and the materials for its liveries, and whether a train is listed twice: run it before every push. The site is not built when one is missing |
 | `make_routes.py` | Writes `routes.json` and `routes-close.json` from a copy of station_database and a map of Japan, see the top of the file |
 | `stamp.py` | Gives changed page files a new address, so that browsers fetch them at once |
 | `lib/dotgothic16/` | The licence of [DotGothic16](https://github.com/fontworks-fonts/DotGothic16) (SIL Open Font License), the font that the Japanese letters of the lights come from. The capitals and digits were drawn for this page. |
