@@ -547,7 +547,7 @@ async function open() {
     if (!await roll(true, turn)) return;
     lights();
     coupleButton();
-    sounds.fetched([sounds.LEAVING]); // for when they part
+    sounds.fetched([sounds.RELEASE, sounds.LEAVING]); // for when they part
     return;
   }
   if (comes) sounds.join();
@@ -571,14 +571,14 @@ async function gather(show) {
 async function roll(joining, turn) {
   const horn = sounds.hornOf(now.mate), loud = sounds.hornLevel(now.mate), met = sounds.contact(), has = stage.gangway();
   const doors = has?.doors ? sounds.gangwayDoors(joining) : null, bellows = has ? sounds.bellows(joining) : null;
-  await sounds.fetched([horn, ...(joining ? [...sounds.BRAKES, ...met.clips.map(([name]) => name)] : [sounds.LEAVING]), ...(doors ?? []).map(({ name }) => name), ...(bellows ? [bellows.name] : [])], 3);
+  await sounds.fetched([horn, ...(joining ? [...sounds.BRAKES, ...met.clips.map(([name]) => name)] : [sounds.RELEASE, sounds.LEAVING]), ...(doors ?? []).map(({ name }) => name), ...(bellows ? [bellows.name] : [])], 3);
   if (open.turn !== turn) return false;
   if (joining) sounds.join(); // its arrival sound, as it sets off, unless one is still on
   await new Promise((ended) => {
-    const at = stage.couple(joining, { horn: sounds.lasts(horn), pole: met.pole, lock: met.lock, doors, bellows }, ended, edge());
+    const at = stage.couple(joining, { horn: sounds.lasts(horn), air: sounds.release(), pole: met.pole, lock: met.lock, doors, bellows }, ended, edge());
     if (at) sounds.cue([
       [horn, at.horn, loud], ...(doors ?? []).map(({ name }, i) => [name, at.doors[i], sounds.vary()]), ...(bellows ? [[bellows.name, at.bellows, sounds.vary()]] : []),
-      ...(joining ? [...sounds.brakes(at.stop), ...met.clips.map(([name, after]) => [name, at.clip + after])] : [[sounds.LEAVING, at.go]]),
+      ...(joining ? [...sounds.brakes(at.stop), ...met.clips.map(([name, after]) => [name, at.clip + after])] : [[sounds.RELEASE, at.air, sounds.vary()], [sounds.LEAVING, at.go]]),
     ]);
   });
   return open.turn === turn;

@@ -74,6 +74,10 @@ const HORNS = [
   ['horn-e231', () => true],
 ];
 export const LEAVING = 'e217a'; // for every train
+export const RELEASE = 'brake-release'; // its brakes let go first, for every train too
+const HISS = 4.61, OVERLAP = 0.5; // seconds: how long they hiss, and how long before the end of that the train can set off
+/** When the horn of a train that leaves sounds, and when it can set off at the earliest, in seconds after its brakes start to let go. The horn comes over the hiss, after 0.7 to 1 second, never the same. */
+export const release = () => ({ horn: 0.7 + 0.3 * Math.random(), go: HISS - OVERLAP });
 // The brakes of every train that comes in to couple up: a low squeal from the moment it is there, and a high one over the last metres. Both files are loops, with a
 // little more than one round in them, so that the padding of an .mp3 makes no gap
 const SQUEALS = [{ name: 'brake-1', round: 2.4148 }, { name: 'brake-2', round: 1.58 }];

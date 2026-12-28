@@ -64,7 +64,7 @@ const AT = new Vector3(), FACING = new Quaternion();
 // so the pace of the last centimetres depends on which sound was drawn. Then both couplers are pushed back on their dampers, and ease out again.
 // Where the trains have a gangway between them, its doors open once the couplers are at rest, first those of the train that waits, and the bellows of one of the trains come out to the other.
 // Every part moves as long as its sound says. In the end the view goes back to where it was.
-// Apart: the bellows go in and the doors shut, with the view on them, then the horn, then the one that leaves draws away for as long as its sound lasts. It fades out on the way, and its track with it.
+// Apart: the bellows go in and the doors shut, with the view on them, then the brakes let go, the horn sounds over their hiss, and once both are over, or nearly, the one that leaves draws away for as long as its sound lasts. It fades out on the way, and its track with it.
 const RUN = 46, STOP = 2.4; // metres: how far off the train comes into sight and stops
 const POLE = 0.19, ROUND = 0.15; // metres: how far the poles of the couplers stand out, the square ones and the round ones of the Shinkansen
 const SLOWS = 7.5, CLOSES = 4.2, SETTLES = 3, SHOWS = 1.6; // seconds: until it stops, from there to the poles, for the dampers, and for the track to come up
@@ -78,16 +78,17 @@ const away = (t) => (t ** 2 + t ** 3 / 24) / 3.6; // metres: how far it gets in 
 const AWAY = away(LEAVES);
 
 /**
- * When everything happens, in seconds from the start. horn: how long it sounds. pole and lock: where the two knocks are in the sound of the couplers.
+ * When everything happens, in seconds from the start. horn: how long it sounds. air: how long after the brakes start to let go the horn sounds, and the train can set off, see release() in sounds.js. pole and lock: where the two knocks are in the sound of the couplers.
  * doors and bellows: when those of the gangway are on the move, counted from the start of their sounds, see sounds.js; null where there are none. reach: how far the poles stand out.
  * looks: when the view moves on. moves: when the doors of either train set off and are there, and the bellows.
  */
-function timesOf(joining, { horn, pole = 0, lock = 1, doors = null, bellows = null }, reach) {
+function timesOf(joining, { horn, air = null, pole = 0, lock = 1, doors = null, bellows = null }, reach) {
   const from = (at) => (doors ?? []).map((_, i) => at + i * AFTER), on = (at) => (doors ?? []).map((d, i) => [at + i * AFTER + d.from, at + i * AFTER + d.to]), over = (at) => Math.max(at, ...on(at).map(([, to]) => to));
   if (!joining) {
-    if (!bellows) return { joining, horn: 0, go: horn + 0.25, end: horn + 0.25 + LEAVES, looks: Infinity };
-    const shut = bellows.to + IN, looks = (doors ? over(shut) : bellows.to) + STAYS, sounds = looks + 0.5, go = Math.max(looks + NEARS, sounds + horn) + 0.25; // it sets off once the view is back from the couplers
-    return { joining, horn: sounds, go, end: go + LEAVES, looks, doors: from(shut), bellows: 0, moves: { doors: on(shut), bellows: [bellows.from, bellows.to] } };
+    const leaves = (lets) => { const sounds = lets + air.horn, go = Math.max(sounds + horn + 0.25, lets + air.go); return { joining, air: lets, horn: sounds, go, end: go + LEAVES }; };
+    if (!bellows) return { ...leaves(0.1), looks: Infinity };
+    const shut = bellows.to + IN, looks = (doors ? over(shut) : bellows.to) + STAYS; // the view is back from the couplers long before the train sets off
+    return { ...leaves(looks + 0.5), looks, doors: from(shut), bellows: 0, moves: { doors: on(shut), bellows: [bellows.from, bellows.to] } };
   }
   const sounds = SLOWS + 0.5, close = sounds + horn + 0.3, clip = close + CLOSES - pole, touch = clip + lock, rest = touch + SETTLES;
   const out = (doors ? over(rest) + SETTLED : rest), end = bellows ? out + bellows.to : rest;
