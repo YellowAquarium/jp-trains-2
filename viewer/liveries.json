@@ -358,7 +358,7 @@
       {"id": "senseki", "name": "Senseki", "about": "", "lines": ["senseki"], "colours": {"stripe": "#1c96de", "stripe_2": "#5454bc", "dot": "#28a2e4", "dot_2": "#5458c8"}, "swatch": ["#1c96de", "#5454bc"]}
     ],
     "e131-1000": [
-      {"id": "tsurumi", "name": "Tsurumi", "about": "", "lines": ["tsurumi"], "colours": {"stripe": "#f3c01a", "stripe_2": "#1e9cde", "dot": "#f6c61c", "dot_2": "#a02a32"}, "swatch": ["#f3c01a", "#1e9cde"]}
+      {"id": "tsurumi", "name": "Tsurumi", "about": "", "lines": ["tsurumi"], "colours": {"stripe": "#f0be16", "stripe_2": "#1492e2", "dot": "#f6c818", "dot_2": "#ac303c"}, "swatch": ["#f0be16", "#1492e2"]}
     ],
     "e217": [
       {"id": "yokosuka", "name": "Yokosuka", "about": "Yokosuka and Sobu Rapid lines, refurbished sets from 2008", "lines": ["yokosuka", "sobu-rapid", "sobu-main", "narita", "uchibo", "sotobo", "kashima"], "colours": {"stripe": "#1048c4", "stripe_2": "#f0e4c4"}, "swatch": ["#1048c4", "#f0e4c4"]},

@@ -1,4 +1,4 @@
-"""The cab of the wide E131 sets (-0, -200, -500, -600): one gently bowed front with a black glass panel up to the roof, a gangway door in a steel frame in the
+"""The cab of the wide E131 sets (-0, -200, -500, -600; the -800 and the narrow -1000 have files of their own): one gently bowed front with a black glass panel up to the roof, a gangway door in a steel frame in the
 middle, a frame in white (or the line's blue) that rounds over into the sides and the roof, and two blocks below the panel that stand 8 cm proud and fade
 into the corners. Open space behind the skirt. The shape is good to about 2 cm.
 x is the distance behind the front, y to the viewer's left, z above the rail."""
@@ -72,7 +72,7 @@ def door(M):
     M.box("rail", c - .012, c, .245, .295, 1.700, 1.850); M.box("rail", c - .040, c - .024, .170, .275, 1.795, 1.815); M.box("rail", c - .030, c, .262, .280, 1.795, 1.815)                    # handle
 
 def interior(M, XP):
-    M.quad("floor", A(.16, -1.30, FLOOR), A(XP, -1.34, FLOOR), A(XP, 1.34, FLOOR), A(.16, 1.30, FLOOR))
+    a, b = round(LIN - .10, 3), round(LIN - .06, 3); M.quad("floor", A(.16, -a, FLOOR), A(XP, -b, FLOOR), A(XP, b, FLOOR), A(.16, a, FLOOR))
     for (y0, z0), (y1, z1) in zip(CEIL_LOOP, CEIL_LOOP[1:]): M.quad("ceiling", A(.30, y0 * .95, z0), A(XP, y0, z0), A(XP, y1, z1), A(.30, y1 * .95, z1))
     win, dr = rrect(-1.10, -.45, 2.05, 2.75, WIN_R), [(-.35, FLOOR), (.35, FLOOR), (.35, 2.95), (-.35, 2.95)]
     M.holes("lining", XSECT, [win, dr], lambda u, v: A(XP, u, v)); M.fan("glass", [A(XP, u, v) for u, v in win]); M.holes("lining", dr, [rrect(-.2, .2, 2.05, 2.75, .07)], lambda u, v: A(XP + .02, u, v))

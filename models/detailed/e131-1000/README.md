@@ -1,65 +1,58 @@
 # E131-1000 (Tsurumi line)
 
-3 cars, built with the shared kit at the same detail level as the other sets: see-through windows, a lit interior, bogies, roof gear and passenger doors that open. The E131-1000 is the narrow, straight sided version of the E131 for the Tsurumi line, with its own front (no through door), so it has its own generator rather than the one the other E131 sets share.
+The 3-car E131-1000 of the Tsurumi line, on a narrower body than the other E131 sets and with upright sides. The whole set was rebuilt on 28 December: a smooth cab front, an arched air conditioner that sits on the roof, open space behind the skirt, and every car now carries a drawn picture. Doors, windows, roof and underfloor boxes stand where they are on the real cars. Its generator is the one of the other E131 sets, with sizes and a cab of its own.
 
-## In this repo: base livery
+The livery colours are flat greys in this repo, so that a livery can be coloured on: the yellow band is dark grey (`livery_stripe`) and the sky blue band is mid grey (`livery_stripe_2`). On the front, below each windscreen, the dots are light grey and grey: yellow (`livery_dot`), with four red brown ones at the outer foot of each group (`livery_dot_2`). The bare stainless stays as it is; the frame round the front and the two blocks below it are in the sky blue too.
 
-The cars in this repo are base models: liveries are coloured on afterwards. The livery colours are flat greys, only to show where each colour goes: the yellow is dark grey (`livery_stripe`), the sky blue (bands and the frame round the cab front) is mid grey (`livery_stripe_2`), and on the cab front the yellow and brown dots are light grey (`livery_dot`) and grey (`livery_dot_2`). Nothing else changed. The colours below describe the full colour cars that the generator builds; `generators/detailed/base_livery.py` turns those into these base models.
+## Picture and displays
+
+- Every car carries one 4096 x 2048 picture inside its .glb, drawn in code in the style of a model railway car: window frames, door outlines and sill plates, pressed lines, the wheelchair and pushchair signs, the car number signs, door buttons, the ribbed mats and gutters of the roof, air conditioner louvres and fans, underfloor box doors, bogie and wheel faces, and the glazing, middle door, lamps and vents of the cab front.
+- The destination displays are plain dark panels, left blank, each kind with its own material: `display_front_destination` and `display_side_destination`.
+- Car numbers are those of set T1: クモハE131-1001, モハE131-1001 and クハE130-1001, with "T1" behind the windscreen. A small sign beside the doors gives the number of the car in the set.
 
 ## Formation
 
-Car 1 leads; car 3 is turned round (`"flip": true`). Car types, order and pantographs from itreni.net and Hobidas.
+Car 1 leads with its headlamps on, at the Ogimachi end. Car 3 is at the rear with its tail lamps on and is turned round (`"flip": true`). formation.json lists the cars front to rear.
 
-| Car | Type | Notes |
-|---|---|---|
-| 1 | KuMoHa E131-1000 | cab, Ogimachi end, single arm pantograph (PS33H) at its car 2 end |
-| 2 | MoHa E131-1000 | single arm pantograph (PS33H) at its car 3 end |
-| 3 | KuHa E130-1000 | cab, Tsurumi end |
+| Car | File | Type | Notes | Triangles |
+|---|---|---|---|---|
+| 1 | `car01_kumoha_e131_1000` | KuMoHa E131-1000 | cab, headlamps lit, single arm pantograph at its inner end, slim aerial in front of the air conditioner | 11,950 |
+| 2 | `car02_moha_e131_1000` | MoHa E131-1000 | middle car, single arm pantograph at the car 3 end | 7,184 |
+| 3 | `car03_kuha_e130_1000` | KuHa E130-1000 | cab, tail lamps lit, flat round aerial at its inner end | 11,902 |
+| | Total | | | 31,036 |
 
-Both bogies of the KuMoHa and one bogie of the MoHa are motored (1.5M1.5T); the model shows plain bogies on every car.
+## Cab
+
+- **Shape:** one smooth surface. The sky blue frame rounds over from the front into the sides and the roof, and the black panel in it is gently bowed, upright at the bottom and leaning back towards the top.
+- **Glazing:** two windscreens up to the top of the panel, each in a dark frame, with a round headlamp and three small tail lamps behind the top.
+- **Door in the middle:** only there for the looks, black like the panel, in a shallow recess. It has a window and two bright foot plates and no steel frame. The destination display stands above it.
+- **Lower blocks:** two sky blue blocks below the panel stand about 9 cm proud of it and fade into the corners, with their inner ends cut at an angle.
+- **Skirt:** one dark grey piece with raised sides and widely rounded corners, leaning back towards its foot. No electric coupler. The space behind it is open.
+- **Roof:** a thick dark radio aerial.
+- The front is good to about 2 cm.
 
 ## Body
 
-- Width 2.778 m with straight sides from the sill to the cant rail (no lower tumblehome), as on the real cars; height to the roof 3.625 m; the side runs up to about 3.34 m and turns over in one tight curve to a low, nearly flat roof. Cars 20 m over the couplers, on 1,067 mm gauge.
-- Doors and windows: the layout is the same on both sides of the cab cars, turned round.
-  - Cab cars: the cab side window (0.35 to 1.19 m from the front), the crew door centred at 1.70 m, then four double doors 1.30 m wide at 3.74, 7.48, 12.39 and 17.29 m. The long full width cab makes the first door pitch short. A small window between the first and second doorway, a wide window with a split pane between the others, and a small window at the inner end.
-  - MoHa: four double doors at 2.71, 7.58, 12.43 and 17.30 m, a wide window with a split pane between each pair and a small window at each end.
-  - Windows 1.93 to 2.90 m above the rail.
-- Roof: one low air conditioning unit on each car (8.70 to 12.84 m on the cab cars, 7.12 to 11.24 m on the MoHa), the radio aerial over the cab and small aerials further back on the cab cars, and a side destination display in the top band over the middle window.
-
-## Cab front
-
-- A flat, squared face, upright, with a sky blue frame round it: one rounded edge all round (8 cm down the sides, easing to 12 cm over the top) that carries on onto the first 0.30 m of the sides.
-- A black panel set back 3 cm in the frame, from 1.195 m up to just under the roof, holding two windscreens (1.91 m up to the top of the panel), the fixed dummy door in the middle with its window, and the destination display above it. The middle door is only a decoration; the cab is full width behind it.
-- The headlight (outside) and three small tail lamps (inside) behind the top of each windscreen; a wiper parked across each windscreen, two dark slots under each.
-- The dot pattern under each windscreen: four rows of four dots, each row half a pitch nearer the middle than the one above, yellow, with the two outer dots of the lower two rows in brown.
-- A sky blue band across the bottom of the face (0.92 to 1.195 m) either side of the black middle column; below it the dark under-front with the coupler and its brackets, and a dark grey skirt with an upright top half, a lower half raked back, and a dip over the coupler.
-
-## Livery
-
-- Yellow below sky blue at waist height (yellow 1.40 to 1.665 m, blue 1.665 to 1.79 m), broken at the doors and the crew door.
-- A sky blue line under a yellow line along the top of the sides (3.07 to 3.14 m and 3.15 to 3.22 m), running the length of the car and stopping either side of the side destination display.
-- The sky blue frame round the cab front and the dots (see Cab front). The door leaves are bare stainless.
+- Width 2.778 m with upright sides from the sill to the roof edge, roof 3.60 m, 3.99 m over the air conditioner, on 1,067 mm gauge.
+- Four double doors a side, 1.30 m wide: at 3.72, 7.38, 12.20 and 17.01 m from the front on the cab cars, and at 2.78, 7.59, 12.41 and 17.22 m on the middle car. The cab side window and the crew door stand in front of the first one.
+- A sky blue line over the yellow band under the windows, broken at the doors, and a yellow line over a sky blue one along the top of the side, broken at the cameras, the small plates and the display.
+- Air conditioner: one unit per car with an arched lid, 4.09 m long. It was a square box before.
+- Pantographs: one each on cars 1 and 2, raised.
 
 ## Doors
 
-Every passenger door opens, and a script can open and close the doors on either side, the same way as on the other sets (see the E231-0 README for the node names, `extras` and the six clips `doors_open_left`, `doors_open_right`, `doors_open_both` and `doors_close_*`). Every car has four double doors a side (16 leaves). Crew doors and the dummy door on the front stay shut.
+Every passenger door opens, with the same nodes, names, extras and six clips (`doors_open_left`, `doors_open_right`, `doors_open_both`, `doors_close_left`, `doors_close_right`, `doors_close_both`) as on the other sets; the Doors section in the E235-1000 README has the full description. Crew doors and the door on the front stay shut and part of the body.
 
-## QC check
+## Known differences
 
-- Cab face join on both cab cars: no see-through points (`tools/gapcheck.py`, run by `tools/wholecheck.py`).
-- Whole-car check on all 3 cars, full colour and base: all pass (`tools/wholecheck.py`).
-- Close-ups of every cab corner of both cab cars, the coupler opening, the cab side window, the cab tops, the pantograph, the doors fully open and the joint between cars 1 and 2 from both sides were looked over (`tools/corners.py`, `tools/e131_1000_doors_joint.py`, `tools/closeup.py`).
+- The seats are plain long benches.
+- The gangway bellows are not modelled, only their frame.
+- The underfloor boxes are simple, and both sides of each car have the same ones.
+- The bogies are the ones that the E231 family shares.
 
 ## Files
 
-- One .glb per car and `formation.json` (cars front to rear, the last car turned round).
-- The generator is in `generators/detailed/e131-1000/` (`python e131_1000_lowpoly.py <out dir>`); it loads `lowpoly_kit.py` from the same folder and builds the full colour cars. `python generators/detailed/base_livery.py <out dir>` then turns them into the base models in this folder; name the out dir `e131-1000`.
+- One .glb per car and `formation.json` (cars front to rear).
+- The generator is in `generators/detailed/e131/` (`python e131_1000_lowpoly.py <dir>`, then `python e131_1000_textures.py <dir> <out dir>`, which writes full colour, recolourable and plain cars). It also uses parts from `e231-1000/`, `e233/` and `texkit/`.
 
-## Not checked
-
-- The underfloor equipment is the kit's standard set, not the E131-1000's own boxes.
-- Set T8 carries track monitoring equipment; the model is a standard set (T1).
-- The interior is plain long benches; the free spaces are not modelled.
-
-Sources: itreni.net and Hobidas (formation, pantographs, livery meaning); Wikipedia, "E131 series" and trafficnews.jp (2,778 mm straight body).
+Sources: itreni.net and Hobidas (formation, pantographs, meaning of the colours); Wikipedia, "E131 series" (size of the body).

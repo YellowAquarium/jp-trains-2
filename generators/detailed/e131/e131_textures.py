@@ -1,4 +1,4 @@
-"""Pictures for the wide E131 sets (-0, -200, -500, -600, -800). The sets' own scripts (e131_0_textures.py and the like) add their numbers and signs."""
+"""Pictures for the E131 sets. The sets' own scripts (e131_0_textures.py and the like) add their numbers and signs."""
 import sys, os
 HERE = os.path.dirname(os.path.abspath(__file__)); sys.path[:0] = [HERE, os.path.join(HERE, "..", "texkit"), os.path.join(HERE, "..", "e231-1000")]
 import numpy as np
@@ -69,7 +69,7 @@ K.Painter.crewdoor, K.Painter.roof_piece = crewdoor, roof_piece
 SIGN, PITCH = .078, .176
 def car(f, type_no, set_, n=None, signs=True, frame=False, mats=None, **k):
     """n: car number above the wheelchair and pushchair signs, where the set shows one"""
-    cab = "ku" in f.split("_")[1]; D = E.CAB_DOORS if cab else E.DOORS; x = 18.10 if cab else 18.31; ends = E.P_ + .14; pl = (5.51, 14.66) if cab else (5.08, 14.97)
+    cab = "ku" in f.split("_")[1]; D = E.CAB_DOORS if cab else E.DOORS; x = 18.10 if cab else 18.31; ends = E.P_ + .14; pl = E.B["plates"][not cab]
     M = {s: [(button, d - s * ends, 2.03, .04) for d in D] + [(plate, q, 3.09, .1) for q in pl] + [(hatch, q, 1.25, .1) for q in ((5.52, 13.80 if s < 0 else 15.52) if cab else (3.95, 13.90) if s < 0 else (6.10, 16.05))] for s in (-1, 1)}
     if signs:
         for s in (-1, 1): M[s] += [("wheelchair", x - PITCH / 2, 2.680, SIGN), ("pushchair", x + PITCH / 2, 2.680, SIGN)]
@@ -81,12 +81,12 @@ def car(f, type_no, set_, n=None, signs=True, frame=False, mats=None, **k):
 def spec(e, cars, **k):
     """e: the set's E131 from e131_lowpoly.py"""
     global E_
-    E_ = e; soft = ("white", "e131_thick", "skirt")
+    E_ = e; soft = ("white", "e131_thick", e.frame, "skirt")
     p = K.Spec(livery={"e131_thick": K.GREY1, "e131_thin": K.GREY2, "e131_dot1": ("livery_dot", (200, 200, 200)), "e131_dot2": ("livery_dot_2", (110, 110, 110))}, cars=cars, nose=("white", "skirt"), jamb=E.J, shoulder_from=3.33, plate_w=.28,
-                  base={"white": WHITE, "skirt": tuple(E.MAT["skirt"]["c"]), "rbox": (168, 171, 176), "roof": (122, 125, 131)}, fac={"white": (250, 250, 248), "roof": (176, 179, 186)}, face=k.pop("face", face), face_box=(-1.45, 1.45, .90, 3.60), face_depth=.42, bars=lambda w, h: (.37,) if w > 1.9 else (.5,) if w > .77 and h < .7 else (), **k)
+                  base={"white": WHITE, "skirt": tuple(E.MAT["skirt"]["c"]), "rbox": (168, 171, 176), "roof": (122, 125, 131)}, fac={"white": (250, 250, 248), "roof": (176, 179, 186)}, face=k.pop("face", face), face_box=(-1.45, 1.45, .90, 3.60), face_depth=.42, bars=lambda w, h: (E.B["bar"],) if w > 1.8 else (.5,) if w > .77 and h < .7 else (), **k)
     def surface(car):
         """the frame shades as one soft surface with the front; glass, dots and lamps follow the curve of the front; the sides stay flat right up to the cab"""
-        out = np.full(car.T.shape, np.nan); n = K.smooth(car, p, 50); low = car.T[:, :, 0].max(1) < E.C.XW + .01; f = np.isin(car.M, soft) & low; out[f] = n[f]; f = car.M == "skirt"; out[f] = K.smooth(car, p, e.skirt.crease)[f]
+        out = np.full(car.T.shape, np.nan); n = K.smooth(car, p, 50); low = car.T[:, :, 0].max(1) < e.shape.XW + .01; f = np.isin(car.M, soft) & low; out[f] = n[f]; f = car.M == "skirt"; out[f] = K.smooth(car, p, e.skirt.crease)[f]
         X = e.shape.C.X; V = car.T.reshape(-1, 3); h = 1e-3; Q = np.array([(X(y, z), X(y + h, z) - X(y - h, z), X(y, z + h) - X(y, z - h)) if x < .2 and z > C.LEDGE + .003 else (9, 0, 0) for x, y, z in V]); on = (np.abs(Q[:, 0] - V[:, 0]).reshape(-1, 3) < .004)
         q = np.c_[-np.ones(len(V)), Q[:, 1:] / (2 * h)]; q = (q / np.linalg.norm(q, axis=1, keepdims=True)).reshape(-1, 3, 3); g = (on.sum(1) == 3) & np.isin(car.M, ["black", "cabgl", "led_o", "head", "tail", "headoff", "tailoff", "e131_dot1", "e131_dot2"]); out[g] = q[g]
         return out
