@@ -60,7 +60,7 @@ export const staff = `<svg class="staff" viewBox="320 156 1030 980" aria-hidden=
  */
 export const HAS = {
   '209-1000': { chair: [2, 9] }, '209-2100': { toilet: [2] },
-  'e131-0': { toilet: [2], chair: [1, 2] }, 'e131-200': { toilet: [3] }, 'e131-600': { toilet: [3] }, 'e131-800': { toilet: [4] },
+  'e131-0': { toilet: [2], chair: [1, 2] }, 'e131-200': { toilet: [3] }, 'e131-600': { toilet: [3], chair: [1, 2, 3] }, 'e131-800': { toilet: [4] },
   e217: { toilet: ['増1', 11, 5, 1] }, 'e231-500': { chair: [1, 11] }, 'e231-1000': { toilet: [1, 5, 10, 11], chair: [1, 10, 11, 15] },
   'e233-0': { toilet: [4, 6], chair: [1, 6, 12] }, 'e233-2000': { chair: [2, 9] }, 'e233-3000': { toilet: [1, 5, 6, 10, 11], chair: [1, 10, 11, 15] }, 'e233-5000': { chair: [1, 10] }, 'e233-6000': { chair: [1, 8] },
   'e233-7000': { chair: [1, 10] }, 'e233-8000': { chair: [1, 6] }, 'e233-8500': { chair: [1] },

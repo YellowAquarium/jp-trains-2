@@ -352,7 +352,7 @@
       {"id": "sagami", "name": "Sagami", "about": "", "lines": ["sagami"], "colours": {"stripe": "#48ccd6", "stripe_2": "#609cde", "dot": "#f0f2f0", "dot_2": "#48ccd6"}, "swatch": ["#48ccd6", "#609cde"]}
     ],
     "e131-600": [
-      {"id": "utsunomiya", "name": "Utsunomiya", "about": "", "lines": ["utsunomiya", "nikko"], "colours": {"stripe": "#824226", "stripe_2": "#f0c41e", "dot": "#f0c41e", "dot_2": "#ba5c3a"}, "swatch": ["#824226", "#f0c41e"]}
+      {"id": "utsunomiya", "name": "Utsunomiya", "about": "", "lines": ["utsunomiya", "nikko"], "colours": {"stripe": "#824226", "stripe_2": "#f0c41e", "dot": "#f2ce24", "dot_2": "#ba5c3a"}, "swatch": ["#824226", "#f0c41e"]}
     ],
     "e131-800": [
       {"id": "senseki", "name": "Senseki", "about": "", "lines": ["senseki"], "colours": {"stripe": "#1296d6", "stripe_2": "#4846a0", "dot": "#1caae6", "dot_2": "#165ca8"}, "swatch": ["#1296d6", "#4846a0"]}
