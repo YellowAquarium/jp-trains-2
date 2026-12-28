@@ -1,62 +1,64 @@
 # Keikyu New 1000 (second generation 1000 series, stainless cars with the red film)
 
-8 cars in the look of the stainless sets with the red film livery and the white line, running as 301. Built with the shared kit at the same detail level as the JR sets: see-through windows, a lit interior, bogies, roof gear and passenger doors that open. The body, the front and the door and window layout are the same as on the earlier painted cars.
+The 8-car New 1000 in its stainless form, with the red film and the white line along the sides. The whole set was rebuilt on 28 December: a smooth red front, the doors and windows at their real places, an arched air conditioner that sits on the roof, open space behind the skirt, and every car now carries a drawn picture.
 
-## In this repo: base livery
+The livery colours are flat greys in this repo, so that a livery can be coloured on: the red film and the red front are dark grey (`livery_stripe`), the white line and the white front band are mid grey (`livery_stripe_2`). The bare stainless stays as it is.
 
-The cars in this repo are base models: liveries are coloured on afterwards. The New 1000 has run in several liveries, so the livery colours are flat greys, only to show where each colour goes: the red film (and the red crew door) is dark grey (`livery_stripe`), and the white line on the sides and the white band on the front are mid grey (`livery_stripe_2`). The bare stainless stays as it is. Nothing else changed. The colours below describe the full colour cars that the generator builds; `generators/detailed/base_livery.py` turns those into these base models.
+## Picture and displays
+
+- Every car carries one 4096 x 2048 picture inside its .glb, drawn in code in the style of a model railway car: window frames, door outlines and sill plates, the joints of the red film, pressed lines, ventilation plates, the wheelchair and pushchair signs, roof hatches, air conditioner louvres and fans, underfloor box doors, bogie and wheel faces, and the glazing, emergency door, lamps and skirt lids of the cab front.
+- "KEIKYU" on the sides, "1000" on the front and the car numbers are modelled, not only drawn.
+- The destination displays are plain dark panels, left blank, each kind with its own material: `display_front_destination`, `display_front_number` and `display_side_destination`.
+- Car numbers are those of set 1073: 1073 on car 1 to 1080 on car 8. The front carries only "1000", without the small set number.
 
 ## Formation
 
-The 8-car formation of the stainless sets (6 motored cars, 2 trailers, five pantographs). Car 1 leads; car 8 is turned round (`"flip": true`).
+Car 1 leads with its headlamps on. Car 8 is at the rear with its tail lamps on and is turned round (`"flip": true`). formation.json lists the cars front to rear.
 
-| Car | Type | Notes |
-|---|---|---|
-| 1 | M2uc (DeHa) | cab, Uraga end |
-| 2 | M1u (DeHa) | two pantographs |
-| 3 | Tu (SaHa) | |
-| 4 | M1u' (DeHa) | one pantograph |
-| 5 | M2s (DeHa) | |
-| 6 | Ts (SaHa) | |
-| 7 | M1s (DeHa) | two pantographs |
-| 8 | M2sc (DeHa) | cab, Shinagawa end |
+| Car | File | Type | Notes | Triangles |
+|---|---|---|---|---|
+| 1 | `car01_deha_m2uc` | M2uc (DeHa) | cab, Uraga end, headlamps lit, wheelchair space | 11,594 |
+| 2 | `car02_deha_m1u` | M1u (DeHa) | two pantographs | 6,754 |
+| 3 | `car03_saha_tu` | Tu (SaHa) |  | 6,465 |
+| 4 | `car04_deha_m1u2` | M1u' (DeHa) | one pantograph | 6,653 |
+| 5 | `car05_deha_m2s` | M2s (DeHa) |  | 6,417 |
+| 6 | `car06_saha_ts` | Ts (SaHa) |  | 6,586 |
+| 7 | `car07_deha_m1s` | M1s (DeHa) | two pantographs | 6,823 |
+| 8 | `car08_deha_m2sc` | M2sc (DeHa) | cab, Shinagawa end, tail lamps lit, wheelchair space | 11,864 |
+| | Total | | | 63,156 |
+
+## Cab
+
+- **Shape:** the red runs round the front as one smooth surface, from the sides over the corners and into the roof. The front is upright up to the white band, leans back above it and is gently bowed.
+- **Glazing:** one black area with the emergency door at the left as you face the car, the wide windscreen beside it, and the displays above them between the two headlamps.
+- **White band:** from 1.54 to 1.94 m with "1000" on the right. It ends in a curve before the corner, so the corner and the sides behind it stay red.
+- **Lamps:** a rounded black housing at each side below the band, with the tail lamp and an express lamp in it.
+- **Skirt:** silver, with a lid on each side and an open middle. The space behind it is open, with only the coupler, its spring boxes, the bar and the step in it.
+- **Roof:** two radio aerials in white frames and two dark posts.
+- The shape is good to about 2 cm.
 
 ## Body
 
-- Cars 18 m over the couplers (`length` in `formation.json`), body 17.5 m, 2.80 m wide with straight sides, roof crown 3.60 m above the rail, floor about 1.15 m; on 1,435 mm gauge (wheels 1,360 mm back to back, 125 mm wide treads, 0.86 m wheels, 2.1 m wheelbase, bogie centres 12.0 m apart).
-- Three double doors a side, 1.30 m wide and 1.85 m high, centred 3.345 m from each body end and 5.405 m apart; a 2.325 m window between doors (with a 75 mm centre pillar) and a 1.455 m window at each car end. On the cab cars a crew door, then the "KEIKYU" panel in place of a window.
-- Roof: one air conditioning unit (7.95 to 11.45 m), small roof boxes, single arm pantographs with their knees pointing to the car ends (two on each M1 car at the set's ends, one on the middle M1 car), and two train radio aerial frames on the cab cars.
-- A small destination display on each side above the windows.
-
-## Livery
-
-- Sides: red film below the windows with a thin white line (1.57 to 1.66 m), bare stainless round the windows (1.76 to 3.00 m) and a red band above them up to the roof. The door leaves carry the same bands. Light grey roof.
-- Cab cars: all red ahead of the crew door and on the crew door; behind it a bare stainless panel with "KEIKYU" in black, its front edge slanting back as it rises, with red ahead of the slant.
-
-## Cab front
-
-- Upright below the white band and leaning back above it, and bowed outward in plan: the face is 0.12 m further back at its edges than in the middle. The corners are smooth curves that carry on from the bowed face and run into the sides and the roof without a crease, and the top of the face curves over into the roof. The corner is made of 12 narrow steps so it reads as one smooth radius. The back edge of the black glazing and the white band is one flowing curve: it runs up the corner about a third of the way round, with red curving round behind it to the crew door, leans forward slightly at the bottom of the white band, and at the top curves forward to meet the face's rounded top edge in the same direction, so the black's top edge carries on from it without a kink and then runs just inside the face's top. The curve is cut exactly into the corner surface, so it has no steps.
-- Black glazed upper half: the gangway door on the viewer's left with its window, the wide windscreen in front of the driver, one long display across the top and a headlight at each end of it. The black reaches the edges of the face, so it runs on round the corners as one surface, and it stops where the face curves over into the roof, with red above. Only the gangway door's inner edge shows, as a fine line down the white band and the red below it.
-- White band across the front with "1000" on the right in black; no run number.
-- Red lower half with an oval express lamp at each side; the tail lamp sits in the same housing.
-- Silver skirt round a dark coupler pocket, with the coupler and its lower cover. The skirt follows the cab: its front bows back towards the edges like the face above it, its sides narrow towards the bottom, and its outer edges round off into the sides.
+- Width 2.80 m with straight sides, roof 3.64 m, on 1,435 mm gauge. Cars are 18 m over the couplers.
+- Three double doors a side, at 3.615, 9.00 and 14.385 m, 1.20 m wide. The windows between them are 2.475 m wide, those at the car ends 1.525 m.
+- Red film below the windows and along the top of the side, bare stainless round the windows and along the lower edge, and a white line from 1.60 to 1.71 m.
+- "KEIKYU" stands in black on a slanted panel behind the crew door of the cab cars, on both sides.
+- Air conditioner: one unit per car with an arched lid, 3.50 m long, between two low casings along the shoulders of the roof. It was a square box before.
+- Pantographs: two each on cars 2 and 7, one on car 4, over the bogies.
 
 ## Doors
 
-Every passenger door opens, and a script can open and close the doors on either side, the same way as on the other sets (see the E231-0 README for the node names, `extras` and the six clips `doors_open_left`, `doors_open_right`, `doors_open_both` and `doors_close_*`). Every car has three double doors a side (12 leaves). Crew doors stay shut.
+Every passenger door opens, with the same nodes, names, extras and six clips (`doors_open_left`, `doors_open_right`, `doors_open_both`, `doors_close_left`, `doors_close_right`, `doors_close_both`) as on the other sets; the Doors section in the E235-1000 README has the full description. Crew doors and the emergency door stay shut and part of the body.
 
-## QC check
+## Known differences
 
-- Cab face join on both cab cars: no see-through points (`tools/gapcheck.py`).
-- Whole-car check on all 8 cars, full colour and base: all pass (`tools/wholecheck.py`).
-- Close-ups of both cab corners on both cab cars (including the top corners), the doors fully open, and the joint between cars 1 and 2 from both sides were looked over.
+- The gangway bellows are not modelled, only their frame.
+- The underfloor boxes are simple, and both sides of each car have the same ones.
+- The bogies are the plain ones that the E231 family shares, with the wheels set out for 1,435 mm.
 
 ## Files
 
 - One .glb per car and `formation.json` (cars front to rear).
-- The generator is in `generators/detailed/keikyu-1000/` (`python keikyu_1000_lowpoly.py <out dir>`); it builds the full colour cars, and `python generators/detailed/base_livery.py <out dir>` then turns them into the base models in this folder. Name the out dir `keikyu-1000` so the script picks the right greys.
+- The generator is in `generators/detailed/keikyu-1000/` (`python keikyu_1000_lowpoly.py <dir>`, then `python keikyu_1000_textures.py <dir> <out dir>`, which writes full colour, recolourable and plain cars). It also uses parts from `e231-1000/`, `e233/` and `texkit/`.
 
-## Sources
-
-- English Wikipedia, Keikyu N1000 series: batches, body material and the 8-car formations.
-- Japanese Wikipedia, 京急1000形電車 (2代): door size, window widths and the car end to door distance.
+Sources: English Wikipedia, "Keikyu N1000 series"; Wikipedia (Japanese), "京急1000形電車 (2代)".
