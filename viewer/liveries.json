@@ -346,7 +346,7 @@
       {"id": "boso", "name": "Boso", "about": "", "lines": ["uchibo", "sotobo", "narita", "kashima"], "colours": {"stripe": "#28aae8", "stripe_2": "#f0dc20", "dot": "#f0dc20", "dot_2": "#2c9ce0"}, "swatch": ["#28aae8", "#f0dc20"]}
     ],
     "e131-200": [
-      {"id": "nagano", "name": "Nagano", "about": "", "lines": ["chuo-main", "shinonoi", "shinetsu"], "colours": {"stripe": "#22c0bc", "stripe_2": "#687cd6", "dot": "#f0f2f0", "dot_2": "#22c0bc"}, "swatch": ["#22c0bc", "#687cd6"]}
+      {"id": "nagano", "name": "Nagano", "about": "", "lines": ["chuo-main", "shinonoi", "shinetsu"], "colours": {"stripe": "#22c0bc", "stripe_2": "#628ce0", "dot": "#f0f2f0", "dot_2": "#48c8d4"}, "swatch": ["#22c0bc", "#628ce0"]}
     ],
     "e131-500": [
       {"id": "sagami", "name": "Sagami", "about": "", "lines": ["sagami"], "colours": {"stripe": "#3e8cd0", "stripe_2": "#84caec", "dot": "#f0f2f0", "dot_2": "#78bee8"}, "swatch": ["#3e8cd0", "#84caec"]}
