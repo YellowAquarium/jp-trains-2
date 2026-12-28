@@ -16,10 +16,10 @@ Car 1 leads with its headlamps on. Car 3 is at the rear with its tail lamps on a
 
 | Car | File | Type | Notes | Triangles |
 |---|---|---|---|---|
-| 1 | `car01_kumoha_e131_600` | KuMoHa E131-600 | cab, headlamps lit, two single arm pantographs: the main one at its inner end (raised) and the frost pantograph over the cab (lowered) | 13,497 |
+| 1 | `car01_kumoha_e131_600` | KuMoHa E131-600 | cab, headlamps lit, two single arm pantographs: the main one at its inner end (raised) and the frost pantograph over the cab (lowered) | 13,581 |
 | 2 | `car02_moha_e131_600` | MoHa E131-600 | middle car, single arm pantograph at the car 3 end, brake resistors on the roof at the car 1 end | 7,892 |
-| 3 | `car03_kuha_e130_600` | KuHa E130-600 | cab, tail lamps lit, toilet at its inner end (no window there), two rows of brake resistors on the roof | 13,080 |
-| | Total | | | 34,469 |
+| 3 | `car03_kuha_e130_600` | KuHa E130-600 | cab, tail lamps lit, toilet at its inner end (no window there), two rows of brake resistors on the roof | 13,596 |
+| | Total | | | 35,069 |
 
 ## Cab
 
@@ -42,18 +42,28 @@ Car 1 leads with its headlamps on. Car 3 is at the rear with its tail lamps on a
 
 ## Doors
 
-Every passenger door opens, with the same nodes, names, extras and six clips (`doors_open_left`, `doors_open_right`, `doors_open_both`, `doors_close_left`, `doors_close_right`, `doors_close_both`) as on the other sets; the Doors section in the E235-1000 README has the full description. Crew doors and the gangway door stay shut and part of the body.
+Every passenger door opens, with the same nodes, names, extras and six clips (`doors_open_left`, `doors_open_right`, `doors_open_both`, `doors_close_left`, `doors_close_right`, `doors_close_both`) as on the other sets; the Doors section in the E235-1000 README has the full description. Crew doors stay shut and part of the body. The gangway doors have clips of their own, see below.
+
+## Gangway between two sets
+
+The KuHa E130-600, car 3, carries the gangway that joins it to car 1 of the next set. It folds away inside the hollow steel frame round the door, so a set on its own shows nothing of it. The doors of both cab cars open for it.
+
+- First `gangway_door` swings 88 degrees inwards on its hinges, on both cab cars.
+- Then two nodes of car 3 move: `gangway_head`, the frame, slides 0.407 m forwards until it lies against the steel frame of the other set, and `gangway`, the bellows, stretches along the car behind it, so that one set covers the whole gap. Each carries `extras.gangway` with its move.
+- Four clips, as on the E257-500: `gangway_doors_out` (2.5 seconds, with the door open at 2.0 seconds) and `gangway_doors_in` (2.0 seconds) on both cab cars, and `gangway_out` and `gangway_in` on car 3, 1.25 seconds each. Play them between two coupled sets that stand 0.44 m apart, once the couplers are at rest, and fold the gangway in before the sets part. They are not part of the door clips.
+- `extras.gangway` on the root node of both cab cars lists the nodes, the clips and the times.
 
 ## Known differences
 
 - The seats are plain long benches.
-- The gangway bellows are not modelled, only their frame.
+- The gangways between the three cars of a set show only their frames, without bellows. The one between two coupled sets is complete.
+- The hinge side of the gangway door is taken from the place of its handle.
 - The underfloor boxes are simple, and both sides of each car have the same ones.
 - The bogies are the ones that the E231 family shares.
 
 ## Files
 
 - One .glb per car and `formation.json` (cars front to rear).
-- The generator is in `generators/detailed/e131/` (`python e131_600_lowpoly.py <dir>`, then `python e131_600_textures.py <dir> <out dir>`, which writes full colour, recolourable and plain cars). It also uses parts from `e231-1000/`, `e233/` and `texkit/`.
+- The generator is in `generators/detailed/e131/` (`python e131_600_lowpoly.py <dir>`, then `python e131_600_textures.py <dir> <out dir>`, which writes full colour, recolourable and plain cars, and last, after `texkit/outward.py` and `texkit/coupler.py`, `python e131_gangway.py <car 1>` and `python e131_gangway.py --bellows <car 3>` for the gangway between two sets). It also uses parts from `e231-1000/`, `e233/` and `texkit/`.
 
 Source: Wikipedia, "E131 series".
