@@ -349,7 +349,7 @@
       {"id": "nagano", "name": "Nagano", "about": "", "lines": ["chuo-main", "shinonoi", "shinetsu"], "colours": {"stripe": "#22c0bc", "stripe_2": "#687cd6", "dot": "#f0f2f0", "dot_2": "#22c0bc"}, "swatch": ["#22c0bc", "#687cd6"]}
     ],
     "e131-500": [
-      {"id": "sagami", "name": "Sagami", "about": "", "lines": ["sagami"], "colours": {"stripe": "#48ccd6", "stripe_2": "#609cde", "dot": "#f0f2f0", "dot_2": "#48ccd6"}, "swatch": ["#48ccd6", "#609cde"]}
+      {"id": "sagami", "name": "Sagami", "about": "", "lines": ["sagami"], "colours": {"stripe": "#3e8cd0", "stripe_2": "#84caec", "dot": "#f0f2f0", "dot_2": "#78bee8"}, "swatch": ["#3e8cd0", "#84caec"]}
     ],
     "e131-600": [
       {"id": "utsunomiya", "name": "Utsunomiya", "about": "", "lines": ["utsunomiya", "nikko"], "colours": {"stripe": "#824226", "stripe_2": "#f0c41e", "dot": "#f2ce24", "dot_2": "#ba5c3a"}, "swatch": ["#824226", "#f0c41e"]}
