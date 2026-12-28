@@ -847,20 +847,22 @@ export class Stage {
 
   /**
    * Opens the gangways at the free ends of the train, or shuts them: first the doors and then the bellows, and back the other way round. With the seconds in which their sounds have them on
-   * the move, see gangwayDoors() and bellows() in sounds.js. From halfway they go on from where they are, and take as long. Returns when each sound is due, or null for one that is not.
+   * the move, see gangwayDoors() and bellows() in sounds.js. From halfway they go on from where they are, and take as long. A car with a door but no bellows moves its door only. Returns when each sound is due, or null for one that is not.
    */
   reach(open, doors, bellows) {
-    const e = this.ends, from = { doors: Math.min(OPENED, e.doors), out: e.out }, plan = (e.plan = { open, from, start: performance.now(), doors: null, bellows: null });
+    const e = this.ends, folds = this.#ends((m) => m.gangway);
+    if (!folds) e.out = 0;
+    const from = { doors: Math.min(OPENED, e.doors), out: e.out }, plan = (e.plan = { open, from, start: performance.now(), doors: null, bellows: null });
     if (open) {
       if (from.doors < OPENED) plan.doors = [doors.from, doors.to];
       const due = plan.doors ? doors.to + SETTLED : 0;
-      if (from.out < 1) plan.bellows = [due + bellows.from, due + bellows.to];
+      if (folds && from.out < 1) plan.bellows = [due + bellows.from, due + bellows.to];
       return { doors: plan.doors && 0, bellows: plan.bellows && due };
     }
     if (from.out) plan.bellows = [bellows.from, bellows.to];
     const due = from.out ? bellows.to + IN : 0;
     if (from.doors) plan.doors = [due + doors.from, due + doors.to];
-    return { doors: plan.doors && due, bellows: plan.bellows && this.#ends((m) => m.gangway) ? 0 : null }; // a car with a door but no bellows folds nothing in
+    return { doors: plan.doors && due, bellows: plan.bellows && 0 };
   }
 
   /** The next step of those gangways. They keep to the clock, as their sounds do. */
