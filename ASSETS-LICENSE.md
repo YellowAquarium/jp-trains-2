@@ -11,10 +11,11 @@ All 3D models, textures, renders, and model generators located in:
 
 (collectively, the "Assets") are **All Rights Reserved**. Unless explicitly credited otherwise in a model set's individual `README.md`, all Assets are Copyright (c) 2026 YellowAquarium.
 
-## Permitted Use (Personal & Viewing Only)
+## Permitted Use (Personal, Viewing & Contributions Only)
 You are free to:
 1. **View & Inspect:** Browse the models in the online viewer, or download and inspect the `.glb` files and generator scripts locally for personal study, reference, or appreciation.
 2. **Play:** Use the Assets locally for personal, non-commercial gameplay as part of the Japanese Trains mod for Subway Builder.
+3. **Contribute:** Reuse parts of any Assets in this repository, whoever made them, changed or unchanged, in a model set that you submit to this repository by pull request, and in the fork that you make for it. The set's `README.md` must name the reused parts, the set they come from, who made them, and whether they were changed. Reused parts stay the copyright of their author and All Rights Reserved.
 
 ## Restrictions
 Without explicit written permission from the respective copyright holder, you may **not**:
@@ -30,4 +31,5 @@ Copyright in these Assets applies solely to the original 3D meshes, procedural g
 ## Reservation of Rights & Community Contributions
 - YellowAquarium retains full ownership and the unrestricted right to license or transfer any YellowAquarium-authored Assets to third parties under separate terms.
 - Contributors retain copyright to their own original models and textures submitted to this repository.
+- By submitting a model set to this repository, you keep its copyright and let anyone reuse its parts in models contributed to this repository, with a disclaimer and credit, as set out under "Contribute" above.
 - By submitting a pull request or uploading Assets to this repository, you grant YellowAquarium a perpetual, worldwide, non-exclusive, royalty-free license to host, display, modify, and distribute your contribution as part of the Japanese Trains mod and web viewer under these same terms.

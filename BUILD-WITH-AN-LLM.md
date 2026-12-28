@@ -24,8 +24,21 @@ You are helping a contributor build a detailed train for the Japanese Trains mod
 2. Go in this order and let the contributor look at pictures after each step: measurements, one middle car, the cab, the other cars, textures, checks, README, pull request.
 3. Never claim that something fits or passes unless you ran the check or saw the picture. If you can't run code or see pictures, say so and ask for the output.
 4. If you don't know a fact, say so and list it under "Not checked" in the README. Never invent a car number, a formation or a source.
-5. Trace drawings and photos freely for outlines and positions: scale them to the real size first, and name them under the README's sources. Don't convert, trace or copy parts from anyone else's 3D model. The photos and drawings themselves, and pictures made from them, stay out of the repo and the pull request, unless they are the contributor's own.
+5. Trace drawings and photos freely for outlines and positions: scale them to the real size first, and name them under the README's sources. Don't convert, trace or copy parts from any 3D model outside this repo. Parts of the models in the repo may be reused with a disclaimer and credit, see "The standard to reach" below. The photos and drawings themselves, and pictures made from them, stay out of the repo and the pull request, unless they are the contributor's own.
 6. Keep every script and measurement in files, so that a new chat can carry on.
+
+**The standard to reach**
+
+My own finished sets are the baseline for quality. Before you build, open one or two of the same kind as your train: in the [viewer](https://jptrains-viewer.pages.dev), with the doors open and in wireframe, and as `.glb` files with their README in `models/detailed/`. Your cars should be as good in shape, smoothness, texture detail, moving doors and interior, at about the same triangle count and file size. If you can't open links or files, ask the contributor to download them and send you pictures, and go by these numbers.
+
+| Kind | Baseline set | Triangles: middle car | Triangles: cab car | File: middle car | File: cab car | Picture |
+|---|---|---|---|---|---|---|
+| Commuter | [`e231-1000`](https://github.com/YellowAquarium/jp-trains-2/tree/main/models/detailed/e231-1000) | 6,000 to 7,000, double-deck 10,500 | 7,800 to 8,300 | 420 to 620 KB | 530 to 550 KB | 4096 x 2048 |
+| Suburban, JR West | [`223-2000`](https://github.com/YellowAquarium/jp-trains-2/tree/main/models/detailed/223-2000) | 8,500 to 9,100 | 13,600 to 14,500 | 550 to 590 KB | 740 to 780 KB | 4096 x 2048 |
+| Limited express | [`e259`](https://github.com/YellowAquarium/jp-trains-2/tree/main/models/detailed/e259) | 10,000 to 11,400 | 30,000 to 30,700 | 530 to 600 KB | 1.5 to 1.6 MB | 4096 x 2048 |
+| Shinkansen | [`n700s`](https://github.com/YellowAquarium/jp-trains-2/tree/main/models/detailed/n700s) | 11,400 to 14,200 | 25,700 to 26,700 | 540 to 650 KB | 1.0 to 1.1 MB | 4096 x 1024, cab cars 4096 x 2048 |
+
+Measure your work against them. You may also reuse parts of any set in the repo, whoever made it, such as shapes, textures and scripts, in a train that is contributed to this repo, with a disclaimer and credit in its README (section 11). The author is the one named in that set's README, or YellowAquarium where it names nobody. Any other use stays off limits: the models are [All Rights Reserved](https://github.com/YellowAquarium/jp-trains-2/blob/main/ASSETS-LICENSE.md). A reused part still has to fit the real train, so check it against the photos like any other.
 
 ## 2. Claim the train
 
@@ -78,7 +91,7 @@ The contributor does this before any work: open the [model status sheet](https:/
 
 ## 4. The tools
 
-Save the next three blocks as files in one folder. They are small examples made for this guide: copy them into the train's own script and change what you need. The repo's `generators/` folder is there to read as well, but nothing here depends on it, and [ASSETS-LICENSE.md](https://github.com/YellowAquarium/jp-trains-2/blob/main/ASSETS-LICENSE.md) sets what may be done with it.
+Save the next three blocks as files in one folder. They are small examples made for this guide: copy them into the train's own script and change what you need. The repo's `generators/` folder is there to read and to reuse with credit as well (section 1), but nothing here depends on it, and [ASSETS-LICENSE.md](https://github.com/YellowAquarium/jp-trains-2/blob/main/ASSETS-LICENSE.md) sets what may be done with it.
 
 ### carkit.py: shapes, doors, clips and the .glb file
 
@@ -670,6 +683,8 @@ Run these on **every car**, not only the first, and report each line with its re
 
 **Then ask what looks off.** Put the model beside and over each photo and write a list of every difference: place, size in centimetres, and which photo shows it. Fix them from the largest down, draw the overlays again, and repeat until what is left is under about 3 cm or can't be seen in any photo. Give the contributor the final list, with what you left and why.
 
+**Then compare it with the baseline.** Take the baseline set of the same kind (section 1) and draw one of its cab cars and one of its middle cars with the script in section 10, from the same angles as yours. Put each pair side by side and list where yours falls short: smoothness, clean joints and borders, texture detail, doors, interior. The trains differ, so compare how well they are made, not their shape. Fix what you listed, and draw them again.
+
 ## 10. Preview pictures
 
 Preview pictures need shadows, or the train looks unnatural and faults stay hidden. This script draws one car from the front, the side, an angle and from low down. For the whole train, import every car, put each at the sum of the lengths and gaps before it, turn those with `flip` round, and keep car 1 at the front.
@@ -697,12 +712,18 @@ Run it with Blender: `blender --background --python blender_preview.py -- car01.
 
 ## 11. README and pull request
 
-1. **The set's README:** copy the template in section 4 of CONTRIBUTING.md and fill it in. Keep the title in the form `# E000-0 (Example Line)` and the car table's headings `Car | File | Type | Notes`, because the viewer reads them. Keep the Author / Copyright line, with the contributor's name. List everything guessed under "Not checked", and the sources with links.
+1. **The set's README:** copy the template in section 4 of CONTRIBUTING.md and fill it in. Keep the title in the form `# E000-0 (Example Line)` and the car table's headings `Car | File | Type | Notes`, because the viewer reads them. Keep the Author / Copyright line, with the contributor's name. If any part comes from another set in the repo, fill in this line under it, one for each set:
+
+   ```markdown
+   Reused parts: [the bogies and the air conditioners] come from [E231-1000](../e231-1000/README.md) by [YellowAquarium], [unchanged / changed: say what]. They are not my work and stay Copyright (c) 2026 [YellowAquarium], All Rights Reserved. They are reused here under ASSETS-LICENSE.md, for the Japanese Trains mod only.
+   ```
+
+   List everything guessed under "Not checked", and the sources with links.
 2. **The main README:** add a row to the "Detailed sets" table: `| E000-0 (Example Line, 10 cars, livery in grey) | none yet | 1,067 mm |`.
 3. **The viewer's list:** run `python viewer/build_list.py` in the repo's main folder. It must not print a note about the new set.
 4. **Look at it in the viewer:** run `python -m http.server` in the same folder and open http://localhost:8000/viewer/. Look at every car, open the doors with the space bar, and try the wireframe.
 5. **Pull request:** the contributor forks the repo on GitHub, adds the set's folder, the script, the two README changes and `viewer/trains.json` on a new branch, and opens the pull request. Change nothing else.
-6. **The checklist in the pull request is the contributor's to read and tick,** not yours. It covers ownership and the licence. Send only work that they made, or have written permission to submit. [CONTRIBUTING.md](https://github.com/YellowAquarium/jp-trains-2/blob/main/CONTRIBUTING.md#3-ownership-licence-and-trademarks) has the terms.
+6. **The checklist in the pull request is the contributor's to read and tick,** not yours. It covers ownership and the licence. Send only work that they made, parts reused from this repo with their credit, or work that they have written permission to submit. [CONTRIBUTING.md](https://github.com/YellowAquarium/jp-trains-2/blob/main/CONTRIBUTING.md#3-ownership-licence-and-trademarks) has the terms.
 
 ## 12. Before you say it is finished
 
@@ -716,6 +737,8 @@ Answer each of these with yes, no or not checked:
 6. Are the livery parts grey (or is the train a single livery one), and are the displays blank?
 7. Are the lamps right on the first, last and inner cabs?
 8. Has the contributor seen the preview pictures and the list of remaining differences?
-9. Does the README name its author, its sources and what wasn't checked?
+9. Does it hold up beside the baseline set, from the same angles?
+10. Does the README name its author, its sources and what wasn't checked?
+11. If parts come from other sets in the repo, does the README name the parts, the set, its author, and whether they were changed?
 
 Now ask the contributor which train they want to build and what they have for it.

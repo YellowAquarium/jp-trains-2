@@ -2,7 +2,7 @@
 
 Thank you for helping. This page covers how to claim a train, what a model needs, who owns it and what to put in its README.
 
-Would you like help with the building? [BUILD-WITH-AN-LLM.md](BUILD-WITH-AN-LLM.md) is a guide to paste into your own LLM. It goes from the first photo to the pull request, with code and checks.
+**Building with an LLM:** paste [BUILD-WITH-AN-LLM.md](BUILD-WITH-AN-LLM.md) into the LLM you use. It covers every step from the first photo to the pull request, with code and checks.
 
 ## 1. Claim a train first
 
@@ -49,14 +49,15 @@ A list of the cars from front to rear. Each car has:
 **Textures**
 
 - Every car needs one: a single picture inside its .glb, with the fine lines and lettering, such as window rubbers, door frames, hatches, roof ribs, equipment box doors and the car's real number.
-- Draw it yourself, clean and crisp like the printing on a model train. No dirt and no pieces of photos.
+- Draw it yourself, or adapt one from a set in this repo (see section 3), clean and crisp like the printing on a model train. No dirt and no pieces of photos.
 
 The main README has more under [Conventions](README.md#conventions) and [Liveries](README.md#liveries).
 
 ## 3. Ownership, licence and trademarks
 
-- **Your work stays yours.** You keep the copyright to the models and textures you make. By opening a pull request you let YellowAquarium host, display, modify and distribute them with the Japanese Trains mod and the web viewer, under [ASSETS-LICENSE.md](ASSETS-LICENSE.md).
-- **Submit only your own work,** or work that you have written permission to submit. Don't convert, trace or copy parts from someone else's model.
+- **Your work stays yours.** You keep the copyright to the models and textures you make. By opening a pull request you let YellowAquarium host, display, modify and distribute them with the Japanese Trains mod and the web viewer, under [ASSETS-LICENSE.md](ASSETS-LICENSE.md). You also let anyone reuse parts of them in models contributed to this repo, with a disclaimer and credit.
+- **Submit only your own work,** or work that you have written permission to submit. Don't convert, trace or copy parts from models outside this repo.
+- **You may reuse parts of any model in this repo,** whoever made it, with a disclaimer and credit. Its shapes, textures and scripts can go into a model that you contribute here, and nowhere else. Fill in the "Reused parts" line of the template below: which parts, from which set, who made them, and whether you changed them.
 - **Credit yourself.** The README of your set must have the Author / Copyright line from the template below. A set without that line is YellowAquarium's own.
 - **Changing an existing set:** keep the credit that is already there, and add yours for the part you made.
 - **Trademarks:** railway names, logos and liveries belong to their railway operators. They are shown here strictly for accuracy in a non-commercial fan project, and submitting a model gives nobody any rights to them.
@@ -69,6 +70,9 @@ Copy this into `models/detailed/<set>/README.md`, fill it in and leave out what 
 # E000-0 (Example Line)
 
 Author / Copyright: Copyright (c) 2026 [Contributor Name/Handle]. All Rights Reserved.
+
+Reused parts: [the bogies and the air conditioners] come from [E231-1000](../e231-1000/README.md) by [YellowAquarium], [unchanged / changed: say what]. They are not my work and stay Copyright (c) 2026 [YellowAquarium], All Rights Reserved. They are reused here under ASSETS-LICENSE.md, for the Japanese Trains mod only.
+(Leave this line out if you made everything yourself.)
 
 10 cars in the Example Line livery. Say in a sentence or two what the set shows.
 

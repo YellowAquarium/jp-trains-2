@@ -3,7 +3,8 @@
 - Folder path(s) (`models/detailed/<set>/`):
 
 ## Checklist
-- [ ] I created these 3D models/textures myself (or have explicit written permission to submit them) and they do not infringe on any third-party copyright.
+- [ ] I created these 3D models/textures myself (or have explicit written permission to submit them), apart from parts reused from this repo, and they do not infringe on any third-party copyright.
 - [ ] I have credited myself as the author/copyright holder in the train set's `README.md`.
-- [ ] I agree that my contribution is licensed under [ASSETS-LICENSE.md](https://github.com/YellowAquarium/jp-trains-2/blob/main/ASSETS-LICENSE.md) (I retain copyright, and grant YellowAquarium permission to host, display, modify, and distribute the assets in the Japanese Trains mod and web viewer).
+- [ ] Parts reused from other sets in this repo are named in the README's "Reused parts" line, with the set, its author and whether I changed them. (Tick this too if you reused nothing.)
+- [ ] I agree that my contribution is licensed under [ASSETS-LICENSE.md](https://github.com/YellowAquarium/jp-trains-2/blob/main/ASSETS-LICENSE.md) (I retain copyright, and grant YellowAquarium permission to host, display, modify, and distribute the assets in the Japanese Trains mod and web viewer, and let anyone reuse their parts in models contributed to this repo, with a disclaimer and credit).
 - [ ] Models follow the repo conventions (metres, X along the car with its front at X = 0, Y up, Z across, rail top at Y = 0, correct track gauge, `formation.json`, and passenger door animation clips).
