@@ -25,12 +25,8 @@ the livery colours are repainted in flat greys, kept only as a guide to where ea
   209-1000 (Chuo Line rapid): the orange vermilion ("chuo") -> dark grey "livery_stripe"
   209-2100 (Boso): the yellow ("byellow", on the front band and the bands along the sides) -> dark grey "livery_stripe",
     the blue ("bblue") -> mid grey "livery_stripe_2"
-  E131-0, E131-500, E131-600 and E131-200: the deeper band ("e131_thick") -> dark grey "livery_stripe", the thin band
-    ("e131_thin") -> mid grey "livery_stripe_2"; the two dot colours on the front ("e131_dot1", "e131_dot2") -> light
-    grey "livery_dot" and grey "livery_dot_2"
   E131-800 (Senseki): sky blue ("sky") -> dark grey "livery_stripe", the blue line ("navy") -> mid grey "livery_stripe_2";
-    the light blue and darker blue dots on the front ("dotsky", "dotblue") -> light grey "livery_dot" and grey "livery_dot_2",
-    as on the other E131 sets
+    the light blue and darker blue dots on the front ("dotsky", "dotblue") -> light grey "livery_dot" and grey "livery_dot_2"
   E131-1000 (Tsurumi): the yellow ("tyellow", the deeper band under the windows and the line along the top of the side)
     -> dark grey "livery_stripe", the sky blue ("tblue", the thin band over it, the line under the top yellow line and
     the frame round the cab front) -> mid grey "livery_stripe_2"; the yellow and brown dots on the front ("tdot",
@@ -46,10 +42,7 @@ MID = (128, 128, 128)
 RECOLOUR = {"green": ("livery_stripe", DARK), "sgreen": ("livery_stripe", DARK), "orange": ("livery_stripe_2", MID),
             "ygreen": ("livery_stripe_2", MID), "emerald": ("livery_stripe", DARK)}
 # sets whose livery is one colour spread over materials that the other sets use for two colours
-E131 = {"e131_thick": ("livery_stripe", DARK), "e131_thin": ("livery_stripe_2", MID),
-        "e131_dot1": ("livery_dot", (200, 200, 200)), "e131_dot2": ("livery_dot_2", (110, 110, 110))}
-SET_RECOLOUR = {"e131-0": E131, "e131-500": E131, "e131-600": E131, "e131-200": E131,
-                "e131-800": {"sky": ("livery_stripe", DARK), "navy": ("livery_stripe_2", MID),
+SET_RECOLOUR = {"e131-800": {"sky": ("livery_stripe", DARK), "navy": ("livery_stripe_2", MID),
                              "dotsky": ("livery_dot", (200, 200, 200)), "dotblue": ("livery_dot_2", (110, 110, 110))},
                 "e231-800": {"sky": ("livery_stripe", DARK), "navy": ("livery_stripe_2", MID)},
                 "e257-500": {"blue": ("livery_stripe", DARK), "yellow": ("livery_stripe_2", MID), "leafy": ("livery_stripe_2", MID),

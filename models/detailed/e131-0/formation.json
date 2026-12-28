@@ -2,11 +2,13 @@
  {
   "file": "car01_kumoha_e131",
   "flip": false,
-  "gap": 0.0
+  "gap": 0.0,
+  "length": 19.75
  },
  {
   "file": "car02_kuha_e130",
   "flip": true,
-  "gap": 0.0
+  "gap": 0.0,
+  "length": 19.75
  }
 ]

@@ -343,7 +343,7 @@
       {"id": "hachiko", "name": "Hachiko", "about": "", "lines": ["hachiko", "kawagoe"], "colours": {"stripe": "#7ac842", "stripe_2": "#f46218"}, "swatch": ["#7ac842", "#f46218"]}
     ],
     "e131-0": [
-      {"id": "boso", "name": "Boso", "about": "", "lines": ["uchibo", "sotobo", "narita", "kashima"], "colours": {"stripe": "#22a8de", "stripe_2": "#f0d41c", "dot": "#f0d41c", "dot_2": "#22a8de"}, "swatch": ["#22a8de", "#f0d41c"]}
+      {"id": "boso", "name": "Boso", "about": "", "lines": ["uchibo", "sotobo", "narita", "kashima"], "colours": {"stripe": "#28aae8", "stripe_2": "#f0dc20", "dot": "#f0dc20", "dot_2": "#2c9ce0"}, "swatch": ["#28aae8", "#f0dc20"]}
     ],
     "e131-200": [
       {"id": "nagano", "name": "Nagano", "about": "", "lines": ["chuo-main", "shinonoi", "shinetsu"], "colours": {"stripe": "#22c0bc", "stripe_2": "#687cd6", "dot": "#f0f2f0", "dot_2": "#22c0bc"}, "swatch": ["#22c0bc", "#687cd6"]}
