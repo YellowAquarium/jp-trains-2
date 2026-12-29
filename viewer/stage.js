@@ -79,17 +79,19 @@ const away = (t) => (t ** 2 + t ** 3 / 24) / 3.6; // metres: how far it gets in 
 const AWAY = away(LEAVES);
 
 /**
- * When everything happens, in seconds from the start. horn: how long it sounds. air: how long after the horn the brakes start to let go, and how long after that the train sets off, see release() in sounds.js. pole and lock: where the two knocks are in the sound of the couplers.
+ * When everything happens, in seconds from the start. horn: how long it sounds. air: how long after the horn the brakes start to let go, and how long after that the train sets off, see release() in sounds.js. shut: for a train that leaves with doors that had to shut first: {calm, wait, rings}, with how long nothing is to be heard between them and the horn, when that is over for the doors of the cars at the earliest, and how long the sounds of the gangway doors last. pole and lock: where the two knocks are in the sound of the couplers.
  * doors and bellows: when those of the gangway are on the move, counted from the start of their sounds, see sounds.js; null where there are none. reach: how far the poles stand out.
  * looks: when the view moves on. moves: when the doors of either train set off and are there, and the bellows.
  */
-function timesOf(joining, { horn, air = null, pole = 0, lock = 1, doors = null, bellows = null }, reach) {
+function timesOf(joining, { horn, air = null, shut = null, pole = 0, lock = 1, doors = null, bellows = null }, reach) {
   const from = (at) => (doors ?? []).map((_, i) => at + i * AFTER), on = (at) => (doors ?? []).map((d, i) => [at + i * AFTER + d.from, at + i * AFTER + d.to]), over = (at) => Math.max(at, ...on(at).map(([, to]) => to));
   if (!joining) {
     const leaves = (sounds) => { const lets = sounds + horn + air.after, go = lets + air.go; return { joining, horn: sounds, air: lets, go, end: go + LEAVES }; };
-    if (!bellows) return { ...leaves(0.1), looks: Infinity };
-    const shut = bellows.to + IN, looks = (doors ? over(shut) : bellows.to) + STAYS; // the view is back from the couplers long before the train sets off
-    return { ...leaves(looks + 0.5), looks, doors: from(shut), bellows: 0, moves: { doors: on(shut), bellows: [bellows.from, bellows.to] } };
+    const wait = shut?.wait ?? 0;
+    if (!bellows) return { ...leaves(Math.max(0.1, wait)), looks: Infinity };
+    const folded = bellows.to + IN, looks = (doors ? over(folded) : bellows.to) + STAYS; // the view is back from the couplers long before the train sets off
+    const last = shut && doors ? Math.max(over(folded), ...from(folded).map((at, i) => at + shut.rings[i])) + shut.calm : 0; // the doors of the gangway are the last to shut
+    return { ...leaves(Math.max(looks + 0.5, wait, last)), looks, doors: from(folded), bellows: 0, moves: { doors: on(folded), bellows: [bellows.from, bellows.to] } };
   }
   const sounds = SLOWS + 0.5, close = sounds + horn + 0.3, clip = close + CLOSES - pole, touch = clip + lock, rest = touch + SETTLES;
   const out = (doors ? over(rest) + SETTLED : rest), end = bellows ? out + bellows.to : rest;

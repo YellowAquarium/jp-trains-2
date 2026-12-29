@@ -88,6 +88,8 @@ export const RELEASE = 'brake-release'; // its brakes let go after its horn, for
 const HISS = 4.61, HEARD = 0.04, OVERLAP = 0.5; // seconds: how long they hiss, from where in the file that is to be heard, and how long before the end of it the train sets off
 /** How long after the horn of a train that leaves its brakes start to let go: 0.5 to 1 second after the last that is heard of it, never the same. And how long after that it sets off. */
 export const release = () => ({ after: 0.5 + 0.5 * Math.random() - HEARD, go: HISS - OVERLAP });
+/** How many seconds pass from the last of doors that had to shut for that, their sound included, until the horn: 2 to 2.5, never the same. */
+export const calm = () => 2 + 0.5 * Math.random();
 // The brakes of every train that comes in to couple up: a low squeal from the moment it is there, and a high one over the last metres. Both files are loops, with a
 // little more than one round in them, so that the padding of an .mp3 makes no gap
 const SQUEALS = [{ name: 'brake-1', round: 2.4148 }, { name: 'brake-2', round: 1.58 }];
@@ -207,7 +209,7 @@ function begin(kind, name, { buffer, from, length, cut }, after = 0, ended = nul
     playing.delete(kind);
     ended?.();
   };
-  playing.set(kind, { name, source, starts, fade, full });
+  playing.set(kind, { name, source, starts, length, fade, full });
   if (cut) fade.gain.setValueAtTime(full, starts + length - FADE).linearRampToValueAtTime(0, starts + length);
   source.start(starts, from, length);
 }
@@ -390,6 +392,12 @@ export function doors(train, open, takes) {
   const ahead = sound.length + late - takes;
   begin('doors', name, sound, Math.max(0, -ahead));
   return Math.max(0, ahead);
+}
+
+/** How many seconds the sound of the doors goes on to be heard, or 0 when there is none. */
+export function doorsRing() {
+  const { source, starts, length } = playing.get('doors') ?? {};
+  return source ? Math.max(0, starts + length + (context.outputLatency || context.baseLatency || 0) - context.currentTime) : 0;
 }
 
 // ---------------------------------------------------------------- trains that couple up or part

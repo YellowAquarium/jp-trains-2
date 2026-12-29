@@ -426,12 +426,14 @@ async function open() {
   const change = train === now.train && real === now.real && !file && now.view === 'consist' && !mate !== !now.mate && !stage.roll;
   if (!change) sounds.hush(); // also that of a gangway on its own
   const joins = change && !!mate, parts = change && !mate, moves = change && !still.matches;
+  let shutting = parts && moves && (!stage.shut || sounds.doorsRing()) ? quiet(turn) : null; // doors that are open, or still on the move, as the trains are to part
   if (parts && moves) { // the view goes to the place where they part, before anything else moves
     $('couple').disabled = true;
     await stage.meet({ edge: edge(), leaves: true });
     if (open.turn !== turn) return;
   }
   if (moves && !stage.shut) { // the doors shut first, and the gangways fold in
+    if (parts) shutting ??= quiet(turn); // opened while the view was on its way
     if (stage.doors.open) doors();
     $('couple').disabled = true;
     folding = true;
@@ -441,7 +443,7 @@ async function open() {
   }
   if (parts && moves) {
     $('couple').disabled = true;
-    if (!await roll(false, turn)) return;
+    if (!await roll(false, turn, await shutting)) return;
   }
 
   if (train !== now.train) {
@@ -569,15 +571,23 @@ async function gather(show) {
   return [lineUp(show, sets), scene(show)];
 }
 
-/** The other train comes in and couples up, or leaves, with its sounds: they are fetched first, as the movement goes by them. False when something else was picked meanwhile. */
-async function roll(joining, turn) {
+/** Waits until all doors are shut. Returns when the last of them, and of their sound, is over, by the clock of the page. */
+async function quiet(turn) {
+  while (!stage.shut && open.turn === turn) await new Promise(requestAnimationFrame);
+  return performance.now() + 1000 * sounds.doorsRing();
+}
+
+/** The other train comes in and couples up, or leaves, with its sounds: they are fetched first, as the movement goes by them. False when something else was picked meanwhile.
+ * shut: when the doors that had to shut first are over, see quiet(). */
+async function roll(joining, turn, shut = null) {
   const horn = sounds.hornOf(now.mate), loud = sounds.hornLevel(now.mate), met = sounds.contact(), has = stage.gangway();
   const doors = has?.doors ? sounds.gangwayDoors(joining) : null, bellows = has ? sounds.bellows(joining) : null;
   await sounds.fetched([horn, ...(joining ? [...sounds.BRAKES, ...met.clips.map(([name]) => name)] : [sounds.RELEASE, sounds.LEAVING]), ...(doors ?? []).map(({ name }) => name), ...(bellows ? [bellows.name] : [])], 3);
   if (open.turn !== turn) return false;
   if (joining) sounds.join(); // its arrival sound, as it sets off, unless one is still on
+  const calm = sounds.calm(), waits = shut === null ? null : { calm, wait: (shut - performance.now()) / 1000 + calm, rings: (doors ?? []).map(({ name }) => sounds.lasts(name)) };
   await new Promise((ended) => {
-    const at = stage.couple(joining, { horn: sounds.lasts(horn), air: sounds.release(), pole: met.pole, lock: met.lock, doors, bellows }, ended, edge());
+    const at = stage.couple(joining, { horn: sounds.lasts(horn), air: sounds.release(), shut: waits, pole: met.pole, lock: met.lock, doors, bellows }, ended, edge());
     if (at) sounds.cue([
       [horn, at.horn, loud], ...(doors ?? []).map(({ name }, i) => [name, at.doors[i], sounds.vary()]), ...(bellows ? [[bellows.name, at.bellows, sounds.vary()]] : []),
       ...(joining ? [...sounds.brakes(at.stop), ...met.clips.map(([name, after]) => [name, at.clip + after])] : [[sounds.RELEASE, at.air, sounds.vary()], [sounds.LEAVING, at.go]]),
