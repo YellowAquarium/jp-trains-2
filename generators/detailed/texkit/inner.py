@@ -8,7 +8,7 @@ millimetres behind it. That sheet has one side only: from outside it is not draw
 It belongs to the same part as the surface it covers, so the one on a door leaf slides with the leaf.
 
 Run it after outward.py (it goes by the side that a surface faces), before or after coupler.py. Run it again on a car that has the sheets, and they are made anew.
-Flat pieces are melted together first and rounded ones thinned out, so a middle car gets 200 to 1,200 triangles more and a cab car 1,300 to 3,600.
+Flat pieces are melted together first and rounded ones thinned out, so a middle car gets 200 to 1,200 triangles more and a cab car 1,300 to 3,600, or up to 5,800 with a long nose.
 """
 import argparse, os, re, sys; sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import numpy as np, moderngl, shapely
@@ -67,7 +67,11 @@ def places(T, mat, step, rng=None):
     lo, hi = T.reshape(-1, 3).min(0), T.reshape(-1, 3).max(0); xs = np.arange(lo[0] + .25, hi[0] - .15, step)
     G = np.array([(x, y, z) for x in xs for y in (.75, 1.5, 2.15, 2.8, 3.2) for z in (-1.05, -.5, 0, .5, 1.05)])
     if rng is not None: G = np.c_[rng.uniform(lo[0] + .2, hi[0] - .2, len(G)), rng.uniform(.6, 3.4, len(G)), rng.uniform(-1.25, 1.25, len(G))]
-    floor = np.array([bool(FLOORS.match(m)) for m in mat]); dn, w = reach(G, (0, -1, 0), T); k = (w >= 0) & floor[w] & (dn > .05) & (dn < 2.4); G = G[k]
+    floor = np.array([bool(FLOORS.match(m)) for m in mat]); dn, w = reach(G, (0, -1, 0), T); k = (w >= 0) & floor[w] & (dn > .05) & (dn < 2.4)
+    cab = (mat == "desk").any()
+    if not cab or (mat == "cablin").any():                  # the closed space behind a long nose, and small rooms at the ends of a middle car, may have no floor: one looks down on the frame there
+        frame = np.array([bool(re.match(r"(under|wheel|bogie|equip2?)$", m)) for m in mat]); k |= (w >= 0) & frame[w] & (dn < 3) & (G[:, 1] > 1.4) & (G[:, 0] > (T[mat == "desk"][..., 0].max() + .3 if cab else -np.inf))
+    G = G[k]
     if (mat == "desk").any():                               # and where the driver's head is
         D = T[mat == "desk"].reshape(-1, 3); x, y = D[:, 0].max(), D[:, 1].max(); H = np.array([(x + a, y + b, z) for a in (.1, .45, .8, 1.15) for b in (.2, .4, .6) for z in (-.6, -.3, 0, .3, .6)])
         if rng is not None: H = H + rng.uniform(-.12, .12, H.shape)

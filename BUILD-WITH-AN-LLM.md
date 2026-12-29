@@ -36,7 +36,7 @@ My own finished sets are the baseline for quality. Before you build, open one or
 | Commuter | [`e231-1000`](https://github.com/YellowAquarium/jp-trains-2/tree/main/models/detailed/e231-1000) | 6,900 to 7,800, double-deck 11,200 | 9,200 to 9,700 | 430 to 630 KB | 560 to 580 KB | 4096 x 2048 |
 | Suburban, JR West | [`223-2000`](https://github.com/YellowAquarium/jp-trains-2/tree/main/models/detailed/223-2000) | 9,200 to 9,900 | 15,300 to 16,100 | 560 to 600 KB | 770 to 820 KB | 4096 x 2048 |
 | Limited express | [`e259`](https://github.com/YellowAquarium/jp-trains-2/tree/main/models/detailed/e259) | 10,600 to 12,000 | 31,300 to 32,100 | 540 to 610 KB | 1.5 to 1.6 MB | 4096 x 2048 |
-| Shinkansen | [`n700s`](https://github.com/YellowAquarium/jp-trains-2/tree/main/models/detailed/n700s) | 11,900 to 14,700 | 29,200 to 30,300 | 550 to 650 KB | 1.1 MB | 4096 x 1024, cab cars 4096 x 2048 |
+| Shinkansen | [`n700s`](https://github.com/YellowAquarium/jp-trains-2/tree/main/models/detailed/n700s) | 12,200 to 14,900 | 29,900 to 30,900 | 560 to 660 KB | 1.1 MB | 4096 x 1024, cab cars 4096 x 2048 |
 
 Measure your work against them. You may also reuse parts of any set in the repo, whoever made it, such as shapes, textures and scripts, in a train that is contributed to this repo, with a disclaimer and credit in its README (section 11). The author is the one named in that set's README, or YellowAquarium where it names nobody. Any other use stays off limits: the models are [All Rights Reserved](https://github.com/YellowAquarium/jp-trains-2/blob/main/ASSETS-LICENSE.md). A reused part still has to fit the real train, so check it against the photos like any other.
 
