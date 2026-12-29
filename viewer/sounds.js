@@ -70,10 +70,13 @@ const shinkansen = ({ id, name, search = '' }) => /shinkansen/i.test(`${name} ${
 const west = ({ name, search = '' }) => /\b(JRW|JR West) /.test(`${name} ${search}`); // JR West, most of whose trains run round Osaka, Kobe and Kyoto
 const freight = ({ name }) => /^JRF /.test(name);
 const national = ({ id, name, search = '' }) => /\bJNR /.test(`${name} ${search}`) || ['jrk-103-1500-emu', 'tyo-205-tsurumi'].includes(id); // from the days of the JNR. Those two have the name of today's railway
+const classic = (train) => (express(train) && (west(train) || national(train))) || /\bJNR .*\bExpress\b/.test(train.name) || train.id === 'jp-285-sunrise'; // expresses in the manner of the JNR
 const HORNS = [
   ['horn-shinkansen', ({ train }) => shinkansen(train)],
   ['horn-e257', ({ train, east }) => east && express(train)], // limited expresses of JR East
-  ['whistle-high', ({ train }) => freight(train) || (national(train) && !express(train))],
+  ['horn-e231', ({ train }) => train.id === 'jnr-381'], // it keeps its own
+  ['horn-681', ({ train }) => classic(train)],
+  ['whistle-high', ({ train }) => freight(train) || national(train)],
   ['den-e231', ({ east }) => east], // the other trains of JR East
   ['horn-223', ({ train }) => west(train)],
   ['horn-e231', () => true],
@@ -122,8 +125,8 @@ export function hornOf(train) {
   return HORNS.find(([, fits]) => fits({ train, names, east: /\bJRE /.test(names) || EAST.test(train.id) }))[0];
 }
 
-/** How much louder than its file the horn of a train is: a fifth, but for Shinkansen and limited expresses. */
-export const hornLevel = (train) => (shinkansen(train) || express(train) ? 1 : 1.2);
+/** How much louder than its file the horn of a train is: a fifth, but for Shinkansen and expresses. */
+export const hornLevel = (train) => (shinkansen(train) || express(train) || classic(train) ? 1 : 1.2);
 
 /** A sound that comes again and again is up to 5% louder or softer each time. */
 export const vary = () => 0.95 + 0.1 * Math.random();
