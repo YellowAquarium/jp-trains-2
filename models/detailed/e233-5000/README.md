@@ -17,17 +17,17 @@ A 10-car fixed set, like sets 501 to 520. The train of two sets is below. Car 1 
 
 | Car | File | Type | Notes | Triangles |
 |---|---|---|---|---|
-| 1 | `car01_kuha_e232_5000` | KuHa E232-5000 | cab, headlamps lit, wheelchair space | 10,791 |
-| 2 | `car02_moha_e232_5200` | MoHa E232-5200 |  | 7,204 |
-| 3 | `car03_moha_e233_5200` | MoHa E233-5200 | pantograph | 7,507 |
-| 4 | `car04_moha_e232_5000` | MoHa E232-5000 |  | 7,171 |
-| 5 | `car05_moha_e233_5000` | MoHa E233-5000 | pantograph, and a spare folded down at the other end | 7,699 |
-| 6 | `car06_saha_e233_5500` | SaHa E233-5500 |  | 7,300 |
-| 7 | `car07_saha_e233_5000` | SaHa E233-5000 |  | 7,129 |
-| 8 | `car08_moha_e232_5400` | MoHa E232-5400 |  | 7,321 |
-| 9 | `car09_moha_e233_5400` | MoHa E233-5400 | pantograph | 7,522 |
-| 10 | `car10_kuha_e233_5000` | KuHa E233-5000 | cab, tail lamps lit, wheelchair space, turned round | 10,889 |
-| | Total | | | 80,533 |
+| 1 | `car01_kuha_e232_5000` | KuHa E232-5000 | cab, headlamps lit, wheelchair space | 12,633 |
+| 2 | `car02_moha_e232_5200` | MoHa E232-5200 |  | 8,191 |
+| 3 | `car03_moha_e233_5200` | MoHa E233-5200 | pantograph | 8,494 |
+| 4 | `car04_moha_e232_5000` | MoHa E232-5000 |  | 8,158 |
+| 5 | `car05_moha_e233_5000` | MoHa E233-5000 | pantograph, and a spare folded down at the other end | 8,707 |
+| 6 | `car06_saha_e233_5500` | SaHa E233-5500 |  | 8,287 |
+| 7 | `car07_saha_e233_5000` | SaHa E233-5000 |  | 8,116 |
+| 8 | `car08_moha_e232_5400` | MoHa E232-5400 |  | 8,308 |
+| 9 | `car09_moha_e233_5400` | MoHa E233-5400 | pantograph | 8,509 |
+| 10 | `car10_kuha_e233_5000` | KuHa E233-5000 | cab, tail lamps lit, wheelchair space, turned round | 12,731 |
+| | Total | | | 92,134 |
 
 ### The train of 6 + 4 cars
 
@@ -35,10 +35,10 @@ Some sets run as 6 and 4 cars, which part on the way. Such a train has cars 1 to
 
 | Car | File | Type | Notes | Triangles |
 |---|---|---|---|---|
-| 6 | `car06_kuha_e233_5500` | KuHa E233-5500 | cab, electric coupler, lamps off, turned round | 11,135 |
-| 7 | `car07_kuha_e232_5500` | KuHa E232-5500 | cab, electric coupler, lamps off | 11,129 |
-| 8 | `car08_moha_e232_5600` | MoHa E232-5600 | | 7,379 |
-| 9 | `car09_moha_e233_5600` | MoHa E233-5600 | pantograph, and a spare folded down at the other end | 7,796 |
+| 6 | `car06_kuha_e233_5500` | KuHa E233-5500 | cab, electric coupler, lamps off, turned round | 12,948 |
+| 7 | `car07_kuha_e232_5500` | KuHa E232-5500 | cab, electric coupler, lamps off | 12,941 |
+| 8 | `car08_moha_e232_5600` | MoHa E232-5600 | | 8,343 |
+| 9 | `car09_moha_e233_5600` | MoHa E233-5600 | pantograph, and a spare folded down at the other end | 8,760 |
 
 Cars 1 to 6 couple up with cars 7 to 10, with 0.38 m left free between cars 6 and 7. All middle cars point the same way as in the set of 10. formation.json holds the set of 10 only; the order of the 6 + 4 is in `viewer/formations.json`. The cars that both trains share keep the numbers of set 514.
 

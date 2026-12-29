@@ -33,10 +33,10 @@ My own finished sets are the baseline for quality. Before you build, open one or
 
 | Kind | Baseline set | Triangles: middle car | Triangles: cab car | File: middle car | File: cab car | Picture |
 |---|---|---|---|---|---|---|
-| Commuter | [`e231-1000`](https://github.com/YellowAquarium/jp-trains-2/tree/main/models/detailed/e231-1000) | 6,000 to 7,000, double-deck 10,500 | 7,800 to 8,300 | 420 to 620 KB | 530 to 550 KB | 4096 x 2048 |
-| Suburban, JR West | [`223-2000`](https://github.com/YellowAquarium/jp-trains-2/tree/main/models/detailed/223-2000) | 8,500 to 9,100 | 13,600 to 14,500 | 550 to 590 KB | 740 to 780 KB | 4096 x 2048 |
-| Limited express | [`e259`](https://github.com/YellowAquarium/jp-trains-2/tree/main/models/detailed/e259) | 10,000 to 11,400 | 30,000 to 30,700 | 530 to 600 KB | 1.5 to 1.6 MB | 4096 x 2048 |
-| Shinkansen | [`n700s`](https://github.com/YellowAquarium/jp-trains-2/tree/main/models/detailed/n700s) | 11,400 to 14,200 | 25,700 to 26,700 | 540 to 650 KB | 1.0 to 1.1 MB | 4096 x 1024, cab cars 4096 x 2048 |
+| Commuter | [`e231-1000`](https://github.com/YellowAquarium/jp-trains-2/tree/main/models/detailed/e231-1000) | 6,900 to 7,800, double-deck 11,200 | 9,200 to 9,700 | 430 to 630 KB | 560 to 580 KB | 4096 x 2048 |
+| Suburban, JR West | [`223-2000`](https://github.com/YellowAquarium/jp-trains-2/tree/main/models/detailed/223-2000) | 9,200 to 9,900 | 15,300 to 16,100 | 560 to 600 KB | 770 to 820 KB | 4096 x 2048 |
+| Limited express | [`e259`](https://github.com/YellowAquarium/jp-trains-2/tree/main/models/detailed/e259) | 10,600 to 12,000 | 31,300 to 32,100 | 540 to 610 KB | 1.5 to 1.6 MB | 4096 x 2048 |
+| Shinkansen | [`n700s`](https://github.com/YellowAquarium/jp-trains-2/tree/main/models/detailed/n700s) | 11,900 to 14,700 | 29,200 to 30,300 | 550 to 650 KB | 1.1 MB | 4096 x 1024, cab cars 4096 x 2048 |
 
 Measure your work against them. You may also reuse parts of any set in the repo, whoever made it, such as shapes, textures and scripts, in a train that is contributed to this repo, with a disclaimer and credit in its README (section 11). The author is the one named in that set's README, or YellowAquarium where it names nobody. Any other use stays off limits: the models are [All Rights Reserved](https://github.com/YellowAquarium/jp-trains-2/blob/main/ASSETS-LICENSE.md). A reused part still has to fit the real train, so check it against the photos like any other.
 
@@ -594,6 +594,7 @@ def cab_corner(M, m, face, section, radius, steps=7):
 - **A lip that sticks out too far.** Most joints under the windscreen are shallow creases.
 - **Where the roof colour ends.** Look at which line it stops at, and at the top corners.
 - **Creases on a smooth nose.** `normals` smooths faces that meet at less than 38 degrees. If a nose has some edges just above and some just below that, it gets half a crease. Add more sections, or work out the directions from the surface itself.
+- **Stripes on the inside.** A cab wall or a door leaf made of one sheet shows its paint from the inside too, through the windows. Give each of them an inner face in `lining`, about 2 cm behind the painted one and facing into the car, inside the same `with M.leaf(...)` block for a door.
 - **Triangles facing inwards.** They look right until shadows are drawn, and then the car is striped. Give every shape its `out` direction, mirrored parts too.
 
 ## 8. Textures

@@ -16,19 +16,19 @@ Car 1 leads with its headlamps on and car 12 is at the rear with its tail lamps 
 
 | Car | File | Type | Notes | Triangles |
 |---|---|---|---|---|
-| 1 | `car01_kuha222_2000` | KuHa 222-2000 | cab, headlamps lit, toilet, wheelchair space | 13,622 |
-| 2 | `car02_moha223_2000` | MoHa 223-2000 | pantograph | 9,004 |
-| 3 | `car03_saha223_2000` | SaHa 223-2000 |  | 8,656 |
-| 4 | `car04_saha223_2000` | SaHa 223-2000 |  | 8,496 |
-| 5 | `car05_moha222_2000` | MoHa 222-2000 | pantograph | 9,072 |
-| 6 | `car06_saha223_2000` | SaHa 223-2000 |  | 8,684 |
-| 7 | `car07_saha223_2000` | SaHa 223-2000 |  | 8,456 |
-| 8 | `car08_kumoha223_2000` | KuMoHa 223-2000 | cab, lamps off, pantograph at its inner end | 14,480 |
-| 9 | `car09_kuha222_2000` | KuHa 222-2000 | cab, lamps off, toilet, wheelchair space | 13,784 |
-| 10 | `car10_moha222_2000` | MoHa 222-2000 | pantograph | 9,120 |
-| 11 | `car11_saha223_2000` | SaHa 223-2000 |  | 8,484 |
-| 12 | `car12_kumoha223_2000` | KuMoHa 223-2000 | cab, tail lamps lit, pantograph at its inner end | 14,381 |
-| | Total | | | 126,239 |
+| 1 | `car01_kuha222_2000` | KuHa 222-2000 | cab, headlamps lit, toilet, wheelchair space | 15,283 |
+| 2 | `car02_moha223_2000` | MoHa 223-2000 | pantograph | 9,759 |
+| 3 | `car03_saha223_2000` | SaHa 223-2000 |  | 9,411 |
+| 4 | `car04_saha223_2000` | SaHa 223-2000 |  | 9,251 |
+| 5 | `car05_moha222_2000` | MoHa 222-2000 | pantograph | 9,827 |
+| 6 | `car06_saha223_2000` | SaHa 223-2000 |  | 9,439 |
+| 7 | `car07_saha223_2000` | SaHa 223-2000 |  | 9,240 |
+| 8 | `car08_kumoha223_2000` | KuMoHa 223-2000 | cab, lamps off, pantograph at its inner end | 16,140 |
+| 9 | `car09_kuha222_2000` | KuHa 222-2000 | cab, lamps off, toilet, wheelchair space | 15,445 |
+| 10 | `car10_moha222_2000` | MoHa 222-2000 | pantograph | 9,875 |
+| 11 | `car11_saha223_2000` | SaHa 223-2000 |  | 9,239 |
+| 12 | `car12_kumoha223_2000` | KuMoHa 223-2000 | cab, tail lamps lit, pantograph at its inner end | 16,041 |
+| | Total | | | 138,950 |
 
 Car 5 and car 10 are MoHa 222, as in the real W15 and V8.
 

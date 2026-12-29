@@ -8,7 +8,7 @@
 //   half of either again
 // - the files are read a few at a time, and each picture goes to the graphics card at once
 import {
-  BoxGeometry, Box3, BufferAttribute, BufferGeometry, Color, DoubleSide, Group, InstancedMesh, Matrix3, Matrix4, Mesh, MeshBasicMaterial, MeshStandardMaterial, Vector3,
+  BoxGeometry, Box3, BufferAttribute, BufferGeometry, Color, DoubleSide, FrontSide, Group, InstancedMesh, Matrix3, Matrix4, Mesh, MeshBasicMaterial, MeshStandardMaterial, Vector3,
 } from 'three';
 import { bed, box } from './ends.js';
 import { buildTrack, speckle } from './stage.js';
@@ -21,14 +21,14 @@ const LAST = ['glass', 'cabgl']; // the glass that is drawn after the rest of it
 
 // ---------------------------------------------------------------- melting
 
-/** Adds what the corners know to a material: x: how rough, y: how much like metal, z: whether the picture counts there; and the glow. */
+/** Adds what the corners know to a material: x: how rough, y: how much like metal, z: whether the picture counts there, w: whether it is seen from the front only; and the glow. */
 function cornered(options) {
   const m = new MeshStandardMaterial({ vertexColors: true, side: DoubleSide, roughness: 1, metalness: 1, ...options });
   m.forceSinglePass = true;
   m.onBeforeCompile = (shader) => {
     shader.vertexShader = `attribute vec4 finish;\nattribute vec4 glow;\nvarying vec4 vFinish;\nvarying vec4 vGlow;\n${shader.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\nvFinish = finish;\nvGlow = glow;')}`;
     shader.fragmentShader = `varying vec4 vFinish;\nvarying vec4 vGlow;\n${shader.fragmentShader
-      .replace('#include <map_fragment>', '#ifdef USE_MAP\ndiffuseColor *= mix( vec4( 1.0 ), texture2D( map, vMapUv ), vFinish.z );\n#endif')
+      .replace('#include <map_fragment>', 'if ( vFinish.w > 0.5 && ! gl_FrontFacing ) discard;\n#ifdef USE_MAP\ndiffuseColor *= mix( vec4( 1.0 ), texture2D( map, vMapUv ), vFinish.z );\n#endif')
       .replace('#include <roughnessmap_fragment>', 'float roughnessFactor = vFinish.x;')
       .replace('#include <metalnessmap_fragment>', 'float metalnessFactor = vFinish.y;')
       .replace('#include <emissivemap_fragment>', `totalEmissiveRadiance = vGlow.rgb * vGlow.a * ${GLOW.toFixed(1)};`)}`;
@@ -47,7 +47,7 @@ function join(meshes) {
   for (const { geometry: { attributes: a, index: order }, material: m, matrixWorld } of meshes) {
     n.getNormalMatrix(matrixWorld);
     const c = [m.color.r, m.color.g, m.color.b, m.opacity].map((s) => Math.round(65535 * s)), light = m.emissiveIntensity, e = m.emissive;
-    const f = [m.roughness, m.metalness, m.map ? 1 : 0, 0].map((s) => Math.round(255 * s)), g = [e.r, e.g, e.b, light / GLOW].map((s) => Math.round(255 * Math.min(1, s)));
+    const f = [m.roughness, m.metalness, m.map ? 1 : 0, m.side === FrontSide ? 1 : 0].map((s) => Math.round(255 * s)), g = [e.r, e.g, e.b, light / GLOW].map((s) => Math.round(255 * Math.min(1, s)));
     for (let i = 0; i < a.position.count; i++) {
       v.fromBufferAttribute(a.position, i).applyMatrix4(matrixWorld).toArray(place, 3 * (at + i));
       v.fromBufferAttribute(a.normal, i).applyMatrix3(n).normalize().toArray(normal, 3 * (at + i));

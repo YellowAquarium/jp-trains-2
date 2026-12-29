@@ -16,18 +16,18 @@ Car 1 leads with its headlamps on and car 11 is at the rear with its tail lamps 
 
 | Car | File | Type | Notes | Triangles |
 |---|---|---|---|---|
-| 1 | `car01_kuha_e234` | KuHa E234 | cab, headlamps lit | 14,710 |
-| 2 | `car02_moha_e234` | MoHa E234 | two aerials | 8,280 |
-| 3 | `car03_moha_e235` | MoHa E235 | pantograph | 8,187 |
-| 4 | `car04_saha_e235` | SaHa E235 |  | 7,743 |
-| 5 | `car05_moha_e234` | MoHa E234 |  | 7,974 |
-| 6 | `car06_moha_e235` | MoHa E235 | pantograph, and a spare folded down | 8,313 |
-| 7 | `car07_saha_e234` | SaHa E234 |  | 7,773 |
-| 8 | `car08_moha_e234` | MoHa E234 |  | 7,953 |
-| 9 | `car09_moha_e235` | MoHa E235 | pantograph | 8,070 |
-| 10 | `car10_saha_e235_4600` | SaHa E235-4600 | came from an E231-500 set: last door 0.67 m further forward, two windows behind it | 8,055 |
-| 11 | `car11_kuha_e235` | KuHa E235 | cab, tail lamps lit | 14,516 |
-| | Total | | | 101,574 |
+| 1 | `car01_kuha_e234` | KuHa E234 | cab, headlamps lit | 16,888 |
+| 2 | `car02_moha_e234` | MoHa E234 | two aerials | 9,430 |
+| 3 | `car03_moha_e235` | MoHa E235 | pantograph | 9,337 |
+| 4 | `car04_saha_e235` | SaHa E235 |  | 8,888 |
+| 5 | `car05_moha_e234` | MoHa E234 |  | 9,124 |
+| 6 | `car06_moha_e235` | MoHa E235 | pantograph, and a spare folded down | 9,463 |
+| 7 | `car07_saha_e234` | SaHa E234 |  | 8,918 |
+| 8 | `car08_moha_e234` | MoHa E234 |  | 9,103 |
+| 9 | `car09_moha_e235` | MoHa E235 | pantograph | 9,220 |
+| 10 | `car10_saha_e235_4600` | SaHa E235-4600 | came from an E231-500 set: last door 0.67 m further forward, two windows behind it | 9,211 |
+| 11 | `car11_kuha_e235` | KuHa E235 | cab, tail lamps lit | 16,694 |
+| | Total | | | 116,276 |
 
 Set 31 has since moved to the Chuo-Sobu Line in yellow, with 10 cars. For that set leave out car 10 and run the cars the other way round, car 11 first.
 

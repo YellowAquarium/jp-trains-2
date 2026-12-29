@@ -16,10 +16,10 @@ Car 1 leads with its headlamps on. Car 3 is at the rear with its tail lamps on a
 
 | Car | File | Type | Notes | Triangles |
 |---|---|---|---|---|
-| 1 | `car01_kumoha_e131_200` | KuMoHa E131-200 | cab, headlamps lit, single arm pantograph at its inner end | 12,981 |
-| 2 | `car02_moha_e131_200` | MoHa E131-200 | middle car, brake resistors on the roof at the car 1 end, no pantograph | 7,700 |
-| 3 | `car03_kuha_e130_200` | KuHa E130-200 | cab, tail lamps lit, toilet at its inner end (no window there), two rows of brake resistors on the roof | 13,240 |
-| | Total | | | 33,921 |
+| 1 | `car01_kumoha_e131_200` | KuMoHa E131-200 | cab, headlamps lit, single arm pantograph at its inner end | 15,263 |
+| 2 | `car02_moha_e131_200` | MoHa E131-200 | middle car, brake resistors on the roof at the car 1 end, no pantograph | 8,816 |
+| 3 | `car03_kuha_e130_200` | KuHa E130-200 | cab, tail lamps lit, toilet at its inner end (no window there), two rows of brake resistors on the roof | 15,485 |
+| | Total | | | 39,564 |
 
 ## Cab
 

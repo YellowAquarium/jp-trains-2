@@ -16,9 +16,9 @@ Car 1 leads with its headlamps on. Car 2 is at the rear with its tail lamps on a
 
 | Car | File | Type | Notes | Triangles |
 |---|---|---|---|---|
-| 1 | `car01_kumoha_e131` | KuMoHa E131 | cab, headlamps lit, single arm pantograph at its inner end, slim aerial in front of the air conditioner | 12,875 |
-| 2 | `car02_kuha_e130` | KuHa E130 | cab, tail lamps lit, toilet at its inner end (no window there) | 12,554 |
-| | Total | | | 25,429 |
+| 1 | `car01_kumoha_e131` | KuMoHa E131 | cab, headlamps lit, single arm pantograph at its inner end, slim aerial in front of the air conditioner | 15,107 |
+| 2 | `car02_kuha_e130` | KuHa E130 | cab, tail lamps lit, toilet at its inner end (no window there) | 14,736 |
+| | Total | | | 29,843 |
 
 ## Cab
 

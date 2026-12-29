@@ -17,16 +17,16 @@ Car 1 leads.
 
 | Car | File | Type | Number | Notes | Triangles |
 |---|---|---|---|---|---|
-| 1 | `car01_kuha_254` | KuHa 254 | 254-2 | cab leading, headlamps lit, one door a side | 23,159 |
-| 2 | `car02_moha_254` | MoHa 254 | 254-4 | toilet | 11,974 |
-| 3 | `car03_moha_255` | MoHa 255 | 255-4 | pantograph | 13,601 |
-| 4 | `car04_saro_255` | SaRo 255 | 255-2 | Green car, wheelchair space, toilet | 10,867 |
-| 5 | `car05_saha_254` | SaHa 254 | 254-2 | wheelchair space, toilet | 11,953 |
-| 6 | `car06_saha_255` | SaHa 255 | 255-2 |  | 11,982 |
-| 7 | `car07_moha_254` | MoHa 254 | 254-3 | toilet | 11,911 |
-| 8 | `car08_moha_255` | MoHa 255 | 255-3 | pantograph | 13,631 |
-| 9 | `car09_kuha_255` | KuHa 255 | 255-2 | cab at the rear, turned round, tail lamps lit, two doors a side, toilet | 23,129 |
-| | Total | | | | 132,207 |
+| 1 | `car01_kuha_254` | KuHa 254 | 254-2 | cab leading, headlamps lit, one door a side | 24,519 |
+| 2 | `car02_moha_254` | MoHa 254 | 254-4 | toilet | 12,212 |
+| 3 | `car03_moha_255` | MoHa 255 | 255-4 | pantograph | 13,889 |
+| 4 | `car04_saro_255` | SaRo 255 | 255-2 | Green car, wheelchair space, toilet | 11,168 |
+| 5 | `car05_saha_254` | SaHa 254 | 254-2 | wheelchair space, toilet | 12,212 |
+| 6 | `car06_saha_255` | SaHa 255 | 255-2 |  | 12,270 |
+| 7 | `car07_moha_254` | MoHa 254 | 254-3 | toilet | 12,149 |
+| 8 | `car08_moha_255` | MoHa 255 | 255-3 | pantograph | 13,919 |
+| 9 | `car09_kuha_255` | KuHa 255 | 255-2 | cab at the rear, turned round, tail lamps lit, two doors a side, toilet | 24,592 |
+| | Total | | | | 136,930 |
 
 ## Body
 

@@ -43,8 +43,8 @@ def votes(T, vs):
     for M, W, H in vs:
         if (W, H) not in fb: fb[W, H] = c.framebuffer([c.renderbuffer((W, H), 4)], c.depth_renderbuffer((W, H)))
         b = fb[W, H]; b.use(); b.clear(0, 0, 0, 0); c.enable(moderngl.DEPTH_TEST); c.disable(moderngl.CULL_FACE); pr["mvp"].write(M.astype("f4").T.tobytes()); va.render()
-        a = np.frombuffer(b.read(components=4), np.uint8).reshape(-1, 4).astype(np.int64); k = a[:, 0] + (a[:, 1] << 8) + (a[:, 2] << 16); g = k > 0; front = a[g, 3] > 200
-        out[:, 0] += np.bincount(k[g][front] - 1, minlength=n); out[:, 1] += np.bincount(k[g][~front] - 1, minlength=n)
+        a = np.frombuffer(b.read(components=4), np.uint32); k = (a & 0xffffff).astype(np.int32)      # number of the triangle, and in the top byte which side of it
+        out += np.bincount(k * 2 + (a <= 0xc8ffffff), minlength=2 * n + 2)[2:].reshape(n, 2)
     for b in fb.values(): b.release()
     vb.release(); va.release(); return out
 

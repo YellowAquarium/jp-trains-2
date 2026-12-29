@@ -181,18 +181,20 @@ function liveryParts(gltf) {
 // ---------------------------------------------------------------- wireframe
 
 /** Lines as thin as the screen allows. They get fainter where they crowd together: with the distance, and on faces seen at a flat angle. */
-const wireLines = () => new ShaderMaterial({
+const wireLines = (oneSided) => new ShaderMaterial({
   wireframe: true,
   transparent: true,
   depthWrite: false,
-  uniforms: { colour: { value: new Color() }, metre: { value: 1000 } }, // metre: how many pixels a metre takes, one metre away
+  uniforms: { colour: { value: new Color() }, metre: { value: 1000 }, side: { value: +oneSided } }, // metre: how many pixels a metre takes, one metre away; side: 1 for surfaces that are seen from the front only
   vertexShader: `
+    uniform float side;
     varying float far, facing;
     void main() {
       vec4 seen = modelViewMatrix * vec4(position, 1.0);
       far = -seen.z;
       vec3 n = normalMatrix * normal;
-      facing = dot(n, n) > 0.0 ? abs(dot(normalize(n), normalize(seen.xyz))) : 1.0;
+      facing = dot(n, n) > 0.0 ? -dot(normalize(n), normalize(seen.xyz)) : 1.0;
+      if (side < 0.5) facing = abs(facing);
       gl_Position = projectionMatrix * seen;
     }`,
   fragmentShader: `
@@ -200,6 +202,7 @@ const wireLines = () => new ShaderMaterial({
     uniform float metre;
     varying float far, facing;
     void main() {
+      if (facing < -0.02) discard;
       float near = smoothstep(8.0, 110.0, metre / max(far, 0.01));
       gl_FragColor = vec4(colour, mix(0.1, 0.62, near) * mix(0.25, 1.0, smoothstep(0.0, 0.6, facing)));
       #include <colorspace_fragment>
@@ -324,7 +327,7 @@ export class Stage {
     this.ground.receiveShadow = true;
     this.scene.add(this.ground);
     this.wire = false;
-    this.lines = wireLines();
+    this.lines = [wireLines(true), wireLines(false)];
     this.bodies = [wireBody(FrontSide), wireBody(DoubleSide)];
     this.hour = null; // the hour of the light, or null for that of a studio, see setHour()
     this.setMode('light');
@@ -398,7 +401,7 @@ export class Stage {
     this.mode = mode;
     this.change = null;
     this.#shine(this.#look());
-    this.lines.uniforms.colour.value.set(WIRE[mode].lines);
+    for (const l of this.lines) l.uniforms.colour.value.set(WIRE[mode].lines);
     for (const b of this.bodies) b.color.set(WIRE[mode].body);
     this.dirty = true;
   }
@@ -488,10 +491,11 @@ export class Stage {
     const double = file.clone(), meshes = [];
     double.traverse((o) => { if (o.isMesh) meshes.push(o); });
     for (const o of meshes) {
-      o.material = this.bodies[[].concat(o.material).some((m) => m.side === DoubleSide) ? 1 : 0];
+      const both = [].concat(o.material).some((m) => m.side === DoubleSide) ? 1 : 0;
+      o.material = this.bodies[both];
       o.receiveShadow = true;
       o.raycast = untouched; // the pointer takes hold of the car itself, which is still there, only not drawn
-      const lines = new Mesh(o.geometry, this.lines);
+      const lines = new Mesh(o.geometry, this.lines[both]);
       lines.raycast = untouched;
       o.add(lines);
     }
@@ -1022,7 +1026,7 @@ export class Stage {
   #lens() {
     const { camera, yard } = this, half = (angle) => Math.tan((angle * Math.PI) / 360);
     camera.fov = yard ? Math.min(WIDEST, (360 / Math.PI) * Math.atan(half(yard.view.fov) * Math.max(1, yard.view.frame / camera.aspect))) : FIELD_OF_VIEW;
-    this.lines.uniforms.metre.value = this.height / (2 * half(camera.fov));
+    for (const l of this.lines) l.uniforms.metre.value = this.height / (2 * half(camera.fov));
     camera.updateProjectionMatrix();
   }
 

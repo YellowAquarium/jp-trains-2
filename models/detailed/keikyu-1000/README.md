@@ -17,15 +17,15 @@ Car 1 leads with its headlamps on. Car 8 is at the rear with its tail lamps on a
 
 | Car | File | Type | Notes | Triangles |
 |---|---|---|---|---|
-| 1 | `car01_deha_m2uc` | M2uc (DeHa) | cab, Uraga end, headlamps lit, wheelchair space | 11,594 |
-| 2 | `car02_deha_m1u` | M1u (DeHa) | two pantographs | 6,754 |
-| 3 | `car03_saha_tu` | Tu (SaHa) |  | 6,465 |
-| 4 | `car04_deha_m1u2` | M1u' (DeHa) | one pantograph | 6,653 |
-| 5 | `car05_deha_m2s` | M2s (DeHa) |  | 6,417 |
-| 6 | `car06_saha_ts` | Ts (SaHa) |  | 6,586 |
-| 7 | `car07_deha_m1s` | M1s (DeHa) | two pantographs | 6,823 |
-| 8 | `car08_deha_m2sc` | M2sc (DeHa) | cab, Shinagawa end, tail lamps lit, wheelchair space | 11,864 |
-| | Total | | | 63,156 |
+| 1 | `car01_deha_m2uc` | M2uc (DeHa) | cab, Uraga end, headlamps lit, wheelchair space | 12,891 |
+| 2 | `car02_deha_m1u` | M1u (DeHa) | two pantographs | 7,264 |
+| 3 | `car03_saha_tu` | Tu (SaHa) |  | 6,974 |
+| 4 | `car04_deha_m1u2` | M1u' (DeHa) | one pantograph | 7,164 |
+| 5 | `car05_deha_m2s` | M2s (DeHa) |  | 6,927 |
+| 6 | `car06_saha_ts` | Ts (SaHa) |  | 7,097 |
+| 7 | `car07_deha_m1s` | M1s (DeHa) | two pantographs | 7,334 |
+| 8 | `car08_deha_m2sc` | M2sc (DeHa) | cab, Shinagawa end, tail lamps lit, wheelchair space | 13,162 |
+| | Total | | | 68,813 |
 
 ## Cab
 

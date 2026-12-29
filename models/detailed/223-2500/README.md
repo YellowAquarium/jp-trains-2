@@ -16,11 +16,11 @@ Car 1 leads with its headlamps on and car 4 is at the rear with its tail lamps o
 
 | Car | File | Type | Notes | Triangles |
 |---|---|---|---|---|
-| 1 | `car01_kuha222_2500` | KuHa 222-2500 | cab, headlamps lit, toilet, wheelchair space | 11,547 |
-| 2 | `car02_moha223_2500` | MoHa 223-2500 | pantograph | 8,422 |
-| 3 | `car03_saha223_0` | SaHa 223-0 | with the windows of the 223-0 | 8,832 |
-| 4 | `car04_kumoha223_2500` | KuMoHa 223-2500 | cab, tail lamps lit, pantograph at its inner end | 12,199 |
-| | Total | | | 41,000 |
+| 1 | `car01_kuha222_2500` | KuHa 222-2500 | cab, headlamps lit, toilet, wheelchair space | 13,024 |
+| 2 | `car02_moha223_2500` | MoHa 223-2500 | pantograph | 9,095 |
+| 3 | `car03_saha223_0` | SaHa 223-0 | with the windows of the 223-0 | 9,540 |
+| 4 | `car04_kumoha223_2500` | KuMoHa 223-2500 | cab, tail lamps lit, pantograph at its inner end | 13,693 |
+| | Total | | | 45,352 |
 
 ## Cab
 
