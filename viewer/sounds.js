@@ -68,9 +68,12 @@ export function doorsOf({ id, name, search = '' }) {
 const express = ({ id, name, search = '' }) => LIMITED.has(id) || /limited express/i.test(`${name} ${search}`);
 const shinkansen = ({ id, name, search = '' }) => /shinkansen/i.test(`${name} ${search}`) || [EAST_SHINKANSEN, TOKAIDO_SHINKANSEN, WEST_SHINKANSEN].some((s) => s.test(id));
 const west = ({ name, search = '' }) => /\b(JRW|JR West) /.test(`${name} ${search}`); // JR West, most of whose trains run round Osaka, Kobe and Kyoto
+const freight = ({ name }) => /^JRF /.test(name);
+const national = ({ id, name, search = '' }) => /\bJNR /.test(`${name} ${search}`) || ['jrk-103-1500-emu', 'tyo-205-tsurumi'].includes(id); // from the days of the JNR. Those two have the name of today's railway
 const HORNS = [
   ['horn-shinkansen', ({ train }) => shinkansen(train)],
   ['horn-e257', ({ train, east }) => east && express(train)], // limited expresses of JR East
+  ['whistle-high', ({ train }) => freight(train) || (national(train) && !express(train))],
   ['den-e231', ({ east }) => east], // the other trains of JR East
   ['horn-223', ({ train }) => west(train)],
   ['horn-e231', () => true],
