@@ -60,17 +60,19 @@ export function arrivalsOf({ id, name, search = '', lines = [] }, livery = null)
 /** The sounds of a train's doors: as they open, and as they close. */
 export function doorsOf({ id, name, search = '' }) {
   if (express({ id, name, search }) || shinkansen({ id, name, search })) return ['ltd-door-open', 'ltd-door-close'];
-  return /^JRE /.test(name) || EAST.test(id) ? ['door-open', 'door-close'] : ['door-chime', 'door-chime'];
+  if (/^JRE /.test(name) || EAST.test(id)) return ['door-open', 'door-close'];
+  return west({ name, search }) ? ['223-door-open', '223-door-close'] : ['door-chime', 'door-chime'];
 }
 
 // The horns: of the train that moves as two couple up or part, and of the one on show at a press of a key. The first line that fits counts
 const express = ({ id, name, search = '' }) => LIMITED.has(id) || /limited express/i.test(`${name} ${search}`);
 const shinkansen = ({ id, name, search = '' }) => /shinkansen/i.test(`${name} ${search}`) || [EAST_SHINKANSEN, TOKAIDO_SHINKANSEN, WEST_SHINKANSEN].some((s) => s.test(id));
+const west = ({ name, search = '' }) => /\b(JRW|JR West) /.test(`${name} ${search}`); // JR West, most of whose trains run round Osaka, Kobe and Kyoto
 const HORNS = [
   ['horn-shinkansen', ({ train }) => shinkansen(train)],
   ['horn-e257', ({ train, east }) => east && express(train)], // limited expresses of JR East
   ['den-e231', ({ east }) => east], // the other trains of JR East
-  ['horn-103', ({ names }) => /\b(JRW|JR West) /.test(names)],
+  ['horn-223', ({ train }) => west(train)],
   ['horn-e231', () => true],
 ];
 export const LEAVING = 'e217a'; // for every train
@@ -131,8 +133,10 @@ export function contact() {
   return { clips: [[first.name, 0], [second.name, first.long]], pole: first.pole, lock: first.long + second.lock };
 }
 
-const WITH_DOORS = new Set(['ltd-door-open', 'ltd-door-close']); // start together with the doors and ring on after them, unless the next one cuts them short; the other door sounds end with them
-const LOUDER = { 'door-chime': 1.4, 'door-open': 1.4, 'door-close': 1.4 }; // 3 dB up, for the doors of commuter trains
+// These start with the doors and ring on after them, unless the next one cuts them short; the other door sounds end with them. Where one has the knock of the leaves in it, that is
+// where the doors come to rest: its seconds from the start of the sound. So a sound whose knock comes sooner than that waits for a moment
+const WITH_DOORS = new Map([['ltd-door-open', null], ['ltd-door-close', null], ['223-door-open', 1.91], ['223-door-close', 2.27]]);
+const LOUDER = { 'door-chime': 1.4, 'door-open': 1.4, 'door-close': 1.4, '223-door-open': 1.4, '223-door-close': 1.4 }; // 3 dB up, for the doors of commuter trains
 const LONGEST = { 'bell-a': 3.5 }; // seconds: a bell that would ring on
 
 let context = null;
@@ -373,8 +377,9 @@ export function doors(train, open, takes) {
   if (WITH_DOORS.has(name) && WITH_DOORS.has(playing.get('doors')?.name)) cutShort('doors');
   if (!sound || context.state !== 'running') { play('doors', name); return 0; }
   if (playing.has('doors')) return 0;
-  if (WITH_DOORS.has(name)) { begin('doors', name, sound); return 0; }
-  const ahead = sound.length + (context.outputLatency || context.baseLatency || 0) - takes;
+  const late = context.outputLatency || context.baseLatency || 0;
+  if (WITH_DOORS.has(name)) { begin('doors', name, sound, Math.max(0, takes - (WITH_DOORS.get(name) ?? takes) - late)); return 0; }
+  const ahead = sound.length + late - takes;
   begin('doors', name, sound, Math.max(0, -ahead));
   return Math.max(0, ahead);
 }
