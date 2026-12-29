@@ -30,7 +30,7 @@ const COMMUTER = [['station-notification', 40], ...SH];
 const COMMUTER_URBAN = [['station-notification', 20], ['pirara', 20], ...SH];
 const OSAKA = ['osaka-loop-1', 'osaka-loop-2', 'osaka-loop-3', 'osaka-loop-4'].map((name) => [name, 25]);
 
-const TONES = [['4tone-tokai-1', 50], ['4tone-tokai-2', 50]];
+const TONES = ['4tone-tokai-1', '4tone-tokai-2', 'nozomi-1', 'nozomi-2', 'nozomi-3', 'nozomi-4', 'nozomi-5'].map((name) => [name, 100 / 7]);
 const OTHERS = [['station-notification-3', 40]];
 
 /** The groups of trains whose sound is picked at random, for the page to list: [Japanese, English, the trains, the sounds]. A list in place of the trains names railway lines. */

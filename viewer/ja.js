@@ -71,7 +71,7 @@ export default {
   '{0} visit, {1} this month': '訪問数：累計{0}、今月{1}',
 
   // the arrival sounds
-  'These trains arrive with a sound picked at random. A sound does not come back until two other arrivals have passed, whichever trains they were. The two sounds of the Shinkansen take turns, and Station Notification 3 has no other to change with.': 'これらの車両の到着音は、毎回ランダムに選ばれます。一度流れた音は、ほかの到着が2回あるまで流れません（車両は問いません）。新幹線の2つの音は交互に流れます。Station Notification 3には、交代する音がありません。',
+  'These trains arrive with a sound picked at random. A sound does not come back until two other arrivals have passed, whichever trains they were. Station Notification 3 has no other to change with, so it stays silent for as long.': 'これらの車両の到着音は、毎回ランダムに選ばれます。一度流れた音は、ほかの到着が2回あるまで流れません（車両は問いません）。Station Notification 3には交代する音がないため、その間は何も流れません。',
   'The chances are for trains of the same kind arriving one after another.': '割合は、同じ種類の車両が続けて到着した場合のものです。',
   'JR East: urban lines': '都市部の路線',
   'JR East: other lines': 'その他の路線',

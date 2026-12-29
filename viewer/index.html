@@ -22,7 +22,7 @@
 if (location.hostname === 'yellowaquarium.github.io') location.replace('https://jptrains-viewer.pages.dev/' + location.hash);
 </script>
 <link rel="stylesheet" href="style.css?v=07160e84">
-<script type="importmap">{"imports": {"three": "./lib/three/three.module.js?v=39285d39", "./bars.js": "./bars.js?v=22e4b0ca", "./board.js": "./board.js?v=69d5548d", "./controls.js": "./controls.js?v=bd0356bc", "./daylight.js": "./daylight.js?v=18598647", "./dots.js": "./dots.js?v=942fa4a9", "./ends.js": "./ends.js?v=3052e90f", "./formation.js": "./formation.js?v=ef64d0aa", "./icons.js": "./icons.js?v=a2fb5261", "./ja.js": "./ja.js?v=969dd809", "./lib/three/loaders/GLTFLoader.js": "./lib/three/loaders/GLTFLoader.js?v=717f7027", "./lib/three/three.core.js": "./lib/three/three.core.js?v=d1b39908", "./lib/three/three.module.js": "./lib/three/three.module.js?v=39285d39", "./lib/three/utils/BufferGeometryUtils.js": "./lib/three/utils/BufferGeometryUtils.js?v=fd5a27dc", "./lib/three/utils/SkeletonUtils.js": "./lib/three/utils/SkeletonUtils.js?v=b1632a70", "./lineup.js": "./lineup.js?v=2874d3dc", "./routes.js": "./routes.js?v=8667b3e9", "./signs.js": "./signs.js?v=3c4dbb31", "./sounds.js": "./sounds.js?v=402c5d90", "./stage.js": "./stage.js?v=41c19afa", "./words.js": "./words.js?v=e8203fd5"}}</script>
+<script type="importmap">{"imports": {"three": "./lib/three/three.module.js?v=39285d39", "./bars.js": "./bars.js?v=22e4b0ca", "./board.js": "./board.js?v=69d5548d", "./controls.js": "./controls.js?v=bd0356bc", "./daylight.js": "./daylight.js?v=18598647", "./dots.js": "./dots.js?v=942fa4a9", "./ends.js": "./ends.js?v=3052e90f", "./formation.js": "./formation.js?v=ef64d0aa", "./icons.js": "./icons.js?v=a2fb5261", "./ja.js": "./ja.js?v=0f38ddc9", "./lib/three/loaders/GLTFLoader.js": "./lib/three/loaders/GLTFLoader.js?v=717f7027", "./lib/three/three.core.js": "./lib/three/three.core.js?v=d1b39908", "./lib/three/three.module.js": "./lib/three/three.module.js?v=39285d39", "./lib/three/utils/BufferGeometryUtils.js": "./lib/three/utils/BufferGeometryUtils.js?v=fd5a27dc", "./lib/three/utils/SkeletonUtils.js": "./lib/three/utils/SkeletonUtils.js?v=b1632a70", "./lineup.js": "./lineup.js?v=2874d3dc", "./routes.js": "./routes.js?v=8667b3e9", "./signs.js": "./signs.js?v=3c4dbb31", "./sounds.js": "./sounds.js?v=2ac7d9e7", "./stage.js": "./stage.js?v=41c19afa", "./words.js": "./words.js?v=e8203fd5"}}</script>
 <script type="module" src="app.js?v=d3e5a25d"></script>
 </head>
 <body>
@@ -68,7 +68,7 @@ if (location.hostname === 'yellowaquarium.github.io') location.replace('https://
 <dialog class="popup" id="playlists" aria-labelledby="playlists-title">
   <header><h2 id="playlists-title"><b lang="ja">到着音</b> Playlists</h2><button class="plain" type="button" data-shut>Close</button></header>
   <div class="inside">
-    <p>These trains arrive with a sound picked at random. A sound does not come back until two other arrivals have passed, whichever trains they were. The two sounds of the Shinkansen take turns, and Station Notification 3 has no other to change with.</p>
+    <p>These trains arrive with a sound picked at random. A sound does not come back until two other arrivals have passed, whichever trains they were. Station Notification 3 has no other to change with, so it stays silent for as long.</p>
     <p>The chances are for trains of the same kind arriving one after another.</p>
     <div id="groups"></div>
   </div>
