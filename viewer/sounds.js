@@ -71,12 +71,14 @@ const west = ({ name, search = '' }) => /\b(JRW|JR West) /.test(`${name} ${searc
 const freight = ({ name }) => /^JRF /.test(name);
 const national = ({ id, name, search = '' }) => /\bJNR /.test(`${name} ${search}`) || ['jrk-103-1500-emu', 'tyo-205-tsurumi'].includes(id); // from the days of the JNR. Those two have the name of today's railway
 const classic = (train) => (express(train) && (west(train) || national(train))) || /\bJNR .*\bExpress\b/.test(train.name) || train.id === 'jp-285-sunrise'; // expresses in the manner of the JNR
+const north = ({ id, name }) => /^JRH /.test(name) || /^spk-73[15]-emu$/.test(id) || ['jre-701-emu', 'jre-kiha110-dmu', 'jre-gv-e400-demu'].includes(id); // JR Hokkaido, and trains of JR East for snow or without wires: a whistle stands snow better than a horn
 const HORNS = [
   ['horn-shinkansen', ({ train }) => shinkansen(train)],
   ['horn-e257', ({ train, east }) => east && express(train)], // limited expresses of JR East
   ['horn-e231', ({ train }) => train.id === 'jnr-381'], // it keeps its own
   ['horn-681', ({ train }) => classic(train)],
   ['whistle-high', ({ train }) => freight(train) || national(train)],
+  ['whistle-low', ({ train }) => north(train)],
   ['den-e231', ({ east }) => east], // the other trains of JR East
   ['horn-223', ({ train }) => west(train)],
   ['horn-e231', () => true],
