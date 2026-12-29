@@ -792,8 +792,10 @@ function pick(i) {
   [...$('cars').children].forEach((b, k) => b.setAttribute('aria-pressed', String(k === i)));
   const one = now.set.trains?.[i];
   tell(one ?? now.set.cars[i]);
-  if (one) stage.face(one.first, { edge: edge(), smooth: !still.matches });
-  else stage.visit(i, { edge: edge(), smooth: !still.matches });
+  if (one) {
+    stage.face(one.first, { edge: edge(), smooth: !still.matches });
+    stage.pickOut(i, !still.matches); // the others fade
+  } else stage.visit(i, { edge: edge(), smooth: !still.matches });
 }
 
 /** The left and right arrow keys go from car to car, and round at the ends; from the whole train to the first car. */
@@ -847,6 +849,7 @@ function reset() {
   if (!now.train || !stage.box) return;
   if (now.view === 'consist') { press('cars', 'none', ''); tell(null); }
   stage.controls.setFirstPerson(false);
+  stage.pickOut(null, !still.matches);
   stage.home({ consist: now.view === 'consist', edge: edge(), sign: sign(), smooth: !still.matches });
 }
 
@@ -1448,7 +1451,7 @@ async function start() {
   } catch {
     // The list and the names still work, with an empty stage
     const no = t('This browser could not start 3D graphics (WebGL 2), which the viewer needs.');
-    stage = { setMode() {}, setHour() {}, setWire() {}, resize() {}, frame() {}, clear() {}, paint() {}, home() {}, visit() {}, swing() {}, couple(joining, at, ended) { ended(); }, meet() {}, show: async () => { setTimeout(say, 0, no, '3D表示をご利用になれません'); return true; } };
+    stage = { setMode() {}, setHour() {}, setWire() {}, resize() {}, frame() {}, clear() {}, paint() {}, home() {}, visit() {}, face() {}, pickOut() {}, swing() {}, couple(joining, at, ended) { ended(); }, meet() {}, show: async () => { setTimeout(say, 0, no, '3D表示をご利用になれません'); return true; } };
     say(no, '3D表示をご利用になれません');
   }
   const size = () => stage.resize($('canvas').clientWidth, $('canvas').clientHeight, devicePixelRatio);

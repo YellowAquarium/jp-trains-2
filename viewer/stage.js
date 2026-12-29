@@ -74,6 +74,7 @@ const LOOKS = 2, NEARS = 2.4, STAYS = 1, GOES = 1.2, BACK = 2; // seconds: from 
 const CLOSE = 11.6, WIDTH = 3.4, JOINT = 0.38; // the view of the couplers: metres from the track, the least that it shows along it, and how far across the picture the joint stands
 const PUSH = 0.11, EASE = 4; // the dampers: how many metres they give, and how briskly they ease out
 const LEAVES = 16, FADES = 9; // seconds of the sound of the one that leaves, and where the fading starts
+const GHOST = 0.25, FADE = 0.55; // a line-up with one train picked: how much is left of the others, and how many seconds they take to fade, as long as the view takes to get there
 const away = (t) => (t ** 2 + t ** 3 / 24) / 3.6; // metres: how far it gets in t seconds. It sets off at 2 km/h a second, like the E217 of the sound, pulls harder and harder, and does 64 km/h at the end
 const AWAY = away(LEAVES);
 
@@ -353,6 +354,10 @@ export class Stage {
     this.there = 1; // how much of the second one is to be seen, and of its track: in between, it fades
     this.roll = null; // the trains that are on the move: {at, start, ended}, see timesOf()
     this.yard = null; // what a line-up of several trains has in place of one track, see scene() in lineup.js
+    this.shares = new Map([[null, 1]]); // the pictures that a line-up is laid together from, and how much there is of each: the one with a train by itself, by its number, and the one with all of them: null
+    this.fade = null; // how those shares go on: {from, to, start}, see pickOut()
+    this.picked = null; // the train of a line-up that stays solid, by its number
+    this.alone = null; // the train that the second pair of lamps has its shadows of
     this.guests = new Set(); // those of the loaded files that belong to a second train
     this.shown = []; // the loaded files that the train on show is made of
     this.old = new Set(); // those of them that are to go with it
@@ -374,7 +379,7 @@ export class Stage {
     this.#shade();
     this.dirty = true;
     if (this.loading || !this.train) return; // show() is at it, and starts again by itself
-    const doors = { ...this.doors, last: null, timed: false }, ends = { doors: +this.doors.open, out: +this.doors.open, plan: null }, ended = this.roll?.ended;
+    const { picked } = this, doors = { ...this.doors, last: null, timed: false }, ends = { doors: +this.doors.open, out: +this.doors.open, plan: null }, ended = this.roll?.ended;
     this.train.visible = false;
     const [cars, track, options] = this.asked;
     if (options.joint) options.joint = { ...options.joint, apart: false };
@@ -383,6 +388,7 @@ export class Stage {
     } catch { /* without the cars that did not load */ }
     Object.assign(this.doors, doors);
     this.ends = ends;
+    this.pickOut(picked, false);
     this.#pose();
     ended?.(); // trains that were on the move have got there meanwhile
   }
@@ -524,7 +530,7 @@ export class Stage {
       const v = new Vector3(x, y, z).sub(mid);
       w = Math.max(w, Math.abs(v.dot(along))); h = Math.max(h, Math.abs(v.dot(across))); deep = Math.max(deep, Math.abs(v.dot(d)));
     }
-    const s = lamp.shadow, c = s.camera, most = Math.min(8192, this.renderer.capabilities.maxTextureSize);
+    const s = lamp.shadow, c = s.camera, most = Math.min(8192, this.renderer.capabilities.maxTextureSize) / (SMALL && this.yard && this.lamps[1].includes(lamp) ? 2 : 1); // a phone has less room for the second pair of a line-up
     lamp.target.position.copy(mid);
     lamp.position.copy(mid).addScaledVector(d, deep + 5);
     lamp.target.updateMatrixWorld();
@@ -663,6 +669,7 @@ export class Stage {
       car.rotation.y = c.flip ? Math.PI : 0;
       car.userData.x = car.position.x;
       car.userData.at = i;
+      car.userData.row = yard?.rows.indexOf(c.z);
       train.add(car);
       car.updateMatrixWorld(true);
       return new Box3().setFromObject(car);
@@ -692,7 +699,10 @@ export class Stage {
       this.#light(1, own, t, track);
       this.#light(0, b, on, track);
       this.scene.add(this.more);
-    } else this.#light(0, b, t, track);
+    } else {
+      this.#light(0, b, t, track);
+      if (yard) this.#light(1, b, t, track); // for a train that is picked out, see pickOut()
+    }
     this.#dress();
     this.scene.add(train, this.track);
     this.bed = t.bed ?? new Box3().setFromObject(this.track);
@@ -781,6 +791,8 @@ export class Stage {
     for (const t of [this.track, this.more]) if (t) { this.scene.remove(t); dispose(t); }
     this.train = this.track = this.more = this.joint = this.roll = this.yard = this.back = null;
     this.there = 1;
+    this.shares = new Map([[null, 1]]);
+    this.fade = this.picked = this.alone = null;
     this.#single();
     this.shown = [];
     for (const car of this.old) dispose(car);
@@ -1136,6 +1148,27 @@ export class Stage {
     this.#go(this.#fit(b, new Vector3(-0.92, 0.14, -0.36).normalize(), edge), smooth);
   }
 
+  /** Has the other trains of a line-up fade until they can be seen through, so that train `k` stands out, or brings them back: null. */
+  pickOut(k = null, smooth = true) {
+    if (!this.yard || k === this.picked) return;
+    this.picked = k;
+    const to = new Map(k === null ? [[null, 1]] : [[k, 1 - GHOST], [null, GHOST]]);
+    if (smooth) this.fade = { from: this.shares, to, start: null };
+    else { this.fade = null; this.shares = to; }
+    this.dirty = true;
+  }
+
+  /** The next step of that. From one train to another, the first one fades as the other comes up. */
+  #fade(now) {
+    const f = this.fade;
+    f.start ??= now;
+    const t = Math.min(1, (now - f.start) / (1000 * FADE)), e = t * t * (3 - 2 * t), all = new Set([...f.from.keys(), ...f.to.keys()]);
+    all.delete(null);
+    this.shares = t === 1 ? f.to : new Map([...all, null].map((k) => [k, (f.from.get(k) ?? 0) * (1 - e) + (f.to.get(k) ?? 0) * e])); // the picture with all of them comes last, and leaves them all in place
+    if (t === 1) this.fade = null;
+    this.dirty = true;
+  }
+
   /** Moves along to one car of the set, from the same side as now. */
   visit(i, { edge = [0.12, 0.05, 0.16, 0.05], smooth = true } = {}) {
     const b = this.places[i];
@@ -1167,23 +1200,26 @@ export class Stage {
       c.far = near + size + 2500;
       c.updateProjectionMatrix();
     }
-    if (this.there > 0 && this.there < 1) { this.#blend(this.there); return; }
+    if (this.there > 0 && this.there < 1) { this.#lay([[true, this.there], [false, 1 - this.there]]); return; }
+    if (this.shares.size > 1) { this.#lay([...this.shares].map(([k, share]) => [k === null, share, k])); return; }
     this.#picture(this.there > 0);
     this.#single();
   }
 
-  /** Puts the second of two trains and its track in the picture, or takes them out of it: then the first one is as it is by itself, with its own buffer stop. */
-  #cast(both) {
+  /** Puts the second of two trains and its track in the picture, or takes them out of it: then the first one is as it is by itself, with its own buffer stop. In a line-up: all of its trains, or only train `k`. */
+  #cast(both, k = null) {
     const { joint, train, more, stop, lamps } = this;
     lamps.forEach((pair, i) => { for (const lamp of pair) lamp.visible = !both === !!i; });
+    if (this.yard) for (const car of train.children) car.visible = both || car.userData.row === k;
     if (!joint) return;
     for (const car of train.children) if (this.#moves(car.userData.at)) car.visible = both;
     more.visible = both;
     stop.visible = !both;
   }
 
-  #picture(both) {
-    this.#cast(both);
+  #picture(both, k) {
+    this.#cast(both, k);
+    if (this.yard && !both && this.alone !== k) { this.alone = k; this.stale[1] = true; }
     this.#follow(+!both);
     this.renderer.shadowMap.needsUpdate = this.stale[+!both];
     this.stale[+!both] = false;
@@ -1192,9 +1228,10 @@ export class Stage {
 
   /**
    * A train that fades: one picture with both trains and one with the first alone, laid over one another, so that nothing shines through anything
-   * and the shadows fade as well. share: how much there is of the picture with both.
+   * and the shadows fade as well. The same goes for a line-up with one train picked out: one picture with all of them, and one with that train alone.
+   * pictures: [[both, share, k]], with how much there is of each, and `both` and `k` as in #cast().
    */
-  #blend(share) {
+  #lay(pictures) {
     const r = this.renderer, { width, height } = r.domElement;
     if (this.veil?.map.image.width !== width || this.veil.map.image.height !== height) {
       this.#single();
@@ -1210,13 +1247,18 @@ export class Stage {
       this.veil = { map, sheet, scene, all, eye: new OrthographicCamera() };
     }
     const { map, sheet, scene, eye } = this.veil;
-    this.#picture(true);
-    r.copyFramebufferToTexture(map);
-    this.#picture(false);
-    sheet.blendAlpha = share;
-    r.autoClear = false;
-    r.render(scene, eye);
-    r.autoClear = true;
+    let sum = 0;
+    pictures.forEach(([both, share, k], i) => {
+      if (i) r.copyFramebufferToTexture(map); // those so far, to be laid over this one
+      this.#picture(both, k);
+      if (i) {
+        sheet.blendAlpha = sum / (sum + share);
+        r.autoClear = false;
+        r.render(scene, eye);
+        r.autoClear = true;
+      }
+      sum += share;
+    });
   }
 
   /** Lets go of what only a fading train needs. */
@@ -1234,6 +1276,7 @@ export class Stage {
     this.controls.step(now, !!this.flight);
     if (this.change) this.#dawn(now);
     if (this.flight) this.#fly(now);
+    if (this.fade) this.#fade(now);
     if (this.roll) this.#roll(now);
     if (this.back && now >= this.back.at) {
       const { edge } = this.back;
