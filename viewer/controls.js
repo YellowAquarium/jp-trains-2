@@ -37,6 +37,7 @@ export class Controls {
     this.target = new Vector3(); // the point straight ahead that the view was set up with; it moves along with the camera
     this.fingers = new Map();
     this.drag = null;
+    this.hand = null; // what a drag of the view cube turns the view round, see turnStart()
     this.ray = new Raycaster();
     this.held = new Set(); // the keys that are down
     this.wheeled = -Infinity; // when the wheel was last turned
@@ -246,7 +247,7 @@ export class Controls {
   #presses(e) { return this.tabbed && !!e.target?.closest?.('button'); }
 
   /** Whether the visitor is moving the view at this moment, or holds it: with a button, fingers, keys, the thumb stick or the wheel. */
-  get busy() { return !!this.drag || this.fingers.size > 0 || this.held.size > 0 || this.stick.some(Boolean) || performance.now() - this.wheeled < ROLLS; }
+  get busy() { return !!this.drag || !!this.hand || this.fingers.size > 0 || this.held.size > 0 || this.stick.some(Boolean) || performance.now() - this.wheeled < ROLLS; }
 
   /** What a right drag does: look round from where the camera is, or turn round the train. The picture stays as it is. */
   setFirstPerson(on) {
@@ -254,6 +255,24 @@ export class Controls {
     this.firstPerson = on;
     if (this.drag && !this.drag.spot) Object.assign(this.drag, this.#pivot());
   }
+
+  /** The view cube is being dragged: the view turns as with the right button, by angles in radians. */
+  turnStart() {
+    if (!this.scene().box || this.paused) return;
+    this.onStart();
+    this.hand = this.#pivot();
+  }
+
+  turnBy(across, down) {
+    if (!this.hand) return;
+    this.#turn(this.hand.centre, across, down);
+    this.onChange();
+  }
+
+  turnEnd() { this.hand = null; }
+
+  /** Where along the train the view is. */
+  get along() { return this.#centre().x; }
 
   /** Leans the thumb stick: how far forwards and to the right, together at most 1. */
   lean(ahead, right) {
@@ -307,6 +326,7 @@ export class Controls {
     // A drag goes on from the new place
     if (this.drag?.spot) this.drag.spot.add(by);
     else if (this.drag) Object.assign(this.drag, this.#pivot());
+    if (this.hand) this.hand = this.#pivot();
     this.onChange();
   }
 

@@ -27,6 +27,10 @@ The web page where you can explore every train in this repo in 3D, car by car or
   - It shows the sheet of one car, first that of the car on show, or else car 1. The row on top picks another, and so do the left and right arrow keys.
   - The wheel zooms towards the cursor, a drag moves the sheet, two fingers do both, and a double click or double tap goes back to the whole sheet.
   - Download PDF saves one file with every car.
+- **View cube:** a small cube over the row of cars, on phones under the sign, that turns with the camera and so shows which side of the train is in view. The front is the end with car 1; left and right are as seen by someone who looks out of it.
+  - A press on a side, an edge or a corner goes round the train to exactly that view, and that part of the cube is lit until the view is turned. There is no view from below.
+  - It shows the car or the train of a line-up that is picked in the row. Otherwise the front and the rear are those of the whole train, coupled sets included, and from the side and from above a long train shows the part that the view was at.
+  - Square on to a side, four small arrows lead to the sides next to it. A drag turns the view, or looks round in first person. The house goes back to the opening view, like the Reset view button.
 - **Mouse:** everything follows the cursor directly, with no smoothing.
   - Left button and drag: move. The spot you take hold of stays under the cursor.
   - Right button and drag: turn round the train, or in first person look round from where the camera is. The C key swaps between the two.
@@ -197,6 +201,7 @@ It needs only Python 3, and [Cloudflare Pages](https://developers.cloudflare.com
 | `stage.js` | The 3D part: train, doors, wireframe, track, light, shadows and camera |
 | `ends.js` | The ends of the track: buffer stops and the bed of stones |
 | `controls.js` | Moving, turning and zooming with the mouse, the fingers or the keys |
+| `cube.js` | The view cube: drawing it, and which view a press on it asks for |
 | `formation.js` | Couples the cars up from `formation.json`: order, direction, gaps and lengths, and two trains into one |
 | `formations.json` | The real trains of the liveries that differ from the set in the models folder, see above |
 | `couples.json` | The trains that couple up, see above |

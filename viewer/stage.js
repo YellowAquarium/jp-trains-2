@@ -3,7 +3,7 @@ import {
   Box3, BoxGeometry, BufferAttribute, BufferGeometry, Color, DataTexture, DirectionalLight, EdgesGeometry, FrontSide, Group,
   HemisphereLight, InstancedMesh, LineBasicMaterial, LineSegments, Matrix4, Mesh, MeshBasicMaterial, MeshStandardMaterial, NoToneMapping,
   PCFShadowMap, PerspectiveCamera, PlaneGeometry, PMREMGenerator, RepeatWrapping, Scene, ShaderMaterial, ShadowMaterial, SphereGeometry,
-  AddEquation, ConstantAlphaFactor, CustomBlending, FramebufferTexture, OneMinusConstantAlphaFactor, OrthographicCamera, Quaternion, SRGBColorSpace, Vector3, WebGLRenderer, BackSide, DoubleSide, ShaderChunk,
+  AddEquation, ConstantAlphaFactor, CustomBlending, FramebufferTexture, OneMinusConstantAlphaFactor, OrthographicCamera, Quaternion, Spherical, SRGBColorSpace, Vector3, WebGLRenderer, BackSide, DoubleSide, ShaderChunk,
 } from 'three';
 import { Controls } from './controls.js';
 import { daylight } from './daylight.js';
@@ -1096,16 +1096,41 @@ export class Stage {
     return { eye: cam.position.clone(), target };
   }
 
-  #go(to, smooth, time = 0.55) {
+  /** Moves the view, or puts it there at once. With `round` it goes round the train on the way, not through it. */
+  #go(to, smooth, time = 0.55, round = false) {
     this.flight = null;
     if (smooth) {
-      this.flight = { from: { eye: this.camera.position.clone(), target: this.controls.target.clone() }, to, time, start: null };
+      this.flight = { from: { eye: this.camera.position.clone(), target: this.controls.target.clone() }, to, time, round, start: null };
     } else {
       this.camera.position.copy(to.eye);
       this.controls.target.copy(to.target);
       this.camera.lookAt(to.target);
     }
     this.dirty = true;
+  }
+
+  /**
+   * Goes to exactly the view from one side, edge or corner of the view cube: `from` is where it looks from, [x, y, z] of -1, 0 and 1, see cube.js. `cars` are the numbers of
+   * the first car and the one after the last, where one car or one train of a line-up is picked. Without it, a long train shows the part that the view is at, or its end.
+   */
+  turnTo(from, { cars = null, edge = [0.12, 0.05, 0.16, 0.05], smooth = true } = {}) {
+    if (!this.box) return;
+    const [x, y, z] = from, { aspect } = this.camera, tall = aspect < 0.9, end = x && !y && !z, b = this.box.clone(), near = (this.camera.position.z < 0 ? -1 : 1) * 1e-3;
+    const at = this.flight?.round ? this.flight.to.target.x : this.controls.along;
+    const own = cars && this.places.slice(...cars).filter(Boolean);
+    if (own?.length && (this.yard || !end)) { b.makeEmpty(); for (const c of own) b.union(c); } // the end of a car within a train cannot be seen
+    b.min.y = Math.min(0, b.min.y);
+    const most = x ? (tall ? 60 : 104) : y && !z && tall ? 40 : Math.max(22, Math.min(104, 36 * aspect)); // metres
+    if (b.max.x - b.min.x > most) {
+      const start = x < 0 ? b.min.x : x > 0 ? b.max.x - most : Math.max(b.min.x, Math.min(b.max.x - most, at - most / 2));
+      b.min.x = start;
+      b.max.x = start + most;
+    }
+    // Straight down, the train lies across the picture, or along one that is taller than it is wide, with its front below
+    const dir = x || z ? new Vector3(x, y, z) : tall ? new Vector3(-1e-3, 1, 0) : new Vector3(0, 1, near), to = this.#fit(b, dir.normalize(), edge);
+    const up = this.ground.position.y + 0.3 - to.eye.y;
+    if (up > 0) { to.eye.y += up; to.target.y += up; } // over the baseboard
+    this.#go(to, smooth, 0.7, true);
   }
 
   /**
@@ -1187,14 +1212,31 @@ export class Stage {
   // -------------------------------------------------------------- drawing
 
   #fly(now) {
-    const f = this.flight;
+    const f = this.flight, soft = (k) => k * k * (3 - 2 * k);
     f.start ??= now;
-    const k = Math.min(1, (now - f.start) / (1000 * f.time)), e = k * k * (3 - 2 * k);
-    this.camera.position.lerpVectors(f.from.eye, f.to.eye, e);
-    this.controls.target.lerpVectors(f.from.target, f.to.target, e);
+    const k = Math.min(1, (now - f.start) / (1000 * f.time)), e = soft(k);
+    if (f.round && k < 1) this.#orbit(f, e, soft(Math.min(1, Math.max(0, (k - 0.2) / 0.6))));
+    else {
+      this.camera.position.lerpVectors(f.from.eye, f.to.eye, e);
+      this.controls.target.lerpVectors(f.from.target, f.to.target, e);
+    }
     this.camera.lookAt(this.controls.target);
     if (k === 1) this.flight = null;
     this.dirty = true;
+  }
+
+  /** One step round the train: the direction turns by `e` of the way, the shorter way round, and what it turns round moves by `on`, while the camera is clear of the train. */
+  #orbit(f, e, on) {
+    if (!f.arc) {
+      const back = new Vector3(0, 0, 1).applyQuaternion(this.camera.quaternion), far = Math.max(1, f.from.eye.distanceTo(f.from.target));
+      const [a, b] = [back, f.to.eye.clone().sub(f.to.target)].map((v) => new Spherical().setFromVector3(v));
+      const by = Math.atan2(Math.sin(b.theta - a.theta), Math.cos(b.theta - a.theta));
+      f.arc = { phi: [a.phi, b.phi], theta: [a.theta, a.theta + by], far: [far, b.radius], centre: f.from.eye.clone().addScaledVector(back, -far) };
+    }
+    const { phi, theta, far, centre } = f.arc, between = ([a, b]) => a + (b - a) * e;
+    this.controls.target.lerpVectors(centre, f.to.target, on);
+    this.camera.position.setFromSphericalCoords(far[0] * (far[1] / far[0]) ** e, between(phi), between(theta)).add(this.controls.target);
+    this.camera.position.y = Math.max(this.ground.position.y + 0.25, this.camera.position.y);
   }
 
   draw() {
@@ -1294,5 +1336,6 @@ export class Stage {
     if (!this.dirty) return;
     this.dirty = false;
     this.draw();
+    this.onLook?.(this.camera);
   }
 }

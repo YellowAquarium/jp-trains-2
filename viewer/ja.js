@@ -111,6 +111,7 @@ export default {
   'View': '表示',
   'Single car': '1両',
   'Consist': '編成',
+  'Front': '前面', 'Rear': '後面', 'Left': '左側面', 'Right': '右側面', 'Top': '上面', ', ': '・', 'View: {0}': '視点：{0}', 'Back to the opening view': '最初の視点に戻す',
   'Reset view': '視点を戻す',
   'Dark mode': 'ダークモード',
   'Switch to light mode': 'ライトモードに切り替え',

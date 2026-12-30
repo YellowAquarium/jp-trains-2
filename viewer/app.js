@@ -16,6 +16,7 @@ import { pictogram, staff, signsOf } from './icons.js';
 import { strip, rows, coming, announcement, groups, coloursOf, together, seriesOf, carName } from './signs.js';
 import * as sounds from './sounds.js';
 import { bars } from './bars.js';
+import { Cube } from './cube.js';
 import { backdrop } from './daylight.js';
 import { japanese, listed, speak, t, write } from './words.js';
 
@@ -870,6 +871,21 @@ function reset() {
   stage.home({ consist: now.view === 'consist', edge: edge(), sign: sign(), smooth: !still.matches });
 }
 
+// ---------------------------------------------------------------- view cube
+
+/** The cube that shows and picks the side that the train is seen from, see cube.js, with the house for the opening view. */
+function viewCube() {
+  viewCube.cube = new Cube($('cube').querySelector('svg'), {
+    go: (from) => {
+      if (!now.train || !picked) return;
+      const k = now.view === 'consist' ? [...$('cars').children].findIndex((b) => b.getAttribute('aria-pressed') === 'true') : -1, one = now.set.trains?.[k];
+      stage.turnTo(from, { cars: k < 0 ? null : one ? [one.first, one.first + one.count] : [k, k + 1], edge: edge(), smooth: !still.matches });
+    },
+    turn: { start: () => stage.controls?.turnStart(), by: (x, y) => stage.controls?.turnBy(x, y), end: () => stage.controls?.turnEnd() },
+  });
+  $('house').addEventListener('click', reset);
+}
+
 // ---------------------------------------------------------------- phones
 
 /** On phones the colours, the volume and the look are in the settings, and everything but the train and the stick can be put out of sight. */
@@ -1550,6 +1566,7 @@ async function pickLanguage(to) {
   list.scrollTop = top;
   setMode(page.dataset.mode);
   phones.speak();
+  viewCube.cube.speak();
   visits.speak?.();
   tick();
   $('groups').replaceChildren(); // drawn afresh when it opens
@@ -1576,6 +1593,7 @@ async function start() {
   $('stage').inert = true; // under the menu
   for (const e of document.querySelectorAll('[data-pict]')) e.insertAdjacentHTML('afterbegin', pictogram(e.dataset.pict));
   modeSwitch();
+  viewCube();
   route.start();
   blueprint.start();
   phones();
@@ -1585,7 +1603,7 @@ async function start() {
   } catch {
     // The list and the names still work, with an empty stage
     const no = t('This browser could not start 3D graphics (WebGL 2), which the viewer needs.');
-    stage = { setMode() {}, setHour() {}, setWire() {}, resize() {}, frame() {}, clear() {}, paint() {}, home() {}, visit() {}, face() {}, pickOut() {}, swing() {}, couple(joining, at, ended) { ended(); }, meet() {}, show: async () => { setTimeout(say, 0, no, '3D表示をご利用になれません'); return true; } };
+    stage = { setMode() {}, setHour() {}, setWire() {}, resize() {}, frame() {}, clear() {}, paint() {}, home() {}, visit() {}, face() {}, turnTo() {}, pickOut() {}, swing() {}, couple(joining, at, ended) { ended(); }, meet() {}, show: async () => { setTimeout(say, 0, no, '3D表示をご利用になれません'); return true; } };
     say(no, '3D表示をご利用になれません');
   }
   const size = () => stage.resize($('canvas').clientWidth, $('canvas').clientHeight, devicePixelRatio);
@@ -1641,6 +1659,7 @@ async function start() {
   $('reset').addEventListener('click', reset);
   $('cars').addEventListener('wheel', wheelCars, { passive: false });
   stage.onReset = reset;
+  stage.onLook = (camera) => viewCube.cube.show(camera);
   stage.onDoors = doors;
   stage.onHorn = horn;
   stage.onAgain = () => $('again').click(); // nothing for a line-up, whose button is off

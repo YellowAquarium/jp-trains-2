@@ -21,9 +21,9 @@
 // The viewer has moved: links to the old address go to the same train at the new one
 if (location.hostname === 'yellowaquarium.github.io') location.replace('https://jptrains-viewer.pages.dev/' + location.hash);
 </script>
-<link rel="stylesheet" href="style.css?v=369a5372">
-<script type="importmap">{"imports": {"three": "./lib/three/three.module.js?v=39285d39", "./bars.js": "./bars.js?v=22e4b0ca", "./blueprint.js": "./blueprint.js?v=ab06afec", "./board.js": "./board.js?v=69d5548d", "./controls.js": "./controls.js?v=bd0356bc", "./daylight.js": "./daylight.js?v=18598647", "./dots.js": "./dots.js?v=942fa4a9", "./ends.js": "./ends.js?v=3052e90f", "./formation.js": "./formation.js?v=ef64d0aa", "./hold.js": "./hold.js?v=86f4a388", "./icons.js": "./icons.js?v=a2fb5261", "./ja.js": "./ja.js?v=1e8327cc", "./lib/three/loaders/GLTFLoader.js": "./lib/three/loaders/GLTFLoader.js?v=717f7027", "./lib/three/three.core.js": "./lib/three/three.core.js?v=d1b39908", "./lib/three/three.module.js": "./lib/three/three.module.js?v=39285d39", "./lib/three/utils/BufferGeometryUtils.js": "./lib/three/utils/BufferGeometryUtils.js?v=fd5a27dc", "./lib/three/utils/SkeletonUtils.js": "./lib/three/utils/SkeletonUtils.js?v=b1632a70", "./lineup.js": "./lineup.js?v=02d50bcc", "./routes.js": "./routes.js?v=cd252947", "./signs.js": "./signs.js?v=3c4dbb31", "./sounds.js": "./sounds.js?v=b9aae64f", "./stage.js": "./stage.js?v=de7faee1", "./words.js": "./words.js?v=e8203fd5"}}</script>
-<script type="module" src="app.js?v=d821943e"></script>
+<link rel="stylesheet" href="style.css?v=351ab903">
+<script type="importmap">{"imports": {"three": "./lib/three/three.module.js?v=39285d39", "./bars.js": "./bars.js?v=22e4b0ca", "./blueprint.js": "./blueprint.js?v=ab06afec", "./board.js": "./board.js?v=69d5548d", "./controls.js": "./controls.js?v=94d7a2bd", "./cube.js": "./cube.js?v=35ee521d", "./daylight.js": "./daylight.js?v=18598647", "./dots.js": "./dots.js?v=942fa4a9", "./ends.js": "./ends.js?v=3052e90f", "./formation.js": "./formation.js?v=ef64d0aa", "./hold.js": "./hold.js?v=86f4a388", "./icons.js": "./icons.js?v=a2fb5261", "./ja.js": "./ja.js?v=493fb048", "./lib/three/loaders/GLTFLoader.js": "./lib/three/loaders/GLTFLoader.js?v=717f7027", "./lib/three/three.core.js": "./lib/three/three.core.js?v=d1b39908", "./lib/three/three.module.js": "./lib/three/three.module.js?v=39285d39", "./lib/three/utils/BufferGeometryUtils.js": "./lib/three/utils/BufferGeometryUtils.js?v=fd5a27dc", "./lib/three/utils/SkeletonUtils.js": "./lib/three/utils/SkeletonUtils.js?v=b1632a70", "./lineup.js": "./lineup.js?v=02d50bcc", "./routes.js": "./routes.js?v=cd252947", "./signs.js": "./signs.js?v=3c4dbb31", "./sounds.js": "./sounds.js?v=b9aae64f", "./stage.js": "./stage.js?v=864567d5", "./words.js": "./words.js?v=e8203fd5"}}</script>
+<script type="module" src="app.js?v=f46c0724"></script>
 </head>
 <body>
 <div class="scrim" id="scrim"></div>
@@ -79,6 +79,8 @@ if (location.hostname === 'yellowaquarium.github.io') location.replace('https://
   <div class="inside" lang="en-GB">
       <!-- The major things of each day, models included: one line for each, however often it was refined. Newest first, with the time of the push. The page puts them over the changes below -->
       <ul id="major">
+        <li><time datetime="2026-12-30T18:20Z"></time><span>Added a view cube, which shows the side the train is seen from and goes to any other</span></li>
+        <li><time datetime="2026-12-30T18:20Z"></time><span>Added blueprints, free to download: every car of the E231-1000 from the front, the side, the top and at an angle</span></li>
         <li><time datetime="2026-12-29T17:15Z"></time><span>Gave every train plain walls and doors on the inside, in place of the colours of the outside</span></li>
         <li><time datetime="2026-12-29T16:25Z"></time><span>Added new sounds: doors and horn for JR West, horns and whistles for JNR, JR Freight and JR Hokkaido trains, and Nozomi chimes</span></li>
         <li><time datetime="2026-12-29T16:25Z"></time><span>Made the other trains of a showcase fade when one is picked</span></li>
@@ -147,6 +149,11 @@ if (location.hostname === 'yellowaquarium.github.io') location.replace('https://
       </ul>
       <!-- Every change to the site itself, and none to the models. Newest first, with the time of the push -->
       <ul id="log">
+        <li><time datetime="2026-12-30T18:20Z"></time><span>Added a view cube that turns with the camera. A click on a side, an edge or a corner goes to that view, a drag turns the view, and the house goes back to the opening one.</span></li>
+        <li><time datetime="2026-12-30T18:20Z"></time><span>Added a Blueprint button, with drawings of every car and a PDF to download, first for the E231-1000.</span></li>
+        <li><time datetime="2026-12-30T18:20Z"></time><span>As two trains couple up, their couplers ease out from the dampers more slowly.</span></li>
+        <li><time datetime="2026-12-30T18:20Z"></time><span>Trains that couple up have three more sounds of couplers that meet.</span></li>
+        <li><time datetime="2026-12-30T18:20Z"></time><span>When two trains part with their doors open, the horn sounds 2 to 2.5 seconds after the doors have shut.</span></li>
         <li><time datetime="2026-12-29T17:15Z"></time><span>The door sounds of JR West play just as they were recorded, only turned down to the volume of the others.</span></li>
         <li><time datetime="2026-12-29T16:25Z"></time><span>As two trains part, the horn sounds first, and the brakes let go a moment after it.</span></li>
         <li><time datetime="2026-12-29T16:25Z"></time><span>The Shinkansen of the Tokaido, Sanyo and Kyushu lines have five more arrival sounds, picked at random with the other two.</span></li>
@@ -349,6 +356,10 @@ if (location.hostname === 'yellowaquarium.github.io') location.replace('https://
         <div class="volume" data-pict="sound"><input id="volume" type="range" min="0" max="100" step="5" value="25" aria-label="Volume"><output id="level" for="volume">25%</output></div>
       </div>
       <button class="plain doors" id="doors" type="button" data-pict="doors" aria-pressed="false" hidden><span class="word" data-room>Doors</span></button>
+    </div>
+    <div class="cube" id="cube" role="group" aria-label="View">
+      <svg viewBox="-62 -62 124 124"></svg>
+      <button id="house" type="button" title="Back to the opening view" aria-label="Back to the opening view"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 3L2 12h3v9h5.500v-6h3v6H19v-9h3z"/></svg></button>
     </div>
     <div class="liveries" id="liveries" role="group" aria-label="Colour" hidden></div>
   </div>
