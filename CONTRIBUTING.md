@@ -34,7 +34,7 @@ A list of the cars from front to rear. Each car has:
 - `file`: the name of its .glb, without the ending
 - `flip`: `true` if the car is turned round
 - `gap`: extra space in front of the car, in metres, normally 0
-- `length`: the car's length, in metres
+- `length`: the car's length, in metres, for every car
 
 **Doors**
 
@@ -46,6 +46,7 @@ A list of the cars from front to rear. Each car has:
 
 - **The train has more than one livery:** send a greyscale base livery. Paint each livery colour as a flat grey on its own material: `livery_stripe` (dark grey) for the main colour, then `livery_stripe_2` (mid grey) and so on. Keep livery colours out of any texture. Everything else keeps its real colour.
 - **The train has only ever had one livery:** keep its real colours.
+- **Every material** has a colour of its own that looks right without the texture. Use the material names listed in [BUILD-WITH-AN-LLM.md](BUILD-WITH-AN-LLM.md).
 - **Destination and train number displays:** leave them as blank dark panels, each kind on its own material.
 
 **Textures**

@@ -62,7 +62,7 @@ The contributor does this before any work: open the [model status sheet](https:/
 
 **Size:** 5,000 to 10,000 triangles suits an ordinary car, up to about 30,000 a cab with a complicated nose. A file is usually 400 to 700 KB.
 
-**formation.json** lists the cars from front to rear. `flip` is true for a car that is turned round, such as the rear cab car: its own cab stays at X = 0 in the file. `gap` is extra space in front of the car, normally 0, and 0.4 to 0.5 where two cabs meet inside a train. `length` is the length that the car takes up in the train.
+**formation.json** lists the cars from front to rear. `flip` is true for a car that is turned round, such as the rear cab car: its own cab stays at X = 0 in the file. `gap` is extra space in front of the car, normally 0, and 0.4 to 0.5 where two cabs meet inside a train. `length` is the length that the car takes up in the train. Give it for every car, also when they are all the same.
 
 ```json
 [
@@ -78,6 +78,8 @@ The contributor does this before any work: open the [model status sheet](https:/
 - Names: `door_L1a`, `door_L1b`, `door_R2a`. L or R is the side, the number counts doorways from the X = 0 end, `a` is the leaf nearer X = 0. A single leaf has no letter: `door_L1`.
 - `extras.door` on each leaf, for example `{"side": "left", "number": 1, "leaf": "a", "openOffset": [-0.65, 0, 0]}`. `openOffset` is the way from shut to open in metres.
 - Six clips per car: `doors_open_left`, `doors_open_right`, `doors_open_both`, `doors_close_left`, `doors_close_right`, `doors_close_both`. Opening takes 2.0 seconds, closing 2.5, with a slow start and finish.
+- Model every leaf shut, in its real place, with a real opening in the body behind it.
+- The doorways of a set match in size and height on every car, and sit at the same places left and right, unless the real train differs. If it does, or if a passenger door is unusually narrow, say so in the README.
 - A plug door first moves about 0.06 m inwards, then slides.
 - Crew doors stay shut and are part of the body. Check on photos which door is which: on some cab cars the second door behind the cab is a passenger door and must open.
 
@@ -85,7 +87,9 @@ The contributor does this before any work: open the [model status sheet](https:/
 
 - A train with more than one livery is sent in grey: `livery_stripe` is sRGB 48, 48, 48 (the main colour), `livery_stripe_2` is 128, 128, 128, then `livery_stripe_3` and so on. Everything else keeps its real colour. Write the real livery colours in the README, so that the viewer can be given them.
 - A train that has only ever had one livery keeps its colours.
-- Displays are blank dark panels, because the game writes on them: `display_front_destination`, `display_front_number`, `display_side_destination`.
+- Every material has a colour of its own that looks right with the texture turned off. The texture only adds lines and lettering to it.
+- Use the same material names as the finished sets: `floor`, `ceiling`, `lining`, `lightstrip`, `seat`, `seatbase`, `desk`, `glass`, `cabgl`, `leaf`, `roof`, `wheel`, `bogie`. Add a name of your own only for a part that has none here.
+- Displays are blank dark panels, because the game writes on them: `display_front_destination`, `display_front_number`, `display_side_destination`. Each is a real panel in its real place, the side ones at the same place on both sides unless the real train differs.
 - Lamps: `head` and `tail` glow, `headoff` and `tailoff` don't. The leading cab has its headlamps on, the last cab its tail lamps. Cabs that meet inside the train have all lamps off.
 - glTF stores colours as linear values. The kit below converts them from sRGB.
 
@@ -108,6 +112,7 @@ MATERIALS = {
     "ac": ((236, 238, 242), .3, .45), "equip": ((120, 122, 127), .25, .6), "bogie": ((120, 120, 126), .25, .7),
     "wheel": ((200, 200, 204), .7, .4), "floor": ((150, 150, 146), 0, .85), "lining": ((234, 232, 224), 0, .65),
     "ceiling": ((244, 244, 240), 0, .7), "seat": ((52, 82, 160), 0, .85), "seatbase": ((168, 170, 174), .35, .45),
+    "desk": ((70, 74, 80), .1, .6), "lightstrip": ((255, 250, 238), 0, .6, dict(glow=1.5)),
     "head": ((255, 244, 214), 0, .6, dict(glow=6)), "tail": ((255, 34, 24), 0, .6, dict(glow=6)),
     "headoff": ((214, 218, 222), .5, .25), "tailoff": ((100, 28, 24), .4, .3),
     "display_front_destination": ((14, 14, 16), 0, .35), "display_front_number": ((14, 14, 16), 0, .35),
@@ -553,16 +558,19 @@ if __name__ == "__main__":
 
 - The roof is curved, so a flat-bottomed box leaves a gap of 4 to 9 cm under its edges. Sink the foot of every air conditioner, ventilator, aerial and insulator about 3 cm into the roof at its outermost point, as `air_conditioner` does.
 - Most air conditioners have an arched top and round shoulders. A square box of the right height looks too tall.
-- Pantograph: check which way the elbow points. Raised, its head is usually 4.8 to 5.0 m above the rail.
+- Pantograph: check which way the elbow points. Model it raised, at its real height: its head is usually 4.8 to 5.0 m above the rail.
 
 **Underfloor and bogies**
 
 - Different car types have different boxes. Place them from side photos and let them reach the floor. Hang tanks on two straps.
 - Give wheels 16 or more sides, and change `inner` and `outer` for the train's gauge.
+- An ordinary car has two bogies with two axles each. Keep every wheel in `wheel` and every bogie frame in `bogie`, and use those two names for nothing else.
 
 **Interior**
 
 - Keep it simple: floor, ceiling, seats, end walls, partitions. It shows through the windows and the open doors.
+- The ceiling lights are long strips in `lightstrip`, just under the ceiling. The example car leaves them out, so add them.
+- Small fittings, such as straps and poles, aren't needed.
 - The lower wall slopes in, so seats that fit at window height can stick out at the bottom.
 - A toilet stands in one corner of the car end, from the side wall to the edge of the gangway door and no further. Its aisle wall is often curved. Keep the gangway door and its window clear, and end the block inside the end wall.
 
@@ -574,7 +582,8 @@ This is the part people look at. Expect several rounds.
 2. **Build the shell as one smooth surface.** For a flat front with rounded edges, `cab_corner` below joins the front to the body. For a streamlined nose, make cross-sections at 20 or more places along X, all with the same number of points in the same order, and join each to the next with `strip(..., closed=False)`.
 3. **Cut the windscreen, lamps, displays and colour areas into the front** as pieces of the same surface, with `panel` or your own strips. Put the glass a little behind its frame.
 4. **Skirt:** a thin plate, about 3 cm thick, with a back. The space between skirt and cab is open on the real train. It only looks black because it is in shadow, so never fill it with a block. Model just the coupler and the brackets there, each running up into the body, and close the underside of the cab with a dark sheet.
-5. **The rest:** wipers, crew door with its handrails, aerials.
+5. **Inside the cab:** a simple `desk` block, a driver's seat, and the wall behind the driver with its door shut.
+6. **The rest:** wipers, crew door with its handrails, aerials.
 
 ```python
 def cab_corner(M, m, face, section, radius, steps=7):
@@ -599,7 +608,7 @@ def cab_corner(M, m, face, section, radius, steps=7):
 
 ## 8. Textures
 
-Every car needs a texture, and a set isn't finished until every car has one. Add them when the shape is right, because a changed shape means drawing them again. Each car gets one picture, which holds the fine detail that would be wasteful as geometry.
+Every car needs a texture, and a set isn't finished until every car has one. Add them when the shape is right, because a changed shape means drawing them again. Each car gets one picture, which holds the fine detail that would be wasteful as geometry. Anything that matters from a distance, such as a stripe, a lamp or a grille that stands out, is geometry with its own material.
 
 **What every car's texture shows**
 
@@ -719,7 +728,7 @@ Run it with Blender: `blender --background --python blender_preview.py -- car01.
    Reused parts: [the bogies and the air conditioners] come from [E231-1000](../e231-1000/README.md) by [YellowAquarium], [unchanged / changed: say what]. They are not my work and stay Copyright (c) 2026 [YellowAquarium], All Rights Reserved. They are reused here under ASSETS-LICENSE.md, for the Japanese Trains mod only.
    ```
 
-   List everything guessed under "Not checked", and the sources with links.
+   Also give the real livery colours, the track gauge, the body width, the colour of the display lettering, and which cab car has its headlamps on. List everything guessed under "Not checked", and the sources with links.
 2. **The main README:** add a row to the "Detailed sets" table: `| E000-0 (Example Line, 10 cars, livery in grey) | JRE E000 Commuter (`tyo-e000-commuter`) | 1,067 mm |`. The middle column names the placeholder that the set takes the place of, with its name and id from `models/trains.csv`. Look there for the train under other names too, such as "Commuter" or "Suburban" for a subseries, and ask the contributor if it isn't clear. Write `none yet` only if there is no placeholder for it.
 3. **The placeholder and the viewer's list:** run `python viewer/build_list.py --check` in the repo's main folder. If the train still has its placeholder, it names each thing to change: the folder to remove, the row in `models/trains.csv` and the ids in `viewer/liveries.json`. Do those and run it again until it passes. Then run `python viewer/build_list.py`. It must not print a note about the new set.
 4. **Look at it in the viewer:** run `python -m http.server` in the same folder and open http://localhost:8000/viewer/. Look at every car, open the doors with the space bar, and try the wireframe.
@@ -737,10 +746,13 @@ Answer each of these with yes, no or not checked:
 5. Does every car have its texture, with the real car numbers?
 6. Are the livery parts grey (or is the train a single livery one), and are the displays blank?
 7. Are the lamps right on the first, last and inner cabs?
-8. Has the contributor seen the preview pictures and the list of remaining differences?
-9. Does it hold up beside the baseline set, from the same angles?
-10. Does the README name its author, its sources and what wasn't checked?
-11. If parts come from other sets in the repo, does the README name the parts, the set, its author, and whether they were changed?
-12. Does `python viewer/build_list.py --check` pass, so that no placeholder of this train is left?
+8. With the texture turned off, does every part still have the right colour?
+9. Do the material names match the list in section 3, with a `desk` in every cab and `lightstrip` in every car?
+10. Does every car in `formation.json` have its `length`?
+11. Has the contributor seen the preview pictures and the list of remaining differences?
+12. Does it hold up beside the baseline set, from the same angles?
+13. Does the README name its author, its sources and what wasn't checked?
+14. If parts come from other sets in the repo, does the README name the parts, the set, its author, and whether they were changed?
+15. Does `python viewer/build_list.py --check` pass, so that no placeholder of this train is left?
 
 Now ask the contributor which train they want to build and what they have for it.
