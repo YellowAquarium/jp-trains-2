@@ -73,6 +73,16 @@ def folder_key(name):
     """The README's name of a set as its folder is called: "JR West 223-0" is 223-0."""
     return re.sub(r"[^a-z0-9-]+", "-", re.sub(r"^jr (west|east) |\bnew ", "", name.lower())).strip("-")
 
+def drawings(d, files):
+    """The cars of a set that have a sheet in blueprints/<set>/, for the viewer's blueprint window. The file with all of them, <set>.pdf, has to be there too.
+    <set>_whole_set.svg may lie beside them: the page does not show it, the .pdf has it."""
+    folder = os.path.join(ROOT, "blueprints", d)
+    if not os.path.isdir(folder): return {}
+    sheets = [f for f in files if os.path.exists(os.path.join(folder, f + ".svg"))]; odd = sorted({n[:-4] for n in os.listdir(folder) if n.endswith(".svg")} - set(sheets) - {d + "_whole_set"})
+    if odd: sys.exit(f"blueprints/{d}: no car of the set is called {', '.join(odd)}. A sheet has the name of its .glb file")
+    if sheets and not os.path.exists(os.path.join(folder, d + ".pdf")): sys.exit(f"blueprints/{d}: {d}.pdf is missing")
+    return dict(blueprints=sheets) if sheets else {}
+
 def track(cls, gauge, row=None):
     """What the train runs on, for the viewer's track."""
     half = float(row["wheelCentreSpacing"]) / 2 if row and row.get("wheelCentreSpacing") else 0.85
@@ -146,7 +156,7 @@ def main():
         spare = sorted(f[:-4] for f in os.listdir(folder) if f.endswith(".glb") and f[:-4] not in files)
         name, note, r = known[d]; gauge = int(re.sub(r"\D", "", r.get("Gauge", "")) or 1067); entry = plain(mod_entry(r)[0])
         note = re.sub(r", (textured|(livery|stripes?) in grey)(?=,|$)", "", note) # the viewer paints the livery on, see liveries.json
-        trains.append(dict(id=d, kind="detailed", group="Detailed sets", name=name, note=note, search=entry.replace("none yet", ""), path=f"models/detailed/{d}", count=len(F), track=track("rail", gauge), cars=car_names(folder, files + spare), spare=spare))
+        trains.append(dict(id=d, kind="detailed", group="Detailed sets", name=name, note=note, search=entry.replace("none yet", ""), path=f"models/detailed/{d}", count=len(F), track=track("rail", gauge), cars=car_names(folder, files + spare), spare=spare, **drawings(d, files)))
 
     order = lambda t: [int(x) if x.isdigit() else x for x in re.split(r"(\d+)", re.sub(r"^(JR West|JNR|Odakyu|Keikyu New) ", r"~\1 ", t["name"]))]
     trains.sort(key=lambda t: [(isinstance(x, str), x) for x in order(t)])

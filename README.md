@@ -33,6 +33,7 @@ Prefer to work without an LLM? [CONTRIBUTING.md](CONTRIBUTING.md) has everything
 | `models/trains.csv` | Every train in the mod: which model it uses, its track gauge and where the gauge came from, car length, width and height, car counts and the wheel layout used. |
 | `generators/detailed/` | The Python generators for the detailed sets (with the shared `lowpoly_kit.py`), and `texkit/`, the texture kit, which draws the picture on the sets that have one. |
 | `generators/placeholders/` | `placeholder_builder.py`, which builds every placeholder from the mod's train data, and `quickview.py`, a small side and front view renderer used for checking. |
+| `blueprints/` | Drawings of the detailed sets, free to share: every car from the front, the side, the top and at an angle, as .svg files and one .pdf for each set. So far for the E231-1000. |
 | `showcase/` | Renders of the detailed sets lined up in a depot, and the renderer that made them. |
 | `viewer/` | The web page that shows the models in 3D, `build_list.py`, which writes its list of trains, and `build_site.py`, which packs the public site. |
 | `functions/` | The visit counter of the public site. |
@@ -236,6 +237,7 @@ This repository uses a split license:
 - **Web Viewer & Metadata (`MIT`):** The 3D web viewer (`viewer/`, `index.html`), its signs and icons (`viewer/signage/`) and data tables (`models/trains.csv`, `formation.json`) are licensed under the [MIT License](LICENSE). The few signs and letters that come from others keep their own free terms, see [their README](viewer/signage/README.md).
 - **Route map data (`CC BY-SA 4.0`):** `viewer/routes.json` and `viewer/routes-close.json` are made from [station_database](https://github.com/Seo-4d696b75/station_database), with data from MLIT and GSI, simplified, and stay under [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/).
 - **Sounds (not covered):** The sound files in `viewer/sounds/` are recordings of railway sounds that belong to their respective owners. Neither license covers them.
+- **Blueprints (`CC BY-NC 4.0`):** The drawings in `blueprints/` are Copyright (c) 2026 YellowAquarium, licensed under [CC BY-NC 4.0](https://creativecommons.org/licenses/by-nc/4.0/). You may share, print and change them for any non-commercial purpose, as long as you credit YellowAquarium, link the license and say what you changed. The models they are drawn from stay All Rights Reserved.
 - **All 3D Models, Generators & Renders (`All Rights Reserved`):** All files in `models/`, `generators/`, and `showcase/` are **All Rights Reserved** (Copyright (c) 2026 YellowAquarium, unless credited otherwise in a set's `README.md`). You may view them in the browser and download/use them locally for personal gameplay or study, but you may not redistribute, re-upload, sell, or port them into other projects without written permission. When bundling these models into mod releases, include `ASSETS-LICENSE.md`. See [ASSETS-LICENSE.md](ASSETS-LICENSE.md) for full terms.
 
 ### Contributing Models

@@ -40,6 +40,7 @@ const GREY = { id: 'grey', name: 'Grey', about: 'grey, as in the model files', c
 // The last choice in the row of colours. It lies over the livery, which the station sign and the cars go on following
 const WIRE = { id: 'wireframe', name: 'Wireframe', about: 'every line of the mesh, over a plain body' };
 const MESH = '<svg viewBox="0 0 20 16" preserveAspectRatio="none" aria-hidden="true"><path fill="#6d757b" d="M0 0h20v16H0z"/><path fill="none" stroke="#ffffff" stroke-width="1" d="M0 8H20M6.700 0V16M13.300 0V16M0 8L6.700 0M0 16L13.300 0M6.700 16L20 0M13.300 16L20 8"/></svg>';
+const PLAN = '<svg viewBox="0 0 20 16" preserveAspectRatio="none" aria-hidden="true"><path fill="#1d4f91" d="M0 0h20v16H0z"/><path fill="none" stroke="#ffffff" stroke-width="1" d="M2.500 4.500H17.500V10.500H2.500zM4.500 6.500H7V8.500H4.500zM9 10.500V6.500H11V10.500M13 6.500H15.500V8.500H13zM2.500 13.500H17.500M2.500 12.500V14.500M17.500 12.500V14.500"/></svg>'; // a car from the side, with its length under it
 let wired = false;
 let picked = false; // whether the menu has made way for a train
 let left = false; // whether the visitor went back to the start from one, which the browser's way back then leads to
@@ -408,6 +409,7 @@ async function open() {
     // Nothing but the livery changes: keep the view as it is
     now.livery = livery;
     route.set();
+    blueprint.set();
     drawLiveries();
     lights();
     remember(train, livery);
@@ -496,6 +498,7 @@ async function open() {
   if (!isShow(train)) sounds.meet(train, livery);
   $('again').disabled = isShow(train); // a line-up stands there: it has no arrival sound
   route.set();
+  blueprint.set();
   drawLiveries();
 
   const { set } = now;
@@ -720,7 +723,7 @@ function drawLiveries(train = now.train, livery = now.livery) {
   const all = [...(train.liveries.length ? [...train.liveries, GREY] : [null]), WIRE], picked = wired ? WIRE : livery; // null: the one look of a train without liveries
   $('liveries').hidden = false;
   if (drawLiveries.train === train) { // the same buttons, so that the keyboard keeps its place
-    [...$('liveries').children].forEach((b, i) => b.setAttribute('aria-pressed', String(all[i] === picked)));
+    [...$('liveries').children].slice(0, all.length).forEach((b, i) => b.setAttribute('aria-pressed', String(all[i] === picked)));
     return;
   }
   drawLiveries.train = train;
@@ -734,6 +737,10 @@ function drawLiveries(train = now.train, livery = now.livery) {
     b.addEventListener('click', () => choose(l));
     return b;
   }));
+  if (blueprint.of(train)) {
+    blueprint.button.lastChild.textContent = t('Blueprint');
+    $('liveries').append(blueprint.button);
+  }
   $('liveries').children[all.indexOf(picked)].scrollIntoView({ block: 'nearest', inline: 'nearest' }); // on phones the row can be wider than the screen
 }
 
@@ -792,7 +799,7 @@ function tell(c) {
 function wheelCars(e) {
   if (e.ctrlKey || Math.abs(e.deltaX) > Math.abs(e.deltaY)) return; // a pinch, or a sideways swipe that the browser scrolls by itself
   e.preventDefault();
-  const row = $('cars'), unit = [1, 34, row.clientWidth][e.deltaMode]; // some browsers count in lines or pages, not in pixels
+  const row = e.currentTarget, unit = [1, 34, row.clientWidth][e.deltaMode]; // some browsers count in lines or pages, not in pixels
   row.scrollLeft += e.deltaY * unit;
 }
 
@@ -887,7 +894,7 @@ function phones() {
   hide.dataset.pict = ''; // for the space between the sign and the words
   hide.addEventListener('click', () => clear(!page.classList.contains('bare')));
   gear.addEventListener('click', () => open(panel.hidden));
-  addEventListener('pointerdown', (e) => { if (!panel.hidden && !panel.contains(e.target) && !gear.contains(e.target)) open(false); }, true);
+  addEventListener('pointerdown', (e) => { if (!panel.hidden && !panel.contains(e.target) && !gear.contains(e.target) && !blueprint.box.contains(e.target)) open(false); }, true);
   addEventListener('keydown', (e) => { if (e.key === 'Escape' && !panel.hidden) { open(false); gear.focus(); } });
   narrow.addEventListener('change', arrange);
   arrange();
@@ -1118,8 +1125,73 @@ const linesOf = (train, livery) => [...new Set([...(livery?.lines ?? []), ...tra
 
 const CREDIT = '<p class="credit">Map data: <a href="https://github.com/Seo-4d696b75/station_database" target="_blank" rel="noopener">station_database</a> (<a href="https://creativecommons.org/licenses/by-sa/4.0/" target="_blank" rel="noopener">CC BY-SA 4.0</a>), MLIT and <a href="https://github.com/dataofjapan/land" target="_blank" rel="noopener">GSI</a>, simplified</p>';
 
-const route = {
+/**
+ * What grows out of a button and shrinks back into it, over a page that goes dark: the route map and the blueprint. Each has its `button`, its `box`, the
+ * `dim` behind it, `all` the elements that the mouse may move between, and draw(), which fills the box.
+ */
+const growing = {
   open: false,
+  byHover: false, // whether the mouse has opened it, without a click
+
+  show(on) {
+    if (on === this.open || (on && this.button.disabled)) return;
+    this.open = on;
+    this.rests = !on;
+    this.button.setAttribute('aria-expanded', String(on));
+    this.dim.classList.toggle('on', on);
+    if (on) this.draw();
+    this.grow(on);
+  },
+
+  grow(on) {
+    const { box } = this, was = box.hidden ? null : getComputedStyle(box).clipPath; // from wherever the last one had got to
+    this.moving?.cancel();
+    box.hidden = false;
+    const button = this.button.getClientRects().length ? this.button : $('gear'); // on phones the settings may have shut behind it
+    const from = button.getBoundingClientRect(), to = box.getBoundingClientRect(), all = 'inset(0px)';
+    const small = `inset(${[from.top - to.top, to.right - from.right, to.bottom - from.bottom, from.left - to.left].map((v) => `${Math.max(0, v)}px`).join(' ')})`;
+    const start = was && was !== 'none' ? was : on ? small : all;
+    this.moving = box.animate({ clipPath: [start, on ? all : small] }, { duration: matchMedia('(prefers-reduced-motion: reduce)').matches ? 0 : on ? 260 : 180, easing: on ? 'cubic-bezier(0.2, 0.8, 0.2, 1)' : 'ease-in', fill: 'both' });
+    this.moving.onfinish = () => { this.moving.cancel(); this.moving = null; if (!this.open) box.hidden = true; };
+  },
+
+  /** Under a mouse it opens and closes by itself; a tap, a click or a key does both as well. */
+  start() {
+    let later = 0;
+    for (const part of this.all) {
+      part.addEventListener('pointerenter', (e) => {
+        if (e.pointerType !== 'mouse') return;
+        clearTimeout(later);
+        if (!this.open && !this.rests) later = setTimeout(() => { this.byHover = true; this.show(true); }, 500); // not when the mouse only passes over it
+      });
+      part.addEventListener('pointerleave', (e) => {
+        if (e.pointerType !== 'mouse') return;
+        clearTimeout(later);
+        if (this.byHover) later = setTimeout(() => { this.byHover = false; this.show(false); this.rests = false; }, 220);
+      });
+    }
+    // once shut, it stays shut under a mouse that still lies where it was, until that mouse has been somewhere else
+    addEventListener('pointermove', (e) => { if (this.rests && !this.all.some((part) => part.contains(e.target))) this.rests = false; }, true);
+    const press = () => {
+      clearTimeout(later);
+      const stays = this.byHover; // a click on what the mouse has opened keeps it open
+      this.byHover = false;
+      this.show(stays || !this.open);
+    };
+    this.button.addEventListener('click', press);
+    this.box.addEventListener('click', (e) => { if (e.target.closest('h2')) press(); else this.byHover = false; }); // its head lies where the button was
+    this.dim.addEventListener('click', () => { this.byHover = false; this.show(false); }); // where the dark page hears clicks, see #dark: nothing behind it does
+    addEventListener('pointerdown', (e) => { if (this.open && e.target !== this.dim && !this.all.some((part) => part.contains(e.target))) { this.byHover = false; this.show(false); } }, true);
+    addEventListener('keydown', (e) => { if (e.key === 'Escape' && this.open) { this.byHover = false; this.show(false); } });
+  },
+};
+
+const route = {
+  ...growing,
+  button: $('routes'),
+  box: $('map'),
+  dim: $('dim'),
+  all: [$('route')],
   drawn: null, // the train that the map shows
 
   /** Another train or livery is on show. */
@@ -1128,27 +1200,6 @@ const route = {
     $('routes').disabled = none;
     $('routes').title = none ? t('No lines are listed for this train yet') : '';
     if (none) this.show(false); else if (this.open) this.draw();
-  },
-
-  show(on) {
-    if (on === this.open || (on && $('routes').disabled)) return;
-    this.open = on;
-    $('routes').setAttribute('aria-expanded', String(on));
-    $('dim').classList.toggle('on', on);
-    if (on) this.draw();
-    this.grow(on);
-  },
-
-  /** The map grows out of its button and shrinks back into it. */
-  grow(on) {
-    const box = $('map'), was = box.hidden ? null : getComputedStyle(box).clipPath; // from wherever the last one had got to
-    this.moving?.cancel();
-    box.hidden = false;
-    const from = $('routes').getBoundingClientRect(), to = box.getBoundingClientRect(), all = 'inset(0px)';
-    const button = `inset(${[from.top - to.top, to.right - from.right, to.bottom - from.bottom, from.left - to.left].map((v) => `${Math.max(0, v)}px`).join(' ')})`;
-    const start = was && was !== 'none' ? was : on ? button : all;
-    this.moving = box.animate({ clipPath: [start, on ? all : button] }, { duration: matchMedia('(prefers-reduced-motion: reduce)').matches ? 0 : on ? 260 : 180, easing: on ? 'cubic-bezier(0.2, 0.8, 0.2, 1)' : 'ease-in', fill: 'both' });
-    this.moving.onfinish = () => { this.moving.cancel(); this.moving = null; if (!this.open) box.hidden = true; };
   },
 
   async draw() {
@@ -1183,32 +1234,103 @@ const route = {
     box.style.top = narrow.matches ? '' : `${Math.max(12 - top, Math.min(50, innerHeight - 12 - box.offsetHeight - top))}px`;
   },
 
-  /** Under a mouse it opens and closes by itself; a tap, a click or a key does both as well. */
   start() {
-    const all = $('route');
-    let later = 0, byHover = false;
     new ResizeObserver(() => this.place()).observe($('map'));
     addEventListener('resize', () => this.place());
-    all.addEventListener('pointerenter', (e) => {
-      if (e.pointerType !== 'mouse') return;
-      clearTimeout(later);
-      if (!this.open) later = setTimeout(() => { byHover = true; this.show(true); }, 500); // not when the mouse only passes over it
+    growing.start.call(this);
+  },
+};
+
+// ---------------------------------------------------------------- blueprint
+
+const LICENCE = '© 2026 YellowAquarium, <a href="https://creativecommons.org/licenses/by-nc/4.0/" target="_blank" rel="noopener">CC BY-NC 4.0</a>';
+
+/** The drawings of the train on show, a sheet for each car. Its button stands after "Wireframe", and only trains that have drawings have it, see drawLiveries(). */
+const blueprint = {
+  ...growing,
+  button: make('button', { type: 'button', id: 'prints', innerHTML: '<i class="swatch"></i><span></span>' }),
+  box: $('blueprint'),
+  dim: $('dark'),
+  drawn: null, // the train and the language that the window is in
+  file: '', // the car on the sheet
+  held: false, // whether it has a place among the pages to go back to
+
+  /** Another train or livery is on show. */
+  set() {
+    if (!this.of(now.train)) this.show(false); else if (this.open) this.draw();
+  },
+
+  of: (train) => !!train?.blueprints?.length,
+
+  show(on) {
+    if (on === this.open) return;
+    if (on) route.show(false);
+    growing.show.call(this, on);
+    stage.controls?.pause(on || !picked || sheet.on);
+    if (on) { // the phone's own way back closes it
+      this.held = narrow.matches;
+      if (this.held) history.pushState(null, '', location.href);
+    } else if (this.held) { this.held = false; history.back(); }
+  },
+
+  /** The window round the sheet: what it is, the cars to choose from, and the file with all of them. */
+  draw() {
+    const { train } = now, { box } = this, key = `${train.id} ${now.livery?.id} ${japanese()}`, on = now.view === 'car' ? now.singles[now.car].file : null;
+    if (this.drawn === key) { if (on && on !== this.file) this.pick(on); return; }
+    this.drawn = key;
+    const head = make('h2', { innerHTML: `${japanese() ? '' : 'Blueprint '}<span></span><b lang="ja">形式図</b>` });
+    head.querySelector('span').textContent = called(train);
+    head.prepend(this.button.querySelector('.swatch').cloneNode(true));
+    const shut = make('button', { type: 'button', className: 'plain', textContent: t('Close') });
+    shut.addEventListener('click', () => this.show(false));
+    const cars = now.singles.filter((c) => (c.of ?? train) === train && train.blueprints.includes(c.file));
+    const row = make('div', { className: 'cars' }, ...cars.map((c) => {
+      const [number, name, note] = told(train, c), plate = make('i', { className: 'plate' }, make('b', { textContent: number || '予備' }));
+      colour(plate, plateOf(c), true);
+      const b = make('button', { type: 'button', title: note }, plate, make('span', { className: 'what' }, make('span', { textContent: name })));
+      Object.assign(b.dataset, { file: c.file, name: `${t('Blueprint')}, ${number ? t('Car {0}: {1}', number, name) : name}` });
+      b.addEventListener('click', () => this.pick(c.file));
+      return b;
+    }));
+    row.setAttribute('role', 'group');
+    row.setAttribute('aria-label', t('Cars'));
+    row.addEventListener('wheel', wheelCars, { passive: false });
+    const file = make('a', { className: 'plain', href: new URL(`blueprints/${train.id}/${train.id}.pdf`, root).href, download: `${train.id}-blueprint.pdf` }, t('Download PDF'));
+    box.replaceChildren(make('header', {}, head, shut), row, make('div', { className: 'sheet' }), make('footer', {}, make('p', { innerHTML: LICENCE }), file));
+    bars(row);
+    const has = (f) => cars.some((c) => c.file === f);
+    this.pick([on, this.file].find(has) ?? cars.reduce((a, c) => (Number(told(train, c)[0]) < Number(told(train, a)[0]) ? c : a)).file);
+  },
+
+  /** Puts the sheet of one car in the window. */
+  async pick(file) {
+    const { box, drawn } = this, { train } = now, here = box.querySelector('.sheet'), buttons = [...box.querySelectorAll('.cars button')];
+    this.file = file;
+    for (const b of buttons) b.setAttribute('aria-pressed', String(b.dataset.file === file));
+    buttons.find((b) => b.dataset.file === file)?.scrollIntoView({ block: 'nearest', inline: 'center' });
+    const wanted = () => this.file === file && this.drawn === drawn;
+    try {
+      const { show } = await import('./blueprint.js');
+      await show(here, new URL(`blueprints/${train.id}/${file}.svg`, root).href, buttons.find((b) => b.dataset.file === file).dataset.name, wanted);
+    } catch {
+      if (wanted()) here.replaceChildren(make('p', { textContent: t('The blueprint could not be loaded.') }));
+    }
+  },
+
+  start() {
+    this.all = [this.button, this.box];
+    this.button.setAttribute('aria-controls', 'blueprint');
+    this.button.setAttribute('aria-expanded', 'false');
+    this.button.querySelector('.swatch').innerHTML = PLAN;
+    growing.start.call(this);
+    addEventListener('keydown', (e) => { // the arrows go from sheet to sheet, not from car to car behind it
+      const by = { ArrowLeft: -1, ArrowRight: 1 }[e.key];
+      if (!by || !this.open || e.defaultPrevented || e.ctrlKey || e.altKey || e.metaKey) return;
+      e.preventDefault();
+      const files = [...this.box.querySelectorAll('.cars button')].map((b) => b.dataset.file);
+      if (files.length) this.pick(files[(files.indexOf(this.file) + by + files.length) % files.length]);
     });
-    all.addEventListener('pointerleave', (e) => {
-      if (e.pointerType !== 'mouse') return;
-      clearTimeout(later);
-      if (byHover) later = setTimeout(() => { byHover = false; this.show(false); }, 220);
-    });
-    const press = (e) => {
-      clearTimeout(later);
-      const stays = byHover; // a click on what the mouse has opened keeps it open
-      byHover = false;
-      this.show(stays || !this.open);
-    };
-    $('routes').addEventListener('click', press);
-    $('map').addEventListener('click', (e) => { if (e.target.closest('h2')) press(e); else byHover = false; }); // its head lies where the button was
-    addEventListener('pointerdown', (e) => { if (this.open && !all.contains(e.target)) { byHover = false; this.show(false); } }, true);
-    addEventListener('keydown', (e) => { if (e.key === 'Escape' && this.open) { byHover = false; this.show(false); } });
+    addEventListener('popstate', () => { if (this.held) { this.held = false; this.show(false); } });
   },
 };
 
@@ -1443,6 +1565,7 @@ async function pickLanguage(to) {
   if (now.view === 'consist' && k >= 0) { row.children[k].setAttribute('aria-pressed', 'true'); tell((now.set.trains ?? now.set.cars)[k]); }
   row.scrollLeft = left;
   route.set();
+  blueprint.set();
 }
 
 async function start() {
@@ -1454,6 +1577,7 @@ async function start() {
   for (const e of document.querySelectorAll('[data-pict]')) e.insertAdjacentHTML('afterbegin', pictogram(e.dataset.pict));
   modeSwitch();
   route.start();
+  blueprint.start();
   phones();
   try {
     stage = new Stage($('canvas'));

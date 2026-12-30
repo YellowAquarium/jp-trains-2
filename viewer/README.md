@@ -23,6 +23,10 @@ The web page where you can explore every train in this repo in 3D, car by car or
   - The cars of both stand in the row, with their numbers running on, and the station sign has both names. Doors that are open shut first. While two trains are coupled, the covers between them stay open, whatever the doors do. Another train, the single car view or the menu ends the movement and its sounds at once. People who want no movement get the coupled train at once, with the arrival sound by the same rule. `couples.json` lists the pairs, see below.
 - **Cars:** the row at the bottom. In a consist, a car's button moves the view along to it, and a second press goes back to the whole train; in the single car view, it shows that car.
 - **Wireframe:** the last choice in the row of colours, for every train. It shows every line of the mesh over a plain, shaded body, with the glass solid as well, so that only the near side shows. The lines get fainter where they crowd together, far away or on faces seen at a flat angle. It stays picked from train to train until a colour is picked, and leaves the colours and textures as they were. Meanwhile the station sign and the cars go on following the livery picked last.
+- **Blueprint:** a button after Wireframe, only for trains that have drawings. It opens over most of the window, the way the route map does: out of its button, by a click or a mouse that rests on it, with the page dark behind it. Close, its head, Escape, a click beside it and the phone's own way back close it.
+  - It shows the sheet of one car, first that of the car on show, or else car 1. The row on top picks another, and so do the left and right arrow keys.
+  - The wheel zooms towards the cursor, a drag moves the sheet, two fingers do both, and a double click or double tap goes back to the whole sheet.
+  - Download PDF saves one file with every car.
 - **Mouse:** everything follows the cursor directly, with no smoothing.
   - Left button and drag: move. The spot you take hold of stays under the cursor.
   - Right button and drag: turn round the train, or in first person look round from where the camera is. The C key swaps between the two.
@@ -159,9 +163,19 @@ python -m http.server
 
 Then open http://localhost:8000/viewer/
 
+## Adding blueprints
+
+Put the drawings of a set in `blueprints/<set>/` in the main folder of the repo, where `<set>` is its folder name under `models/detailed/`:
+
+- **A sheet for each car:** an .svg file with the name of the car's .glb file, such as `car04_saro_e230_1000.svg`. It has a `viewBox`, and everything it needs is in it. Its own styles do not touch the page.
+- **All of them in one:** `<set>.pdf`.
+- **The whole set on one sheet:** `<set>_whole_set.svg`, if there is one. The page does not show it, but it is in the .pdf as well.
+
+Then run `python viewer/build_list.py`, which adds the sheets to `trains.json`, and the button appears. It stops when a sheet has no car or the .pdf is missing. The page fetches a sheet when it is first looked at.
+
 ## Packing the public site
 
-`python viewer/build_site.py` writes the folder `site/`, which is not part of the repo. It holds only what the page loads: the page itself, the cars and `formation.json` of every train in `trains.json`, the sounds and the licences. READMEs, generators, showcase pictures and sets that `trains.json` does not list stay off the site.
+`python viewer/build_site.py` writes the folder `site/`, which is not part of the repo. It holds only what the page loads: the page itself, the cars and `formation.json` of every train in `trains.json`, the blueprints, the sounds and the licences. READMEs, generators, showcase pictures and sets that `trains.json` does not list stay off the site.
 
 - **Cars:** packed with gzip, to about a fifth of their size, and unpacked in the browser. Nothing is lost: the script unpacks every car again and compares it with the original. The files in the repo stay plain, and the page reads both kinds.
 - **Scripts of the page:** without their comments.
@@ -190,7 +204,9 @@ It needs only Python 3, and [Cloudflare Pages](https://developers.cloudflare.com
 | `lineup.js` | The line-ups of the showcase: their cars in a few pieces each, the tracks and the overhead wires. Fetched only when one is opened |
 | `showcases.json` | The line-ups, see above |
 | `liveries.json` | The liveries, their colours, and the names of the railway lines and services, see above |
-| `routes.js` | The route map: drawing it, zooming and moving |
+| `routes.js` | The route map: drawing it |
+| `blueprint.js` | The sheet in the blueprint window |
+| `hold.js` | Zooming and moving the route map and the blueprints |
 | `routes.json`, `routes-close.json` | The coast, railway lines and stations of the map, written by `make_routes.py`. The page fetches them when the map is opened and when somebody zooms in. Made from [station_database](https://github.com/Seo-4d696b75/station_database), with lines from MLIT and a coast from GSI, simplified: [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/), not MIT. |
 | `icons.js` | The pictograms, and which cars have a toilet or a wheelchair space |
 | `signs.js`, `board.js` | The headings of the list, and the station sign: its words, with one end of each railway line, and its lights |

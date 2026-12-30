@@ -21,9 +21,9 @@
 // The viewer has moved: links to the old address go to the same train at the new one
 if (location.hostname === 'yellowaquarium.github.io') location.replace('https://jptrains-viewer.pages.dev/' + location.hash);
 </script>
-<link rel="stylesheet" href="style.css?v=07160e84">
-<script type="importmap">{"imports": {"three": "./lib/three/three.module.js?v=39285d39", "./bars.js": "./bars.js?v=22e4b0ca", "./board.js": "./board.js?v=69d5548d", "./controls.js": "./controls.js?v=bd0356bc", "./daylight.js": "./daylight.js?v=18598647", "./dots.js": "./dots.js?v=942fa4a9", "./ends.js": "./ends.js?v=3052e90f", "./formation.js": "./formation.js?v=ef64d0aa", "./icons.js": "./icons.js?v=a2fb5261", "./ja.js": "./ja.js?v=0f38ddc9", "./lib/three/loaders/GLTFLoader.js": "./lib/three/loaders/GLTFLoader.js?v=717f7027", "./lib/three/three.core.js": "./lib/three/three.core.js?v=d1b39908", "./lib/three/three.module.js": "./lib/three/three.module.js?v=39285d39", "./lib/three/utils/BufferGeometryUtils.js": "./lib/three/utils/BufferGeometryUtils.js?v=fd5a27dc", "./lib/three/utils/SkeletonUtils.js": "./lib/three/utils/SkeletonUtils.js?v=b1632a70", "./lineup.js": "./lineup.js?v=02d50bcc", "./routes.js": "./routes.js?v=8667b3e9", "./signs.js": "./signs.js?v=3c4dbb31", "./sounds.js": "./sounds.js?v=b9aae64f", "./stage.js": "./stage.js?v=de7faee1", "./words.js": "./words.js?v=e8203fd5"}}</script>
-<script type="module" src="app.js?v=71b0647e"></script>
+<link rel="stylesheet" href="style.css?v=369a5372">
+<script type="importmap">{"imports": {"three": "./lib/three/three.module.js?v=39285d39", "./bars.js": "./bars.js?v=22e4b0ca", "./blueprint.js": "./blueprint.js?v=ab06afec", "./board.js": "./board.js?v=69d5548d", "./controls.js": "./controls.js?v=bd0356bc", "./daylight.js": "./daylight.js?v=18598647", "./dots.js": "./dots.js?v=942fa4a9", "./ends.js": "./ends.js?v=3052e90f", "./formation.js": "./formation.js?v=ef64d0aa", "./hold.js": "./hold.js?v=86f4a388", "./icons.js": "./icons.js?v=a2fb5261", "./ja.js": "./ja.js?v=1e8327cc", "./lib/three/loaders/GLTFLoader.js": "./lib/three/loaders/GLTFLoader.js?v=717f7027", "./lib/three/three.core.js": "./lib/three/three.core.js?v=d1b39908", "./lib/three/three.module.js": "./lib/three/three.module.js?v=39285d39", "./lib/three/utils/BufferGeometryUtils.js": "./lib/three/utils/BufferGeometryUtils.js?v=fd5a27dc", "./lib/three/utils/SkeletonUtils.js": "./lib/three/utils/SkeletonUtils.js?v=b1632a70", "./lineup.js": "./lineup.js?v=02d50bcc", "./routes.js": "./routes.js?v=cd252947", "./signs.js": "./signs.js?v=3c4dbb31", "./sounds.js": "./sounds.js?v=b9aae64f", "./stage.js": "./stage.js?v=de7faee1", "./words.js": "./words.js?v=e8203fd5"}}</script>
+<script type="module" src="app.js?v=d821943e"></script>
 </head>
 <body>
 <div class="scrim" id="scrim"></div>
@@ -339,6 +339,10 @@ if (location.hostname === 'yellowaquarium.github.io') location.replace('https://
         <button class="plain" id="routes" type="button" data-pict="route" aria-expanded="false" aria-controls="map" disabled><svg class="lines-sign" viewBox="0 0 76 28" aria-hidden="true"><g fill="none" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path stroke="#0a9be0" d="M5 19.500Q14 11.500 20 10T46 8.500M47 9Q46.500 13.500 41 15.500T33 22Q34 24 38 24.500"/><path stroke="#22a94c" d="M47.500 9.500Q55 17.500 60 17.500T71 15"/></g><circle cx="17.500" cy="11" r="3.500" fill="#0a9be0"/><circle cx="40" cy="16" r="3.500" fill="#0a9be0"/><circle cx="59.500" cy="17.500" r="3.300" fill="#22a94c"/><circle cx="47" cy="8.500" r="3.900" fill="#ffffff" stroke="#16181a" stroke-width="2.800"/></svg><span class="word" data-room>Route map</span></button>
         <div class="dim" id="dim"></div>
         <div class="sheetmap" id="map" role="group" aria-label="Route map" hidden></div>
+      </div>
+      <div class="route">
+        <div class="dim" id="dark"></div>
+        <div class="sheetmap blueprint" id="blueprint" role="group" aria-label="Blueprint" hidden></div>
       </div>
       <div class="sounds" id="sound">
         <button class="plain" id="again" type="button" data-pict="again" title="Play the arrival sound again" aria-label="Play the arrival sound again" disabled></button>

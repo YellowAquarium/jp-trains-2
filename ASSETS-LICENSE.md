@@ -2,6 +2,8 @@
 
 The MIT License in `LICENSE` applies **solely** to the web viewer (`viewer/`, `index.html`, with the signs and icons in `viewer/signage/`) and metadata files (`models/trains.csv`, `formation.json`).
 
+The drawings in `blueprints/` are Copyright (c) 2026 YellowAquarium and licensed under the Creative Commons Attribution-NonCommercial 4.0 International License (CC BY-NC 4.0), https://creativecommons.org/licenses/by-nc/4.0/. You may share and adapt them for non-commercial purposes, with credit to YellowAquarium, a link to that license and a note of any changes. That license covers the drawings only: the models that they show, and everything else listed below, stay All Rights Reserved.
+
 The sound files in `viewer/sounds/` belong to their respective owners and are covered neither by the MIT License nor by this one.
 
 All 3D models, textures, renders, and model generators located in:

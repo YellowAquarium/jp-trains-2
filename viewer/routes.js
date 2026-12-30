@@ -1,8 +1,9 @@
 // The map of Japan with the lines of a train, behind the button "Route map". Its data, routes.json, is fetched when the map is first opened, and
 // routes-close.json, with the stations and every bend of the lines, when somebody zooms in.
 //
-// It opens on a view that fits the lines, with a small drawing of the whole country that shows where that is. The wheel zooms towards the cursor, a drag
-// moves the map, two fingers do both, and a double click or double tap goes back to the first view. The stations appear once there is room for them.
+// It opens on a view that fits the lines, with a small drawing of the whole country that shows where that is. How it moves about is in hold.js. The stations
+// appear once there is room for them.
+import { hold } from './hold.js';
 import { t } from './words.js';
 
 const SQUEEZE = 0.81; // how much shorter a degree of longitude is than one of latitude, in the middle of Japan
@@ -22,7 +23,6 @@ const PLACES = { // [longitude, latitude, how early its name is left out where i
 };
 
 const NEAREST = 0.045; // degrees of latitude from the top to the bottom, zoomed in all the way
-const STEP = 0.0016; // how much of the size one unit of the wheel takes away
 const ROOM = 7; // units between two stations, on average, before they are drawn
 
 let data = null; // promise of routes.json
@@ -196,34 +196,7 @@ export async function show(box, train, ids, credit) {
   box.replaceChildren(svg);
   box.insertAdjacentHTML('beforeend', credit);
   const spot = (e) => { const r = svg.getBoundingClientRect(); return [((e.clientX - r.left) / r.width) * WIDE, ((e.clientY - r.top) / r.height) * HIGH]; };
-  const fingers = new Map();
-  let tapped = 0;
-  svg.addEventListener('wheel', (e) => {
-    e.preventDefault();
-    change(Math.exp(Math.max(-240, Math.min(240, e.deltaY * [1, 34, 300][e.deltaMode])) * STEP), spot(e));
-  }, { passive: false });
-  svg.addEventListener('pointerdown', (e) => {
-    if (e.button) return;
-    fingers.set(e.pointerId, spot(e));
-    svg.setPointerCapture(e.pointerId);
-    svg.classList.add('held');
-  });
-  svg.addEventListener('pointermove', (e) => {
-    const before = fingers.get(e.pointerId);
-    if (!before) return;
-    const now = spot(e);
-    if (fingers.size > 1) {
-      const other = [...fingers].find(([id]) => id !== e.pointerId)[1], apart = (p) => Math.max(8, Math.hypot(p[0] - other[0], p[1] - other[1]));
-      change(apart(before) / apart(now), [(before[0] + other[0]) / 2, (before[1] + other[1]) / 2], [(now[0] - before[0]) / 2, (now[1] - before[1]) / 2]);
-    } else change(1, now, [now[0] - before[0], now[1] - before[1]]);
-    fingers.set(e.pointerId, now);
-  });
-  const release = (e) => { fingers.delete(e.pointerId); if (!fingers.size) svg.classList.remove('held'); };
-  svg.addEventListener('pointerup', release);
-  svg.addEventListener('pointercancel', release);
-  svg.addEventListener('click', (e) => { // twice in a row: back to the first view
-    if (e.timeStamp - tapped < 350) { view = { ...first }; render(); tapped = 0; } else tapped = e.timeStamp;
-  });
+  hold(svg, spot, change, () => { view = { ...first }; render(); });
   draw();
   return mine;
 }

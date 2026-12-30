@@ -10,6 +10,7 @@ It writes the folder site/ in the main folder of the repo (not part of the repo 
 - for every train in trains.json, its formation.json and its cars. A set that is not listed there stays off the site
 - the cars packed with gzip, under their usual names; the page unpacks them, see unpack() in stage.js. Nothing is lost: each
   one is unpacked again here and compared with the original
+- the blueprints of the trains that have some, as they are
 - the licences
 
 It stops with an error when a file is missing, or when a car has lost a part that the page works with, see check() below, so
@@ -115,6 +116,8 @@ def main():
     for t in trains:
         cars += cars_of(t)
         page += write(f"{t['path']}/formation.json", read(os.path.join(ROOT, t["path"], "formation.json")))
+        for n in [f"{c}.svg" for c in t.get("blueprints", [])] + ([f"{t['id']}.pdf"] if t.get("blueprints") else []):
+            page += write(f"blueprints/{t['id']}/{n}", read(os.path.join(ROOT, "blueprints", t["id"], n)))
     with concurrent.futures.ThreadPoolExecutor() as many: done = list(many.map(pack, cars))
     before, after = (sum(d[i] for d in done) for i in (1, 2))
     files = sum(len(names) for _, _, names in os.walk(SITE))

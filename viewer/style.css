@@ -263,6 +263,7 @@ a { color: var(--link); text-decoration: underline; text-decoration-color: var(-
 .dim { position: fixed; inset: 0; z-index: 2; background: rgb(0 0 0 / 0.6); opacity: 0; transition: opacity 0.22s; }
 .dim { pointer-events: none; }
 .dim.on { opacity: 1; }
+#dark.on { pointer-events: auto; }
 .sheetmap h2 { display: flex; align-items: center; gap: 10px; min-height: 40px; padding: 0 12px 0 8px; background: var(--accent); color: var(--on-accent); font-size: 15px; font-weight: 550; cursor: pointer; }
 .sheetmap h2 b { margin-left: auto; }
 .lines-sign { flex: none; width: 76px; height: 28px; background: #ffffff; border: 1px solid #16181a; border-radius: 4px; }
@@ -293,6 +294,25 @@ a { color: var(--link); text-decoration: underline; text-decoration-color: var(-
 .sheetmap li i { grid-row: 1 / 3; }
 .sheetmap li b { font-weight: 650; }
 .sheetmap li span { color: var(--soft); font-size: 12px; }
+
+/* The blueprint opens the same way, over most of the window: its head, the cars, the sheet of one of them, and the licence with the file of all */
+#prints .swatch, .blueprint .swatch { border-color: #16181a; }
+#prints[aria-expanded="true"] { background: var(--accent); border-color: var(--accent); color: var(--on-accent); font-weight: 600; }
+.blueprint { position: fixed; inset: 24px; width: auto; display: flex; flex-direction: column; }
+.blueprint[hidden] { display: none; }
+.blueprint header { flex: none; display: flex; background: var(--accent); }
+.blueprint h2 { flex: 1; min-width: 0; padding-left: 12px; white-space: nowrap; }
+.blueprint h2 span { overflow: hidden; text-overflow: ellipsis; font-weight: 700; }
+.blueprint header .plain { min-height: 40px; border-width: 0; }
+.blueprint .cars { flex: none; margin: 0; padding: 10px 12px 8px; }
+.sheet { flex: 1; min-height: 0; position: relative; overflow: hidden; background: #e9ecef; border: solid var(--line); border-width: 1px 0; }
+:root[data-mode="dark"] .sheet { background: #0d1114; }
+.sheet-of { position: absolute; inset: 0; cursor: grab; touch-action: none; user-select: none; -webkit-user-select: none; }
+.sheet-of.held { cursor: grabbing; }
+.blueprint footer { flex: none; display: flex; align-items: center; justify-content: space-between; gap: 14px; padding: 8px 12px; font-size: 13px; }
+.blueprint footer p { padding: 0; color: var(--soft); }
+.blueprint footer p a { color: inherit; text-decoration-thickness: 1px; text-underline-offset: 2px; white-space: nowrap; }
+.blueprint footer .plain { flex: none; display: inline-flex; align-items: center; color: inherit; text-decoration: none; font-weight: 600; }
 
 /* On touch screens: a button for the doors beside the volume, a thumb stick on the left, and across from it one for the horn */
 .tools .doors, .stick, .plain.horn { display: none; }
@@ -353,8 +373,8 @@ a { color: var(--link); text-decoration: underline; text-decoration-color: var(-
 .search { position: relative; }
 
 /* Every button that closes something is red, in both modes */
-.plain.close, .popup header .plain { background: #c4122d; border-color: #c4122d; color: #ffffff; font-weight: 600; }
-.plain.close:hover, .plain.close:focus-visible, .popup header .plain:hover, .popup header .plain:focus-visible { background: #dd1c3a; border-color: #dd1c3a; }
+.plain.close, :is(.popup, .blueprint) header .plain { background: #c4122d; border-color: #c4122d; color: #ffffff; font-weight: 600; }
+.plain.close:hover, .plain.close:focus-visible, :is(.popup, .blueprint) header .plain:hover, :is(.popup, .blueprint) header .plain:focus-visible { background: #dd1c3a; border-color: #dd1c3a; }
 
 /* The windows that open from the note about the site */
 .popup { width: min(480px, calc(100% - 24px)); max-width: none; max-height: calc(100dvh - 24px); margin: auto; padding: 0; background: var(--paper); color: var(--ink); border: 1px solid var(--line); box-shadow: 0 6px 24px rgb(0 0 0 / 0.35); font-size: 14px; line-height: 1.45; }
@@ -506,6 +526,8 @@ a { color: var(--link); text-decoration: underline; text-decoration-color: var(-
   .dim { z-index: 3; }
   .sheetmap { z-index: 4; }
   .sheetmap { position: fixed; top: auto; width: auto; bottom: calc(243px + env(safe-area-inset-bottom)); left: 12px; right: 12px; max-height: calc(100dvh - 255px - env(safe-area-inset-bottom)); overflow-y: auto; }
+  .blueprint { inset: calc(8px + env(safe-area-inset-top)) calc(8px + env(safe-area-inset-right)) calc(8px + env(safe-area-inset-bottom)) calc(8px + env(safe-area-inset-left)); max-height: none; overflow: hidden; }
+  .blueprint header .plain, .tools .blueprint .plain { min-height: 44px; padding: 0 14px; }
   .touch .stick { left: 12px; bottom: calc(245px + env(safe-area-inset-bottom)); }
   .touch .plain.horn { right: 12px; bottom: calc(274px + env(safe-area-inset-bottom)); }
   .foot { display: flex; flex-direction: column; padding: 20px 12px calc(10px + env(safe-area-inset-bottom)); }
