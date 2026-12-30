@@ -107,7 +107,8 @@ export function brakes(stop) {
 }
 const WHOLE = 0.5; // how often the couplers have a sound in one piece, and not one of two halves
 // Each with the seconds to its knock: the poles that go into the holes, and the lock that snaps in. `long`: where the second half joins on
-const COUPLERS = [{ name: 'couple-full-1', pole: 0.24, lock: 0.603 }, { name: 'couple-full-3', pole: 0.125, lock: 0.682 }];
+const COUPLERS = [{ name: 'couple-full-1', pole: 0.24, lock: 0.603 }, { name: 'couple-full-3', pole: 0.125, lock: 0.682 },
+  { name: 'couple-yoko-1', pole: 0.024, lock: 0.69 }, { name: 'couple-yoko-2', pole: 0.017, lock: 0.763 }, { name: 'couple-yoko-3', pole: 0.189, lock: 1.203 }]; // these have more knocks: the first and the last one count
 const POLES = [{ name: 'pole-insert-1', pole: 0.1, long: 0.485 }, { name: 'pole-insert-2', pole: 0.12, long: 0.392 }, { name: 'pole-insert-3', pole: 0.007, long: 0.417 }];
 const LOCKS = [{ name: 'latch-1', lock: 0.059 }, { name: 'latch-2', lock: 0.291 }, { name: 'couple-full-2', lock: 0.446 }]; // the last one whole: its first knock goes with the poles
 
