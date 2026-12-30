@@ -67,12 +67,12 @@ const AT = new Vector3(), FACING = new Quaternion();
 // Apart: the bellows go in and the doors shut, with the view on them, then the horn sounds, the brakes let go a moment after it, and as their hiss ends the one that leaves draws away for as long as its sound lasts. It fades out on the way, and its track with it.
 const RUN = 46, STOP = 2.4; // metres: how far off the train comes into sight and stops
 const POLE = 0.19, ROUND = 0.15; // metres: how far the poles of the couplers stand out, the square ones and the round ones of the Shinkansen
-const SLOWS = 7.5, CLOSES = 4.2, SETTLES = 3, SHOWS = 1.6; // seconds: until it stops, from there to the poles, for the dampers, and for the track to come up
+const SLOWS = 7.5, CLOSES = 4.2, SETTLES = 5.2, SHOWS = 1.6; // seconds: until it stops, from there to the poles, for the dampers, and for the track to come up
 const OPENED = 0.8, SETTLED = 0.5; // the doors of a gangway: the share of their clip after which they are open, and the seconds in which they come to rest
 const AFTER = 1, IN = 0.1; // seconds: how much later the doors of the second train move, and how long after the bellows are in the first ones shut
 const LOOKS = 2, NEARS = 2.4, STAYS = 1, GOES = 1.2, BACK = 2; // seconds: from the start of the horn until the view goes to the couplers, for how long it is on its way, how long it stays there once a gangway has folded in, how long it takes to where two trains are about to part, and after how long it goes back once two trains are coupled
 const CLOSE = 11.6, WIDTH = 3.4, JOINT = 0.38; // the view of the couplers: metres from the track, the least that it shows along it, and how far across the picture the joint stands
-const PUSH = 0.11, EASE = 4; // the dampers: how many metres they give, and how briskly they ease out
+const PUSH = 0.11, EASE = 2; // the dampers: how many metres they give, and how briskly they ease out
 const LEAVES = 16, FADES = 9; // seconds of the sound of the one that leaves, and where the fading starts
 const GHOST = 0.25, FADE = 0.55; // a line-up with one train picked: how much is left of the others, and how many seconds they take to fade, as long as the view takes to get there
 const away = (t) => (t ** 2 + t ** 3 / 24) / 3.6; // metres: how far it gets in t seconds. It sets off at 2 km/h a second, like the E217 of the sound, pulls harder and harder, and does 64 km/h at the end
