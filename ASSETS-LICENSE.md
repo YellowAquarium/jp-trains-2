@@ -2,7 +2,7 @@
 
 The MIT License in `LICENSE` applies **solely** to the web viewer (`viewer/`, `index.html`, with the signs and icons in `viewer/signage/`) and metadata files (`models/trains.csv`, `formation.json`).
 
-The drawings in `blueprints/` are Copyright (c) 2026 YellowAquarium and licensed under the Creative Commons Attribution-NonCommercial 4.0 International License (CC BY-NC 4.0), https://creativecommons.org/licenses/by-nc/4.0/. You may share and adapt them for non-commercial purposes, with credit to YellowAquarium, a link to that license and a note of any changes. That license covers the drawings only: the models that they show, and everything else listed below, stay All Rights Reserved.
+The drawings in `blueprints/` are Copyright (c) 2026 YellowAquarium (and the respective model contributor, where applicable) and licensed under the Creative Commons Attribution-NonCommercial 4.0 International License (CC BY-NC 4.0), https://creativecommons.org/licenses/by-nc/4.0/. You may share and adapt them for non-commercial purposes, with credit to the listed author(s), a link to that license and a note of any changes. That license covers the drawings only: the models that they show, and everything else listed below, stay All Rights Reserved.
 
 The sound files in `viewer/sounds/` belong to their respective owners and are covered neither by the MIT License nor by this one.
 
@@ -33,5 +33,5 @@ Copyright in these Assets applies solely to the original 3D meshes, procedural g
 ## Reservation of Rights & Community Contributions
 - YellowAquarium retains full ownership and the unrestricted right to license or transfer any YellowAquarium-authored Assets to third parties under separate terms.
 - Contributors retain copyright to their own original models and textures submitted to this repository.
-- By submitting a model set to this repository, you keep its copyright and let anyone reuse its parts in models contributed to this repository, with a disclaimer and credit, as set out under "Contribute" above.
+- By submitting a model set to this repository, you also agree that schematic blueprints may be generated from it and published in `blueprints/` and the web viewer under the Creative Commons Attribution-NonCommercial 4.0 International License (CC BY-NC 4.0), credited to both you and YellowAquarium.
 - By submitting a pull request or uploading Assets to this repository, you grant YellowAquarium a perpetual, worldwide, non-exclusive, royalty-free license to host, display, modify, and distribute your contribution as part of the Japanese Trains mod and web viewer under these same terms.
