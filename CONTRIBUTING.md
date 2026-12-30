@@ -64,6 +64,7 @@ The main README has more under [Conventions](README.md#conventions) and [Liverie
 - **Credit yourself.** The README of your set must have the Author / Copyright line from the template below. A set without that line is YellowAquarium's own.
 - **Changing an existing set:** keep the credit that is already there, and add yours for the part you made.
 - **Trademarks:** railway names, logos and liveries belong to their railway operators. They are shown here strictly for accuracy in a non-commercial fan project, and submitting a model gives nobody any rights to them.
+- **Blueprints:** Schematic sheets are generated from every finished train in the range and published in the viewer under CC BY-NC 4.0 to give modellers and hobbyists free references. By opening a pull request you agree to blueprints being drawn from your model and published there, credited to both you and YellowAquarium.
 
 ## 4. README template for a new set
 
