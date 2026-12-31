@@ -24,6 +24,10 @@ See what's done and who's building what on the [model status sheet](https://docs
 
 Prefer to work without an LLM? [CONTRIBUTING.md](CONTRIBUTING.md) has everything that a model needs.
 
+## Support the project
+
+Everything here is free and stays free. If you enjoy the trains, a tip is welcome but never expected: [GitHub Sponsors](https://github.com/sponsors/YellowAquarium) or [Ko-fi](https://ko-fi.com/yellowaquarium).
+
 ## Contents
 
 | Folder | What it holds |
@@ -33,12 +37,15 @@ Prefer to work without an LLM? [CONTRIBUTING.md](CONTRIBUTING.md) has everything
 | `models/trains.csv` | Every train in the mod: which model it uses, its track gauge and where the gauge came from, car length, width and height, car counts and the wheel layout used. |
 | `generators/detailed/` | The Python generators for the detailed sets (with the shared `lowpoly_kit.py`), and `texkit/`, the texture kit, which draws the picture on the sets that have one. |
 | `generators/placeholders/` | `placeholder_builder.py`, which builds every placeholder from the mod's train data, and `quickview.py`, a small side and front view renderer used for checking. |
-| `blueprints/` | Drawings of the detailed sets, free to share: every car from the front, the side, the top and at an angle, as .svg files and one .pdf for each set. So far for the E231-1000. |
+| `blueprints/` | Drawings of the detailed sets, free to share: every car from the front, the side, the top and at an angle, as .svg files and one .pdf for each set. |
 | `showcase/` | Renders of the detailed sets lined up in a depot, and the renderer that made them. |
 | `viewer/` | The web page that shows the models in 3D, `build_list.py`, which writes its list of trains, and `build_site.py`, which packs the public site. |
 | `functions/` | The visit counter of the public site. |
 
 ### Detailed sets and the mod entries they stand for
+
+<details>
+<summary>Show all detailed sets</summary>
 
 | Set | Mod entry | Gauge |
 |---|---|---|
@@ -86,27 +93,7 @@ Prefer to work without an LLM? [CONTRIBUTING.md](CONTRIBUTING.md) has everything
 | E6 (Akita Shinkansen, 7 cars) | JP E6 Komachi (`jp-e6-komachi`) | 1,435 mm |
 | N700S (J set, 16 cars) | JP N700S Shinkansen (`jp-n700s-shinkansen`) | 1,435 mm |
 
-The E231-500 set has the standard four door cars. It stands for the mod's E231 Urban entry, and for the E231-500 6 Door entry too, because the mod has no other E231-500.
-
-The E235-0 set has the 11 cars of the Yamanote Line. The Chuo-Sobu Line runs it with 10 cars, without car 10 and the other way round.
-
-The E233-1000 set has the 10 cars of the Keihin-Tohoku Line; the mod's E233 Urban entry allows up to 12 cars. It is mapped to that entry because the mod has no separate Keihin-Tohoku E233.
-
-The mod's E257 Limited Express entry allows 2 to 14 cars and is mapped to the 9-car E257-2000.
-
-The Keikyu New 1000 set is an 8-car stainless set in the red film livery; the mod's KQ New 1000 entry allows 4 to 12 cars.
-
-The 209-1000 set has no entry in the mod yet; it is listed in the model status sheet as JRE 209-1000.
-
-The 209-2100 set is the 6-car Boso set; the mod's JRE 209 Chiba entry allows 4 to 10 cars (4-car and 6-car sets run alone or coupled).
-
-The 209-3000 set has no entry in the mod yet; it is listed in the model status sheet as JRE 209-3000.
-
-Five E131 sets share one body and one generator (`generators/detailed/e131/`); the E131-0, E131-500, E131-600 and E131-200 have the same cab too, and only the formation, pantographs, roof gear, skirt, livery and front dots differ. The E131-800 has a cab front of its own, with a windscreen in three panes and no gangway door. The E131-0, E131-600, E131-200 and E131-800 have no entry in the mod yet; they are listed in the model status sheet under those names. The mod's E131-500 Sagami entry has a placeholder too, which is left as it is.
-
-The E131-1000 set is the 3-car Tsurumi line set, on a narrower body with upright sides and with a cab front of its own; it comes from the same generator as the other E131 sets. The mod's E131-1000 Tsurumi entry has a placeholder too, which is left as it is.
-
-The six JR West 223 sets share one generator (`generators/detailed/jrw223/`). The 223-0, 223-2500 and 223-2000 share the raked cab; the 223-0 has its own window pattern (a band of four windows with a small window either side), the 223-2500 and 223-2000 have the long window bands of the later body, and the liveries differ. The 223-1000, 223-5000 and 223-5500 have an upright front and the same long window bands of five panes: the 1000 with its lamps in a row under the blue line, the 5000 and 5500 with a gangway frame round the through door and the lamps over the tail lamps in one housing a side. The 223-0 set stands for the mod's JRW 223 Kansai entry, which also has a placeholder, left as it is. The 223-2000 set is an 8-car W set and a 4-car V set coupled cab to cab, as on the Special Rapid.
+</details>
 
 ## Conventions
 
@@ -199,18 +186,6 @@ The models here are base models: liveries are coloured on afterwards, so a train
 - Placeholders: plain white, so nothing to strip.
 
 The preview renders and the full colour models stay outside this repo. `generators/detailed/base_livery.py` turns full colour cars from the generators that have no drawn picture into base models; sets with a drawn picture write their base cars themselves; the name of each set's folder picks its greys.
-
-## Changes to the detailed sets
-
-- N700S: the wheels had their inside faces on the gauge line (1,435 mm apart), so the flanges would have run on top of the rails. They now sit at 1,360 mm back to back, 125 mm wide, and the set was rebuilt. Nothing else changed.
-- N700S (25 December): new nose surface, body, windows, skirt, roof covers and pantograph side plates, and a drawn picture on every car; see its README.
-- N700S (27 December): the passenger door behind the driver's cab on cars 1 and 16 opens like the others. It was only drawn on before. Shut, the cars look the same.
-- E235-0 and E235-1000 (added later) are on 1,067 mm gauge the same way: 1,000 mm back to back, 120 mm wide treads.
-- E231-500, E233-3000, Odakyu 4000 and JNR 381 were already on 1,067 mm gauge (1,000 mm back to back, within 5 mm a side of the standard 990 mm), so they are unchanged.
-- E231-0, E233-1000, E531 and E259 (added later) are on 1,067 mm gauge the same way: 1,000 mm back to back.
-- Keikyu New 1000 (added later) is on 1,435 mm gauge the same way as the N700S: 1,360 mm back to back, 125 mm wide treads.
-- Doors (15 December): every set now has opening passenger doors. Shut, the cars look as they did before.
-- E231-500: each car now has its own file (`car01_kuha_e231_500.glb` to `car11_kuha_e230_500.glb`). The five shared car type files are gone and `formation.json` points at the new names.
 
 ## Building
 
