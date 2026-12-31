@@ -337,7 +337,7 @@
       {"id": "joban", "name": "Joban local", "about": "Joban Line local and Chiyoda Line, 1999 to 2018", "lines": ["joban-local", "chiyoda"], "colours": {"stripe": "#18b2a8"}, "swatch": ["#18b2a8"]}
     ],
     "209-2100": [
-      {"id": "boso", "name": "Boso", "about": "", "lines": ["uchibo", "sotobo", "sobu-main", "narita", "kashima", "togane"], "colours": {"stripe": "#eec616", "stripe_2": "#2652b2"}, "swatch": ["#eec616", "#2652b2"]}
+      {"id": "boso", "name": "Boso", "about": "", "lines": ["uchibo", "sotobo", "sobu-main", "narita", "kashima", "togane"], "colours": {"stripe": "#eec616", "stripe_2": "#2652b2"}, "swatch": ["#2652b2", "#eec616"]}
     ],
     "209-3000": [
       {"id": "hachiko", "name": "Hachiko", "about": "", "lines": ["hachiko", "kawagoe"], "colours": {"stripe": "#7ac842", "stripe_2": "#f46218"}, "swatch": ["#7ac842", "#f46218"]}
