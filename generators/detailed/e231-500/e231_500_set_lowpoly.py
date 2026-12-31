@@ -21,7 +21,7 @@ LAMP = [(0.525, 1.17), (1.235, 1.17), (1.262, 1.195), (1.262, 1.40), (0.71, 1.40
 UNITS = [[(s * y, z) for y, z in (LAMP if s > 0 else LAMP[::-1])] for s in (-1, 1)]
 
 def cab(M, lights):
-    S.shell(M, (), glass=GL, lamp_band=UNITS, across=True, slab=True)
+    S.shell(M, (), glass=GL, lamp_band=UNITS, across=True, slab="level")
     C.glazing(M, dest=(-0.42, 0.42, 3.05, 3.27), number=(0.70, 1.13, 3.08, 3.25), panel=2.05, gl=GL, lower=(SEAM, "green"), wipers=((0.78, 2.13, 0.10, 2.02), (-0.02, 2.13, -0.70, 2.02)))
     f = lambda u, v: A(S.xf(v) + 0.03, u, v)
     for h, s in zip(UNITS, (-1, 1)):
@@ -30,7 +30,7 @@ def cab(M, lights):
             q = C.rrect(*sorted((s * y0, s * y1)), 1.215, 1.35, 0.03, 2); H.append(q); M.fan(m, [f(u, v) for u, v in q])
         M.holes("black", h, H, f)
     skirts.curved_skirt(M, "white"); S.coupler(M, box=False); S.brackets(M, top=0.55, foot=0.42, x=(0.52, 0.63), low=0.40)
-SET = C.Set(stripes=[(1.325, 1.72, "green")], top=[(2.98, 3.18, "green")], front=[], front_side=[], front_x=0.30, cab=cab, aerials=((1.00, 0.38), (1.10, -0.68)), crew=(1.33, "green"), crew_win=(2.03, 2.75),
+SET = C.Set(stripes=[(1.325, 1.72, "green")], top=[(2.98, 3.18, "green")], front=[], front_side=[], front_x=0.30, cab=cab, level=1.15, aerials=((1.00, 0.38), (1.10, -0.68)), crew=(1.33, "green"), crew_win=(2.03, 2.75),
             cab_plates=(5.34, 15.07), mid_plates=(4.97, 15.04))
 
 CARS = {   # type: (kind, ctype, pantograph, lights)
