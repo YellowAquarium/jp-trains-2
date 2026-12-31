@@ -35,7 +35,7 @@ class Set:
     front_x: float = 0.0                               # how far behind x = 0 the front stands
     front_side: object = None                          # stripes between the front and the crew door, if not those of the front
     extras: object = None                              # extras(M, s): instead of the side display
-    level: float = 0.0                                 # the cab's slab runs level into the roof, as on the E231-1000: x where the roof has its own outline again, ahead of the aerials. cab() then calls S.shell with slab="level"
+    level: float = 0.0                                 # the cab's slab runs level into the roof, as on the E231-1000: x where the roof has its own outline again, ahead of the aerials and of the ribs in the picture. cab() then calls S.shell with slab="level"
 
 def _side(M, c, s, doors, wins, plates):
     for d in doors: G.pdoor(M, s, d)
