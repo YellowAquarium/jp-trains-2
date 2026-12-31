@@ -135,7 +135,9 @@ a { color: var(--link); text-decoration: underline; text-decoration-color: var(-
 .info:hover .pict, .info[aria-expanded="true"] .pict { box-shadow: 0 0 0 2px var(--accent); }
 
 .none { padding: 0 16px 24px; color: var(--soft); }
-.list footer { flex: none; background: var(--paper); padding: 10px 16px; border-top: 1px solid var(--line); font-size: 13px; }
+.list footer { flex: none; display: flex; align-items: center; justify-content: space-between; gap: 10px; background: var(--paper); padding: 10px 16px; border-top: 1px solid var(--line); font-size: 13px; }
+.list footer a { min-width: 0; line-height: 1.3; }
+.list footer .plain { flex: none; min-height: 34px; padding: 0 10px 0 6px; }
 
 .pick { display: none; }
 .linked { flex: none; border-bottom: 1px solid var(--line); }
@@ -409,6 +411,10 @@ a { color: var(--link); text-decoration: underline; text-decoration-color: var(-
 .popup header .plain:focus-visible { outline-color: #ffffff; outline-offset: -3px; }
 .inside { min-height: 0; overflow-y: auto; overscroll-behavior: contain; padding: 4px 14px 16px; }
 .inside p { margin-top: 10px; }
+/* The places to leave a tip, side by side */
+.ways { display: flex; flex-wrap: wrap; gap: 10px; }
+.ways .plain { flex: 1 1 160px; display: grid; place-items: center; min-height: 48px; color: inherit; text-decoration: none; font-size: 16px; font-weight: 600; }
+.ways .plain:hover { background: var(--accent); border-color: var(--accent); color: var(--on-accent); }
 .inside ul { margin: 6px 0 0; padding: 0; list-style: none; }
 .inside h3 { margin-top: 18px; font-size: 14px; font-weight: 600; }
 #groups h3 { padding: 5px 10px; background: var(--panel); border-left: 8px solid var(--accent); }
@@ -506,7 +512,7 @@ a { color: var(--link); text-decoration: underline; text-decoration-color: var(-
   .languages { min-height: 46px; }
   .list .close { min-width: 77px; }
   .fold { align-items: center; }
-  .leaflet .plain { min-height: 44px; }
+  .leaflet .plain, .list footer .plain { min-height: 44px; }
   .train { padding-top: 11px; padding-bottom: 11px; }
   .open { display: flex; align-items: center; justify-content: center; gap: 2px; padding: 0; position: absolute; z-index: 1; top: 1px; left: 13px; width: 78px; height: 46px; border: 0; }
   .top { top: 12px; left: 0; right: 0; z-index: 2; gap: 10px; }

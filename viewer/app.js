@@ -1373,23 +1373,25 @@ function volume() {
   $('again').addEventListener('click', sounds.again);
 }
 
-// ---------------------------------------------------------------- windows of their own, opened from the note about the site
+// ---------------------------------------------------------------- windows of their own, opened from the note about the site or from under the list
 
-/** The playlists and the changes to the site. Close, Escape, a tap beside them and the phone's own way back close them, and lead back to the note. */
+/** The playlists, the changes to the site and the places to leave a tip. Close, Escape, a tap beside them and the phone's own way back close them, and lead back to the button that opened them, in the note or under the list. */
 function popups(note) {
   let held = false; // whether the open one has a place among the pages to go back to
-  for (const from of $('note').querySelectorAll('[data-popup]')) {
-    const box = $(from.dataset.popup);
-    from.addEventListener('click', () => {
-      if (box.id === 'playlists' && !$('groups').children.length) drawPlaylists();
-      if (box.id === 'changes') drawChanges();
-      note(false);
-      box.showModal();
-      box.querySelector('.inside').scrollTop = 0;
-      stage.controls?.pause(true);
-      held = narrow.matches;
-      if (held) history.pushState(null, '', location.href);
-    });
+  let from = null; // the button that opened it
+  for (const button of document.querySelectorAll('[data-popup]')) button.addEventListener('click', () => {
+    const box = $(button.dataset.popup);
+    from = button;
+    if (box.id === 'playlists' && !$('groups').children.length) drawPlaylists();
+    if (box.id === 'changes') drawChanges();
+    note(false);
+    box.showModal();
+    box.querySelector('.inside').scrollTop = 0;
+    stage.controls?.pause(true);
+    held = narrow.matches;
+    if (held) history.pushState(null, '', location.href);
+  });
+  for (const box of document.querySelectorAll('.popup')) {
     box.querySelector('[data-shut]').addEventListener('click', () => box.close());
     let beside = false; // a press that starts in the text and ends beside it is a selection
     box.addEventListener('pointerdown', (e) => { beside = e.target === box; });
@@ -1397,7 +1399,7 @@ function popups(note) {
     box.addEventListener('close', () => {
       hush();
       stage.controls?.pause(!picked || sheet.on);
-      note(true);
+      if ($('note').contains(from)) note(true);
       from.focus({ preventScroll: true });
       if (held) { held = false; history.back(); }
     });

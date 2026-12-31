@@ -37,6 +37,8 @@ const SHAPES = {
   sound: `<path fill="${INK}" d="M3.4 9H7L12 4.4V19.6L7 15H3.4z"/><path fill="none" stroke="${INK}" stroke-width="1.8" d="M14.6 8.8Q17 12 14.6 15.2M17.4 6.2Q21.6 12 17.4 17.8"/>`,
   // lockers: a key over a bag
   locker: `<path fill="${INK}" fill-rule="evenodd" d="M8 3.2a2.1 2.1 0 1 0 2 2.8H15.6V7.6H17V6H18V4.6H10A2.1 2.1 0 0 0 8 3.2zM8 4.4a.9 .9 0 1 1 0 1.8a.9 .9 0 1 1 0 -1.8zM4 9H20V20.8H4zM5.5 10.4V19.4H18.5V10.4z"/><path fill="${INK}" fill-rule="evenodd" d="M10 13V11.6H14V13H17V18.2H7V13zM11 12.5V13H13V12.5z"/>`,
+  // a coin on its way into a slot
+  coin: `<circle cx="12" cy="7.4" r="4.6" fill="none" stroke="${INK}" stroke-width="1.8"/><path fill="${INK}" d="M11.2 5.200H12.800V9.600H11.200z"/><path fill="${INK}" fill-rule="evenodd" d="M3.6 13.600H20.400V20.600H3.600zM6.800 15.400V17H17.200V15.400z"/>`,
   // a big seat, for a Green Car
   green: `<path fill="#ffffff" d="M7.6 4.2Q9.6 3.6 10.2 5.4L12 12.4H16.6Q18 12.4 18 13.8T16.6 15.2H11Q9.6 15.2 9.2 13.8L6.6 6Q6.2 4.7 7.6 4.2zM11.6 9.2H16V10.6H12zM8.6 16.4H17V17.8H8.6zM11.6 17.8H14V20H16V21H9.6V20H11.6z"/>`,
   // a woman and a man with a wall between them

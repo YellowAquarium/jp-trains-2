@@ -65,6 +65,8 @@ export default {
   'First person and back': '一人称視点との切り替え',
   'Doors and moving parts': 'ドアなどの可動部',
   'Horn': '警笛',
+  'Leave a tip': '応援する',
+  'Everything here is free and stays free. If you enjoy the trains, a tip is welcome but never expected.': 'ここにあるものはすべて無料で、これからも無料です。車両を楽しんでいただけましたら、チップは歓迎しますが、どうぞお気遣いなく。',
   'Playlists': '到着音の一覧',
   'Changes to the site': '更新履歴',
   '{0} visits, {1} this month': '訪問数：累計{0}、今月{1}',
