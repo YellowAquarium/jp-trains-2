@@ -56,7 +56,13 @@ A list of the cars from front to rear. Each car has:
 
 **The baked version**
 
-- The sets in `models/detailed/` are the raw version. A tool makes a second, baked version from each of them, with plain colours and sliding doors only, for programs that can't use the raw one. Bake your train once before you send it: [tools/bake](tools/bake/README.md) takes a double-click on Windows and shows in a report whether something in your model needs a look. Send only the raw set.
+- The sets in `models/detailed/` are the raw version. A tool makes a second, baked version from each of them, with plain colours and sliding doors only, for programs that can't use the raw one. Bake your train once it is finished: [tools/bake](tools/bake/README.md) takes a double-click on Windows and shows in a report whether something in your model needs a look.
+- Send both versions in the same pull request: the raw set in `models/detailed/<set>/` and the baked one in `models/baked/<set>/`. Never edit a baked file by hand: change the raw car and bake it again, so that the two always match.
+
+**The blueprints**
+
+- A finished train also comes with its blueprints, in `blueprints/<set>/`: one .svg sheet per car, the sheet of the whole set, and one .pdf with all of them. The [E231-1000's](blueprints/e231-1000/) show how they look.
+- They are drawn from the baked and raw cars by a blueprint generator, a page that I am still building. Until it is out, leave the blueprints out of your pull request and I add them. After that, they go in with the two versions of the train.
 
 The main README has more under [Conventions](README.md#conventions) and [Liveries](README.md#liveries).
 

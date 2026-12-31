@@ -124,4 +124,10 @@ To remove the tool's own files, delete the folder `python` in `tools/bake`.
 
 ## In a contribution
 
-Send the raw train only, as [CONTRIBUTING.md](../../CONTRIBUTING.md) says. Please bake it once before you send it, and say in the pull request whether the report was in order. Leave `models/baked/` out unless I ask for it.
+Send the raw train and its baked version together, as [CONTRIBUTING.md](../../CONTRIBUTING.md) says:
+
+1. Finish the raw train in `models/detailed/<set>/`.
+2. Drag that folder onto `Bake the trains.bat`, so that only your train is made.
+3. Read the report. If something needs a look, correct the raw train and bake it again until everything is in order.
+4. Add both folders to the pull request: `models/detailed/<set>/` and `models/baked/<set>/`. The folder `models/baked/_check/` stays on your computer; git leaves it out by itself.
+5. If you change the raw train later, bake it again and send both.
