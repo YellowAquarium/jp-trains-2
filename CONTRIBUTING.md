@@ -54,6 +54,10 @@ A list of the cars from front to rear. Each car has:
 - Every car needs one: a single picture inside its .glb, with the fine lines and lettering, such as window rubbers, door frames, hatches, roof ribs, equipment box doors and the car's real number.
 - Draw it yourself, or adapt one from a set in this repo (see section 3), clean and crisp like the printing on a model train. No dirt and no pieces of photos.
 
+**The baked version**
+
+- The sets in `models/detailed/` are the raw version. A tool makes a second, baked version from each of them, with plain colours and sliding doors only, for programs that can't use the raw one. Bake your train once before you send it: [tools/bake](tools/bake/README.md) takes a double-click on Windows and shows in a report whether something in your model needs a look. Send only the raw set.
+
 The main README has more under [Conventions](README.md#conventions) and [Liveries](README.md#liveries).
 
 ## 3. Ownership, licence and trademarks

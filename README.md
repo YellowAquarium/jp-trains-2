@@ -32,11 +32,12 @@ Everything here is free and stays free. If you enjoy the trains, a tip is welcom
 
 | Folder | What it holds |
 |---|---|
-| `models/detailed/` | The detailed sets, one folder per set. Each folder has the car .glb files, `formation.json` and the set's own README. |
+| `models/detailed/` | The detailed sets as they were built, called raw, one folder per set. Each folder has the car .glb files, `formation.json` and the set's own README. |
 | `models/placeholders/<city>/<train id>/` | One placeholder for each train that has no detailed set yet: `<train id>.glb` and `formation.json`. The city folders match the mod's `src/data/trains/cities/` files. |
 | `models/trains.csv` | Every train in the mod: which model it uses, its track gauge and where the gauge came from, car length, width and height, car counts and the wheel layout used. |
 | `generators/detailed/` | The Python generators for the detailed sets (with the shared `lowpoly_kit.py`), and `texkit/`, the texture kit, which draws the picture on the sets that have one. |
 | `generators/placeholders/` | `placeholder_builder.py`, which builds every placeholder from the mod's train data, and `quickview.py`, a small side and front view renderer used for checking. |
+| `tools/bake/` | A converter that you start with a double-click: it makes a baked version of the raw sets, with plain colours in place of the texture and doors that only slide, so that they work in more programs. [Its README](tools/bake/README.md) goes through it step by step. |
 | `blueprints/` | Drawings of the detailed sets, free to share: every car from the front, the side, the top and at an angle, as .svg files and one .pdf for each set. |
 | `showcase/` | Renders of the detailed sets lined up in a depot, and the renderer that made them. |
 | `viewer/` | The web page that shows the models in 3D, `build_list.py`, which writes its list of trains, and `build_site.py`, which packs the public site. |
