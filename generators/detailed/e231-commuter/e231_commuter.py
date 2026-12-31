@@ -35,6 +35,7 @@ class Set:
     front_x: float = 0.0                               # how far behind x = 0 the front stands
     front_side: object = None                          # stripes between the front and the crew door, if not those of the front
     extras: object = None                              # extras(M, s): instead of the side display
+    level: float = 0.0                                 # the cab's slab runs level into the roof, as on the E231-1000: x where the roof has its own outline again, ahead of the aerials. cab() then calls S.shell with slab="level"
 
 def _side(M, c, s, doors, wins, plates):
     for d in doors: G.pdoor(M, s, d)
@@ -74,7 +75,7 @@ def cab_car(c, ctype, lights):
         _side(M, c, s, CAB_DOORS, wins, c.cab_plates); K.shoulder_strip(M, 1.38 + dx, END1 - 0.05, s, HALF)
         for z0, z1 in ((fs[0][0] - 0.02 if fs else 1.88, 1.90), (2.90, 3.12)): M.quad("lining", A(0.12 + dx, s * (FLAT - 0.07), z0), A(XN, s * (FLAT - 0.07), z0), A(XN, s * (FLAT - 0.07), z1), A(0.12 + dx, s * (FLAT - 0.07), z1))
     for a, b in ((XN, 1.43 + dx), (1.43 + dx, END1)):            # in two lengths, because the cab narrows from 1.43 m forwards
-        G.roof_edge(M, a, b, c.cab_plates); M.quad("dark", A(a, -YB, ZB), A(b, -YB, ZB), A(b, YB, ZB), A(a, YB, ZB))
+        G.roof_edge(M, a, b, c.cab_plates, join=c.level if a == XN else 0); M.quad("dark", A(a, -YB, ZB), A(b, -YB, ZB), A(b, YB, ZB), A(a, YB, ZB))
     end_wall(M, END1, 1)
     G.interior(M, XP + dx + 0.02, CAB_DOORS, wins, True)
     F = Mesh(); c.cab(F, lights); G.B.cab_interior(F, XP)

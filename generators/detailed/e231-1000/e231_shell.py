@@ -1,10 +1,10 @@
 """Cab shell of the E231 suburban and commuter family: a rim of even width round the black glass, soft top corners, and behind the rim
-one upright slab with a straight back edge (slab=True: E231-0, -500, -1000 and 209-500) or a smooth domed roof. Shared shape; lamps,
-displays and stripes belong to each set.
+one upright slab with a straight back edge, level with the roof (slab="level": E231-1000) or a little proud of it (slab=True: E231-0, -500
+and 209-500), or a smooth domed roof. Shared shape; lamps, displays and stripes belong to each set.
 
 In a set's build_cab(M, ...):
     import e231_shell as S
-    S.shell(M, stripes, slab=True)      # rim, corners, slab, front plate with the openings for the glass and the lamp band
+    S.shell(M, stripes, slab="level")   # rim, corners, slab, front plate with the openings for the glass and the lamp band
     S.skirt(M); S.coupler(M); S.brackets(M)
 The space between the skirt and the body is open: never fill it with a block. shell() closes the underside of the cab, and
 everything that crosses the gap (drawbar, brackets) runs up to the frame.
@@ -32,8 +32,18 @@ TOP = [((1.400, 3.100), (1.475, 3.100)), ((1.389, 3.180), (1.451, 3.190)), ((1.3
 # slab=True: the slab's own back edge, one smooth curve over the shoulder and 2 to 3.5 cm proud of the roof, for each point of TOP
 SLAB = [(1.475, 3.100), (1.475, 3.180), (1.461, 3.250), (1.405, 3.322), (1.325, 3.384), (1.170, 3.442), (1.008, 3.485), (0.553, 3.571), (0.276, 3.589), (0.0, 3.595)]
 FINER = {3: (0.5,), 4: (0.5,), 5: (0.5,), 6: (0.33, 0.67), 7: (0.5,), 8: (0.5,)}      # more points on that curve: after which one, and how far along
-def _slab():
-    """TOP with the finer points, as (front, slab, roof): straight between the points of the front and the roof, curved along the slab"""
+# slab="level": the joint between slab and roof is one smooth curve within 7 mm of the roof's own outline, which is made of straight parts. A point for each
+# of TOP from the third on, with the finer ones between; roof_join() is the first length of roof, from this curve to the outline.
+LEVEL = [(1.435, 3.25), (1.3677, 3.313), (1.333, 3.3376), (1.2964, 3.359), (1.225, 3.3912), (1.1509, 3.4173), (1.0753, 3.44), (0.999, 3.4606), (0.8518, 3.4961), (0.6987, 3.5258), (0.5493, 3.5477), (0.4125, 3.5614), (0.2753, 3.5696), (0.1377, 3.5737), (0.0, 3.575)]
+JOINT = 0.008                # width of the thin joint between the slab and the body, all the way round
+def _slab(level=False):
+    """TOP with the finer points, as (front, slab, roof): straight between the points of the front and the roof, curved along the slab.
+    level: the slab's back edge is the outline of the body: up the green band to 3.18 m, over the gutter onto the roof, and along the roof (LEVEL)."""
+    if level:
+        F, B = ([np.array(v[k], float) for v in TOP] for k in (0, 1)); B[1] = np.array((1.475, 3.180)); out = [(F[i], B[i], B[i]) for i in (0, 1)]
+        for i in range(2, len(F)):
+            for t in (0, *FINER.get(i, ())): j = min(i + 1, len(F) - 1); out.append((F[i] + (F[j] - F[i]) * t, np.array(LEVEL[len(out) - 2]), B[i] + (B[j] - B[i]) * t))
+        return out
     F, B, P = (np.array(v, float) for v in ([a for a, _ in TOP], [b for _, b in TOP], SLAB)); B[1] = (np.interp(3.18, [3.10, 3.25], [1.475, 1.435]), 3.18); l = np.r_[0, np.cumsum(np.hypot(*np.diff(P, axis=0).T))]; d = np.gradient(P, l, axis=0); d[0] = (0, 1); d[-1] = (-1, 0); out = []
     for i in range(len(P)):
         out.append((F[i], P[i], B[i]))
@@ -41,6 +51,13 @@ def _slab():
             h = l[i + 1] - l[i]; c = P[i] * (1 + 2 * t) * (1 - t) ** 2 + d[i] * h * t * (1 - t) ** 2 + P[i + 1] * t * t * (3 - 2 * t) + d[i + 1] * h * t * t * (t - 1)
             out.append((F[i] + (F[i + 1] - F[i]) * t, c, B[i] + (B[i + 1] - B[i]) * t))
     return out
+def roof_join(M, x1, x0=XN, roof_mat="roof"):
+    """slab="level": the first length of roof above 3.25 m, from the slab's smooth back edge at x0 to the roof's own outline at x1. Use it in place of roof_strip there."""
+    B = [np.array(b, float) for _, b in TOP[2:]]; R = _slab(True)[2:]; at = [next(k for k, r in enumerate(R) if np.allclose(r[2], b)) for b in B]
+    for b0, b1, i, j in zip(B, B[1:], at, at[1:]):            # the points of the curve fan out to the two corners of the outline, so that no point lies on another's edge
+        C = [r[1] for r in R[i:j + 1]]; m = len(C) // 2; F = [(b0, C[k], C[k + 1]) for k in range(m)] + [(b0, C[m], b1)] + [(b1, C[k], C[k + 1]) for k in range(m, len(C) - 1)]
+        for s in (-1, 1):
+            for T in F: q = [A(x1 if any(p is b for b in (b0, b1)) else x0, s * p[0], p[1]) for p in T]; M.tri(roof_mat, *(q if s < 0 else q[::-1]))
 def _split(P, zs):
     """extra points where a straight part crosses one of the heights zs"""
     out = [P[0]]
@@ -64,26 +81,30 @@ LB = rounded(-1.33, 1.33, 1.13, 1.365, 0.08)
 def shell(M, stripes=(), glass=GL, lamp_band=LB, shell_mat="shell", roof_mat="roof", notch=0.40, base="dark", across=False, slab=False):
     """rim, corners and dome, then the front plate with its openings. notch: half width of the black cut-out for the coupler. base: the underside of the cab, seen through the gap over the skirt.
     lamp_band: one opening or a list of them. across: the glass opening may run over the bends of the front.
-    slab: the shell is one slab with a straight, upright back edge at XN, from the foot over the shoulder to the top, a little proud of the roof
-    that starts right behind it (E231-0, -500, -1000 and 209-500). Without it the roof colour runs forward to RIM_BACK behind the front edge."""
-    zs = set(KINKS) | {z for a, b, _ in stripes for z in (a, b)}; fine = _slab(); top = [(a, b) for a, b, _ in fine] if slab else TOP
+    slab: the shell is one slab with a straight, upright back edge at XN, from the foot over the shoulder to the top. "level": nothing stands out,
+    the slab runs straight on into the sides and the roof, with only a thin joint between them (E231-1000). True: a little proud of the roof
+    that starts right behind it (E231-0, -500 and 209-500). Without it the roof colour runs forward to RIM_BACK behind the front edge."""
+    zs = set(KINKS) | {z for a, b, _ in stripes for z in (a, b)}; level = slab == "level"; fine = _slab(level); top = [(a, b) for a, b, _ in fine] if slab else TOP
     H = _split(LOW + top, zs); n = len(H); up = n - len(top) + 1       # from this point on the body behind is roof
     F = np.array([a for a, _ in H]); B = np.array([b for _, b in H]); D = np.linalg.norm(B - F, axis=1); dr = (B - F) / D[:, None]; x0 = np.array([xf(z) for z in F[:, 1]]); L = np.minimum(LIP, 0.6 * D); dep = XN - x0
     t1, t2 = np.radians(35), np.radians(68); R = [(x0, 0 * D), (x0 + LIP * (1 - np.cos(t1)), L * np.sin(t1)), (x0 + LIP * (1 - np.cos(t2)), L * np.sin(t2))]; xs, rs = R[-1]
     full = 2.0
     if slab:                                 # over the top the slab runs almost level from its back edge and bends down close to the front
-        full = 2 + 0.7 * np.clip((np.arange(n) - (n - len(top))) / 3, 0, 1); U = [np.full(n, u) for u in (0.09, 0.22, 0.42, 0.68, 1.0)]
+        full = 2 + (1.6 if level else 0.7) * np.clip((np.arange(n) - (n - len(top))) / (6 if level else 3), 0, 1); U = [np.full(n, u) for u in (0.09, 0.22, 0.42, 0.68, 1.0)]
     else:
         u3 = (RIM_BACK - (xs - x0)) / (XN - xs)
         for j, u in SEAM.items(): u3[n - len(TOP) + j] = max(u, u3[n - len(TOP) + j]) if u < 1 else u3[n - len(TOP) + j]
         U = [u3, u3 + (1 - u3) * 0.5, np.ones(n)]
     for u in U: R.append((xs + (XN - xs) * u, rs + (D - rs) * (1 - (1 - u) ** full)))
+    if level: (x0_, r0_), (x1_, r1_) = R[-2:]; f = 1 - JOINT / (x1_ - x0_); R.insert(-1, (x0_ + (x1_ - x0_) * f, r0_ + (r1_ - r0_) * f))      # the joint is cut off the last length, which stays straight
     band = lambda z: next((m for a, b, m in stripes if a < z < b), None)      # the stripes are part of the shell's surface, not a layer on top, so they can't flicker from far away
     pt = lambda k, i, s, o=(0, 0): A(R[k][0][i] + o[0], s * (F[i, 0] + dr[i, 0] * R[k][1][i] + o[1]), F[i, 1] + dr[i, 1] * R[k][1][i])
     for s in (-1, 1):
         for k in range(len(R) - 1):
-            for i in range(n - 1): M.quad(roof_mat if not slab and k >= 3 and i >= up else band((F[i, 1] + F[i + 1, 1]) / 2) or shell_mat, pt(k, i, s), pt(k, i + 1, s), pt(k + 1, i + 1, s), pt(k + 1, i, s))
-        if slab:                             # the small step from the slab's back edge down to the roof
+            for i in range(n - 1): M.quad(roof_mat if not slab and k >= 3 and i >= up else "joint" if level and k == len(R) - 2 else band((F[i, 1] + F[i + 1, 1]) / 2) or shell_mat, pt(k, i, s), pt(k, i + 1, s), pt(k + 1, i + 1, s), pt(k + 1, i, s))
+        if level:                            # over the gutter the slab leaves the outline by up to 2 cm: close that corner towards the back
+            p = [A(XN, s * y, z) for y, z in ((1.475, 3.18), (1.435, 3.25), (float(np.interp(3.18, [3.10, 3.25], [1.475, 1.435])), 3.18))]; M.tri(shell_mat, *(p if s > 0 else p[::-1]))
+        elif slab:                           # the small step from the slab's back edge down to the roof
             p, q = ([A(XN, s * v[k][0], v[k][1]) for v in fine] for k in (1, 2))        # from 3.18 m up; the set's roof_edge closes the ledge below that
             for i in range(1, len(p) - 1): M.quad(shell_mat, p[i], p[i + 1], q[i + 1], q[i])
     # front plate
@@ -113,7 +134,7 @@ def shell(M, stripes=(), glass=GL, lamp_band=LB, shell_mat="shell", roof_mat="ro
     if HALF[0][1] > 0.94:                    # a body whose side ends higher than the cab: close the step behind the shell
       for q in (-1, 1): M.holes(shell_mat, [(1.30, 0.93), (1.37, 0.93), (1.42, 1.30), (1.30, 1.05)], [], lambda u, v: A(XN, q * u, v))
       M.holes(base, [(-1.30, 0.93), (1.30, 0.93), (1.30, 1.05), (-1.30, 1.05)], [], lambda u, v: A(XN, u, v))
-    foot = [tuple(pt(k, 0, 1)[:2]) for k in range(len(R))]; f0 = xf(0.93)
+    foot = [tuple(pt(k, 0, 1)[:2]) for k in range(len(R)) if not level or k != len(R) - 2]; f0 = xf(0.93)
     M.holes(base, [(f0, notch)] + foot + [(x, -y) for x, y in foot[::-1]] + [(f0, -notch), (0.30, -notch), (0.30, notch)], [], lambda u, v: A(u, v, 0.93))
     M.holes("black", N, [], lambda u, v: A(0.30, u, v))
 
@@ -171,4 +192,5 @@ def brackets(M, top=0.585, foot=0.40, post="dark", x=(0.78, 0.89), y=(1.25, 1.33
         M.box("equip", 0.33, 0.37, s * 0.52, s * 0.61, 0.70, 0.945)                              # hose holders beside the coupler
     M.box("dark", 0.34, 0.40, -0.76, 0.76, top + 0.01, top + 0.08)                             # cross stay
 
-MATS = {"shell": dict(c=(196, 200, 206), metal=0.0, rough=0.42)}      # painted silver, as the sides
+MATS = {"shell": dict(c=(196, 200, 206), metal=0.0, rough=0.42),      # painted silver, as the sides
+        "joint": dict(c=(118, 122, 128), metal=0.0, rough=0.6)}

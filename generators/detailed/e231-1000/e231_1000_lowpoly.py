@@ -46,9 +46,14 @@ def cantrail(M, s, a, b, plates=()):
         for p in cut: M.quad("stain", A(p - PLATE / 2, y, z0), A(p + PLATE / 2, y, z0), A(p + PLATE / 2, y, 3.10), A(p - PLATE / 2, y, 3.10))      # bare wall at the plates
 
 Y318 = float(np.interp(3.18, [3.10, 3.25], [1.475, 1.435]))
-def roof_edge(M, x0, x1, plates):
-    """Roof whose lower edge starts at the top of the green band, with a small ledge there and nothing behind the band."""
-    roof_strip(M, x0, x1, prof=[(np.sign(y) * Y318, 3.18) if abs(z - 3.10) < 1e-6 else (y, z) for y, z in PROF])
+def roof_edge(M, x0, x1, plates, join=0):
+    """Roof whose lower edge starts at the top of the green band, with a small ledge there and nothing behind the band.
+    join: this length begins at the cab's slab, takes over its smooth back edge and has the roof's own outline from this x on, ahead of the aerials."""
+    prof = [(np.sign(y) * Y318, 3.18) if abs(z - 3.10) < 1e-6 else (y, z) for y, z in PROF]
+    if join:
+        S.roof_join(M, join, x0); roof_strip(M, join, x1, prof=[p for p in prof if p[1] > 3.24])
+        for s in (-1, 1): roof_strip(M, x0, x1, prof=sorted([p for p in prof if 3.17 < p[1] < 3.26 and p[0] * s > 0], key=lambda p: p[0]))
+    else: roof_strip(M, x0, x1, prof=prof)
     for s in (-1, 1):
         u, v, y = max(x0, END0 + 0.02), min(x1, END1 - 0.02), s * (FLAT - 0.07); M.quad("lining", A(u, y, 2.95), A(v, y, 2.95), A(v, y, 3.12), A(u, y, 3.12))      # inside, so the band can't be seen through a window
         cut = sorted(p for p in plates if x0 < p < x1)
@@ -100,7 +105,7 @@ def interior(M, x0, doors, wins, cab, semi=False, toilet=False):
 def build_cab(M, lights):
     """lights: "head" (leading: headlights lit), "tail" (trailing: tail lamps lit) or "off" (cab in the middle)."""
     xf, GL, LB, D = S.xf, S.GL, S.LB, S.GLASS_IN
-    S.shell(M, STRIPES, slab=True)
+    S.shell(M, STRIPES, slab="level")
     # glazed area: dark glass, with the panel under the windscreen and the desk behind it
     M.holes("cabgl", GL, [], lambda u, v: A(xf(v) + D, u, v))
     M.holes("black", clipz(GL, zmax=2.14), [], lambda u, v: A(xf(v) + D + 0.05, u, v))
@@ -156,7 +161,7 @@ def build_cab_car(lights, semi, toilet):
             if toilet and a > 18.0 and s > 0: w = REAR    # the toilet is on the left side only
             side_panel(M, s, a, b, w, plates=CAB_PLATES)
         side_extras(M, s); K.shoulder_strip(M, 1.38, END1 - 0.05, s, HALF)
-    for a, b in ((XN, 1.43), (1.43, END1)): roof_edge(M, a, b, CAB_PLATES)      # in two lengths, because the cab starts to narrow at 1.43 m
+    for a, b in ((XN, 1.43), (1.43, END1)): roof_edge(M, a, b, CAB_PLATES, join=1.30 if a == XN else 0)      # in two lengths, because the cab starts to narrow at 1.43 m
     for s in (-1, 1):                                                            # inside of the cab wall behind the stripes
         for a, b, z0, z1 in ((0.12, XN, 1.36, 1.77), (0.12, XN, 2.95, 3.12)):
             M.quad("lining", A(a, s * (FLAT - 0.07), z0), A(b, s * (FLAT - 0.07), z0), A(b, s * (FLAT - 0.07), z1), A(a, s * (FLAT - 0.07), z1))

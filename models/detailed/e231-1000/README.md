@@ -37,7 +37,7 @@ formation.json lists the cars front to rear, car 15 first, with a 0.5 m gap wher
 
 ## Cab and livery
 
-- **Cab front:** `e231_shell.py`: a silver rim of even width round the black glass and soft top corners. The shell is one slab: its back edge goes straight up from the side over the shoulder to the top, 2 to 3.5 cm proud of the roof, and the grey roof starts right behind it, on the same line as the front end of the green band. Only the skirt is white. The two headlights sit in the top corners of the glazed area, with the destination display between them and the train number display lower down on one side. Below the green and orange stripes, the black lamp band holds only the tail lamps. Car 15 has its headlights lit and car 1 its tail lamps lit; the cab ends at the joint have both off.
+- **Cab front:** `e231_shell.py`: a silver rim of even width round the black glass and soft top corners. The shell is one slab whose back edge goes straight up from the side over the shoulder to the top, on the same line as the front end of the green band. It is level with the sides and the roof all the way round, with only a thin joint of 8 mm between them. Only the skirt is white. The two headlights sit in the top corners of the glazed area, with the destination display between them and the train number display lower down on one side. Below the green and orange stripes, the black lamp band holds only the tail lamps. Car 15 has its headlights lit and car 1 its tail lamps lit; the cab ends at the joint have both off.
 - **No JR mark** on the cab fronts or the sides, as on the E531 after 17 December and on the E231-0.
 - **Roof:** 8 cm lower than in the first version, with the ribs, the raised strip along the roof edge, the two aerials behind the cab, and an arched air conditioner whose lower edge follows the roof. The Green cars have their own roof, see below.
 - **Green cars (4 and 5):** a double-deck body of their own, built with `double_deck.py`.
@@ -59,7 +59,7 @@ Every passenger door opens, with the same nodes, names, extras and six clips (`d
 
 ## Triangle counts
 
-The ordinary cars have 6,863 (car 7) to 9,696 (car 15) triangles in files of 434 to 582 KB. The Green cars have 11,241 (car 4) and 11,072 (car 5) in files of about 630 KB, because of their curved windows.
+The ordinary cars have 6,863 (car 7) to 9,792 (car 15) triangles in files of 434 to 591 KB. The Green cars have 11,241 (car 4) and 11,072 (car 5) in files of about 630 KB, because of their curved windows.
 
 ## Files
 
