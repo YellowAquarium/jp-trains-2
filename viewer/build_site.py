@@ -11,7 +11,7 @@ It writes the folder site/ in the main folder of the repo (not part of the repo 
 - for every train in trains.json, its formation.json and its cars. A set that is not listed there stays off the site
 - the cars packed with gzip, under their usual names; the page unpacks them, see unpack() in stage.js. Nothing is lost: each
   one is unpacked again here and compared with the original
-- the blueprints of the trains that have some, as they are
+- the blueprints of the trains that have some, as they are, and the blank one for all others
 - the licences
 
 It stops with an error when a file is missing, or when a car has lost a part that the page works with, see check() below, so
@@ -113,6 +113,7 @@ def main():
     for n in ("LICENSE", "ASSETS-LICENSE.md"): page += write(n, read(os.path.join(ROOT, n)))
     page += write("_redirects", REDIRECTS.encode()) + write("404.html", NOT_FOUND.encode())
 
+    page += write("blueprints/placeholder.svg", read(os.path.join(ROOT, "blueprints", "placeholder.svg")))
     cars = []
     for t in trains:
         cars += cars_of(t)

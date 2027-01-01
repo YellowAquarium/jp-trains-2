@@ -66,7 +66,7 @@ Both versions of a train work. When you drop both, the page draws the raw one: i
 
 1. Draw the train, press "Save everything" and unpack the .zip file. It holds `blueprints/<set>/`.
 2. Put that folder in the main folder of the project, so that the sheets are in `blueprints/<set>/`, for example `blueprints/e231-1000/`.
-3. Run `python viewer/build_list.py`. The train then has a Blueprint button in the viewer.
+3. Run `python viewer/build_list.py`. The Blueprint button of the train in the viewer then shows them, in place of the blank placeholder.
 4. Send the sheets in the same pull request as the raw and baked models. For a train that you made, the credit is your name and YellowAquarium's, such as "Your Name and YellowAquarium". [CONTRIBUTING.md](../../CONTRIBUTING.md) has the rest.
 
 The sheets are licensed under [CC BY-NC 4.0](https://creativecommons.org/licenses/by-nc/4.0/). Only draw models that are yours, or whose maker agrees.

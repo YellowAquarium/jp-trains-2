@@ -23,7 +23,7 @@ The web page where you can explore every train in this repo in 3D, car by car or
   - The cars of both stand in the row, with their numbers running on, and the station sign has both names. Doors that are open shut first. While two trains are coupled, the covers between them stay open, whatever the doors do. Another train, the single car view or the menu ends the movement and its sounds at once. People who want no movement get the coupled train at once, with the arrival sound by the same rule. `couples.json` lists the pairs, see below.
 - **Cars:** the row at the bottom. In a consist, a car's button moves the view along to it, and a second press goes back to the whole train; in the single car view, it shows that car.
 - **Wireframe:** the last choice in the row of colours, for every train. It shows every line of the mesh over a plain, shaded body, with the glass solid as well, so that only the near side shows. The lines get fainter where they crowd together, far away or on faces seen at a flat angle. It stays picked from train to train until a colour is picked, and leaves the colours and textures as they were. Meanwhile the station sign and the cars go on following the livery picked last.
-- **Blueprint:** a button after Wireframe, only for trains that have drawings. It opens the way the route map does: out of its button, by a click or a mouse that rests on it, with the page dark behind it. The window is just large enough for a whole sheet and leaves the page free beside it, so that the mouse easily gets off it. On phones it fills the screen. Close, its head, Escape, a click beside it and the phone's own way back close it.
+- **Blueprint:** a button after Wireframe, for every train. One that has no drawings yet shows a blank sheet, a placeholder. It opens the way the route map does: out of its button, by a click or a mouse that rests on it, with the page dark behind it. The window is just large enough for a whole sheet and leaves the page free beside it, so that the mouse easily gets off it. On phones it fills the screen. Close, its head, Escape, a click beside it and the phone's own way back close it.
   - It shows the sheet of one car, first that of the car on show, or else car 1. The row on top picks another, and so do the left and right arrow keys.
   - The wheel zooms towards the cursor, a drag moves the sheet, two fingers do both, and a double click or double tap goes back to the whole sheet.
   - Download PDF saves one file with every car.
@@ -177,7 +177,7 @@ That is `blueprints/<set>/`, where `<set>` is its folder name under `models/deta
 - **All of them in one:** `<set>.pdf`.
 - **The whole set on one sheet:** `<set>_whole_set.svg`, if there is one. The page does not show it, but it is in the .pdf as well.
 
-Then run `python viewer/build_list.py`, which adds the sheets to `trains.json`, and the button appears. It stops when a sheet has no car or the .pdf is missing. The page fetches a sheet when it is first looked at.
+Then run `python viewer/build_list.py`, which adds the sheets to `trains.json`, and the page shows them. It stops when a sheet has no car or the .pdf is missing. The page fetches a sheet when it is first looked at. A train without sheets of its own shows `blueprints/placeholder.svg`, one blank sheet for all of them.
 
 ## Packing the public site
 

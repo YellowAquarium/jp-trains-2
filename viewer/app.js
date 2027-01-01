@@ -1261,7 +1261,9 @@ const route = {
 
 const LICENCE = '© 2026 YellowAquarium, <a href="https://creativecommons.org/licenses/by-nc/4.0/" target="_blank" rel="noopener">CC BY-NC 4.0</a>';
 
-/** The drawings of the train on show, a sheet for each car. Its button stands after "Wireframe", and only trains that have drawings have it, see drawLiveries(). */
+const BLANK = 'placeholder'; // the one sheet of all trains that have no drawings of their own yet
+
+/** The drawings of the train on show, a sheet for each car, or the blank one. Its button stands after "Wireframe", see drawLiveries(); only the line-ups of the showcase have none. */
 const blueprint = {
   ...growing,
   button: make('button', { type: 'button', id: 'prints', innerHTML: '<i class="swatch"></i><span></span>' }),
@@ -1276,7 +1278,7 @@ const blueprint = {
     if (!this.of(now.train)) this.show(false); else if (this.open) this.draw();
   },
 
-  of: (train) => !!train?.blueprints?.length,
+  of: (train) => !!train && !isShow(train),
 
   show(on) {
     if (on === this.open) return;
@@ -1310,7 +1312,7 @@ const blueprint = {
 
   /** The window round the sheet: what it is, the cars to choose from, and the file with all of them. */
   draw() {
-    const { train } = now, { box } = this, key = `${train.id} ${now.livery?.id} ${japanese()}`, on = now.view === 'car' ? now.singles[now.car].file : null;
+    const { train } = now, { box } = this, key = `${train.id} ${now.livery?.id} ${japanese()}`, own = train.blueprints ?? [], on = own.length && now.view === 'car' ? now.singles[now.car].file : null;
     if (this.drawn === key) { if (on && on !== this.file) this.pick(on); return; }
     this.drawn = key;
     const head = make('h2', { innerHTML: `${japanese() ? '' : 'Blueprint '}<span></span><b lang="ja">形式図</b>` });
@@ -1318,7 +1320,7 @@ const blueprint = {
     head.prepend(this.button.querySelector('.swatch').cloneNode(true));
     const shut = make('button', { type: 'button', className: 'plain', textContent: t('Close') });
     shut.addEventListener('click', () => this.show(false));
-    const cars = now.singles.filter((c) => (c.of ?? train) === train && train.blueprints.includes(c.file));
+    const cars = now.singles.filter((c) => (c.of ?? train) === train && own.includes(c.file));
     const row = make('div', { className: 'cars' }, ...cars.map((c) => {
       const [number, name, note] = told(train, c), plate = make('i', { className: 'plate' }, make('b', { textContent: number || '予備' }));
       colour(plate, plateOf(c), true);
@@ -1331,8 +1333,10 @@ const blueprint = {
     row.setAttribute('aria-label', t('Cars'));
     row.addEventListener('wheel', wheelCars, { passive: false });
     const file = make('a', { className: 'plain', href: new URL(`blueprints/${train.id}/${train.id}.pdf`, root).href, download: `${train.id}-blueprint.pdf` }, t('Download PDF'));
+    if (!cars.length) { box.replaceChildren(make('header', {}, head, shut), make('div', { className: 'sheet' })); this.place(); this.pick(BLANK); return; }
     box.replaceChildren(make('header', {}, head, shut), row, make('div', { className: 'sheet' }), make('footer', {}, make('p', { innerHTML: LICENCE }), file));
     bars(row);
+    this.place();
     const has = (f) => cars.some((c) => c.file === f);
     this.pick([on, this.file].find(has) ?? cars.reduce((a, c) => (Number(told(train, c)[0]) < Number(told(train, a)[0]) ? c : a)).file);
   },
@@ -1340,13 +1344,14 @@ const blueprint = {
   /** Puts the sheet of one car in the window. */
   async pick(file) {
     const { box, drawn } = this, { train } = now, here = box.querySelector('.sheet'), buttons = [...box.querySelectorAll('.cars button')];
+    const from = file === BLANK ? `${BLANK}.svg` : `${train.id}/${file}.svg`, name = buttons.find((b) => b.dataset.file === file)?.dataset.name ?? `${t('Blueprint')}, ${called(train)}`;
     this.file = file;
     for (const b of buttons) b.setAttribute('aria-pressed', String(b.dataset.file === file));
     buttons.find((b) => b.dataset.file === file)?.scrollIntoView({ block: 'nearest', inline: 'center' });
     const wanted = () => this.file === file && this.drawn === drawn;
     try {
       const { show } = await import('./blueprint.js');
-      await show(here, new URL(`blueprints/${train.id}/${file}.svg`, root).href, buttons.find((b) => b.dataset.file === file).dataset.name, wanted);
+      await show(here, new URL(`blueprints/${from}`, root).href, name, wanted);
     } catch {
       if (wanted()) here.replaceChildren(make('p', { textContent: t('The blueprint could not be loaded.') }));
     }
