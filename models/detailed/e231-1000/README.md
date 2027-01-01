@@ -10,23 +10,23 @@ The cars in this repo are base models: liveries are coloured on afterwards. The 
 
 formation.json lists the cars front to rear, car 15 first, with a 0.5 m gap where the two sets meet (between cars 11 and 10).
 
-| Car | File | Type | Notes |
-|---|---|---|---|
-| 15 | `car15_kuha_e231_8000` | KuHa E231-8000 | cab, headlights lit, semi cross seats |
-| 14 | `car14_saha_e231_3000` | SaHa E231-3000 | semi cross seats |
-| 13 | `car13_moha_e231_1000` | MoHa E231-1000 | pantograph |
-| 12 | `car12_moha_e230_1000` | MoHa E230-1000 | |
-| 11 | `car11_kuha_e230_6000` | KuHa E230-6000 | cab (coupled end, lamps off), toilet, turned round |
-| 10 | `car10_kuha_e231_8500` | KuHa E231-8500 | cab (coupled end, lamps off), toilet, semi cross seats |
-| 9 | `car09_moha_e231_3500` | MoHa E231-3500 | pantograph, semi cross seats |
-| 8 | `car08_moha_e230_1500` | MoHa E230-1500 | |
-| 7 | `car07_saha_e231_1000` | SaHa E231-1000 | |
-| 6 | `car06_saha_e231_1000` | SaHa E231-1000 | |
-| 5 | `car05_saro_e231_1000` | SaRo E231-1000 | double-deck Green car, toilet |
-| 4 | `car04_saro_e230_1000` | SaRo E230-1000 | double-deck Green car, conductor's window |
-| 3 | `car03_moha_e231_1500` | MoHa E231-1500 | pantograph |
-| 2 | `car02_moha_e230_3500` | MoHa E230-3500 | semi cross seats |
-| 1 | `car01_kuha_e230_8000` | KuHa E230-8000 | cab, tail lamps lit, toilet, semi cross seats, turned round |
+| Car | File | Type | Number | Notes |
+|---|---|---|---|---|
+| 15 | `car15_kuha_e231_8000` | KuHa E231-8000 | E231-8048 | cab, headlights lit, semi cross seats |
+| 14 | `car14_saha_e231_3000` | SaHa E231-3000 | E231-3048 | semi cross seats |
+| 13 | `car13_moha_e231_1000` | MoHa E231-1000 | E231-1089 | pantograph |
+| 12 | `car12_moha_e230_1000` | MoHa E230-1000 | E230-1089 | |
+| 11 | `car11_kuha_e230_6000` | KuHa E230-6000 | E230-6048 | cab (coupled end, lamps off), toilet, turned round |
+| 10 | `car10_kuha_e231_8500` | KuHa E231-8500 | E231-8521 | cab (coupled end, lamps off), toilet, semi cross seats |
+| 9 | `car09_moha_e231_3500` | MoHa E231-3500 | E231-3521 | pantograph, semi cross seats |
+| 8 | `car08_moha_e230_1500` | MoHa E230-1500 | E230-1521 | |
+| 7 | `car07_saha_e231_1000` | SaHa E231-1000 | E231-1080 | |
+| 6 | `car06_saha_e231_1000` | SaHa E231-1000 | E231-1081 | |
+| 5 | `car05_saro_e231_1000` | SaRo E231-1000 | E231-1062 | double-deck Green car, toilet |
+| 4 | `car04_saro_e230_1000` | SaRo E230-1000 | E230-1062 | double-deck Green car, conductor's window |
+| 3 | `car03_moha_e231_1500` | MoHa E231-1500 | E231-1562 | pantograph |
+| 2 | `car02_moha_e230_3500` | MoHa E230-3500 | E230-3562 | semi cross seats |
+| 1 | `car01_kuha_e230_8000` | KuHa E230-8000 | E230-8062 | cab, tail lamps lit, toilet, semi cross seats, turned round |
 
 ## Texture
 
