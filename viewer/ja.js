@@ -122,7 +122,7 @@ export default {
   'No lines are listed for this train yet': 'この車両の路線はまだ登録されていません',
   'The map could not be loaded.': '路線図を読み込めませんでした。',
   'Map with the lines of the {0}': '{0}の運用路線図',
-  'Blueprint': '形式図', 'The blueprint could not be loaded.': '形式図を読み込めませんでした。',
+  'Blueprint generator': '形式図メーカー', 'Blueprint': '形式図', 'The blueprint could not be loaded.': '形式図を読み込めませんでした。',
   'Download PDF': 'PDFをダウンロード',
   'Play the arrival sound again': '到着音をもう一度再生',
   'Doors': 'ドア',

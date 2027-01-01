@@ -169,7 +169,9 @@ Then open http://localhost:8000/viewer/
 
 ## Adding blueprints
 
-Put the drawings of a set in `blueprints/<set>/` in the main folder of the repo, where `<set>` is its folder name under `models/detailed/`:
+The [blueprint generator](blueprint-generator/README.md) draws them: drop the train on its page, save everything, and unpack the .zip file in the main folder of the repo. The files then are where the page looks for them.
+
+That is `blueprints/<set>/`, where `<set>` is its folder name under `models/detailed/`:
 
 - **A sheet for each car:** an .svg file with the name of the car's .glb file, such as `car04_saro_e230_1000.svg`. It has a `viewBox`, and everything it needs is in it. Its own styles do not touch the page.
 - **All of them in one:** `<set>.pdf`.
@@ -211,6 +213,7 @@ It needs only Python 3, and [Cloudflare Pages](https://developers.cloudflare.com
 | `liveries.json` | The liveries, their colours, and the names of the railway lines and services, see above |
 | `routes.js` | The route map: drawing it |
 | `blueprint.js` | The sheet in the blueprint window |
+| `blueprint-generator/` | The page that draws the blueprints, see its [README](blueprint-generator/README.md). It is linked in the note about the site. |
 | `hold.js` | Zooming and moving the route map and the blueprints |
 | `routes.json`, `routes-close.json` | The coast, railway lines and stations of the map, written by `make_routes.py`. The page fetches them when the map is opened and when somebody zooms in. Made from [station_database](https://github.com/Seo-4d696b75/station_database), with lines from MLIT and a coast from GSI, simplified: [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/), not MIT. |
 | `icons.js` | The pictograms, and which cars have a toilet or a wheelchair space |

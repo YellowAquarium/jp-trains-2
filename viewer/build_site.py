@@ -6,6 +6,7 @@ It writes the folder site/ in the main folder of the repo (not part of the repo 
 
 - the page, straight in the main folder of the site, without the scripts and READMEs beside it; the comments are left out of
   its .js files, and nothing else in them changes
+- the blueprint generator, a page of its own in blueprint-generator/
 - the sounds, as they are
 - for every train in trains.json, its formation.json and its cars. A set that is not listed there stays off the site
 - the cars packed with gzip, under their usual names; the page unpacks them, see unpack() in stage.js. Nothing is lost: each
@@ -107,7 +108,7 @@ def main():
             if n.endswith(LEFT_OUT): continue
             data = read(os.path.join(folder, n))
             if n.endswith(".js"): data = bare(data.decode("utf-8")).encode("utf-8")
-            if n == "index.html": data = moved_out(data.decode("utf-8")).encode("utf-8")
+            if n == "index.html" and folder == HERE: data = moved_out(data.decode("utf-8")).encode("utf-8")
             page += write(os.path.relpath(os.path.join(folder, n), HERE).replace(os.sep, "/"), data)
     for n in ("LICENSE", "ASSETS-LICENSE.md"): page += write(n, read(os.path.join(ROOT, n)))
     page += write("_redirects", REDIRECTS.encode()) + write("404.html", NOT_FOUND.encode())

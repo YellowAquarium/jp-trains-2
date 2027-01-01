@@ -59,10 +59,16 @@ A list of the cars from front to rear. Each car has:
 - The sets in `models/detailed/` are the raw version. A tool makes a second, baked version from each of them, with plain colours and sliding doors only, for programs that can't use the raw one. Bake your train once it is finished: [tools/bake](tools/bake/README.md) takes a double-click on Windows and shows in a report whether something in your model needs a look.
 - Send both versions in the same pull request: the raw set in `models/detailed/<set>/` and the baked one in `models/baked/<set>/`. Never edit a baked file by hand: change the raw car and bake it again, so that the two always match.
 
-**The blueprints (work in progress, please don't upload any yet)**
+**The blueprints**
 
 - A finished train also comes with its blueprints, in `blueprints/<set>/`: one .svg sheet per car, the sheet of the whole set, and one .pdf with all of them. The [E231-1000's](blueprints/e231-1000/) show how they look.
-- They will be drawn from the baked and raw cars by a blueprint generator, which is still a work in progress. Don't upload any blueprints yet: send only the raw and baked versions for now. This section will say when the generator is ready and how to use it.
+- The [blueprint generator](https://jptrains-viewer.pages.dev/blueprint-generator/) draws them for you. It is a web page: there is nothing to install, and your files stay on your computer.
+  1. Finish the raw set and bake it first, as the blueprints have to fit the final model.
+  2. Open the page and drag the folder `models/detailed/<set>/` onto it.
+  3. Check the name and the lines, leave the version of a new train at 0.1.0, and fill in the credit: your name and YellowAquarium's, such as "Your Name and YellowAquarium".
+  4. Press **Draw**, look through the sheets, and press **Save everything**.
+  5. Unpack the .zip file in the main folder of the repo, so that the sheets are in `blueprints/<set>/`, and run `python viewer/build_list.py`.
+- Send the blueprints in the same pull request as the raw and baked versions. If you change the raw set afterwards, draw them again. [The guide](viewer/blueprint-generator/README.md) goes through every step, and says what to do when something goes wrong.
 
 The main README has more under [Conventions](README.md#conventions) and [Liveries](README.md#liveries).
 

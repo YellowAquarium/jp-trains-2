@@ -21,8 +21,8 @@
 // The viewer has moved: links to the old address go to the same train at the new one
 if (location.hostname === 'yellowaquarium.github.io') location.replace('https://jptrains-viewer.pages.dev/' + location.hash);
 </script>
-<link rel="stylesheet" href="style.css?v=3a56e6e8">
-<script type="importmap">{"imports": {"three": "./lib/three/three.module.js?v=39285d39", "./bars.js": "./bars.js?v=22e4b0ca", "./blueprint.js": "./blueprint.js?v=ab06afec", "./board.js": "./board.js?v=69d5548d", "./controls.js": "./controls.js?v=94d7a2bd", "./cube.js": "./cube.js?v=35ee521d", "./daylight.js": "./daylight.js?v=18598647", "./dots.js": "./dots.js?v=942fa4a9", "./ends.js": "./ends.js?v=3052e90f", "./formation.js": "./formation.js?v=ef64d0aa", "./hold.js": "./hold.js?v=86f4a388", "./icons.js": "./icons.js?v=ed75374d", "./ja.js": "./ja.js?v=2ba40e12", "./lib/three/loaders/GLTFLoader.js": "./lib/three/loaders/GLTFLoader.js?v=717f7027", "./lib/three/three.core.js": "./lib/three/three.core.js?v=d1b39908", "./lib/three/three.module.js": "./lib/three/three.module.js?v=39285d39", "./lib/three/utils/BufferGeometryUtils.js": "./lib/three/utils/BufferGeometryUtils.js?v=fd5a27dc", "./lib/three/utils/SkeletonUtils.js": "./lib/three/utils/SkeletonUtils.js?v=b1632a70", "./lineup.js": "./lineup.js?v=02d50bcc", "./routes.js": "./routes.js?v=cd252947", "./signs.js": "./signs.js?v=3c4dbb31", "./sounds.js": "./sounds.js?v=b9aae64f", "./stage.js": "./stage.js?v=864567d5", "./words.js": "./words.js?v=e8203fd5"}}</script>
+<link rel="stylesheet" href="style.css?v=067287f8">
+<script type="importmap">{"imports": {"three": "./lib/three/three.module.js?v=39285d39", "./bars.js": "./bars.js?v=22e4b0ca", "./blueprint.js": "./blueprint.js?v=ab06afec", "./board.js": "./board.js?v=69d5548d", "./controls.js": "./controls.js?v=94d7a2bd", "./cube.js": "./cube.js?v=35ee521d", "./daylight.js": "./daylight.js?v=18598647", "./dots.js": "./dots.js?v=942fa4a9", "./ends.js": "./ends.js?v=3052e90f", "./formation.js": "./formation.js?v=ef64d0aa", "./hold.js": "./hold.js?v=86f4a388", "./icons.js": "./icons.js?v=ed75374d", "./ja.js": "./ja.js?v=1e03b95c", "./lib/three/loaders/GLTFLoader.js": "./lib/three/loaders/GLTFLoader.js?v=717f7027", "./lib/three/three.core.js": "./lib/three/three.core.js?v=d1b39908", "./lib/three/three.module.js": "./lib/three/three.module.js?v=39285d39", "./lib/three/utils/BufferGeometryUtils.js": "./lib/three/utils/BufferGeometryUtils.js?v=fd5a27dc", "./lib/three/utils/SkeletonUtils.js": "./lib/three/utils/SkeletonUtils.js?v=b1632a70", "./lineup.js": "./lineup.js?v=02d50bcc", "./routes.js": "./routes.js?v=cd252947", "./signs.js": "./signs.js?v=3c4dbb31", "./sounds.js": "./sounds.js?v=b9aae64f", "./stage.js": "./stage.js?v=864567d5", "./words.js": "./words.js?v=e8203fd5"}}</script>
 <script type="module" src="app.js?v=e9b8e221"></script>
 </head>
 <body>
@@ -44,7 +44,7 @@ if (location.hostname === 'yellowaquarium.github.io') location.replace('https://
           <p><span id="built">Some</span> sets are fully detailed so far. The rest are true-to-size placeholders until their turn comes. See what's done and who's building what on the <a href="https://docs.google.com/spreadsheets/d/1URaLPjy6TpjeZTuXcceuxzoQgTTagWy5_R_2yymwy4w/edit" target="_blank" rel="noopener">status sheet</a>.</p>
           <p>Made by YellowAquarium and community contributors. This is a fan project, not affiliated with any railway or model company.</p>
           <p>Got a request or spotted a mistake? Find YellowAquarium on <a href="https://discord.gg/MYmHjZqAjP" target="_blank" rel="noopener">Discord</a>, in the Japanese Trains thread.</p>
-          <p class="more"><button class="plain" type="button" data-popup="playlists" aria-haspopup="dialog">Playlists</button><button class="plain" type="button" data-popup="changes" aria-haspopup="dialog">Changes to the site</button><button class="plain" type="button" data-popup="tip" data-pict="coin" aria-haspopup="dialog">Leave a tip</button></p>
+          <p class="more"><button class="plain" type="button" data-popup="playlists" aria-haspopup="dialog">Playlists</button><button class="plain" type="button" data-popup="changes" aria-haspopup="dialog">Changes to the site</button><a class="plain" href="blueprint-generator/">Blueprint generator</a><button class="plain" type="button" data-popup="tip" data-pict="coin" aria-haspopup="dialog">Leave a tip</button></p>
           <div class="keys"><h3>Controls</h3><dl><dt>Left drag</dt><dd>Move</dd><dt>Right drag</dt><dd>Pan</dd><dt>Mouse wheel</dt><dd>Zoom</dd><dt>Middle click</dt><dd>Reset view</dd><dt>W A S D</dt><dd>Move the camera</dd><dt>Q, E</dt><dd>Down, up</dd><dt>Hold Shift</dt><dd>Move and zoom 3x faster</dd><dt>C</dt><dd>First person and back</dd><dt>Space</dt><dd>Doors and moving parts</dd><dt>H</dt><dd>Horn</dd><dt>J</dt><dd>Play the arrival sound again</dd></dl></div>
           <p class="visits" id="visits" hidden></p>
         </div>
@@ -87,6 +87,7 @@ if (location.hostname === 'yellowaquarium.github.io') location.replace('https://
   <div class="inside" lang="en-GB">
       <!-- The major things of each day, models included: one line for each, however often it was refined. Newest first, with the time of the push. The page puts them over the changes below -->
       <ul id="major">
+        <li><time datetime="2027-01-02T00:00Z"></time><span>Added the blueprint generator: drop the 3D model of a train on it and get blueprints of every car</span></li>
         <li><time datetime="2026-12-30T18:12Z"></time><span>Added a view cube, which shows the side the train is seen from and goes to any other</span></li>
         <li><time datetime="2026-12-30T18:12Z"></time><span>Added blueprints, free to download: every car of the E231-1000 from the front, the side, the top and at an angle</span></li>
         <li><time datetime="2026-12-29T17:15Z"></time><span>Gave every train plain walls and doors on the inside, in place of the colours of the outside</span></li>
@@ -157,6 +158,7 @@ if (location.hostname === 'yellowaquarium.github.io') location.replace('https://
       </ul>
       <!-- Every change to the site itself, and none to the models. Newest first, with the time of the push -->
       <ul id="log">
+        <li><time datetime="2027-01-02T00:00Z"></time><span>Added the blueprint generator, a page of its own that turns the files of a train into blueprints, in the browser. It is linked under About this site.</span></li>
         <li><time datetime="2026-12-31T17:23Z"></time><span>The blueprints of the E231-1000 now carry a version, a date and a link to this site, and show its new cab front.</span></li>
         <li><time datetime="2026-12-31T16:48Z"></time><span>Added a button to leave a tip, under the list and in the note about the site. Everything stays free.</span></li>
         <li><time datetime="2026-12-30T18:12Z"></time><span>Added a view cube that turns with the camera. A click on a side, an edge or a corner goes to that view, a drag turns the view, and the house goes back to the opening one.</span></li>

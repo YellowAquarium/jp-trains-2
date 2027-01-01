@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="en-GB" data-mode="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Blueprint generator, Japanese Trains 2</title>
+<meta name="description" content="Drop the 3D model of a train and get blueprints of every car, as .svg files and a PDF. Everything runs in the browser.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%230b0d0f'/%3E%3Crect x='8' y='6' width='16' height='17' fill='%23ff9900'/%3E%3Crect x='10' y='9' width='12' height='6' fill='%230b0d0f'/%3E%3Cpath d='M10 27l3-4m9 4l-3-4' stroke='%23ff9900' stroke-width='2'/%3E%3C/svg%3E">
+<script>
+// The look and the language picked on the page of the trains
+try {
+  if (localStorage.getItem('look') === 'light') document.documentElement.dataset.mode = 'light';
+  if (localStorage.getItem('language') === 'ja') document.documentElement.lang = 'ja';
+} catch { /* storage switched off */ }
+</script>
+<link rel="stylesheet" href="page.css">
+<script type="module" src="page.js"></script>
+</head>
+<body>
+<header>
+  <div>
+    <h1 data-say="heading"></h1>
+    <a class="button" href="../" data-say="back"></a>
+    <button id="language" type="button"></button>
+  </div>
+</header>
+<main>
+  <section>
+    <p class="intro" data-say="intro"></p>
+    <h2 data-say="how"></h2>
+    <ol>
+      <li data-say="step1"></li>
+      <li data-say="step2"></li>
+      <li data-say="step3"></li>
+      <li data-say="step4"></li>
+      <li data-say="step5"></li>
+    </ol>
+    <details>
+      <summary data-say="more"></summary>
+      <ul>
+        <li data-say="more1"></li>
+        <li data-say="more2"></li>
+        <li data-say="more3"></li>
+        <li data-say="more4"></li>
+        <li data-say="more5"></li>
+        <li data-say="more6"></li>
+        <li data-say="more7"></li>
+        <li data-say="more8"></li>
+      </ul>
+    </details>
+  </section>
+
+  <section class="drop" id="drop">
+    <h2 data-say="drop"></h2>
+    <p data-say="drop_what"></p>
+    <p class="row">
+      <button class="main" id="pick-folder" type="button" data-say="folder"></button>
+      <button id="pick-files" type="button" data-say="files"></button>
+    </p>
+    <input id="files" type="file" accept=".glb,.json,.md,.svg" multiple hidden>
+    <input id="folder" type="file" webkitdirectory hidden>
+    <p class="soft" data-say="private"></p>
+  </section>
+
+  <p class="message" id="message" role="status" hidden></p>
+
+  <section id="found" hidden>
+    <h2 data-say="found"></h2>
+    <ul class="trains" id="trains"></ul>
+    <div class="row">
+      <label class="short"><span data-say="date"></span><input id="date" type="date"></label>
+      <button id="all" type="button" hidden></button>
+      <button class="main" id="draw" type="button"></button>
+    </div>
+  </section>
+
+  <section id="work" hidden>
+    <p id="now" role="status"></p>
+    <div class="row"><progress id="bar"></progress><button id="stop" type="button" data-say="stop"></button></div>
+  </section>
+
+  <section id="results" hidden>
+    <h2 data-say="results"></h2>
+    <p class="row"><button class="main" id="everything" type="button" data-say="everything" hidden></button></p>
+    <div id="sets"></div>
+  </section>
+
+  <footer><span data-say="licence"></span> <a href="https://creativecommons.org/licenses/by-nc/4.0/" target="_blank" rel="noopener">CC BY-NC 4.0</a></footer>
+</main>
+</body>
+</html>

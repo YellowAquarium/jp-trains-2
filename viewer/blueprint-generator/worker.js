@@ -1,0 +1,17 @@
+// Draws one car, away from the page so that the page stays quick. Gets the bytes of its .glb file, gives back its views and sizes, and what the check found in them.
+import { car } from './engine/glb.js';
+import { Lines, draw, VIEWS } from './engine/draw.js';
+import { measure } from './engine/measure.js';
+import { finish, check } from './engine/check.js';
+
+async function picture({ type, bytes }) {
+  const image = await createImageBitmap(new Blob([bytes], { type }), { colorSpaceConversion: 'none', premultiplyAlpha: 'none' }), { width, height } = image, c = new OffscreenCanvas(width, height).getContext('2d', { willReadFrequently: true, colorSpace: 'srgb' });
+  c.drawImage(image, 0, 0); image.close(); const all = c.getImageData(0, 0, width, height); return { data: all.data, width, height };
+}
+self.onmessage = async ({ data: { id, bytes } }) => {
+  try {
+    const model = car(bytes), pictures = {}; for (const [k, p] of Object.entries(model.pictures)) pictures[k] = await picture(p);
+    const lines = new Lines(model, pictures), views = Object.fromEntries(Object.entries(VIEWS).map(([k, v]) => [k, finish(draw(lines, v))])), faults = check(views);
+    for (const v of Object.values(views)) v.lines = v.lines.map(([w, c]) => [w, c]); self.postMessage({ id, size: measure(model), views, faults });
+  } catch (e) { self.postMessage({ id, error: String(e?.message ?? e) }); }
+};

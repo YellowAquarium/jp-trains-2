@@ -18,7 +18,8 @@ def stamped(name):
 
 with open(PAGE, encoding="utf-8", newline="") as f: page = f.read()
 modules = sorted(os.path.relpath(os.path.join(d, n), HERE).replace(os.sep, "/")
-                 for d, _, names in os.walk(HERE) for n in names if n.endswith(".js"))
+                 for d, _, names in os.walk(HERE) for n in names if n.endswith(".js")
+                 and not os.path.relpath(d, HERE).startswith("blueprint-generator")) # a page of its own
 modules.remove("app.js")
 imports = {"three": f"./{stamped('lib/three/three.module.js')}", **{f"./{n}": f"./{stamped(n)}" for n in modules}}
 new = re.sub(r'href="style\.css[^"]*"', f'href="{stamped("style.css")}"', page)

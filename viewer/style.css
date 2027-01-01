@@ -460,6 +460,7 @@ a { color: var(--link); text-decoration: underline; text-decoration-color: var(-
 .leaflet .vision { font-size: 16px; font-weight: 600; line-height: 1.4; }
 .leaflet:focus { outline: none; } /* takes the focus only so that a click inside does not close it */
 .more { display: flex; flex-wrap: wrap; gap: 8px; }
+.more a.plain { display: inline-flex; align-items: center; color: inherit; text-decoration: none; }
 .keys { padding: 12px 14px 0; }
 .keys h3 { font-size: 13px; font-weight: 600; }
 .keys dl { display: grid; grid-template-columns: auto 1fr; gap: 2px 14px; padding-top: 4px; font-size: 13px; }
