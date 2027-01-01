@@ -1289,6 +1289,25 @@ const blueprint = {
     } else if (this.held) { this.held = false; history.back(); }
   },
 
+  grow(on) {
+    if (on) { this.box.hidden = false; this.place(); }
+    growing.grow.call(this, on);
+  },
+
+  /** As large as a whole sheet can be, and no larger. It lies in the middle, but always over its button, where the mouse is that has opened it. On phones style.css fills the screen with it. */
+  place() {
+    const { box } = this, { style } = box, sheet = box.querySelector('.sheet'), edge = 24;
+    if (box.hidden || !sheet) return;
+    if (narrow.matches) { style.width = style.left = style.top = ''; return; }
+    const rest = [...box.children].reduce((sum, e) => sum + (e === sheet ? 2 : e.offsetHeight), 2); // 2: the lines round it
+    const wide = Math.max(320, Math.min(innerWidth - 2 * edge, (innerHeight - 2 * edge - rest) * 420 / 297)), high = wide * 297 / 420 + rest;
+    const button = (this.button.getClientRects().length ? this.button : $('gear')).getBoundingClientRect();
+    const at = (all, size, from, to) => Math.max(edge, Math.min(all - edge - size, Math.max(to + 8 - size, Math.min(from - 8, (all - size) / 2))));
+    style.width = `${wide}px`;
+    style.left = `${at(innerWidth, wide, button.left, button.right)}px`;
+    style.top = `${at(innerHeight, high, button.top, button.bottom)}px`;
+  },
+
   /** The window round the sheet: what it is, the cars to choose from, and the file with all of them. */
   draw() {
     const { train } = now, { box } = this, key = `${train.id} ${now.livery?.id} ${japanese()}`, on = now.view === 'car' ? now.singles[now.car].file : null;
@@ -1346,6 +1365,7 @@ const blueprint = {
       const files = [...this.box.querySelectorAll('.cars button')].map((b) => b.dataset.file);
       if (files.length) this.pick(files[(files.indexOf(this.file) + by + files.length) % files.length]);
     });
+    addEventListener('resize', () => this.place());
     addEventListener('popstate', () => { if (this.held) { this.held = false; this.show(false); } });
   },
 };

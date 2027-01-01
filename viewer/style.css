@@ -297,18 +297,19 @@ a { color: var(--link); text-decoration: underline; text-decoration-color: var(-
 .sheetmap li b { font-weight: 650; }
 .sheetmap li span { color: var(--soft); font-size: 12px; }
 
-/* The blueprint opens the same way, over most of the window: its head, the cars, the sheet of one of them, and the licence with the file of all */
+/* The blueprint opens the same way, just large enough for a whole sheet, so that there is room beside it to leave it with the mouse: its head, the cars, the
+   sheet of one of them, and the licence with the file of all. Its width and place come from place() in app.js */
 #prints .swatch, .blueprint .swatch { border-color: #16181a; }
 #prints[aria-expanded="true"] { background: var(--accent); border-color: var(--accent); color: var(--on-accent); font-weight: 600; }
-.blueprint { position: fixed; inset: 24px; width: auto; display: flex; flex-direction: column; }
+.blueprint { position: fixed; top: 24px; left: 24px; width: calc(100vw - 48px); max-height: none; display: flex; flex-direction: column; }
 .blueprint[hidden] { display: none; }
 .blueprint header { flex: none; display: flex; background: var(--accent); }
 .blueprint h2 { flex: 1; min-width: 0; padding-left: 12px; white-space: nowrap; }
 .blueprint h2 span { overflow: hidden; text-overflow: ellipsis; font-weight: 700; }
 .blueprint header .plain { min-height: 40px; border-width: 0; }
 .blueprint .cars { flex: none; margin: 0; padding: 10px 12px 8px; }
-.sheet { flex: 1; min-height: 0; position: relative; overflow: hidden; background: #e9ecef; border: solid var(--line); border-width: 1px 0; }
-:root[data-mode="dark"] .sheet { background: #0d1114; }
+.blueprint .sheet { flex: none; aspect-ratio: 420 / 297; position: relative; overflow: hidden; background: #e9ecef; border: solid var(--line); border-width: 1px 0; }
+:root[data-mode="dark"] .blueprint .sheet { background: #0d1114; }
 .sheet-of { position: absolute; inset: 0; cursor: grab; touch-action: none; user-select: none; -webkit-user-select: none; }
 .sheet-of.held { cursor: grabbing; }
 .blueprint footer { flex: none; display: flex; align-items: center; justify-content: space-between; gap: 14px; padding: 8px 12px; font-size: 13px; }
@@ -561,7 +562,8 @@ a { color: var(--link); text-decoration: underline; text-decoration-color: var(-
   .dim { z-index: 3; }
   .sheetmap { z-index: 4; }
   .sheetmap { position: fixed; top: auto; width: auto; bottom: calc(243px + env(safe-area-inset-bottom)); left: 12px; right: 12px; max-height: calc(100dvh - 255px - env(safe-area-inset-bottom)); overflow-y: auto; }
-  .blueprint { inset: calc(8px + env(safe-area-inset-top)) calc(8px + env(safe-area-inset-right)) calc(8px + env(safe-area-inset-bottom)) calc(8px + env(safe-area-inset-left)); max-height: none; overflow: hidden; }
+  .blueprint { inset: calc(8px + env(safe-area-inset-top)) calc(8px + env(safe-area-inset-right)) calc(8px + env(safe-area-inset-bottom)) calc(8px + env(safe-area-inset-left)); width: auto; max-height: none; overflow: hidden; }
+  .blueprint .sheet { flex: 1; min-height: 0; aspect-ratio: auto; }
   .blueprint header .plain, .tools .blueprint .plain { min-height: 44px; padding: 0 14px; }
   .touch .stick { left: 12px; bottom: calc(245px + env(safe-area-inset-bottom)); }
   .touch .plain.horn { right: 12px; bottom: calc(274px + env(safe-area-inset-bottom)); }
