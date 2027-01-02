@@ -38,6 +38,15 @@ export default {
   'Six E233 trains side by side, as at a real line-up of the series.': '実際にE233系が6本並んだ光景を再現しました。',
   'See the original photo on Wikipedia': '元の写真をWikipediaで見る',
   'About this line-up': 'この並びについて',
+  'Eight full trains side by side': 'フル編成が8本並びます',
+  'The 209 series and the E231 series that followed it, side by side, as at the open days and photo sessions of their depots.': '209系と、その後に登場したE231系です。車両基地の一般公開や撮影会で見られる並びを再現しました。',
+  'See the original photos:': '元の写真を見る：',
+  'Kawagoe depot, October 2017': '川越車両センター、2017年10月',
+  'Cfktj1596, CC BY-SA 4.0, on Wikimedia Commons': 'Cfktj1596、CC BY-SA 4.0、Wikimedia Commons',
+  'Mitaka depot, April 2025': '三鷹車両センター、2025年4月',
+  'On the blog Tama鉄道記': 'ブログ「Tama鉄道記」',
+  'Keiyo depot, September 2026': '京葉車両ベース、2026年9月',
+  '番塲 淳一, on railf.jp': '番塲 淳一、railf.jp',
 
   // the note about the site
   'Your dream model train set, scaled up to the whole world.': '夢の鉄道模型を、世界の大きさに。',

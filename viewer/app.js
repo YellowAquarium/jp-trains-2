@@ -110,11 +110,21 @@ function drawTrain(train, body) {
   remark(train);
 }
 
-/** The button beside a line-up in the list, and its note: what the line-up is, with a link to the photo that it follows. It floats beside the button, or under or over it where there is no room. */
+/** The trains of a line-up, [{train, livery}], from side to side: each in the livery that showcases.json names, or else in its first one. */
+const standing = (show) => show.trains.map(([id, , wears]) => {
+  const train = trains.find((t) => t.id === id);
+  return { train, livery: train.liveries.find((l) => l.id === wears) ?? train.liveries[0] ?? null };
+});
+
+/** The button beside a line-up in the list, and its note: what the line-up is, with a link to each photo that it follows. It floats beside the button, or under or over it where there is no room. */
 function aboutShow(train) {
-  const link = make('a', { href: train.photo, target: '_blank', rel: 'noopener', textContent: t('See the original photo on Wikipedia') });
+  const links = train.photos.map(([words, href, credit]) => {
+    const link = make('a', { href, target: '_blank', rel: 'noopener', textContent: t(words) });
+    return credit ? [link, make('small', { textContent: t(credit) })] : [link];
+  });
+  const photos = links.length > 1 ? [make('p', { textContent: t('See the original photos:') }), make('ul', { className: 'photos' }, ...links.map((l) => make('li', {}, ...l)))] : [make('p', {}, ...links[0])];
   const title = make('h2', {}, make('b', { lang: 'ja', textContent: '展示' }), japanese() ? '' : ' About this line-up');
-  const note = make('div', { className: 'leaflet beside', id: `about-${train.id}`, popover: 'manual', tabIndex: -1, hidden: true }, title, make('p', { textContent: t(train.about) }), make('p', {}, link));
+  const note = make('div', { className: 'leaflet beside', id: `about-${train.id}`, popover: 'manual', tabIndex: -1, hidden: true }, title, make('p', { textContent: t(train.about) }), ...photos);
   const ask = make('button', { type: 'button', className: 'info', innerHTML: pictogram('ask') }), box = make('div', {}, ask, note);
   ask.setAttribute('aria-label', t('About this line-up'));
   ask.setAttribute('aria-controls', note.id);
@@ -566,8 +576,7 @@ async function open() {
 
 /** Puts a line-up together: [its cars, as layOut() gives those of a train, and what the stage needs besides]. */
 async function gather(show) {
-  const [{ lineUp, scene }, ...sets] = await Promise.all([import('./lineup.js'), ...show.trains.map(async ([id]) => {
-    const train = trains.find((t) => t.id === id), livery = train.liveries[0] ?? null;
+  const [{ lineUp, scene }, ...sets] = await Promise.all([import('./lineup.js'), ...standing(show).map(async ({ train, livery }) => {
     const answer = await fetch(new URL(`${train.path}/formation.json`, root), { cache: 'no-cache' });
     if (!answer.ok) throw new Error(answer.status);
     return { train, livery, set: layOut(await answer.json(), realOf(train, livery)) };
@@ -769,12 +778,16 @@ function drawCars() {
   coupleButton();
 }
 
+/** What a train of a line-up is: one that does not stand there in its first livery goes by the one that it wears. */
+const worn = ({ train, livery }) => (livery && livery !== train.liveries[0] ? t(livery.about) : what(train, true));
+
 /** In a line-up the row has a button for each train, in the order they stand. */
 function drawTrains() {
-  $('cars').replaceChildren(...now.set.trains.map(({ train, livery }, i) => {
+  $('cars').replaceChildren(...now.set.trains.map((one, i) => {
+    const { train, livery } = one;
     const plate = make('i', { className: 'plate' }, make('b', { textContent: i + 1 }));
     colour(plate, coloursOf(train, livery), true);
-    const b = make('button', { type: 'button', title: what(train, true) }, plate, make('span', { className: 'what' }, make('span', { textContent: called(train) })));
+    const b = make('button', { type: 'button', title: worn(one) }, plate, make('span', { className: 'what' }, make('span', { textContent: called(train) })));
     b.setAttribute('aria-pressed', 'false');
     b.addEventListener('click', () => pick(i));
     return b;
@@ -788,7 +801,7 @@ function drawTrains() {
 function tell(c) {
   const { train, set } = now;
   if (set.trains) {
-    $('car').textContent = c ? [called(c.train), what(c.train, true), plural(c.count)].filter(Boolean).join(japanese() ? '、' : ', ') : t('{0} trains, {1} cars', set.trains.length, set.cars.length);
+    $('car').textContent = c ? [called(c.train), worn(c), plural(c.count)].filter(Boolean).join(japanese() ? '、' : ', ') : t('{0} trains, {1} cars', set.trains.length, set.cars.length);
     return;
   }
   if (!c) { $('car').textContent = plural(set.cars.length, '{0} car, {1} m', '{0} cars, {1} m', Math.round(set.length)); return; }
@@ -1693,8 +1706,8 @@ async function start() {
     for (const t of trains) { t.liveries = liveries.trains[t.id] ?? []; t.lines ??= liveries.others[t.id]; }
     // The line-ups of the showcase, as further trains of the list: with the lines and colours of the trains that stand there
     trains.push(...shows.map((show) => {
-      const all = show.trains.map(([id]) => trains.find((t) => t.id === id)), worn = all.map((t) => t.liveries[0]);
-      return { ...show, kind: 'showcase', group: 'Showcase', search: `${show.series} 展示`, services: [], liveries: [], track: all[0].track, lines: [...new Set(worn.map((l) => l?.lines[0]).filter(Boolean))], swatch: all.map((t, i) => coloursOf(t, worn[i])?.[0] ?? PLAIN[0]) };
+      const all = standing(show);
+      return { ...show, kind: 'showcase', group: 'Showcase', search: `${show.series} 展示`, services: [], liveries: [], track: all[0].train.track, lines: [...new Set(all.map(({ livery }) => livery?.lines[0]).filter(Boolean))], swatch: all.map(({ train, livery }) => coloursOf(train, livery)?.[0] ?? PLAIN[0]) };
     }));
   } catch {
     page.classList.remove('menu');

@@ -1,7 +1,7 @@
 // A line-up of the showcase: several full trains side by side, each on its own track, under overhead wires. The page fetches this file only
 // when one is opened. showcases.json says which trains stand where, app.js puts them together, and stage.js shows them as it shows one train.
 //
-// Six full trains come to more than 60 cars, so here they take far less of the graphics card than a train by itself:
+// Six or eight full trains come to 60 or 80 cars, so here they take far less of the graphics card than a train by itself:
 // - each car is melted into a few pieces: the body, the doors that slide each way and the steps that swing each way, every piece once in solid and once in glass. The colour,
 //   finish and glow of its materials go into the corners of its triangles, so one car takes about 6 steps to draw instead of 100
 // - the pictures on the cars have their full size only on the leading car of each train, and half of it behind that. Phones and tablets have
@@ -181,13 +181,16 @@ export function lineUp({ trains, spacing }, sets) {
   return { cars, trains: all, length: Math.max(...sets.map(({ set }, k) => set.length + trains[k][1])) };
 }
 
+/** Whether the opening view stands on the side of the last train, and not of the first. */
+const mirrored = ({ trains, spacing, view }) => view.eye[2] > ((trains.length - 1) * spacing) / 2;
+
 /** What stage.js needs to show a line-up in place of a train, see show() there. */
-export const scene = ({ id, trains, spacing, empty = 0, view }) => ({
+export const scene = (show, { id, trains, spacing, empty = 0, view } = show) => ({
   name: id,
   melt,
   view,
-  sun: new Vector3(-0.6, 0.55, -0.45), // from the front, on the side that the view opens on
+  sun: new Vector3(-0.6, 0.55, mirrored(show) ? 0.45 : -0.45), // from the front, on the side that the view opens on
   rows: trains.map((_, k) => k * spacing), // the tracks, from side to side
   fronts: trains.map(([, x]) => x), // where each train starts
-  track: (track, far) => yard(track, [...trains, ...Array(empty)].map((_, k) => (k - empty) * spacing), far),
+  track: (track, far) => yard(track, [...trains, ...Array(empty)].map((_, k) => (mirrored(show) ? k : k - empty) * spacing), far), // the empty ones lie on that side too
 });

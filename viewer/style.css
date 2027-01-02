@@ -459,6 +459,9 @@ a { color: var(--link); text-decoration: underline; text-decoration-color: var(-
 .leaflet h2 { display: flex; align-items: baseline; gap: 10px; padding: 8px 14px 8px 10px; background: var(--strip); border-left: 8px solid var(--accent); color: #ffffff; font-size: 13px; font-weight: 500; }
 .leaflet h2 b { font-size: 16px; font-weight: 700; }
 .leaflet p { padding: 10px 14px 0; }
+.leaflet .photos { margin: 0; padding: 4px 14px 0 30px; list-style: disc; }
+.leaflet .photos li { padding-top: 4px; }
+.leaflet .photos small { display: block; color: var(--soft); font-size: 12px; }
 .leaflet .vision { font-size: 16px; font-weight: 600; line-height: 1.4; }
 .leaflet:focus { outline: none; } /* takes the focus only so that a click inside does not close it */
 .more { display: flex; flex-wrap: wrap; gap: 8px; }

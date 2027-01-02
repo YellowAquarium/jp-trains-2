@@ -5,10 +5,26 @@
     "series": "E233系 6本並び",
     "note": "Six full trains side by side",
     "about": "Six E233 trains side by side, as at a real line-up of the series.",
-    "photo": "https://en.wikipedia.org/wiki/E233_series#/media/File:JRE_E233Series.jpg",
+    "photos": [["See the original photo on Wikipedia", "https://en.wikipedia.org/wiki/E233_series#/media/File:JRE_E233Series.jpg"]],
     "trains": [["e233-8000", 0], ["e233-7000", -0.624], ["e233-6000", -0.481], ["e233-5000", -0.195], ["e233-3000", -0.088], ["e233-0", -0.234]],
     "spacing": 4.249,
     "empty": 1,
     "view": { "eye": [-12.617, 1.565, -7.03], "yaw": 0.822, "pitch": 0.069, "fov": 35.461, "frame": 1.5 }
+  },
+  {
+    "id": "209-e231-line-up",
+    "name": "209 and E231 line-up",
+    "series": "209系・E231系 8本並び",
+    "note": "Eight full trains side by side",
+    "about": "The 209 series and the E231 series that followed it, side by side, as at the open days and photo sessions of their depots.",
+    "photos": [
+      ["Kawagoe depot, October 2017", "https://commons.wikimedia.org/wiki/File:JR_East_209_series_and_TWR_70-000_series_in_Kawagoe_depot_20171014.jpg", "Cfktj1596, CC BY-SA 4.0, on Wikimedia Commons"],
+      ["Mitaka depot, April 2025", "https://tamatetsurailwaay.seesaa.net/article/514091525.html", "On the blog Tama鉄道記"],
+      ["Keiyo depot, September 2026", "https://railf.jp/news/2026/09/21/010000.html", "番塲 淳一, on railf.jp"]
+    ],
+    "trains": [["e231-1000", 0], ["e231-800", 0.08], ["e231-500", 0.181, "chuo-sobu"], ["e231-0", 0.27], ["209-500", 0.45], ["209-1000", 0.683], ["209-3000", 0.459], ["209-2100", 1.5]],
+    "spacing": 4.087,
+    "empty": 1,
+    "view": { "eye": [-11.399, 1.054, 30.263], "yaw": 2.172, "pitch": 0.038, "fov": 46.81, "widest": 60, "frame": 1.72 }
   }
 ]

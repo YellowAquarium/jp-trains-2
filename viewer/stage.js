@@ -1036,7 +1036,7 @@ export class Stage {
   /** The lens: the usual one, or for a line-up the one that takes in as much as its opening view asks for, whatever the shape of the picture. */
   #lens() {
     const { camera, yard } = this, half = (angle) => Math.tan((angle * Math.PI) / 360);
-    camera.fov = yard ? Math.min(WIDEST, (360 / Math.PI) * Math.atan(half(yard.view.fov) * Math.max(1, yard.view.frame / camera.aspect))) : FIELD_OF_VIEW;
+    camera.fov = yard ? Math.min(yard.view.widest ?? WIDEST, (360 / Math.PI) * Math.atan(half(yard.view.fov) * Math.max(1, yard.view.frame / camera.aspect))) : FIELD_OF_VIEW;
     for (const l of this.lines) l.uniforms.metre.value = this.height / (2 * half(camera.fov));
     camera.updateProjectionMatrix();
   }
@@ -1185,7 +1185,7 @@ export class Stage {
     const b = this.places[i]?.clone();
     if (!b) return;
     b.max.x = b.min.x + 3;
-    this.#go(this.#fit(b, new Vector3(-0.92, 0.14, -0.36).normalize(), edge), smooth);
+    this.#go(this.#fit(b, new Vector3(-0.92, 0.14, 0.36 * Math.sign(this.yard.sun.z)).normalize(), edge), smooth); // from the side that the line-up opens on
   }
 
   /** Has the other trains of a line-up fade until they can be seen through, so that train `k` stands out, or brings them back: null. */

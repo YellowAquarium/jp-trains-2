@@ -147,8 +147,8 @@ export function rows(train, livery, lines, about, { cars, length, car, trains, t
   if (trains) {
     const name = [capitals(train.name), 'green'], [series] = seriesOf(train).split(' ');
     return [
-      [[[name, [`${trains}本`, 'orange'], [`${cars}両`, 'green']], [name, [`${trains}本`, 'orange']]], [[[`${series}が${trains}本ならんでいます`, 'green']], [[`${trains}本ならび`, 'green']]]],
-      [[[name, [`${trains} TRAINS`, 'orange'], [`${cars} CARS`, 'green']], [name, [`${trains} TRAINS`, 'orange']], [name]], [[[capitals(about), 'green']], [['SIDE BY SIDE', 'green']]]],
+      [[[name, [`${trains}本`, 'orange'], [`${cars}両`, 'green']], [name, [`${trains}本`, 'orange']], [[series, 'green'], [`${trains}本`, 'orange']], [[`${trains}本`, 'orange'], [`${cars}両`, 'green']]], [[[`${series}が${trains}本ならんでいます`, 'green']], [[`${trains}本ならび`, 'green']]]],
+      [[[name, [`${trains} TRAINS`, 'orange'], [`${cars} CARS`, 'green']], [name, [`${trains} TRAINS`, 'orange']], [name], [[`${trains} TRAINS`, 'orange'], [`${cars} CARS`, 'green']]], [[[capitals(about), 'green']], [['SIDE BY SIDE', 'green']]]],
     ];
   }
   const kind = kindOf(train, livery), name = capitals(plainName(train.name).replace(/^JR West /, ''));
@@ -173,7 +173,7 @@ export function rows(train, livery, lines, about, { cars, length, car, trains, t
 }
 
 /** The lights while the cars of a line-up come in, instead of an announcement: how many are here. */
-export const coming = (train, done, all) => [[[[[capitals(train.name), 'green'], [`${done} / ${all}`, 'orange']]], []]];
+export const coming = (train, done, all) => [[[[[capitals(train.name), 'green'], [`${done} / ${all}`, 'orange']], [[`${done} / ${all}`, 'orange']]], []]];
 
 /** The announcement of JR East for a train that comes in, in Japanese and English. `to`: where it goes, [Japanese, English], if not where it goes by itself. The track is made up: 1 to 10, always the same for a train. */
 export function announcement(train, livery, to) {
