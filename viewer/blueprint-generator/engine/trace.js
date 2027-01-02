@@ -468,12 +468,23 @@ function level(P) {
   return O;
 }
 
+/** Whether a faint border of two colours is only where the paint of the texture stops a little before the edge of its panel: on a curved part of the car it
+ * follows that edge all the way, and bends into it. The real car has no line there. A seam next to an edge runs dead straight, and stays. */
+function ragged(l, real, w, h, tris, car) {
+  if (l.wide || l.c >= 50) return false; const A = l.P[0], B = l.P.at(-1), L = Math.hypot(B[0] - A[0], B[1] - A[1]); if (L && l.P.every(([x, y]) => Math.abs((x - A[0]) * (B[1] - A[1]) - (y - A[1]) * (B[0] - A[0])) < L)) return false;
+  let n = 0; for (const [x, y] of l.P) { let bare = false; for (let v = -5; v < 6 && !bare; v++) for (let u = -5; u < 6; u++) { const X = Math.floor(x) + u, Y = Math.floor(y) + v; if (X < 0 || Y < 0 || X >= w || Y >= h || !real[Y * w + X]) { bare = true; break; } } n += bare; } if (n < 0.85 * l.P.length) return false;
+  const [x, y] = l.P[l.P.length >> 1], { U, P } = car; let near = 1e9, turn = 0; for (const t of tris) { // how the car is turned there
+    const u = (U[t * 6] + U[t * 6 + 2] + U[t * 6 + 4]) / 3 * w - x, v = (U[t * 6 + 1] + U[t * 6 + 3] + U[t * 6 + 5]) / 3 * h - y, d = u * u + v * v; if (d >= near) continue; near = d; const p = t * 9, a = [P[p + 3] - P[p], P[p + 4] - P[p + 1], P[p + 5] - P[p + 2]], b = [P[p + 6] - P[p], P[p + 7] - P[p + 1], P[p + 8] - P[p + 2]], c = [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]]; turn = Math.abs(c[0]) / (Math.hypot(...c) || 1); }
+  return turn > 0.1;
+}
 /** The painted lines of one picture. tris: numbers of the triangles that use it. */
 export function paint(picture, tris, car) {
   const { data, width: w, height: h } = picture, C = data.slice(), { cover, size } = used(tris, car.U, car.P, w, h), own = spread(C, cover, w, h, 4), taken = new Uint8Array(w * h);
   const { list, big } = areas(C, own, w, h), gone = new Uint8Array(w * h), { bars, zones } = grilles(C, own, cover, size, w, h, list, gone); for (const a of list) if (gone[a.s]) taken[a.s] = 1;
   const inside = (P) => zones.some(([a, b, c, d]) => P.every(([x, y]) => x >= a && y >= b && x <= c && y <= d)); // what is left of cut off holes
   const tiny = words(C, own, size, w, h, big, taken), shapes = small(C, own, size, w, h, taken, list).filter((s) => !inside([[s.x0, s.y0], [s.x1, s.y1]])); for (let i = 0; i < gone.length; i++) if (gone[i]) taken[i] = 0;
-  const lines = edges(C, own, cover, size, w, h, taken).filter((l) => l.P.length > 16 || !inside(l.P)), made = ideal([...bars, ...lines], cover, size, w, h, shapes.map((s) => [(s.x0 + s.x1 + 1) / 2, (s.y0 + s.y1 + 1) / 2]));
+  let lines = edges(C, own, cover, size, w, h, taken).filter((l) => l.P.length > 16 || !inside(l.P)); const torn = lines.filter((l) => ragged(l, cover, w, h, tris, car));
+  if (torn.reduce((n, l) => n + l.P.length, 0) > 600) lines = lines.filter((l) => !torn.includes(l)); // only where it goes on for a good part of a cab: a single short one may be real
+  const made = ideal([...bars, ...lines], cover, size, w, h, shapes.map((s) => [(s.x0 + s.x1 + 1) / 2, (s.y0 + s.y1 + 1) / 2]));
   return { shapes: [...tiny, ...shapes.filter((s) => s.kind === 'letter' || s.holes || !made.some((P) => P.some(([x, y]) => Math.hypot(x - (s.x0 + s.x1 + 1) / 2, y - (s.y0 + s.y1 + 1) / 2) < 2.5)))], bars, lines, size };
 }
