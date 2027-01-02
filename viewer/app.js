@@ -372,23 +372,32 @@ const plateOf = (c) => coloursOf(c.of ?? now.train, c.of ? guestLivery() : now.l
 /** Whether everything but the train and the stick is out of sight, on a phone. */
 const bare = () => narrow.matches && page.classList.contains('bare');
 
+/**
+ * Where the sign and the buttons at the top of the picture end, in pixels from there. The views have the same place for every train, so this leaves out all that only some of them have: the note
+ * on a placeholder, which pushes down what is under it, and how many colours there are to choose from.
+ */
+function tops() {
+  const from = $('stage').getBoundingClientRect().top, end = (e) => e.getBoundingClientRect().bottom - from, board = Math.max(end($('board')), $('hours').hidden ? 0 : end($('hours')));
+  const title = $('board').parentElement, note = end(title) - board, beside = $(narrow.matches ? 'quick' : 'tools');
+  return { board, buttons: end(beside) - (beside.getBoundingClientRect().top - from >= end(title) ? note : 0) };
+}
+
 /** The room that the words and buttons take, as shares of the picture: top, right, bottom, left. */
 const edge = () => {
   const h = $('canvas').clientHeight || 1, low = $('stage').getBoundingClientRect().bottom;
   if (bare()) return [64 / h, 0.05, 24 / h, 0.05];
-  const top = Math.max(100, $('top').offsetTop + $('top').offsetHeight + 16);
+  const top = Math.max(100, Math.max(...Object.values(tops())) + 16 + (narrow.matches ? 0 : 46)); // 46: one row of colours
   const words = low - $('car').getBoundingClientRect().top; // the lines over the cars take more rows in a small window
   const buttons = $('views').getBoundingClientRect();
   const bottom = narrow.matches ? (buttons.height ? low - buttons.top : 236) + 12 : Math.max(130, words), room = Math.min(1, (0.65 * h) / (top + bottom)); // a low window keeps a third of its height for the train
   return [(room * top) / h, 0.05, (room * bottom) / h, 0.05];
 };
 
-/** Where the station sign and the colours under it end, from the left, and what the buttons beside them take at the top, as shares of the picture. */
+/** Where the station sign ends, from the left, and what the buttons beside it take at the top, as shares of the picture. */
 const sign = () => {
-  const all = $('stage').getBoundingClientRect(), phone = narrow.matches;
-  const parts = [$('board'), $('badge'), ...(phone ? [] : $('liveries').children)].map((e) => e.getBoundingClientRect().right);
+  const all = $('stage').getBoundingClientRect();
   if (!all.width || bare()) return undefined;
-  return { right: (Math.max(...parts) + 16 - all.left) / all.width, top: ($(phone ? 'quick' : 'tools').getBoundingClientRect().bottom + 16 - all.top) / all.height };
+  return { right: ($('board').getBoundingClientRect().right + 16 - all.left) / all.width, top: (tops().buttons + 16) / all.height };
 };
 
 /** The part of the address after the #. The first livery is the one that a train opens in, so it needs no naming. Nor do the two sets of one train while they are coupled: it says so when they are apart, with `mate` null. */
@@ -892,7 +901,7 @@ function viewCube() {
     go: (from) => {
       if (!now.train || !picked) return;
       const k = now.view === 'consist' ? [...$('cars').children].findIndex((b) => b.getAttribute('aria-pressed') === 'true') : -1, one = now.set.trains?.[k];
-      stage.turnTo(from, { cars: k < 0 ? null : one ? [one.first, one.first + one.count] : [k, k + 1], edge: edge(), smooth: !still.matches });
+      stage.turnTo(from, { cars: k < 0 ? null : one ? [one.first, one.first + one.count] : [k, k + 1], single: now.view === 'car', edge: edge(), smooth: !still.matches });
     },
     turn: { start: () => stage.controls?.turnStart(), by: (x, y) => stage.controls?.turnBy(x, y), end: () => stage.controls?.turnEnd() },
   });

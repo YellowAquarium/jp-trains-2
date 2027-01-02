@@ -43,7 +43,11 @@ const OVER = 1; // seconds from one light to another, see setHour()
 const INSIDE = /^(ceiling|lining|floor|carpet|curtain|inner|lcd|cabint|cablin|g?seat[a-z]*)$/, DISPLAY = /^(display_.*|disp|dest)$/; // what shines at night, by the names of the materials in the files
 const WARM = new Color(1, 0.9, 0.72); // the light of the lamps
 const WIDEST = 52; // degrees, up and down: the widest lens for a line-up, in tall pictures
+const LOWEST = -0.2; // metres: no lower than this does a press on the view cube put the camera, which is clear of the baseboard of a track on the ground
 const LOW = 0.6; // the opening view: how much of the height left over goes under the train
+// Every view is set up for one made-up train, never for the one on show, so that only the train changes as another is picked. It stands on the middle of the two rails, where the
+// front of every train is, and is as long, wide and tall as the largest of them. In metres:
+const SIZE = { long: 104, tall: 60, car: 27, wide: 1.7, high: 4.5, wires: 5.05 }; // how much of its length fills a picture, and one that is taller than it is wide; its longest car; half its width; its roof, and its pantographs, which stand behind the first car
 const OPENING = 2, CLOSING = 2.5; // seconds, as in the cars' own clips
 const TURN = 6; // how quickly doors that are called back slow down and turn, each second
 
@@ -165,6 +169,16 @@ const pictures = (less = false) => ({
   },
 });
 const reader = (less) => new GLTFLoader().register((parser) => { parser.textureLoader = pictures(less); return { name: 'pictures' }; });
+
+/** A stretch of the made-up train that the views are set up for, see SIZE. */
+const standIn = (from, to) => new Box3(new Vector3(from, 0, -SIZE.wide), new Vector3(to, SIZE.wires, SIZE.wide));
+
+/** The same in its cars, of which the one at the end that is looked at has no pantograph. */
+function carsOf(b, rear = false) {
+  const n = Math.max(1, Math.floor((b.max.x - b.min.x) / 20)), step = (b.max.x - b.min.x) / n, cars = Array.from({ length: n }, (_, i) => standIn(b.min.x + i * step, b.min.x + (i + 1) * step));
+  cars[rear ? n - 1 : 0].max.y = SIZE.high;
+  return cars;
+}
 
 /** Once a picture is on the graphics card, the page's own copy of it can go: a set of 15 cars has 500 MB of them. */
 function letGo(texture) {
@@ -689,6 +703,8 @@ export class Stage {
       car.updateMatrixWorld(true);
       return new Box3().setFromObject(car);
     });
+    this.middles = cars.map((c) => c.x + c.length / 2);
+    this.reaches = [Math.min(...cars.map((c) => c.x)), Math.max(...cars.map((c) => c.x + c.length))]; // from end to end, by the lengths in the lists: a coupler or a skirt may stand out further
     const b = (this.box = new Box3());
     for (const p of this.places) if (p) b.union(p);
     if (b.isEmpty()) b.set(new Vector3(0, 0, -1.4), new Vector3(20, 3.6, 1.4));
@@ -1001,7 +1017,7 @@ export class Stage {
    * the camera is on. The one that leaves is soon a long way off, so that the view for it is further back, and closer to the line of the track.
    */
   #along(edge, leaves) {
-    const { x, side } = this.joint, b = this.box.clone(), near = this.camera.position.z < 0 ? -1 : 1;
+    const { x, side } = this.joint, b = standIn(0, 0), near = this.camera.position.z < 0 ? -1 : 1;
     const tall = this.camera.aspect < 0.9, [here, on] = leaves ? [7, away(FADES + 3.5)] : tall ? [6, 30] : [7, 34]; // metres of either train, or until it is half gone
     b.min.x = x - (side > 0 ? here : on);
     b.max.x = x + (side > 0 ? on : here);
@@ -1014,10 +1030,10 @@ export class Stage {
    * the joint stands left of the middle and more of that train is in the picture. It goes further back where the page leaves little room for the trains.
    */
   #closer(edge) {
-    const { x, side } = this.joint, { fov, aspect } = this.camera, near = this.camera.position.z < 0 ? -1 : 1, ground = Math.min(0, this.box.min.y);
+    const { x, side } = this.joint, { fov, aspect } = this.camera, near = this.camera.position.z < 0 ? -1 : 1;
     const [top, , bottom] = edge, high = 2 * Math.tan((fov * Math.PI) / 360), [low, up, level] = this.#has('nose') ? [0.4, 2.6, 1.6] : [0.4, 3.3, 2]; // metres above the rail: what has to be free, and the height of the view
     const far = Math.max(CLOSE, WIDTH / (high * aspect), (up - low) / (high * (1 - top - bottom))), all = high * far;
-    const eye = new Vector3(x, ground + Math.max(up - all * (0.5 - top), Math.min(low + all * (0.5 - bottom), level)), near * far);
+    const eye = new Vector3(x, Math.max(up - all * (0.5 - top), Math.min(low + all * (0.5 - bottom), level)), near * far);
     return { eye, target: new Vector3(x + side * (0.5 - JOINT) * all * aspect, eye.y, 0) };
   }
 
@@ -1047,7 +1063,8 @@ export class Stage {
    * free at the top beyond it. `low` is the part of the height left over that goes under the train. `cars` are the boxes of the cars,
    * which follow the outline of the train more closely than b does. `size` keeps the train as small as it would be under the sign.
    */
-  #fit(b, dir, edge, { sign = null, low = 0.5, cars = [b], size = false } = {}) {
+  #fit(b, dir, edge, { sign = null, low = 0.5, cars, size = false } = {}) {
+    cars ??= [b];
     const cam = this.camera.clone(), middle = b.getCenter(new Vector3());
     cam.position.copy(dir);
     cam.lookAt(0, 0, 0);
@@ -1120,24 +1137,36 @@ export class Stage {
 
   /**
    * Goes to exactly the view from one side, edge or corner of the view cube: `from` is where it looks from, [x, y, z] of -1, 0 and 1, see cube.js. `cars` are the numbers of
-   * the first car and the one after the last, where one car or one train of a line-up is picked. Without it, a long train shows the part that the view is at, or its end.
+   * the first car and the one after the last, where one car or one train of a line-up is picked. `single`: whether one car stands there by itself. Each of these views has one place for all trains, measured from the middle of the
+   * two rails: the front and the rear from that end of the train, the sides and the top from the front, or from the middle of what is shorter than the picture. Only who looks at a part of the
+   * train further back stays there.
    */
-  turnTo(from, { cars = null, edge = [0.12, 0.05, 0.16, 0.05], smooth = true } = {}) {
+  turnTo(from, { cars = null, single = false, edge = [0.12, 0.05, 0.16, 0.05], smooth = true } = {}) {
     if (!this.box) return;
-    const [x, y, z] = from, { aspect } = this.camera, tall = aspect < 0.9, end = x && !y && !z, b = this.box.clone(), near = (this.camera.position.z < 0 ? -1 : 1) * 1e-3;
-    const at = this.flight?.round ? this.flight.to.target.x : this.controls.along;
-    const own = cars && this.places.slice(...cars).filter(Boolean);
-    if (own?.length && (this.yard || !end)) { b.makeEmpty(); for (const c of own) b.union(c); } // the end of a car within a train cannot be seen
-    b.min.y = Math.min(0, b.min.y);
-    const most = x ? (tall ? 60 : 104) : y && !z && tall ? 40 : Math.max(22, Math.min(104, 36 * aspect)); // metres
-    if (b.max.x - b.min.x > most) {
-      const start = x < 0 ? b.min.x : x > 0 ? b.max.x - most : Math.max(b.min.x, Math.min(b.max.x - most, at - most / 2));
-      b.min.x = start;
-      b.max.x = start + most;
-    }
+    const [x, y, z] = from, { aspect } = this.camera, tall = aspect < 0.9, end = x && !y && !z, near = (this.camera.position.z < 0 ? -1 : 1) * 1e-3;
     // Straight down, the train lies across the picture, or along one that is taller than it is wide, with its front below
-    const dir = x || z ? new Vector3(x, y, z) : tall ? new Vector3(-1e-3, 1, 0) : new Vector3(0, 1, near), to = this.#fit(b, dir.normalize(), edge);
-    const up = this.ground.position.y + 0.3 - to.eye.y;
+    const dir = (x || z ? new Vector3(x, y, z) : tall ? new Vector3(-1e-3, 1, 0) : new Vector3(0, 1, near)).normalize();
+    const most = x ? (tall ? SIZE.tall : SIZE.long) : y && !z && tall ? 40 : Math.max(22, Math.min(SIZE.long, 36 * aspect)); // metres
+    const at = this.flight?.round ? this.flight.to.target.x : this.controls.along;
+    let b, parts;
+    if (this.yard) { // a line-up is a scene of its own
+      const own = cars && this.places.slice(...cars).filter(Boolean);
+      b = this.box.clone();
+      if (own?.length) { b.makeEmpty(); for (const c of own) b.union(c); }
+      b.min.y = Math.min(0, b.min.y);
+      if (b.max.x - b.min.x > most) {
+        b.min.x = x < 0 ? b.min.x : x > 0 ? b.max.x - most : Math.max(b.min.x, Math.min(b.max.x - most, at - most / 2));
+        b.max.x = b.min.x + most;
+      }
+    } else {
+      const [first, last] = this.reaches, picked = cars && !end; // the end of a car within a train cannot be seen
+      const long = picked || single ? SIZE.car : most, back = last - long;
+      const start = picked ? this.middles[cars[0]] - long / 2 : x < 0 ? first : x > 0 ? back : back < first ? (first + back) / 2 : at > first + long ? Math.min(back, at - long / 2) : first;
+      b = standIn(start, start + long);
+      if (x && !picked) parts = carsOf(b, x > 0);
+      if (end) { b.min.y = -0.35; b.max.y = SIZE.high; parts = [b]; } // the middle of it is that of a train of usual height
+    }
+    const to = this.#fit(b, dir, edge, { cars: parts }), up = LOWEST - to.eye.y;
     if (up > 0) { to.eye.y += up; to.target.y += up; } // over the baseboard
     this.#go(to, smooth, 0.7, true);
   }
@@ -1151,18 +1180,16 @@ export class Stage {
     else this.#go(to, true, time);
   }
 
-  /** The opening view of what is on show: a three-quarter view from the front, car 1 nearest. */
+  /** The opening view of what is on show: a three-quarter view from the front, car 1 nearest. The camera stands in the same place for every train, seen from the middle of the two rails at its front. */
   home({ consist = false, edge = [0.12, 0.05, 0.16, 0.05], sign, smooth = false } = {}) {
     if (this.yard) { this.#go(this.#scene(), smooth); return; }
-    const b = this.box.clone(), tall = this.camera.aspect < 0.9;
-    if (consist) b.max.x = Math.min(b.max.x, b.min.x + 104); // the first five cars fill the picture, the rest run on behind them
-    b.min.y = Math.min(0, b.min.y);
+    const tall = this.camera.aspect < 0.9, [front] = this.reaches, b = standIn(front, front + (consist ? SIZE.long : SIZE.car)); // the first five cars fill the picture, the rest run on behind them
     const dir = consist
       ? (tall ? new Vector3(-0.9, 0.3, 0.36) : new Vector3(-0.86, 0.2, 0.47))
       : (tall ? new Vector3(-0.88, 0.3, 0.45) : new Vector3(-0.8, 0.22, 0.56));
     // A little above the middle, with the track running on in front of car 1
-    const [top, , bottom] = edge, found = this.places.filter((c) => c && c.min.x < b.max.x - 1), cars = found.length ? found : [b];
-    this.#go(this.#fit(b, dir.normalize(), consist && !tall ? [top, 0.055, bottom, 0.091] : edge, { sign, low: LOW, cars, size: !consist }), smooth);
+    const [top, , bottom] = edge;
+    this.#go(this.#fit(b, dir.normalize(), consist && !tall ? [top, 0.055, bottom, 0.091] : edge, { sign, low: LOW, cars: carsOf(b), size: !consist }), smooth);
   }
 
   /** The opening view of a line-up. Where the picture is too narrow for all its fronts, the camera stands further back in the same direction. */
@@ -1211,11 +1238,10 @@ export class Stage {
 
   /** Moves along to one car of the set, from the same side as now. */
   visit(i, { edge = [0.12, 0.05, 0.16, 0.05], smooth = true } = {}) {
-    const b = this.places[i];
-    if (!b) return;
+    if (!this.places[i]) return;
     const d = this.camera.position.clone().sub(this.controls.target).normalize();
     d.set(Math.max(-0.5, Math.min(0.5, d.x)), Math.max(0.16, Math.min(0.5, d.y)), d.z < 0 ? -0.8 : 0.8).normalize();
-    this.#go(this.#fit(b, d, edge), smooth);
+    this.#go(this.#fit(standIn(this.middles[i] - SIZE.car / 2, this.middles[i] + SIZE.car / 2), d, edge), smooth);
   }
 
   // -------------------------------------------------------------- drawing
