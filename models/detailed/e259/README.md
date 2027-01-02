@@ -18,19 +18,19 @@ Car 12 leads towards Narita Airport.
 
 | Car | File | Type | Number | Notes | Triangles |
 |---|---|---|---|---|---|
-| 12 | `car12_kuro_e259` | KuRo E259 | E259-17 | Green car, cab leading, headlamps lit | 31,302 |
-| 11 | `car11_moha_e259_500` | MoHa E259-500 | E259-517 | two pantographs, the rear one folded, wheelchair space | 11,862 |
-| 10 | `car10_moha_e258_500` | MoHa E258-500 | E258-517 |  | 10,674 |
-| 9 | `car09_moha_e259` | MoHa E259 | E259-17 | pantograph | 11,385 |
-| 8 | `car08_moha_e258` | MoHa E258 | E258-17 |  | 10,704 |
-| 7 | `car07_kuha_e258` | KuHa E258 | E258-17 | cab coupled to car 6, turned round | 32,118 |
-| 6 | `car06_kuro_e259` | KuRo E259 | E259-16 | Green car, cab coupled to car 7, 0.5 m gap before it | 31,362 |
-| 5 | `car05_moha_e259_500` | MoHa E259-500 | E259-516 | two pantographs, the rear one folded, wheelchair space | 11,955 |
-| 4 | `car04_moha_e258_500` | MoHa E258-500 | E258-516 |  | 10,554 |
-| 3 | `car03_moha_e259` | MoHa E259 | E259-16 | pantograph | 11,370 |
-| 2 | `car02_moha_e258` | MoHa E258 | E258-16 |  | 10,587 |
-| 1 | `car01_kuha_e258` | KuHa E258 | E258-16 | cab at the rear, turned round, tail lamps lit | 32,120 |
-| | Total | | | | 215,993 |
+| 12 | `car12_kuro_e259` | KuRo E259 | E259-17 | Green car, cab leading, headlamps lit | 31,398 |
+| 11 | `car11_moha_e259_500` | MoHa E259-500 | E259-517 | two pantographs, the rear one folded, wheelchair space | 12,054 |
+| 10 | `car10_moha_e258_500` | MoHa E258-500 | E258-517 |  | 10,866 |
+| 9 | `car09_moha_e259` | MoHa E259 | E259-17 | pantograph | 11,577 |
+| 8 | `car08_moha_e258` | MoHa E258 | E258-17 |  | 10,896 |
+| 7 | `car07_kuha_e258` | KuHa E258 | E258-17 | cab coupled to car 6, turned round | 32,214 |
+| 6 | `car06_kuro_e259` | KuRo E259 | E259-16 | Green car, cab coupled to car 7, 0.5 m gap before it | 31,458 |
+| 5 | `car05_moha_e259_500` | MoHa E259-500 | E259-516 | two pantographs, the rear one folded, wheelchair space | 12,147 |
+| 4 | `car04_moha_e258_500` | MoHa E258-500 | E258-516 |  | 10,746 |
+| 3 | `car03_moha_e259` | MoHa E259 | E259-16 | pantograph | 11,562 |
+| 2 | `car02_moha_e258` | MoHa E258 | E258-16 |  | 10,779 |
+| 1 | `car01_kuha_e258` | KuHa E258 | E258-16 | cab at the rear, turned round, tail lamps lit | 32,216 |
+| | Total | | | | 217,913 |
 
 ## Body
 

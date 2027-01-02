@@ -17,17 +17,17 @@ Car 1 leads with its headlamps on, at the Omiya and Kawagoe end, and car 10 is t
 
 | Car | File | Type | Notes | Triangles |
 |---|---|---|---|---|
-| 1 | `car01_kuha_e232_7000` | KuHa E232-7000 | cab, headlamps lit, wheelchair space | 12,138 |
-| 2 | `car02_moha_e232_7200` | MoHa E232-7200 |  | 8,193 |
-| 3 | `car03_moha_e233_7200` | MoHa E233-7200 | pantograph | 8,472 |
-| 4 | `car04_moha_e232_7000` | MoHa E232-7000 |  | 8,160 |
-| 5 | `car05_moha_e233_7000` | MoHa E233-7000 | pantograph, and a spare folded down at the other end | 8,628 |
-| 6 | `car06_saha_e233_7000` | SaHa E233-7000 |  | 8,301 |
-| 7 | `car07_saha_e233_7200` | SaHa E233-7200 |  | 8,130 |
-| 8 | `car08_moha_e232_7400` | MoHa E232-7400 |  | 8,310 |
-| 9 | `car09_moha_e233_7400` | MoHa E233-7400 | pantograph | 8,487 |
-| 10 | `car10_kuha_e233_7000` | KuHa E233-7000 | cab, tail lamps lit, wheelchair space, turned round | 12,236 |
-| | Total | | | 91,055 |
+| 1 | `car01_kuha_e232_7000` | KuHa E232-7000 | cab, headlamps lit, wheelchair space | 12,186 |
+| 2 | `car02_moha_e232_7200` | MoHa E232-7200 |  | 8,289 |
+| 3 | `car03_moha_e233_7200` | MoHa E233-7200 | pantograph | 8,568 |
+| 4 | `car04_moha_e232_7000` | MoHa E232-7000 |  | 8,256 |
+| 5 | `car05_moha_e233_7000` | MoHa E233-7000 | pantograph, and a spare folded down at the other end | 8,724 |
+| 6 | `car06_saha_e233_7000` | SaHa E233-7000 |  | 8,397 |
+| 7 | `car07_saha_e233_7200` | SaHa E233-7200 |  | 8,226 |
+| 8 | `car08_moha_e232_7400` | MoHa E232-7400 |  | 8,406 |
+| 9 | `car09_moha_e233_7400` | MoHa E233-7400 | pantograph | 8,583 |
+| 10 | `car10_kuha_e233_7000` | KuHa E233-7000 | cab, tail lamps lit, wheelchair space, turned round | 12,284 |
+| | Total | | | 91,919 |
 
 ## Cab
 

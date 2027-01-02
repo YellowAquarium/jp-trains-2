@@ -16,17 +16,17 @@ Car 1 (Tokyo end) leads with its headlamps on; car 10 (Aomori end) is turned rou
 
 | Car | File | Type | Windows a side | Triangles |
 |---|---|---|---|---|
-| 1 | `car01_e523` | E523, cab, toilets | 6 | 50,184 |
-| 2 | `car02_e526_100` | E526-100 | 20 | 13,999 |
-| 3 | `car03_e525` | E525, pantograph, toilets | 17 | 13,867 |
-| 4 | `car04_e526_200` | E526-200 | 20 | 14,150 |
-| 5 | `car05_e525_400` | E525-400, toilets | 13 | 11,843 |
-| 6 | `car06_e526_300` | E526-300 | 20 | 14,291 |
-| 7 | `car07_e525_100` | E525-100, pantograph, toilets | 17 | 13,717 |
-| 8 | `car08_e526_400` | E526-400 | 20 | 14,116 |
-| 9 | `car09_e515` | E515, Green, toilets | 15 | 11,765 |
-| 10 | `car10_e514` | E514, Gran Class, cab | 6 | 49,575 |
-| | Total | | | 207,507 |
+| 1 | `car01_e523` | E523, cab, toilets | 6 | 50,666 |
+| 2 | `car02_e526_100` | E526-100 | 20 | 14,735 |
+| 3 | `car03_e525` | E525, pantograph, toilets | 17 | 14,603 |
+| 4 | `car04_e526_200` | E526-200 | 20 | 14,886 |
+| 5 | `car05_e525_400` | E525-400, toilets | 13 | 12,579 |
+| 6 | `car06_e526_300` | E526-300 | 20 | 15,027 |
+| 7 | `car07_e525_100` | E525-100, pantograph, toilets | 17 | 14,453 |
+| 8 | `car08_e526_400` | E526-400 | 20 | 14,852 |
+| 9 | `car09_e515` | E515, Green, toilets | 15 | 12,501 |
+| 10 | `car10_e514` | E514, Gran Class, cab | 6 | 50,057 |
+| | Total | | | 214,359 |
 
 ## Nose
 

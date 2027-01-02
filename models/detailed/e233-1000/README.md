@@ -17,17 +17,17 @@ Car 1 leads with its headlamps on, at the Ofuna end, and car 10 is turned round 
 
 | Car | File | Type | Notes | Triangles |
 |---|---|---|---|---|
-| 1 | `car01_kuha_e232_1000` | KuHa E232-1000 | cab, headlamps lit, wheelchair space | 11,882 |
-| 2 | `car02_moha_e232_1200` | MoHa E232-1200 |  | 8,200 |
-| 3 | `car03_moha_e233_1200` | MoHa E233-1200 | pantograph | 8,527 |
-| 4 | `car04_moha_e232_1000` | MoHa E232-1000 |  | 8,167 |
-| 5 | `car05_moha_e233_1000` | MoHa E233-1000 | pantograph, and a spare folded down at the other end | 8,659 |
-| 6 | `car06_saha_e233_1000` | SaHa E233-1000 |  | 8,308 |
-| 7 | `car07_moha_e232_1400` | MoHa E232-1400 |  | 8,137 |
-| 8 | `car08_moha_e233_1400` | MoHa E233-1400 | pantograph | 8,557 |
-| 9 | `car09_saha_e233_1200` | SaHa E233-1200 |  | 8,302 |
-| 10 | `car10_kuha_e233_1000` | KuHa E233-1000 | cab, tail lamps lit, wheelchair space, turned round | 11,980 |
-| | Total | | | 90,719 |
+| 1 | `car01_kuha_e232_1000` | KuHa E232-1000 | cab, headlamps lit, wheelchair space | 11,930 |
+| 2 | `car02_moha_e232_1200` | MoHa E232-1200 |  | 8,296 |
+| 3 | `car03_moha_e233_1200` | MoHa E233-1200 | pantograph | 8,623 |
+| 4 | `car04_moha_e232_1000` | MoHa E232-1000 |  | 8,263 |
+| 5 | `car05_moha_e233_1000` | MoHa E233-1000 | pantograph, and a spare folded down at the other end | 8,755 |
+| 6 | `car06_saha_e233_1000` | SaHa E233-1000 |  | 8,404 |
+| 7 | `car07_moha_e232_1400` | MoHa E232-1400 |  | 8,233 |
+| 8 | `car08_moha_e233_1400` | MoHa E233-1400 | pantograph | 8,653 |
+| 9 | `car09_saha_e233_1200` | SaHa E233-1200 |  | 8,398 |
+| 10 | `car10_kuha_e233_1000` | KuHa E233-1000 | cab, tail lamps lit, wheelchair space, turned round | 12,028 |
+| | Total | | | 91,583 |
 
 ## Cab
 

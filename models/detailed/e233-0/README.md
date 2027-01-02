@@ -17,19 +17,19 @@ Car 1 leads with its headlamps on, at the Tokyo end, and car 12 is turned round 
 
 | Car | File | Type | Notes | Triangles |
 |---|---|---|---|---|
-| 1 | `car01_kuha_e233_0` | KuHa E233-0 | cab, headlamps lit, wheelchair space | 12,543 |
-| 2 | `car02_moha_e233_0` | MoHa E233-0 | pantograph, and a spare folded down at the car 1 end | 8,551 |
-| 3 | `car03_moha_e232_0` | MoHa E232-0 |  | 8,287 |
-| 4 | `car04_saro_e233_0` | SaRo E233-0 | Green car, double deck, toilet | 12,353 |
-| 5 | `car05_saro_e232_0` | SaRo E232-0 | Green car, double deck | 12,835 |
-| 6 | `car06_saha_e233_500` | SaHa E233-500 | toilet, wheelchair space | 8,163 |
-| 7 | `car07_moha_e233_200` | MoHa E233-200 | pantograph | 8,320 |
-| 8 | `car08_moha_e232_200` | MoHa E232-200 |  | 8,317 |
-| 9 | `car09_saha_e233_0` | SaHa E233-0 |  | 8,245 |
-| 10 | `car10_moha_e233_400` | MoHa E233-400 | pantograph | 8,470 |
-| 11 | `car11_moha_e232_400` | MoHa E232-400 |  | 8,158 |
-| 12 | `car12_kuha_e232_0` | KuHa E232-0 | cab, tail lamps lit, wheelchair space, turned round | 12,595 |
-| | Total | | | 116,837 |
+| 1 | `car01_kuha_e233_0` | KuHa E233-0 | cab, headlamps lit, wheelchair space | 12,591 |
+| 2 | `car02_moha_e233_0` | MoHa E233-0 | pantograph, and a spare folded down at the car 1 end | 8,647 |
+| 3 | `car03_moha_e232_0` | MoHa E232-0 |  | 8,383 |
+| 4 | `car04_saro_e233_0` | SaRo E233-0 | Green car, double deck, toilet | 12,449 |
+| 5 | `car05_saro_e232_0` | SaRo E232-0 | Green car, double deck | 12,931 |
+| 6 | `car06_saha_e233_500` | SaHa E233-500 | toilet, wheelchair space | 8,259 |
+| 7 | `car07_moha_e233_200` | MoHa E233-200 | pantograph | 8,416 |
+| 8 | `car08_moha_e232_200` | MoHa E232-200 |  | 8,413 |
+| 9 | `car09_saha_e233_0` | SaHa E233-0 |  | 8,341 |
+| 10 | `car10_moha_e233_400` | MoHa E233-400 | pantograph | 8,566 |
+| 11 | `car11_moha_e232_400` | MoHa E232-400 |  | 8,254 |
+| 12 | `car12_kuha_e232_0` | KuHa E232-0 | cab, tail lamps lit, wheelchair space, turned round | 12,643 |
+| | Total | | | 117,893 |
 
 ### The train of 8 + 4 cars
 
@@ -37,12 +37,12 @@ The H sets run as 8 and 4 cars, which can part. Such a train has cars 1 to 5 and
 
 | Car | File | Type | Notes | Triangles |
 |---|---|---|---|---|
-| 6 | `car06_moha_e233_800` | MoHa E233-800 | pantograph, toilet, wheelchair space | 8,310 |
-| 7 | `car07_moha_e232_200` | MoHa E232-200 | | 8,043 |
-| 8 | `car08_kuha_e232_500` | KuHa E232-500 | cab, electric coupler, lamps off, turned round | 12,850 |
-| 9 | `car09_kuha_e233_500` | KuHa E233-500 | cab, electric coupler, lamps off | 12,852 |
-| 10 | `car10_moha_e233_600` | MoHa E233-600 | pantograph, and a spare folded down at the car 9 end | 8,564 |
-| 11 | `car11_moha_e232_600` | MoHa E232-600 | | 8,064 |
+| 6 | `car06_moha_e233_800` | MoHa E233-800 | pantograph, toilet, wheelchair space | 8,406 |
+| 7 | `car07_moha_e232_200` | MoHa E232-200 | | 8,139 |
+| 8 | `car08_kuha_e232_500` | KuHa E232-500 | cab, electric coupler, lamps off, turned round | 12,898 |
+| 9 | `car09_kuha_e233_500` | KuHa E233-500 | cab, electric coupler, lamps off | 12,900 |
+| 10 | `car10_moha_e233_600` | MoHa E233-600 | pantograph, and a spare folded down at the car 9 end | 8,660 |
+| 11 | `car11_moha_e232_600` | MoHa E232-600 | | 8,160 |
 
 Cars 1 to 8 couple up with cars 9 to 12, with 0.5 m left free between cars 8 and 9. formation.json holds the 12-car set only; the order of the 8 + 4 is in `viewer/formations.json`. The cars that both trains share keep the numbers of set T23.
 

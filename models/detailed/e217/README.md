@@ -63,7 +63,7 @@ Every passenger door opens, with the same nodes, names, extras and six clips (`d
 - `generators/detailed/texkit/check.py` on all 15 cars: door parts and clips the same; nothing stretched; no surfaces sharing a plane; every roof part meets the roof along its whole edge; displays present; no flicker from 100 m or 300 m.
 - Cab cars looked at from 33 directions with the glass closed: no visible slit or hole.
 - Khronos glTF validator: no errors and no warnings.
-- Triangles: 7,026 (car 7) to 11,472 (car +4).
+- Triangles: 7,122 (car 7) to 11,520 (car +4).
 
 ## Files
 

@@ -16,11 +16,11 @@ Car 1 leads with its headlamps on, at the Aoba-dori end. Car 4 is at the rear wi
 
 | Car | File | Type | Notes | Triangles |
 |---|---|---|---|---|
-| 1 | `car01_kuha_e130_800` | KuHa E130-800 | cab, headlamps lit, a second radio aerial at its inner end | 15,661 |
-| 2 | `car02_moha_e130_800` | MoHa E130-800 | middle car, single arm pantograph at the car 3 end | 8,792 |
-| 3 | `car03_saha_e131_800` | SaHa E131-800 | middle car, no motors | 8,602 |
-| 4 | `car04_kumoha_e131_800` | KuMoHa E131-800 | cab, tail lamps lit, single arm pantograph and toilet at its inner end (no window there) | 15,606 |
-| | Total | | | 48,661 |
+| 1 | `car01_kuha_e130_800` | KuHa E130-800 | cab, headlamps lit, a second radio aerial at its inner end | 15,709 |
+| 2 | `car02_moha_e130_800` | MoHa E130-800 | middle car, single arm pantograph at the car 3 end | 8,888 |
+| 3 | `car03_saha_e131_800` | SaHa E131-800 | middle car, no motors | 8,698 |
+| 4 | `car04_kumoha_e131_800` | KuMoHa E131-800 | cab, tail lamps lit, single arm pantograph and toilet at its inner end (no window there) | 15,654 |
+| | Total | | | 48,949 |
 
 ## Cab
 

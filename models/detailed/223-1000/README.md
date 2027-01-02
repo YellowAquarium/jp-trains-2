@@ -16,15 +16,15 @@ Car 1 leads with its headlamps on and car 8 is at the rear with its tail lamps o
 
 | Car | File | Type | Notes | Triangles |
 |---|---|---|---|---|
-| 1 | `car01_kuha222_1000` | KuHa 222-1000 | cab, headlamps lit, toilet, wheelchair space | 16,817 |
-| 2 | `car02_moha223_1000` | MoHa 223-1000 | pantograph, at the end next to car 1 | 9,638 |
-| 3 | `car03_saha223_1000` | SaHa 223-1000 |  | 9,290 |
-| 4 | `car04_saha223_1000` | SaHa 223-1000 |  | 9,130 |
-| 5 | `car05_moha223_1000` | MoHa 223-1000 | pantograph | 9,706 |
-| 6 | `car06_saha223_1000` | SaHa 223-1000 |  | 9,318 |
-| 7 | `car07_saha223_1000` | SaHa 223-1000 |  | 9,090 |
-| 8 | `car08_kumoha223_1000` | KuMoHa 223-1000 | cab, tail lamps lit, pantograph at its inner end | 17,695 |
-| | Total | | | 90,684 |
+| 1 | `car01_kuha222_1000` | KuHa 222-1000 | cab, headlamps lit, toilet, wheelchair space | 16,865 |
+| 2 | `car02_moha223_1000` | MoHa 223-1000 | pantograph, at the end next to car 1 | 9,734 |
+| 3 | `car03_saha223_1000` | SaHa 223-1000 |  | 9,386 |
+| 4 | `car04_saha223_1000` | SaHa 223-1000 |  | 9,226 |
+| 5 | `car05_moha223_1000` | MoHa 223-1000 | pantograph | 9,802 |
+| 6 | `car06_saha223_1000` | SaHa 223-1000 |  | 9,414 |
+| 7 | `car07_saha223_1000` | SaHa 223-1000 |  | 9,186 |
+| 8 | `car08_kumoha223_1000` | KuMoHa 223-1000 | cab, tail lamps lit, pantograph at its inner end | 17,743 |
+| | Total | | | 91,356 |
 
 ## Cab
 

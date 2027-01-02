@@ -59,7 +59,7 @@ Every passenger door opens, with the same nodes, names, extras and six clips (`d
 
 ## Triangle counts
 
-The ordinary cars have 6,863 (car 7) to 9,792 (car 15) triangles in files of 434 to 591 KB. The Green cars have 11,241 (car 4) and 11,072 (car 5) in files of about 630 KB, because of their curved windows.
+The ordinary cars have 6,959 (car 7) to 9,840 (car 15) triangles in files of 441 to 595 KB. The Green cars have 11,337 (car 4) and 11,168 (car 5) in files of about 635 KB, because of their curved windows.
 
 ## Files
 

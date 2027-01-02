@@ -16,22 +16,22 @@ Car 11, at the Chiba end, leads with its headlamps on, and car +1, at the Kuriha
 
 | Car | File | Type | Notes | Triangles |
 |---|---|---|---|---|
-| 11 | `car11_kuha_e235_1000` | KuHa E235-1000 | cab, headlamps lit | 18,655 |
-| 10 | `car10_moha_e235_1000` | MoHa E235-1000 | pantograph | 9,454 |
-| 9 | `car09_moha_e234_1000` | MoHa E234-1000 |  | 9,289 |
-| 8 | `car08_saha_e235_1000` | SaHa E235-1000 |  | 9,292 |
-| 7 | `car07_moha_e235_1200` | MoHa E235-1200 | pantograph | 9,352 |
-| 6 | `car06_moha_e234_1200` | MoHa E234-1200 | two air tanks on the roof, toilet | 9,241 |
-| 5 | `car05_saro_e235_1000` | SaRo E235-1000 | double-deck Green car, toilet | 12,197 |
-| 4 | `car04_saro_e234_1000` | SaRo E234-1000 | double-deck Green car, crew room | 12,372 |
-| 3 | `car03_moha_e235_1300` | MoHa E235-1300 | pantograph, and a spare folded down | 9,694 |
-| 2 | `car02_moha_e234_1300` | MoHa E234-1300 | two air tanks on the roof | 9,277 |
-| 1 | `car01_kuha_e234_1000` | KuHa E234-1000 | cab, turned round, lamps off, toilet | 18,371 |
-| +4 | `car_p4_kuha_e235_1100` | KuHa E235-1100 | cab, lamps off | 18,833 |
-| +3 | `car_p3_moha_e235_1100` | MoHa E235-1100 | pantograph | 9,694 |
-| +2 | `car_p2_moha_e234_1100` | MoHa E234-1100 |  | 9,448 |
-| +1 | `car_p1_kuha_e234_1100` | KuHa E234-1100 | cab, turned round, tail lamps lit, toilet | 18,543 |
-| | Total | | | 183,712 |
+| 11 | `car11_kuha_e235_1000` | KuHa E235-1000 | cab, headlamps lit | 18,703 |
+| 10 | `car10_moha_e235_1000` | MoHa E235-1000 | pantograph | 9,550 |
+| 9 | `car09_moha_e234_1000` | MoHa E234-1000 |  | 9,385 |
+| 8 | `car08_saha_e235_1000` | SaHa E235-1000 |  | 9,388 |
+| 7 | `car07_moha_e235_1200` | MoHa E235-1200 | pantograph | 9,448 |
+| 6 | `car06_moha_e234_1200` | MoHa E234-1200 | two air tanks on the roof, toilet | 9,337 |
+| 5 | `car05_saro_e235_1000` | SaRo E235-1000 | double-deck Green car, toilet | 12,293 |
+| 4 | `car04_saro_e234_1000` | SaRo E234-1000 | double-deck Green car, crew room | 12,468 |
+| 3 | `car03_moha_e235_1300` | MoHa E235-1300 | pantograph, and a spare folded down | 9,790 |
+| 2 | `car02_moha_e234_1300` | MoHa E234-1300 | two air tanks on the roof | 9,373 |
+| 1 | `car01_kuha_e234_1000` | KuHa E234-1000 | cab, turned round, lamps off, toilet | 18,419 |
+| +4 | `car_p4_kuha_e235_1100` | KuHa E235-1100 | cab, lamps off | 18,881 |
+| +3 | `car_p3_moha_e235_1100` | MoHa E235-1100 | pantograph | 9,790 |
+| +2 | `car_p2_moha_e234_1100` | MoHa E234-1100 |  | 9,544 |
+| +1 | `car_p1_kuha_e234_1100` | KuHa E234-1100 | cab, turned round, tail lamps lit, toilet | 18,591 |
+| | Total | | | 184,960 |
 
 For the 11-car set alone, leave out the four `car_p` cars.
 

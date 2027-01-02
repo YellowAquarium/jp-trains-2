@@ -16,11 +16,11 @@ Car 1 leads with its headlamps on. Car 4 is at the rear with its tail lamps on a
 
 | Car | File | Type | Notes | Triangles |
 |---|---|---|---|---|
-| 1 | `car01_kuha_e130_500` | KuHa E130-500 | cab, headlamps lit, no toilet | 14,898 |
-| 2 | `car02_moha_e130_500` | MoHa E130-500 | middle car, single arm pantograph at the car 1 end | 8,774 |
-| 3 | `car03_saha_e131_500` | SaHa E131-500 | middle car, no motors | 8,584 |
-| 4 | `car04_kumoha_e131_500` | KuMoHa E131-500 | cab, tail lamps lit, single arm pantograph at its inner end | 15,127 |
-| | Total | | | 47,383 |
+| 1 | `car01_kuha_e130_500` | KuHa E130-500 | cab, headlamps lit, no toilet | 14,946 |
+| 2 | `car02_moha_e130_500` | MoHa E130-500 | middle car, single arm pantograph at the car 1 end | 8,870 |
+| 3 | `car03_saha_e131_500` | SaHa E131-500 | middle car, no motors | 8,680 |
+| 4 | `car04_kumoha_e131_500` | KuMoHa E131-500 | cab, tail lamps lit, single arm pantograph at its inner end | 15,175 |
+| | Total | | | 47,671 |
 
 ## Cab
 

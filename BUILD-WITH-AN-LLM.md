@@ -572,6 +572,7 @@ if __name__ == "__main__":
 - The ceiling lights are long strips in `lightstrip`, just under the ceiling. The example car leaves them out, so add them.
 - Small fittings, such as straps and poles, aren't needed.
 - The lower wall slopes in, so seats that fit at window height can stick out at the bottom.
+- The gangways of two cars meet. The frame or bellows at each car end reaches the end of the car's length, and from there a tongue that is 1 cm thinner on every side runs 12 cm further, into the walls of the next car's frame. So they look like one block, on a curve too. `generators/detailed/texkit/gangways.py` adds this to finished cars.
 - A toilet stands in one corner of the car end, from the side wall to the edge of the gangway door and no further. Its aisle wall is often curved. Keep the gangway door and its window clear, and end the block inside the end wall.
 
 ## 7. The cab

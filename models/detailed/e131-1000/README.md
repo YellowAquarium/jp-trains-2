@@ -16,10 +16,10 @@ Car 1 leads with its headlamps on, at the Ogimachi end. Car 3 is at the rear wit
 
 | Car | File | Type | Notes | Triangles |
 |---|---|---|---|---|
-| 1 | `car01_kumoha_e131_1000` | KuMoHa E131-1000 | cab, headlamps lit, single arm pantograph at its inner end, slim aerial in front of the air conditioner | 13,580 |
-| 2 | `car02_moha_e131_1000` | MoHa E131-1000 | middle car, single arm pantograph at the car 3 end | 7,794 |
-| 3 | `car03_kuha_e130_1000` | KuHa E130-1000 | cab, tail lamps lit, flat round aerial at its inner end | 13,544 |
-| | Total | | | 34,918 |
+| 1 | `car01_kumoha_e131_1000` | KuMoHa E131-1000 | cab, headlamps lit, single arm pantograph at its inner end, slim aerial in front of the air conditioner | 13,628 |
+| 2 | `car02_moha_e131_1000` | MoHa E131-1000 | middle car, single arm pantograph at the car 3 end | 7,890 |
+| 3 | `car03_kuha_e130_1000` | KuHa E130-1000 | cab, tail lamps lit, flat round aerial at its inner end | 13,592 |
+| | Total | | | 35,110 |
 
 ## Cab
 

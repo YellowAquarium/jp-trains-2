@@ -16,14 +16,14 @@ Car 11 (Tokyo end) leads with its headlamps on; car 17 (Akita end) is turned rou
 
 | Car | File | Type | Windows a side | Triangles |
 |---|---|---|---|---|
-| 11 | `car11_e611` | E611, Green, cab | 6 | 36,243 |
-| 12 | `car12_e628` | E628, pantograph, toilets, wheelchair space | 10 | 10,607 |
-| 13 | `car13_e625` | E625, toilets | 15 | 11,967 |
-| 14 | `car14_e625_100` | E625-100, toilets | 15 | 11,847 |
-| 15 | `car15_e627` | E627 | 15 | 11,931 |
-| 16 | `car16_e629` | E629, pantograph, toilets | 15 | 12,650 |
-| 17 | `car17_e621` | E621, cab | 8 | 36,927 |
-| | Total | | | 132,172 |
+| 11 | `car11_e611` | E611, Green, cab | 6 | 36,583 |
+| 12 | `car12_e628` | E628, pantograph, toilets, wheelchair space | 10 | 11,287 |
+| 13 | `car13_e625` | E625, toilets | 15 | 12,647 |
+| 14 | `car14_e625_100` | E625-100, toilets | 15 | 12,527 |
+| 15 | `car15_e627` | E627 | 15 | 12,611 |
+| 16 | `car16_e629` | E629, pantograph, toilets | 15 | 13,330 |
+| 17 | `car17_e621` | E621, cab | 8 | 37,267 |
+| | Total | | | 136,252 |
 
 ## Nose
 

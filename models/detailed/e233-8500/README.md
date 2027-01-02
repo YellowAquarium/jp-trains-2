@@ -17,13 +17,13 @@ Car 1 leads with its headlamps on, at the Kawasaki end, and car 6 is turned roun
 
 | Car | File | Type | Notes | Triangles |
 |---|---|---|---|---|
-| 1 | `car01_kuha_e233_8570` | KuHa E233-8570 | cab, headlamps lit, wheelchair space | 12,603 |
-| 2 | `car02_moha_e233_8570` | MoHa E233-8570 | pantograph, and a spare folded down at the Kawasaki end | 8,820 |
-| 3 | `car03_moha_e232_8570` | MoHa E232-8570 |  | 8,523 |
-| 4 | `car04_moha_e233_8770` | MoHa E233-8770 | pantograph | 8,607 |
-| 5 | `car05_moha_e232_8770` | MoHa E232-8770 |  | 8,499 |
-| 6 | `car06_kuha_e232_8528` | KuHa E232-8528 | cab, tail lamps lit, electric coupler, turned round | 12,725 |
-| | Total | | | 59,777 |
+| 1 | `car01_kuha_e233_8570` | KuHa E233-8570 | cab, headlamps lit, wheelchair space | 12,651 |
+| 2 | `car02_moha_e233_8570` | MoHa E233-8570 | pantograph, and a spare folded down at the Kawasaki end | 8,916 |
+| 3 | `car03_moha_e232_8570` | MoHa E232-8570 |  | 8,619 |
+| 4 | `car04_moha_e233_8770` | MoHa E233-8770 | pantograph | 8,703 |
+| 5 | `car05_moha_e232_8770` | MoHa E232-8770 |  | 8,595 |
+| 6 | `car06_kuha_e232_8528` | KuHa E232-8528 | cab, tail lamps lit, electric coupler, turned round | 12,773 |
+| | Total | | | 60,257 |
 
 ## Cab
 

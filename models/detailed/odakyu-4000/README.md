@@ -16,17 +16,17 @@ Car 1 leads with its headlamps on and is turned round (`"flip": true`), and car 
 
 | Car | File | Type | Notes | Triangles |
 |---|---|---|---|---|
-| 1 | `car01_kuha_4550` | KuHa 4550 (Tc2) | cab, headlamps lit, wheelchair space, turned round | 10,575 |
-| 2 | `car02_deha_4500` | DeHa 4500 (M6) |  | 7,146 |
-| 3 | `car03_deha_4400` | DeHa 4400 (M5) | pantograph | 7,421 |
-| 4 | `car04_saha_4450` | SaHa 4450 (T2) |  | 7,025 |
-| 5 | `car05_saha_4350` | SaHa 4350 (T1) |  | 7,121 |
-| 6 | `car06_deha_4300` | DeHa 4300 (M4) |  | 7,238 |
-| 7 | `car07_deha_4200` | DeHa 4200 (M3) | pantograph | 7,271 |
-| 8 | `car08_deha_4100` | DeHa 4100 (M2) |  | 7,247 |
-| 9 | `car09_deha_4000` | DeHa 4000 (M1) | pantograph | 7,436 |
-| 10 | `car10_kuha_4050` | KuHa 4050 (Tc1) | cab, tail lamps lit, wheelchair space | 10,673 |
-| | Total | | | 79,153 |
+| 1 | `car01_kuha_4550` | KuHa 4550 (Tc2) | cab, headlamps lit, wheelchair space, turned round | 10,623 |
+| 2 | `car02_deha_4500` | DeHa 4500 (M6) |  | 7,242 |
+| 3 | `car03_deha_4400` | DeHa 4400 (M5) | pantograph | 7,517 |
+| 4 | `car04_saha_4450` | SaHa 4450 (T2) |  | 7,121 |
+| 5 | `car05_saha_4350` | SaHa 4350 (T1) |  | 7,217 |
+| 6 | `car06_deha_4300` | DeHa 4300 (M4) |  | 7,334 |
+| 7 | `car07_deha_4200` | DeHa 4200 (M3) | pantograph | 7,367 |
+| 8 | `car08_deha_4100` | DeHa 4100 (M2) |  | 7,343 |
+| 9 | `car09_deha_4000` | DeHa 4000 (M1) | pantograph | 7,532 |
+| 10 | `car10_kuha_4050` | KuHa 4050 (Tc1) | cab, tail lamps lit, wheelchair space | 10,721 |
+| | Total | | | 80,017 |
 
 ## Cab
 
