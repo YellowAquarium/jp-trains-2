@@ -5,7 +5,7 @@
   {"front": "e257-500", "rear": "e257-500", "gap": 0.54, "to": ["東京", "Tokyo"], "about": "Boso limited express, two sets of 5 cars"},
   {"front": "e259", "rear": "e259", "gap": 0.54, "to": ["成田空港", "Narita Airport"], "about": "Narita Express, coupled between Tokyo and Narita Airport", "second": {"turned": true, "cars": ["car07_kuha_e258", "car08_moha_e258", "car09_moha_e259", "car10_moha_e258_500", "car11_moha_e259_500", "car12_kuro_e259"]}},
   {"front": "e231-1000", "rear": "e231-1000", "split": 10, "gap": 0.5, "to": ["熱海", "Atami"]},
-  {"front": "e231-0", "rear": "e231-0", "split": 10, "gap": 0.5, "to": ["上野", "Ueno"]},
+  {"front": "e231-0", "rear": "e231-0", "liveries": ["joban"], "split": 10, "gap": 0.5, "to": ["上野", "Ueno"]},
   {"front": "e233-3000", "rear": "e233-3000", "split": 10, "gap": 0.5, "to": ["熱海", "Atami"]},
   {"front": "e531", "rear": "e531", "split": 10, "gap": 0.5, "to": ["品川", "Shinagawa"]},
   {"front": "223-2000", "rear": "223-2000", "split": 8, "gap": 0, "to": ["姫路", "Himeji"]},

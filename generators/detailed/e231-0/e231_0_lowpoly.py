@@ -13,11 +13,12 @@ MAT["ygreen"] = dict(c=(80, 190, 50), metal=0.0, rough=0.5)        # yellow-gree
 FRONT = [(1.435, 1.51, "ygreen"), (1.51, 1.755, "green")]
 LB = S.rounded(-1.33, 1.33, 1.115, 1.385, 0.08)
 
-def cab(M, lights):
-    S.shell(M, FRONT, lamp_band=LB, slab="level")
+def cab(M, lights, front=FRONT, joined=None):
+    """joined: an end that couples up, with the electric coupler; without it every end but the one with the tail lamps is"""
+    S.shell(M, front, lamp_band=LB, slab="level")
     C.glazing(M, dest=(-0.42, 0.42, 3.10, 3.33), number=(0.74, 1.14, 3.13, 3.29))
     C.lamp_band(M, LB, (0.70, 0.90, 1.180, 1.325, 0.035), (0.94, 1.19, 1.175, 1.33, 0.025), lights)
-    joined = lights != "tail"                      # cars 10, 11 and 15: deep cut for the electric coupler
+    if joined is None: joined = lights != "tail"   # cars 10, 11 and 15: deep cut for the electric coupler
     S.skirt(M, top=0.60, vee=(0.705, 0.361, 0.274) if joined else (0.714, 0.555, 0.445), bottom=0.12)      # car 1: broad plate with a shallow dip
     S.coupler(M, box=joined); S.brackets(M, top=0.60)
 

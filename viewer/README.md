@@ -111,7 +111,7 @@ A consist follows `formation.json` in the set's folder. Where the real train of 
 - `turned`: `true` if the cars face the other way round than in `formation.json`, or the numbers of the cars that do.
 - `gaps`: metres left free in front of a car, by its number.
 - `names`: the type and note of a car, by its number, where they differ from the table in the set's README.
-- `lengths`: the length of a car that isn't in `formation.json`, by its number, where it isn't 20 m. The E233-5000 of 6 + 4 cars has such cars of its own, in the same folder.
+- `lengths`: the length of a car that isn't in `formation.json`, by its number, where it isn't 20 m. The E233-5000 of 6 + 4 cars has such cars of its own, in the same folder, and so have the E231-0 trains of the Chuo-Sobu and Musashino lines.
 
 The number painted on a car stays as it is in its file. Orders and types come from the Wikipedia articles of the series and from 4gousya.net.
 

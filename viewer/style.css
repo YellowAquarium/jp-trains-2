@@ -120,7 +120,7 @@ a { color: var(--link); text-decoration: underline; text-decoration-color: var(-
 .edge { display: flex; flex-direction: column; }
 .edge i { flex: 1; }
 .train .edge { position: absolute; inset: 1px auto 1px 0; width: 8px; }
-.train .name { flex: 1 1 60%; min-width: 0; font-weight: 550; overflow-wrap: anywhere; }
+.train .name { flex: 1 1 50%; min-width: 0; font-weight: 550; overflow-wrap: anywhere; }
 .train .count { flex: none; color: var(--soft); font-size: 13px; line-height: 21px; white-space: nowrap; }
 .train .note { flex: 0 0 100%; color: var(--soft); font-size: 13px; }
 .train.placeholder .name { font-weight: 400; }

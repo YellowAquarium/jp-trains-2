@@ -365,7 +365,9 @@
       {"id": "yokosuka-1994", "name": "Yokosuka 1994", "about": "Yokosuka and Sobu Rapid lines, as built from 1994", "lines": ["yokosuka", "sobu-rapid", "sobu-main", "narita", "uchibo", "sotobo", "kashima"], "colours": {"stripe": "#1c3c78", "stripe_2": "#e4d3a4"}, "swatch": ["#1c3c78", "#e4d3a4"]}
     ],
     "e231-0": [
-      {"id": "joban", "name": "Joban", "about": "Joban Line Rapid and Narita Line, since 2002", "lines": ["joban-rapid", "joban", "narita"], "colours": {"stripe": "#12968c", "stripe_2": "#50be32"}, "swatch": ["#12968c", "#50be32"]}
+      {"id": "joban", "name": "Joban", "about": "Joban Line Rapid and Narita Line, since 2002", "lines": ["joban-rapid", "joban", "narita"], "colours": {"stripe": "#12968c", "stripe_2": "#50be32"}, "swatch": ["#12968c", "#50be32"]},
+      {"id": "chuo-sobu", "name": "Chuo-Sobu", "about": "Chuo-Sobu Line, since 2000", "lines": ["chuo-sobu"], "colours": {"stripe": "#fccc00"}, "swatch": ["#fccc00"]},
+      {"id": "musashino", "name": "Musashino", "about": "Musashino Line, since 2017", "lines": ["musashino"], "colours": {"stripe": "#f25c1e", "stripe_2": "#eeeeea", "stripe_3": "#4a2a2c"}, "swatch": ["#f25c1e", "#eeeeea", "#4a2a2c"]}
     ],
     "e231-500": [
       {"id": "yamanote", "name": "Yamanote", "about": "Yamanote Line, 2002 to 2020", "lines": ["yamanote"], "colours": {"stripe": "#6cb232"}, "swatch": ["#6cb232"]},

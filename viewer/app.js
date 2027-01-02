@@ -284,13 +284,13 @@ const partsOf = (train, livery) => rulesOf(train, livery).find((c) => c.split);
 /** The set that a train starts with: all of its cars, or the first of its two sets. The other one couples up with it, see open(). */
 const firstOf = (train, livery, formation, real) => { const parts = partsOf(train, livery), all = layOut(formation, real); return parts ? split(all, parts.split)[0] : all; };
 
-/** How many cars a train has, such as "10 or 11 cars" when that depends on the livery. */
+/** How many cars a train has, such as "10 or 11 cars" or "8, 10 or 15 cars" when that depends on the livery. */
 function countOf(train, livery, bare = false) {
   if (isShow(train)) return plural(train.trains.length, '{0} train', '{0} trains');
   if (bare) return realOf(train, livery)?.cars.length ?? train.count;
   const all = (livery ? [livery] : train.liveries.length ? train.liveries : [null]).map((l) => realOf(train, l)?.cars.length ?? train.count);
   const counts = [...new Set(all)].sort((a, b) => a - b);
-  return counts.length > 1 ? t('{0} cars', counts.join(t(' or '))) : plural(counts[0]);
+  return counts.length > 1 ? t('{0} cars', [counts.slice(0, -1).join(japanese() ? t(' or ') : ', '), counts.at(-1)].join(t(' or '))) : plural(counts[0]);
 }
 
 /** Fills a block with colours, one above the other. */

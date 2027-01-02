@@ -48,7 +48,7 @@ FAC = {"stain": (236, 239, 243), "leaf": (232, 235, 240), "white": (250, 250, 24
 SEAM, SOFT, HI, RUBBER = (126, 130, 137), (166, 170, 177), (232, 235, 239), (26, 28, 30)
 GLASS, GLASS_A = (30, 52, 46), 150
 DARK, SHADE = (112, 116, 122), (150, 154, 160)
-GREY1, GREY2 = ("livery_stripe", (48, 48, 48)), ("livery_stripe_2", (128, 128, 128))
+GREY1, GREY2, GREY3 = ("livery_stripe", (48, 48, 48)), ("livery_stripe_2", (128, 128, 128)), ("livery_stripe_3", (88, 88, 88))
 
 class Spec:
     """What a set tells the kit. Give only what differs from the defaults.

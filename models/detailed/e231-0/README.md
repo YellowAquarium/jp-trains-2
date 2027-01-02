@@ -1,6 +1,6 @@
-# E231-0 (Joban Line)
+# E231-0 (Joban, Chuo-Sobu and Musashino lines)
 
-15 cars (10-car base set and 5-car add-on set), built with the shared kit at the same detail level as the other JR East sets: see-through windows, a lit interior, bogies, roof gear and passenger doors that open. No Green cars.
+The Joban Line set of 15 cars (10-car base set and 5-car add-on set), and two trains of the local lines with cars of their own: 10 cars for the Chuo-Sobu Line and 8 for the Musashino Line. The sections up to the local lines describe the Joban set. All are built with the shared kit at the same detail level as the other JR East sets: see-through windows, a lit interior, bogies, roof gear and passenger doors that open. No Green cars.
 
 ## In this repo: base livery
 
@@ -49,6 +49,45 @@ Car 1 leads the 10-car set and car 11 the 5-car set. Cars 1 and 11 stand as buil
 
 - Teal band with the yellow-green line under it below the windows (1.435 to 1.755 m), broken at the doors, and a teal band above the windows (2.99 to 3.18 m) running the length of the car. The crew door is teal from 1.44 m up.
 
+## The trains of the local lines
+
+Both share the body, doors, roof, underfloor and front of the Joban set. formation.json holds the Joban set only; the order of these two is in `viewer/formations.json`. What differs:
+
+- **Direction:** the KuHa E231 is car 1 and leads, and the pantograph of each MoHa E231 is at the end away from car 1. Only the last car is turned round.
+- **Front:** the shell is painted silver, not white. Both ends have the skirt with the shallow dip and no electric coupler (`e231-plain` in `coupler.py`), as these sets run alone.
+- **Chuo-Sobu Line:** one yellow band (`livery_stripe`), 1.435 to 1.755 m on the front and down to 1.378 m on the sides, and a yellow band above the windows. The crew door is yellow from 1.378 m up. The windscreen carries a yellow plate with the number 26 and a small B26 in its lower corner.
+- **Musashino Line:** the front band is orange alone (`livery_stripe`, 1.435 to 1.755 m). Below the windows the sides have orange (1.51 to 1.755 m), a thin white line (`livery_stripe_2`, 1.47 to 1.51 m) and a brown band (`livery_stripe_3`, 1.375 to 1.47 m), and above them an orange band. The crew door is bare. The windscreen carries a red plate with MU10.
+
+### Chuo-Sobu Line, set B26
+
+| Car | File | Type | Notes | Painted number | Triangles |
+|---|---|---|---|---|---|
+| 1 | `car01_kuha_e231_0_chuo_sobu` | KuHa E231-0 | cab, headlights lit | KuHa E231-26 | 9,457 |
+| 2 | `car02_moha_e231_0_chuo_sobu` | MoHa E231-0 | pantograph | MoHa E231-51 | 7,439 |
+| 3 | `car03_moha_e230_0_chuo_sobu` | MoHa E230-0 |  | MoHa E230-51 | 7,388 |
+| 4 | `car04_saha_e231_0_chuo_sobu` | SaHa E231-0 |  | SaHa E231-77 | 7,210 |
+| 5 | `car05_moha_e231_0_chuo_sobu` | MoHa E231-0 | pantograph | MoHa E231-31 | 7,490 |
+| 6 | `car06_moha_e230_0_chuo_sobu` | MoHa E230-0 |  | MoHa E230-31 | 7,409 |
+| 7 | `car07_saha_e231_0_chuo_sobu` | SaHa E231-0 |  | SaHa E231-78 | 7,180 |
+| 8 | `car08_moha_e231_0_chuo_sobu` | MoHa E231-0 | pantograph | MoHa E231-52 | 7,556 |
+| 9 | `car09_moha_e230_0_chuo_sobu` | MoHa E230-0 |  | MoHa E230-52 | 7,403 |
+| 10 | `car10_kuha_e230_0_chuo_sobu` | KuHa E230-0 | cab, tail lamps lit, turned round | KuHa E230-26 | 9,555 |
+| | Total | | | | 78,087 |
+
+### Musashino Line, set MU10
+
+| Car | File | Type | Notes | Painted number | Triangles |
+|---|---|---|---|---|---|
+| 1 | `car01_kuha_e231_0_musashino` | KuHa E231-0 | cab, headlights lit | KuHa E231-32 | 9,495 |
+| 2 | `car02_moha_e231_0_musashino` | MoHa E231-0 | pantograph | MoHa E231-63 | 7,494 |
+| 3 | `car03_moha_e230_0_musashino` | MoHa E230-0 |  | MoHa E230-63 | 7,443 |
+| 4 | `car04_saha_e231_0_musashino` | SaHa E231-0 |  | SaHa E231-95 | 7,263 |
+| 5 | `car05_saha_e231_0_musashino` | SaHa E231-0 |  | SaHa E231-96 | 7,347 |
+| 6 | `car06_moha_e231_0_musashino` | MoHa E231-0 | pantograph | MoHa E231-64 | 7,602 |
+| 7 | `car07_moha_e230_0_musashino` | MoHa E230-0 |  | MoHa E230-64 | 7,293 |
+| 8 | `car08_kuha_e230_0_musashino` | KuHa E230-0 | cab, tail lamps lit, turned round | KuHa E230-32 | 9,613 |
+| | Total | | | | 63,550 |
+
 ## Doors
 
 Every passenger door opens, and a script can open and close the doors on either side. Crew doors in the cabs are left shut and stay part of the body.
@@ -88,7 +127,8 @@ Each clip is a translation track per leaf with eased keys (slow start, slow fini
 
 ## QC check
 
-- `generators/detailed/texkit/check.py` on all 15 cars: door parts, pivots and clips unchanged; nothing stretched; no surfaces sharing a plane; every roof part meets the roof along its whole edge; displays present; no flicker from 100 m or 300 m.
+- `generators/detailed/texkit/check.py` on the 15 cars of the Joban set: door parts, pivots and clips unchanged; nothing stretched; no surfaces sharing a plane; every roof part meets the roof along its whole edge; displays present; no flicker from 100 m or 300 m.
+- The 18 cars of the local lines went through the same check, with the results of the Joban cars as they stand now, and through the glTF validator.
 - Cab cars looked at from 33 directions with the glass closed: no visible slit or hole.
 - Khronos glTF validator: no errors and no warnings.
 
@@ -96,10 +136,12 @@ Each clip is a translation track per leaf with eased keys (slow start, slow fini
 
 - One .glb per car and `formation.json` (cars front to rear).
 - The generator is in `generators/detailed/e231-0/` and builds on `generators/detailed/e231-commuter/` and `generators/detailed/e231-1000/`. `python e231_0_lowpoly.py CARS` builds the shapes, then `python e231_0_textures.py CARS OUT` writes `OUT/full` (full colour), `OUT/base` (the cars in this folder) and `OUT/flat` (the same shape without a picture), and `python ../texkit/outward.py OUT` turns every surface to face outwards. The shared drawing code is in `generators/detailed/texkit/`.
+- The cars of the local lines come from `e231_0_local_lowpoly.py` and `e231_0_local_textures.py` in the same way, with the line in front: `python e231_0_local_lowpoly.py chuo-sobu CARS`, or `musashino`. The gangways are joined last, with `gangways.py`.
 
 ## Not checked
 
 - Which of the five SaHa numbers belongs to which car is not confirmed by a source.
-- Some sets have the shallow skirt at all their ends.
+- Some Joban sets have the shallow skirt at all their ends.
+- The heights of the bands on the local lines were measured on photos and are good to about 1 cm.
 
 Sources: 4gousya.net (car numbers); Wikipedia, "E231 series".

@@ -49,7 +49,7 @@ const RUNS_TO = { e259: ['成田空港', 'Narita Airport'], 'e257-2000': ['伊�
 const LOCAL = ['普通', 'LOCAL', 'orange'], RAPID = ['快速', 'RAPID', 'red'], LIMITED = ['特急', 'LTD. EXP.', 'red'];
 const KINDS = {
   '255': LIMITED, 'e257-500': LIMITED, 'e257-2000': LIMITED, e259: LIMITED, 'jnr-381': LIMITED,
-  'e233-0': RAPID, 'e231-0': RAPID, '223-0': RAPID, '223-2500': RAPID, '223-5000': RAPID, '209-1000@chuo': RAPID,
+  'e233-0': RAPID, 'e231-0@joban': RAPID, '223-0': RAPID, '223-2500': RAPID, '223-5000': RAPID, '209-1000@chuo': RAPID,
   '223-1000': ['新快速', 'SPECIAL RAPID', 'red'], '223-2000': ['新快速', 'SPECIAL RAPID', 'red'],
 };
 
