@@ -1336,10 +1336,10 @@ const blueprint = {
       b.addEventListener('click', () => this.pick(file));
       return b;
     };
-    // two trains that are coupled up have all of their cars here, one without drawings with the blank sheet; a train by itself only those with a sheet
-    const own = (of) => of.blueprints ?? [], listed = now.singles.filter((c) => { const of = c.of ?? train; return trainsOn.includes(of) && (own(of).includes(c.file) || (both && !own(of).length)); });
+    // every car of the set on show, those without a sheet of their own with the blank one, and of the spare cars only those with a sheet. A train by itself without any drawings has just the blank sheet, and no row
+    const own = (of) => of.blueprints ?? [], onShow = new Set(now.set.cars.map(keyOf)), listed = now.singles.filter((c) => { const of = c.of ?? train; return trainsOn.includes(of) && (own(of).includes(c.file) || (onShow.has(keyOf(c)) && (both || own(of).length > 0))); });
     const cars = listed.map((c) => {
-      const [number, name, note] = told(train, c), plate = make('i', { className: 'plate' }, make('b', { textContent: number || '予備' })), blank = !own(c.of ?? train).length;
+      const [number, name, note] = told(train, c), plate = make('i', { className: 'plate' }, make('b', { textContent: number || '予備' })), blank = !own(c.of ?? train).includes(c.file);
       colour(plate, plateOf(c), true);
       return pick(sheetOf(c), blank ? BLANK : sheetOf(c), number ? t('Car {0}: {1}', number, name) : name, [plate, make('span', { className: 'what' }, make('span', { textContent: name }))], { title: note });
     });

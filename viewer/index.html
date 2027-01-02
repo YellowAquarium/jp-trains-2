@@ -41,7 +41,7 @@ if (location.hostname === 'yellowaquarium.github.io') location.replace('https://
 </script>
 <link rel="stylesheet" href="style.css?v=206287b3">
 <script type="importmap">{"imports": {"three": "./lib/three/three.module.js?v=39285d39", "./bars.js": "./bars.js?v=22e4b0ca", "./blueprint.js": "./blueprint.js?v=d47661d6", "./board.js": "./board.js?v=69d5548d", "./controls.js": "./controls.js?v=94d7a2bd", "./cube.js": "./cube.js?v=35ee521d", "./daylight.js": "./daylight.js?v=18598647", "./dots.js": "./dots.js?v=942fa4a9", "./ends.js": "./ends.js?v=3052e90f", "./formation.js": "./formation.js?v=ef64d0aa", "./hold.js": "./hold.js?v=86f4a388", "./icons.js": "./icons.js?v=ed75374d", "./ja.js": "./ja.js?v=11dfb6fa", "./lib/three/loaders/GLTFLoader.js": "./lib/three/loaders/GLTFLoader.js?v=717f7027", "./lib/three/three.core.js": "./lib/three/three.core.js?v=d1b39908", "./lib/three/three.module.js": "./lib/three/three.module.js?v=39285d39", "./lib/three/utils/BufferGeometryUtils.js": "./lib/three/utils/BufferGeometryUtils.js?v=fd5a27dc", "./lib/three/utils/SkeletonUtils.js": "./lib/three/utils/SkeletonUtils.js?v=b1632a70", "./lineup.js": "./lineup.js?v=18884313", "./routes.js": "./routes.js?v=cd252947", "./signs.js": "./signs.js?v=3c4dbb31", "./sounds.js": "./sounds.js?v=b9aae64f", "./stage.js": "./stage.js?v=5630dc4c", "./words.js": "./words.js?v=e8203fd5"}}</script>
-<script type="module" src="app.js?v=9a48de1f"></script>
+<script type="module" src="app.js?v=45592d6e"></script>
 </head>
 <body>
 <div class="scrim" id="scrim"></div>
@@ -105,6 +105,7 @@ if (location.hostname === 'yellowaquarium.github.io') location.replace('https://
   <div class="inside" lang="en-GB">
       <!-- The major things of each day, models included: one line for each, however often it was refined. Newest first, with the time of the push. The page puts them over the changes below -->
       <ul id="major">
+        <li><time datetime="2027-01-02T18:44Z"></time><span>Added official blueprints of 16 trains, free to download: 15 are new, and the E231-1000 is drawn again</span></li>
         <li><time datetime="2027-01-02T18:05Z"></time><span>Joined the gangways between the cars of every train, so that no gap shows, on curves either</span></li>
         <li><time datetime="2027-01-02T18:05Z"></time><span>Built the gangways and end doors between the cars of the N700S, E5 and E6</span></li>
         <li><time datetime="2027-01-02T18:05Z"></time><span>New blueprints have a sheet with the shape of the nose in contour lines</span></li>
@@ -181,6 +182,7 @@ if (location.hostname === 'yellowaquarium.github.io') location.replace('https://
       </ul>
       <!-- Every change to the site itself, and none to the models. Newest first, with the time of the push -->
       <ul id="log">
+        <li><time datetime="2027-01-02T18:44Z"></time><span>In the blueprint window, a car without a drawing of its own shows the placeholder.</span></li>
         <li><time datetime="2027-01-02T18:05Z"></time><span>While two different trains are coupled, the blueprint window has the cars of both, and a PDF button for each train that has drawings.</span></li>
         <li><time datetime="2027-01-02T18:05Z"></time><span>The dampers of the couplers follow the speed: a slow coupling presses them in a little, a fast one much more.</span></li>
         <li><time datetime="2027-01-02T18:05Z"></time><span>Once two trains are coupled and everything stands still, the camera goes back to the wide view after 1 second, about 3 seconds sooner than before.</span></li>

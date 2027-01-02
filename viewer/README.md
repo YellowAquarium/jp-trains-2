@@ -179,7 +179,7 @@ That is `blueprints/<set>/`, where `<set>` is its folder name under `models/deta
 - **All of them in one:** `<set>.pdf`.
 - **The whole set on one sheet:** `<set>_whole_set.svg`, if there is one. The page does not show it, but it is in the .pdf as well.
 
-Then run `python viewer/build_list.py`, which adds the sheets to `trains.json`, and the page shows them. It stops when a sheet has no car or the .pdf is missing. `python viewer/build_site.py` also stops when a file has no good stamp, as only official sheets go on the site: `python viewer/check_stamps.py` lists every sheet and whose key stamped it. The stamps are checked with the public key in `blueprint-generator/stamps.json`. The page looks at the stamp once more before it shows a sheet. The page fetches a sheet when it is first looked at. A train without sheets of its own shows `blueprints/placeholder.svg`, one blank sheet for all of them.
+Then run `python viewer/build_list.py`, which adds the sheets to `trains.json`, and the page shows them. It stops when a sheet has no car or the .pdf is missing. `python viewer/build_site.py` also stops when a file has no good stamp, as only official sheets go on the site: `python viewer/check_stamps.py` lists every sheet and whose key stamped it. The stamps are checked with the public key in `blueprint-generator/stamps.json`. The page looks at the stamp once more before it shows a sheet. The page fetches a sheet when it is first looked at. A train without sheets of its own shows `blueprints/placeholder.svg`, one blank sheet for all of them, and so does a car without one, such as the extra cab cars of the E233-0 as 8 + 4.
 
 ## Packing the public site
 
