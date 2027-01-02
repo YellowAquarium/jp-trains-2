@@ -781,7 +781,7 @@ function drawCars() {
     b.addEventListener('click', () => pick(i));
     return b;
   }));
-  $('cars').hidden = row.length < 2;
+  $('cars').classList.toggle('lone', row.length < 2); // its room stays, see style.css
   $('cars').children[view === 'car' ? now.car : 0]?.scrollIntoView({ block: 'nearest', inline: 'center' });
   tell(view === 'car' ? row[now.car] : null);
   coupleButton();
@@ -801,7 +801,7 @@ function drawTrains() {
     b.addEventListener('click', () => pick(i));
     return b;
   }));
-  $('cars').hidden = false;
+  $('cars').classList.remove('lone');
   tell(null);
   coupleButton();
 }
