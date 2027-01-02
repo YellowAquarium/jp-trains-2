@@ -32,6 +32,20 @@ function own(node) {
   return [(1 - 2 * (y * y + z * z)) * a, 2 * (x * y + z * w) * a, 2 * (x * z - y * w) * a, 0, 2 * (x * y - z * w) * b, (1 - 2 * (x * x + z * z)) * b, 2 * (y * z + x * w) * b, 0, 2 * (x * z + y * w) * c, 2 * (y * z - x * w) * c, (1 - 2 * (x * x + y * y)) * c, 0, p, q, r, 1];
 }
 
+/**
+ * Between two cars of a set, a tongue runs from the face of each gangway 12 cm into the next car, so that no gap shows on curves, see generators/detailed/texkit/gangways.py.
+ * It can't be seen on a train that stands straight, so that it is left out: the car ends at the face. P and M as below. Returns which triangles go, or null.
+ */
+const FRAME = /gangway|bellows|gasket|hood/i, TONGUE = 0.12;
+function tongues(P, M, materials) {
+  const own = materials.map((m) => FRAME.test(m.name)), flat = new Set(), of = (t) => [P[t * 9], P[t * 9 + 3], P[t * 9 + 6]], mm = (x) => Math.round(x * 1000);
+  let from = Infinity, to = -Infinity;
+  for (let t = 0; t < M.length; t++) if (own[M[t]]) { const X = of(t), a = Math.min(...X), b = Math.max(...X); if (b - a < 1e-4) flat.add(mm(a)); from = Math.min(from, a); to = Math.max(to, b); }
+  const face = (x, s) => { const at = x + s * TONGUE, near = (v) => [-1, 0, 1].some((e) => flat.has(mm(v) + e)); return near(x) && near(at) ? at : null; }, [front, back] = [face(from, 1), face(to, -1)];
+  if (front === null && back === null) return null;
+  return (t) => { if (!own[M[t]]) return false; const X = of(t), a = Math.min(...X), b = Math.max(...X); return (front !== null && b < front + 1e-3 && a < front - 1e-3) || (back !== null && a > back - 1e-3 && b > back + 1e-3); };
+}
+
 /** The car as flat lists, three corners to a triangle: P points, N normals, U places on the picture (NaN without one), M number of the material, D number of the node. */
 export function car(buffer) {
   const file = read(buffer), { json } = file, P = [], N = [], U = [], M = [], D = [];
@@ -66,6 +80,11 @@ export function car(buffer) {
   };
   for (const i of json.scenes?.[json.scene ?? 0]?.nodes ?? []) walk(i, [1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1]);
   if (!M.length) throw new Error('there is no shape in this file');
+  const goes = tongues(P, M, materials);
+  if (goes) {
+    const stays = M.map((_, t) => !goes(t)), cut = (list, wide) => { const all = list.filter((_, i) => stays[Math.floor(i / wide)]); list.length = 0; for (const v of all) list.push(v); };
+    for (const [list, wide] of [[P, 9], [N, 9], [U, 6], [M, 1], [D, 1]]) cut(list, wide);
+  }
   const pictures = {};
   for (const m of materials) {
     if (m.picture === undefined || pictures[m.picture]) continue;
