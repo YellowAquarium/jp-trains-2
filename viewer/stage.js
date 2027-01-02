@@ -61,7 +61,7 @@ const AT = new Vector3(), FACING = new Quaternion();
 
 // Two trains that couple up. The one that waits opens its nose, the other one comes in, brakes to a full stop a short way off, sounds its horn and
 // closes up. The poles of the couplers go into the holes at the first knock of the sound, and the faces meet as the lock snaps in at the last one,
-// so the pace of the last centimetres depends on which sound was drawn. Then both couplers are pushed back on their dampers, and ease out again.
+// so the pace of the last centimetres depends on which sound was drawn. Then both couplers are pushed back on their dampers, the further the faster the train came in, and ease out again.
 // Where the trains have a gangway between them, its doors open once the couplers are at rest, first those of the train that waits, and the bellows of one of the trains come out to the other.
 // Every part moves as long as its sound says. In the end the view goes back to where it was.
 // Apart: the bellows go in and the doors shut, with the view on them, then the horn sounds, the brakes let go a moment after it, and as their hiss ends the one that leaves draws away for as long as its sound lasts. It fades out on the way, and its track with it.
@@ -72,16 +72,16 @@ const OPENED = 0.8, SETTLED = 0.5; // the doors of a gangway: the share of their
 const AFTER = 1, IN = 0.1; // seconds: how much later the doors of the second train move, and how long after the bellows are in the first ones shut
 const LOOKS = 2, NEARS = 2.4, STAYS = 1, GOES = 1.2, BACK = 1; // seconds: from the start of the horn until the view goes to the couplers, for how long it is on its way, how long it stays there once a gangway has folded in, how long it takes to where two trains are about to part, and how long after the last movement it goes back once two trains are coupled
 const CLOSE = 11.6, WIDTH = 3.4, JOINT = 0.38; // the view of the couplers: metres from the track, the least that it shows along it, and how far across the picture the joint stands
-const PUSH = 0.11, EASE = 2, STILL = 0.004; // the dampers: how many metres they give, how briskly they ease out, and how near to rest they count as still: less than a dot of the picture from the couplers' view
+const GIVES = 0.3, PUSH = 0.15, EASE = 2, STILL = 0.004; // the dampers: how many metres they give for each metre a second that the train comes in at, the most they can give, how briskly they ease out, and how near to rest they count as still: less than a dot of the picture from the couplers' view
 const LEAVES = 16, FADES = 9; // seconds of the sound of the one that leaves, and where the fading starts
 const GHOST = 0.25, FADE = 0.55; // a line-up with one train picked: how much is left of the others, and how many seconds they take to fade, as long as the view takes to get there
 const away = (t) => (t ** 2 + t ** 3 / 24) / 3.6; // metres: how far it gets in t seconds. It sets off at 2 km/h a second, like the E217 of the sound, pulls harder and harder, and does 64 km/h at the end
 const AWAY = away(LEAVES);
 
 const easing = (x) => (1 + x) * Math.exp(-x); // how much of a push is left, from 1 to 0
-/** The dampers of a train that runs in at `pace` metres a second. push: how far they give. full: after how many seconds. lasts: until they are still again. */
+/** The dampers of a train that runs in at `pace` metres a second: a gentle one hardly presses them in, a brisk one does so deeply. push: how far they give. full: after how many seconds. lasts: until they are still again. */
 function dampers(pace) {
-  const push = PUSH, full = (1.5 * push) / pace;
+  const push = Math.min(PUSH, GIVES * pace), full = (1.5 * push) / pace;
   let x = 0;
   while (push * easing(x) > STILL) x += 0.01;
   return { push, full, lasts: full + x / EASE };
