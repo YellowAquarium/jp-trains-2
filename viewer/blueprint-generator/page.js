@@ -3,7 +3,7 @@
 // Without one they are unofficial: nothing can be filled in, and there is only a PDF of flat pictures with a watermark, see flat.js.
 import { show } from '../blueprint.js';
 import { find, printOf, kinds, dateOf, halves } from './trains.js';
-import { carSheet, setSheet, noseSheet, noses, LONG } from './engine/sheet.js';
+import { carSheet, setSheet, noseSheet, noses, placed, LONG } from './engine/sheet.js';
 import { svg } from './engine/svg.js';
 import { pdf } from './engine/pdf.js';
 import { zip } from './engine/zip.js';
@@ -107,7 +107,7 @@ $('draw').addEventListener('click', async () => {
   } catch (e) { message('failed', e.message); }
   crew.end(); busy = false; $('work').hidden = true; count(); if (done.length) $('results').scrollIntoView({ behavior: 'smooth', block: 'start' });
 });
-const layout = (t, set) => { const sheets = set.cars.map((c, i) => [`${c.file}.svg`, carSheet(set, i, letters)]); if (set.cars.length > 1) sheets.unshift([`${t.id}_whole_set.svg`, setSheet(set, letters)]); set.noses.forEach((n, k) => sheets.push([noseFile(t, set, n), noseSheet(set, k, letters)])); return sheets; };
+const layout = (t, set) => { const sheets = set.cars.map((c, i) => { const s = carSheet(set, i, letters); s.at = placed(s, c.views); return [`${c.file}.svg`, s]; }); if (set.cars.length > 1) sheets.unshift([`${t.id}_whole_set.svg`, setSheet(set, letters)]); set.noses.forEach((n, k) => sheets.push([noseFile(t, set, n), noseSheet(set, k, letters)])); return sheets; };
 /** <set>_nose.svg, and with the number of its first car where the noses of a set differ. */
 const noseFile = (t, set, n) => `${t.id}_nose${set.noses.length > 1 ? `_car${set.cars[n.cars[0]].number.padStart(2, '0')}` : ''}.svg`;
 const book = (sheets, set, subject) => pdf(sheets.map(([, s]) => s), { title: set.unofficial ? set.name : `${set.name} blueprints, v${set.version}, ${set.date}`, author: set.credit, subject, marks: sheets.map((_, i) => { const c = set.cars[set.cars.length > 1 ? i - 1 : i]; return c ? `Car ${c.number}` : i ? `Nose of car ${set.cars[set.noses[i - (sheets.length - set.noses.length)].cars[0]].number}` : 'The whole set'; }) });
@@ -115,12 +115,12 @@ const book = (sheets, set, subject) => pdf(sheets.map(([, s]) => s), { title: se
 async function official(t, set) {
   const sheets = layout(t, set), names = [...sheets.map(([name]) => name), `${t.id}.pdf`], bytes = [...sheets.map(([, s]) => new TextEncoder().encode(svg(s))), await book(sheets, set, `\u00a9 ${set.year} ${set.credit}, CC BY-NC 4.0`)];
   const done = await stamped({ set: t.id, train: set.name, version: set.version, date: set.date }, names.map((file, i) => ({ file, bytes: bytes[i] })));
-  return done.map((b, i) => ({ name: names[i], title: sheets[i]?.[1].title, blob: new Blob([b], { type: i < sheets.length ? 'image/svg+xml' : 'application/pdf' }) }));
+  return done.map((b, i) => ({ name: names[i], title: sheets[i]?.[1].title, at: sheets[i]?.[1].at, blob: new Blob([b], { type: i < sheets.length ? 'image/svg+xml' : 'application/pdf' }) }));
 }
 /** Without one: flat pictures, and only a PDF to save. */
 async function unofficial(t, set) {
   const plain = { ...set, ...LOCKED, date: dateOf(today()), year: today().slice(0, 4), unofficial: true }, sheets = layout(t, plain), files = [];
-  for (const [name, s] of sheets) { s.photo = await flat(s); files.push({ name, title: s.title, photo: s.photo.blob }); }
+  for (const [name, s] of sheets) { s.photo = await flat(s); files.push({ name, title: s.title, at: s.at, photo: s.photo.blob }); }
   files.push({ name: `unofficial_${t.id}.pdf`, blob: new Blob([await book(sheets, plain, 'Unofficial, do not distribute')], { type: 'application/pdf' }) }); return files;
 }
 $('stop').addEventListener('click', () => { stop = true; $('stop').disabled = true; });
@@ -129,19 +129,21 @@ $('stop').addEventListener('click', () => { stop = true; $('stop').disabled = tr
 function save(blob, name) { const a = el('a', { href: URL.createObjectURL(blob), download: name }); a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 6e4); }
 async function pack(sets) { const files = []; for (const s of sets) for (const f of s.files) files.push({ name: `blueprints/${s.id}/${f.name}`, bytes: new Uint8Array(await f.blob.arrayBuffer()) }); return zip(files); }
 const button = (key, act, main) => { const b = el('button', { type: 'button', className: main ? 'main' : '' }); b.dataset.word = key; b.addEventListener('click', async () => { b.disabled = true; try { await act(); } finally { b.disabled = false; } }); return b; };
-/** What the check found, car by car. A press on a spot shows the sheet that it is on. */
+/** What the check found, car by car. A press on a spot goes to its sheet, and to the place on it. */
 function checked(cars, look) {
   const all = cars.flatMap((c, i) => c.faults.map((f) => ({ c, f, at: cars.length > 1 ? i + 1 : i }))), most = 60, box = el('div', { className: 'check' });
-  const item = ({ c, f, at }) => { const b = el('button', { type: 'button' }, el('img', { src: spot(c.views[f.view], f), alt: '', width: 120, height: 120 }), el('span', {}, el('b', { textContent: say('place', c.number, say(`view_${f.view}`)) }), el('br'), say(`fault_${f.kind}`))); b.addEventListener('click', () => look(at)); return el('li', {}, b); };
+  const item = ({ c, f, at }) => { const b = el('button', { type: 'button' }, el('img', { src: spot(c.views[f.view], f), alt: '', width: 120, height: 120 }), el('span', {}, el('b', { textContent: say('place', c.number, say(`view_${f.view}`)) }), el('br'), say(`fault_${f.kind}`))); b.addEventListener('click', () => look(at, f)); return el('li', {}, b); };
   const speak = () => { const open = box.querySelector('details')?.open ?? false; if (!all.length) box.replaceChildren(el('p', { textContent: say('clean') })); else box.replaceChildren(el('details', { open }, el('summary', { textContent: say('check', all.length, new Set(all.map((a) => a.c)).size) }), el('p', { innerHTML: say('check_what') }), el('ul', {}, ...all.slice(0, most).map(item)), ...(all.length > most ? [el('p', { textContent: say('check_more', all.length - most) })] : []))); };
   return { box, speak };
 }
+/** The place of a fault on its sheet: a box of at least a metre round it, and about seven metres of the car in view. */
+const spotOn = ([x, y, scale], f) => ({ x: x + f.x * scale, y: y - f.y * scale, half: Math.max(0.5, (f.size ?? 0) * 0.6 + 0.15) * scale, near: Math.max(3, Math.min(14, 420 / (7 * scale))) });
 function result(t, files, cars, real) {
   const sheets = files.filter((f) => f.title), old = done.findIndex((d) => d.id === t.id); if (old >= 0) done.splice(old, 1); const d = { id: t.id, files, real };
   const view = el('div', { className: 'sheet' }), pick = el('select'); let now = 0, url = null; sheets.forEach((f, i) => pick.append(el('option', { value: i, textContent: f.title })));
-  const look = async (i) => { now = (i + sheets.length) % sheets.length; pick.value = now; if (url) URL.revokeObjectURL(url); const s = sheets[now], u = url = URL.createObjectURL(s.blob ?? new Blob([`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 420 297"><image href="${s.seen ??= URL.createObjectURL(s.photo)}" width="420" height="297"/></svg>`], { type: 'image/svg+xml' })); await show(view, u, sheets[now].title, () => url === u); }; pick.addEventListener('change', () => look(+pick.value));
+  const look = async (i, f) => { now = (i + sheets.length) % sheets.length; pick.value = now; if (url) URL.revokeObjectURL(url); const s = sheets[now], u = url = URL.createObjectURL(s.blob ?? new Blob([`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 420 297"><image href="${s.seen ??= URL.createObjectURL(s.photo)}" width="420" height="297"/></svg>`], { type: 'image/svg+xml' })); await show(view, u, sheets[now].title, () => url === u, null, f && spotOn(s.at[f.view], f)); }; pick.addEventListener('change', () => look(+pick.value));
   const buttons = !real ? [button('pdf', () => save(files.at(-1).blob, files.at(-1).name), true)] : [button('zip', async () => save(await pack([d]), `${t.id}_blueprints_v${t.version}.zip`), true), button('pdf', () => save(files.at(-1).blob, files.at(-1).name)), button('svg', () => save(sheets[now].blob, sheets[now].name))], before = el('button', { type: 'button', textContent: '\u2039' }), after = el('button', { type: 'button', textContent: '\u203a' }); before.addEventListener('click', () => look(now - 1)); after.addEventListener('click', () => look(now + 1));
-  const state = el('p', { className: real ? '' : 'unofficial' }), notes = checked(cars, (i) => { look(i); view.scrollIntoView({ behavior: 'smooth', block: 'center' }); });
+  const state = el('p', { className: real ? '' : 'unofficial' }), notes = checked(cars, (i, f) => { look(i, f); view.scrollIntoView({ behavior: 'smooth', block: 'center' }); });
   d.box = el('article', {}, el('h3', { textContent: real ? `${t.name} v${t.version}` : t.name }), state, el('div', { className: 'row' }, before, pick, after), view, el('div', { className: 'row' }, ...buttons), notes.box); if (sheets.length < 2) before.hidden = after.hidden = true;
   d.speak = () => { notes.speak(); state.textContent = say(real ? 'official' : 'unofficial'); for (const b of buttons) b.textContent = say(b.dataset.word); before.ariaLabel = say('before'); after.ariaLabel = say('after'); pick.ariaLabel = say('sheet'); }; d.speak(); done.unshift(d); results(); requestAnimationFrame(() => look(0));
 }

@@ -128,6 +128,9 @@ export function noseSheet(set, k, letters) {
   block(s, set, set.name, `Nose, ${which}`, types || first.type, [['Lines', set.lines || '\u2013'], ['Scale', `1:${one}, front view 1:${two}, when printed on A3`], ['Dimensions', 'in mm, measured from the 3D model']], (n > 1 ? n + 2 : 2) + k, cars); return s;
 }
 
+/** Where the views of a car are on its sheet: { top: [x, y, scale], ... }. A place [u, v] of a view, in metres, is at x + u * scale and y - v * scale. */
+export const placed = (sheet, views) => Object.fromEntries(Object.entries(views).flatMap(([name, v]) => sheet.b.filter((i) => i.kind === 'view' && i.v === v).map((i) => [name, [i.x, i.y, i.scale]])));
+
 /** What is written all over a sheet that was made without a key. It is part of the picture, see flat.js. */
 export const MARK = 'UNOFFICIAL | DO NOT DISTRIBUTE';
 export function mark(s) {

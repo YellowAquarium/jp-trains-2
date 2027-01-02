@@ -106,7 +106,7 @@ export const words = {
   sheet: ['Sheet', '図面'],
   clean: ['Checked: nothing looks wrong in these drawings.', '確認済み：図面に問題は見つかりませんでした。'],
   check: [(n, c) => `Checked: ${n} place${s(n)} in ${c} car${s(c)} to look at`, (n, c) => `確認が必要な箇所：${c}両に${n}か所`],
-  check_what: ['The page closes small gaps by itself. These are left. Press one to see its sheet. The <a href="https://github.com/YellowAquarium/jp-trains-2/blob/main/viewer/blueprint-generator/README.md#what-the-check-finds" target="_blank" rel="noopener">guide</a> says what to do about each kind.', '小さなすき間は自動で直しています。残った箇所は次のとおりです。押すとその図面が表示されます。種類ごとの直し方は<a href="https://github.com/YellowAquarium/jp-trains-2/blob/main/viewer/blueprint-generator/README.md#what-the-check-finds" target="_blank" rel="noopener">ガイド（英語）</a>にあります。'],
+  check_what: ['The page closes small gaps by itself. These are left. Press one to go to it on its sheet, where a red box marks it. The <a href="https://github.com/YellowAquarium/jp-trains-2/blob/main/viewer/blueprint-generator/README.md#what-the-check-finds" target="_blank" rel="noopener">guide</a> says what to do about each kind.', '小さなすき間は自動で直しています。残った箇所は次のとおりです。押すと図面のその場所が拡大され、赤い枠で示されます。種類ごとの直し方は<a href="https://github.com/YellowAquarium/jp-trains-2/blob/main/viewer/blueprint-generator/README.md#what-the-check-finds" target="_blank" rel="noopener">ガイド（英語）</a>にあります。'],
   check_more: [(n) => `And ${n} more.`, (n) => `ほか${n}か所。`],
   place: [(car, view) => `Car ${car}, ${view}`, (car, view) => `${car}号車・${view}`],
   view_left: ['left side', '左側面'],
