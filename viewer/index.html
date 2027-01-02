@@ -10,10 +10,11 @@
        ul id="log"     every change to the site itself
   2. Paste the line below right under it, as the newest goes first. Keep the code, change the time and the words:
 
-        <li><time datetime="2027-01-03T04:00Z"></time><span>Added blueprints of every detailed train</span></li>
+        <li><time datetime="YYYY-MM-DDThh:mmZ"></time><span>What has changed</span></li>
 
-  3. The time is UTC: Singapore time minus 8 hours. So 12:00 noon on 3 January in Singapore is 2027-01-03T04:00Z,
-     and anything before 8:00 in the morning belongs to the day before.
+  3. The time is YYYY-MM-DDThh:mmZ: year, month, day, a T, then hours and minutes on the 24-hour clock. There are no spaces.
+     The Z means UTC. For a local time, put its difference from UTC in place of the Z, such as YYYY-MM-DDThh:mm+08:00.
+     The site shows every visitor their own local time.
   4. Commit to main. The site rebuilds itself.
 
   For blueprints, put the sheets in blueprints/<set>/, run "python viewer/build_list.py" and commit what it changes,
