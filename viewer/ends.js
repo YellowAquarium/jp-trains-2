@@ -8,6 +8,7 @@ import { BoxGeometry, BufferAttribute, BufferGeometry, Group, Mesh, MeshStandard
 
 export const RAIL_HEAD = 0.065; // metres
 export const ROOM = 14; // metres between the train and the face of the buffer stop
+const LIGHTER = 2.5; // the stones from below, where no lamp shines: how much lighter they are, or they would be lost against the dark backdrop
 const BEHIND = { rails: 1.5, stones: 2.3 }; // metres of rail and of level stones behind that face
 
 /** Where rails, sleepers and guideways end, and where the level stones do, for a train from x0 to x1. */
@@ -37,7 +38,7 @@ export const lengthsOn = (x, to) => (to > x
   ? { rails: [x + ROOM + BEHIND.rails, to + ROOM + BEHIND.rails], stones: [x + ROOM + BEHIND.stones, to + ROOM + BEHIND.stones] }
   : { rails: [to - ROOM - BEHIND.rails, x - ROOM - BEHIND.rails], stones: [to - ROOM - BEHIND.stones, x - ROOM - BEHIND.stones] });
 
-/** The bed of stones: level on top from x0 to x1, with a slope all round that runs out at the baseboard, rounded at the corners. */
+/** The bed of stones: level on top from x0 to x1, with a slope all round that runs out at the baseboard, rounded at the corners, and closed from below. */
 export function bed(x0, x1, half, top, ground, run, material, texel) {
   const points = [], faces = [], corners = [[x1, half, 0], [x0, half, 1], [x0, -half, 2], [x1, -half, 3]], turns = 6;
   for (const [x, z] of corners) points.push([x, top, z]);
@@ -56,7 +57,10 @@ export function bed(x0, x1, half, top, ground, run, material, texel) {
     faces.push([c, d, foot(d, 0)], [c, foot(d, 0), foot(c, turns)]);
   }
   faces.push([0, 2, 1], [0, 3, 2]);
-  return shape(points, faces, material, ([x, , z]) => [x * texel, z * texel]);
+  const uv = ([x, , z]) => [x * texel, z * texel], stones = shape(points, faces, material, uv), rim = points.slice(4), dim = material.clone();
+  dim.color.setScalar(LIGHTER);
+  stones.add(shape(rim, rim.slice(2).map((_, i) => [0, i + 1, i + 2]), dim, uv));
+  return stones;
 }
 
 // The section of an old 40 kg rail, left to right and up from its foot, with the middle of its head at 0, 0

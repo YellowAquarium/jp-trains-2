@@ -311,7 +311,11 @@ export function buildTrack(track, from, to, on = false, stony = true) {
   let stops = bufferStops(track, Math.min(from, to), Math.max(from, to), concrete);
   if (on) stops = [stops[+(to > from)]];
   g.add(...stops);
-  g.traverse((o) => { if (o.isMesh) o.castShadow = o.receiveShadow = true; });
+  g.traverse((o) => {
+    if (!o.isMesh) return;
+    o.castShadow = o.receiveShadow = true;
+    Object.assign(o.material, { side: DoubleSide, shadowSide: BackSide }); // nothing to see through, even with the camera inside it; the shadows stay as they are
+  });
   return { group: g, ground, reach: level, stops };
 }
 
