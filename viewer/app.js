@@ -1271,14 +1271,14 @@ async function official(bytes) {
 }
 let stamps = null;
 
-/** The drawings of the train on show, a sheet for each car, or the blank one. Its button stands after "Wireframe", see drawLiveries(); only the line-ups of the showcase have none. */
+/** The drawings of the train on show, a sheet for each car, or the blank one; while it is coupled to another train, those of both. Its button stands after "Wireframe", see drawLiveries(); only the line-ups of the showcase have none. */
 const blueprint = {
   ...growing,
   button: make('button', { type: 'button', id: 'prints', innerHTML: '<i class="swatch"></i><span></span>' }),
   box: $('blueprint'),
   dim: $('dark'),
-  drawn: null, // the train and the language that the window is in
-  file: '', // the car on the sheet
+  drawn: null, // the train, the one coupled to it and the language that the window is in
+  file: '', // the car on the sheet, with its train
   held: false, // whether it has a place among the pages to go back to
 
   /** Another train or livery is on show. */
@@ -1320,52 +1320,60 @@ const blueprint = {
 
   /** The window round the sheet: what it is, the cars to choose from, and the file with all of them. */
   draw() {
-    const { train } = now, { box } = this, key = `${train.id} ${now.livery?.id} ${japanese()}`, own = train.blueprints ?? [], on = own.length && now.view === 'car' ? now.singles[now.car].file : null;
-    if (this.drawn === key) { if (on && on !== this.file) this.pick(on); return; }
+    const { train, mate } = now, { box } = this, both = !!mate && mate !== train, key = [train.id, now.livery?.id, both && mate.id, japanese()].join(' ');
+    const sheetOf = (c) => `${(c.of ?? train).id}/${c.file}`, seen = now.view === 'car' && sheetOf(now.singles[now.car]), on = (cars) => cars.find((c) => c.dataset.file === seen)?.dataset.file;
+    if (this.drawn === key) { const file = on([...box.querySelectorAll('.cars button')]); if (file && file !== this.file) this.pick(file); return; }
     this.drawn = key;
     const head = make('h2', { innerHTML: `${japanese() ? '' : 'Blueprint '}<span></span><b lang="ja">形式図</b>` });
-    head.querySelector('span').textContent = called(train);
+    const pair = both && pairOf(train), trainsOn = pair ? [pair.front, pair.rear] : [train]; // in the order they stand, as on the station sign
+    head.querySelector('span').textContent = trainsOn.map(called).join(' + ');
     head.prepend(this.button.querySelector('.swatch').cloneNode(true));
     const shut = make('button', { type: 'button', className: 'plain', textContent: t('Close') });
     shut.addEventListener('click', () => this.show(false));
-    const cars = now.singles.filter((c) => (c.of ?? train) === train && own.includes(c.file));
-    const row = make('div', { className: 'cars' }, ...cars.map((c) => {
-      const [number, name, note] = told(train, c), plate = make('i', { className: 'plate' }, make('b', { textContent: number || '予備' }));
-      colour(plate, plateOf(c), true);
-      const b = make('button', { type: 'button', title: note }, plate, make('span', { className: 'what' }, make('span', { textContent: name })));
-      Object.assign(b.dataset, { file: c.file, name: `${t('Blueprint')}, ${number ? t('Car {0}: {1}', number, name) : name}` });
-      b.addEventListener('click', () => this.pick(c.file));
-      return b;
-    }));
-    if (cars.length) row.append(...(train.noses ?? []).map((file) => { // the nose in contour lines, after the cars
-      const number = file.match(/_car0*(\d+)$/)?.[1], name = number ? t('Nose, car {0}', number) : t('Nose'), b = make('button', { type: 'button', className: 'nose' }, make('span', { className: 'what' }, make('span', { textContent: name })));
-      Object.assign(b.dataset, { file, name: `${t('Blueprint')}, ${name}` });
+    const pick = (file, from, name, parts, more) => {
+      const b = make('button', { type: 'button', ...more }, ...parts);
+      Object.assign(b.dataset, { file, from, name: `${t('Blueprint')}, ${name}` });
       b.addEventListener('click', () => this.pick(file));
       return b;
+    };
+    // two trains that are coupled up have all of their cars here, one without drawings with the blank sheet; a train by itself only those with a sheet
+    const own = (of) => of.blueprints ?? [], listed = now.singles.filter((c) => { const of = c.of ?? train; return trainsOn.includes(of) && (own(of).includes(c.file) || (both && !own(of).length)); });
+    const cars = listed.map((c) => {
+      const [number, name, note] = told(train, c), plate = make('i', { className: 'plate' }, make('b', { textContent: number || '予備' })), blank = !own(c.of ?? train).length;
+      colour(plate, plateOf(c), true);
+      return pick(sheetOf(c), blank ? BLANK : sheetOf(c), number ? t('Car {0}: {1}', number, name) : name, [plate, make('span', { className: 'what' }, make('span', { textContent: name }))], { title: note });
+    });
+    const noses = trainsOn.flatMap((of) => (of.noses ?? []).map((file) => { // the nose in contour lines, after the cars
+      const at = file.match(/_car0*(\d+)$/)?.[1], car = at && listed.find((c) => (c.of ?? train) === of && Number(c.file.match(/^car0*(\d+)/)?.[1]) === Number(at)), number = both && car ? told(train, car)[0] : at;
+      const name = number ? t('Nose, car {0}', number) : t('Nose');
+      return pick(`${of.id}/${file}`, `${of.id}/${file}`, name, [make('span', { className: 'what' }, make('span', { textContent: name }))], { className: 'nose' });
     }));
+    const files = trainsOn.filter((of) => own(of).length).map((of) => make('a', { className: 'plain', href: new URL(`blueprints/${of.id}/${of.id}.pdf`, root).href, download: `${of.id}-blueprint.pdf` }, both ? t('Download PDF: {0}', called(of)) : t('Download PDF')));
+    const sheet = make('div', { className: 'sheet' });
+    if (!cars.length) { box.replaceChildren(make('header', {}, head, shut), sheet); this.place(); this.pick(BLANK); return; }
+    const row = make('div', { className: 'cars' }, ...cars, ...noses);
     row.setAttribute('role', 'group');
     row.setAttribute('aria-label', t('Cars'));
     row.addEventListener('wheel', wheelCars, { passive: false });
-    const file = make('a', { className: 'plain', href: new URL(`blueprints/${train.id}/${train.id}.pdf`, root).href, download: `${train.id}-blueprint.pdf` }, t('Download PDF'));
-    if (!cars.length) { box.replaceChildren(make('header', {}, head, shut), make('div', { className: 'sheet' })); this.place(); this.pick(BLANK); return; }
-    box.replaceChildren(make('header', {}, head, shut), row, make('div', { className: 'sheet' }), make('footer', {}, make('p', { innerHTML: LICENCE }), file));
+    box.replaceChildren(make('header', {}, head, shut), row, sheet, ...(files.length ? [make('footer', {}, make('p', { innerHTML: LICENCE }), make('div', { className: 'files' }, ...files))] : []));
     bars(row);
     this.place();
-    const has = (f) => cars.some((c) => c.file === f) || train.noses?.includes(f);
-    this.pick([on, this.file].find(has) ?? cars.reduce((a, c) => (Number(told(train, c)[0]) < Number(told(train, a)[0]) ? c : a)).file);
+    this.place(); // the last line may have wrapped in the width that it has now
+    const first = listed.reduce((a, c) => (Number(told(train, c)[0]) < Number(told(train, a)[0]) ? c : a));
+    this.pick(on(cars) ?? [...cars, ...noses].find((b) => b.dataset.file === this.file)?.dataset.file ?? sheetOf(first));
   },
 
   /** Puts the sheet of one car in the window. */
   async pick(file) {
-    const { box, drawn } = this, { train } = now, here = box.querySelector('.sheet'), buttons = [...box.querySelectorAll('.cars button')];
-    const from = file === BLANK ? `${BLANK}.svg` : `${train.id}/${file}.svg`, name = buttons.find((b) => b.dataset.file === file)?.dataset.name ?? `${t('Blueprint')}, ${called(train)}`;
+    const { box, drawn } = this, here = box.querySelector('.sheet'), buttons = [...box.querySelectorAll('.cars button')];
+    const own = buttons.find((b) => b.dataset.file === file), { from = BLANK, name = `${t('Blueprint')}, ${called(now.train)}` } = own?.dataset ?? {};
     this.file = file;
     for (const b of buttons) b.setAttribute('aria-pressed', String(b.dataset.file === file));
-    buttons.find((b) => b.dataset.file === file)?.scrollIntoView({ block: 'nearest', inline: 'center' });
+    own?.scrollIntoView({ block: 'nearest', inline: 'center' });
     const wanted = () => this.file === file && this.drawn === drawn;
     try {
       const { show } = await import('./blueprint.js');
-      await show(here, new URL(`blueprints/${from}`, root).href, name, wanted, file === BLANK ? null : official);
+      await show(here, new URL(`blueprints/${from}.svg`, root).href, name, wanted, from === BLANK ? null : official);
     } catch {
       if (wanted()) here.replaceChildren(make('p', { textContent: t('The blueprint could not be loaded.') }));
     }

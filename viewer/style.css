@@ -312,9 +312,10 @@ a { color: var(--link); text-decoration: underline; text-decoration-color: var(-
 :root[data-mode="dark"] .blueprint .sheet { background: #0d1114; }
 .sheet-of { position: absolute; inset: 0; cursor: grab; touch-action: none; user-select: none; -webkit-user-select: none; }
 .sheet-of.held { cursor: grabbing; }
-.blueprint footer { flex: none; display: flex; align-items: center; justify-content: space-between; gap: 14px; padding: 8px 12px; font-size: 13px; }
+.blueprint footer { flex: none; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 14px; padding: 8px 12px; font-size: 13px; }
 .blueprint footer p { padding: 0; color: var(--soft); }
 .blueprint footer p a { color: inherit; text-decoration-thickness: 1px; text-underline-offset: 2px; white-space: nowrap; }
+.blueprint .files { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 8px; }
 .blueprint footer .plain { flex: none; display: inline-flex; align-items: center; color: inherit; text-decoration: none; font-weight: 600; }
 
 /* On touch screens: a button for the doors beside the volume, a thumb stick on the left, and across from it one for the horn */

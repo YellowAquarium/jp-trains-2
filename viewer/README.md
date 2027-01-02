@@ -27,6 +27,7 @@ The web page where you can explore every train in this repo in 3D, car by car or
   - It shows the sheet of one car, first that of the car on show, or else car 1. The row on top picks another, and so do the left and right arrow keys.
   - The wheel zooms towards the cursor, a drag moves the sheet, two fingers do both, and a double click or double tap goes back to the whole sheet.
   - Download PDF saves one file with every car.
+  - While two different trains are coupled, such as the E5 and E6, the row has the cars of both in the order they stand. Each opens its own sheet, or the blank one where its train has no drawings yet, and every train with drawings has a PDF button of its own.
 - **View cube:** a small cube over the row of cars, on phones under the sign, that turns with the camera and so shows which side of the train is in view. The front is the end with car 1; left and right are as seen by someone who looks out of it.
   - A press on a side, an edge or a corner goes round the train to exactly that view, and that part of the cube is lit until the view is turned. There is no view from below.
   - It shows the car or the train of a line-up that is picked in the row. Otherwise the front and the rear are those of the whole train, coupled sets included, and from the side and from above a long train shows the part that the view was at.

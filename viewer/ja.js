@@ -123,7 +123,7 @@ export default {
   'The map could not be loaded.': '路線図を読み込めませんでした。',
   'Map with the lines of the {0}': '{0}の運用路線図',
   'Blueprint generator': '形式図メーカー', 'Blueprint': '形式図', 'The blueprint could not be loaded.': '形式図を読み込めませんでした。',
-  'Download PDF': 'PDFをダウンロード',
+  'Download PDF': 'PDFをダウンロード', 'Download PDF: {0}': '{0}のPDFをダウンロード',
   'Play the arrival sound again': '到着音をもう一度再生',
   'Doors': 'ドア',
   'Sound the horn': '警笛を鳴らす',
