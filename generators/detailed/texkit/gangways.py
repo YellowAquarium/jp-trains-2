@@ -2,7 +2,7 @@
 
     python gangways.py SET_DIR [...]                   every car of a set; SET_DIR holds formation.json and its cars. The files are changed in place
     python gangways.py --out DIR SET_DIR               writes the cars to DIR instead
-    python gangways.py --ends n700s SET_DIR            first builds the car ends of a full-width hood anew: end wall, bellows and door. A key of ENDS below
+    python gangways.py --ends n700s SET_DIR            first builds the car ends of a full-width hood anew: end wall, bellows and door. A key of KINDS in hood_ends.py
 
 Each gangway used to end a little short of the next car. Now its frame reaches the plane where the two cars meet, and from there a tongue runs on into the gangway of
 the next car. The tongue is a little thinner than the frame on every side, so on straight track it lies inside the walls of the other frame, where nothing shows and nothing

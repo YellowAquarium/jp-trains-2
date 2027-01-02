@@ -16,23 +16,23 @@ Car 1 leads with its headlamps on; car 16 is turned round with its tail lamps on
 
 | Car | File | Type | Windows a side | Triangles |
 |---|---|---|---|---|
-| 1 | `car01_743` | 743 (Tc), cab | 13 | 30,220 |
-| 2 | `car02_747` | 747 | 20 | 15,043 |
-| 3 | `car03_746_500` | 746-500, toilets | 18 | 14,357 |
-| 4 | `car04_745` | 745 | 20 | 15,276 |
-| 5 | `car05_745_300` | 745-300, pantograph, toilets | 18 | 14,841 |
-| 6 | `car06_746` | 746 | 20 | 15,417 |
-| 7 | `car07_747_400` | 747-400, wide door, toilets | 15 | 13,706 |
-| 8 | `car08_735` | 735, Green | 18 | 14,298 |
-| 9 | `car09_736` | 736, Green, toilets | 16 | 13,478 |
-| 10 | `car10_737` | 737, Green | 18 | 14,121 |
-| 11 | `car11_746_700` | 746-700, wide door, toilets | 13 | 12,946 |
-| 12 | `car12_745_600` | 745-600, pantograph | 20 | 15,590 |
-| 13 | `car13_745_500` | 745-500, toilets | 18 | 14,615 |
-| 14 | `car14_746_200` | 746-200 | 20 | 15,112 |
-| 15 | `car15_747_500` | 747-500, toilets | 17 | 13,832 |
-| 16 | `car16_744` | 744 (T'c), cab | 15 | 31,228 |
-| | Total | | | 264,080 |
+| 1 | `car01_743` | 743 (Tc), cab | 13 | 31,226 |
+| 2 | `car02_747` | 747 | 20 | 17,053 |
+| 3 | `car03_746_500` | 746-500, toilets | 18 | 16,370 |
+| 4 | `car04_745` | 745 | 20 | 17,286 |
+| 5 | `car05_745_300` | 745-300, pantograph, toilets | 18 | 16,852 |
+| 6 | `car06_746` | 746 | 20 | 17,427 |
+| 7 | `car07_747_400` | 747-400, wide door, toilets | 15 | 15,717 |
+| 8 | `car08_735` | 735, Green | 18 | 16,310 |
+| 9 | `car09_736` | 736, Green, toilets | 16 | 15,491 |
+| 10 | `car10_737` | 737, Green | 18 | 16,132 |
+| 11 | `car11_746_700` | 746-700, wide door, toilets | 13 | 14,957 |
+| 12 | `car12_745_600` | 745-600, pantograph | 20 | 17,600 |
+| 13 | `car13_745_500` | 745-500, toilets | 18 | 16,626 |
+| 14 | `car14_746_200` | 746-200 | 20 | 17,122 |
+| 15 | `car15_747_500` | 747-500, toilets | 17 | 15,845 |
+| 16 | `car16_744` | 744 (T'c), cab | 15 | 32,234 |
+| | Total | | | 294,248 |
 
 ## Nose
 
@@ -50,7 +50,7 @@ Car 1 leads with its headlamps on; car 16 is turned round with its tail lamps on
 
 - Width 3.36 m, roof 3.60 m, white down to 0.745 m, grey skirt below. The side is one smooth curve up to the roof.
 - Windows with rounded corners, 2.08 to 2.61 m above the rail. Their places, and those of the doors, are set car by car.
-- A pale hood level with the body closes each gap between cars.
+- A pale hood level with the body closes each gap between cars. Inside it, each car end has a white end wall with its brackets, black bellows with a steel plate to walk on, and an end door with a window and handle, which can also be seen from the vestibule. They are a node `car_ends` of their own, made by `generators/detailed/texkit/hood_ends.py`.
 - **Skirt:** the whole length of the car. Over a bogie only its thin side stands, with open space behind it and the wheels showing below.
 - **Roof:** covers over the cable joints near the car ends, a cable along the middle between them, two taller covers with insulators where cars 8 and 9 meet, and a radio fin at the inner end of cars 1 and 16.
 - **Cars 5 and 12:** a single arm pantograph on a ramped pedestal between two tall smooth side plates that stand on the roof edge.
@@ -113,6 +113,7 @@ Each clip is a translation track per leaf with eased keys (slow start, slow fini
 - Beside the pod, the fullness of the very tip is good to about 9 cm.
 - The cable covers follow the N700's, not confirmed for every N700S car.
 - The pantograph pedestal is approximate; its insulators and arm are simplified.
+- The size of the gangways follows the real cars; the look of the end doors, their window and handle is an estimate.
 - The interior is basic: floor, lit ceiling, seat blocks and plain vestibules.
 
 ## Sources

@@ -16,17 +16,17 @@ Car 1 (Tokyo end) leads with its headlamps on; car 10 (Aomori end) is turned rou
 
 | Car | File | Type | Windows a side | Triangles |
 |---|---|---|---|---|
-| 1 | `car01_e523` | E523, cab, toilets | 6 | 50,666 |
-| 2 | `car02_e526_100` | E526-100 | 20 | 14,735 |
-| 3 | `car03_e525` | E525, pantograph, toilets | 17 | 14,603 |
-| 4 | `car04_e526_200` | E526-200 | 20 | 14,886 |
-| 5 | `car05_e525_400` | E525-400, toilets | 13 | 12,579 |
-| 6 | `car06_e526_300` | E526-300 | 20 | 15,027 |
-| 7 | `car07_e525_100` | E525-100, pantograph, toilets | 17 | 14,453 |
-| 8 | `car08_e526_400` | E526-400 | 20 | 14,852 |
-| 9 | `car09_e515` | E515, Green, toilets | 15 | 12,501 |
-| 10 | `car10_e514` | E514, Gran Class, cab | 6 | 50,057 |
-| | Total | | | 214,359 |
+| 1 | `car01_e523` | E523, cab, toilets | 6 | 51,581 |
+| 2 | `car02_e526_100` | E526-100 | 20 | 16,975 |
+| 3 | `car03_e525` | E525, pantograph, toilets | 17 | 16,573 |
+| 4 | `car04_e526_200` | E526-200 | 20 | 17,126 |
+| 5 | `car05_e525_400` | E525-400, toilets | 13 | 14,279 |
+| 6 | `car06_e526_300` | E526-300 | 20 | 17,267 |
+| 7 | `car07_e525_100` | E525-100, pantograph, toilets | 17 | 16,423 |
+| 8 | `car08_e526_400` | E526-400 | 20 | 17,092 |
+| 9 | `car09_e515` | E515, Green, toilets | 15 | 14,471 |
+| 10 | `car10_e514` | E514, Gran Class, cab | 6 | 50,972 |
+| | Total | | | 232,759 |
 
 ## Nose
 
@@ -51,7 +51,7 @@ The cover is two halves, left and right, as on the real train. It is shut as the
 
 - Width 3.35 m, roof 3.65 m. White from 0.85 m to the pink stripe at 1.88 to 2.03 m, green above it, light grey skirt below. The side is one smooth curve up to the roof.
 - Windows with rounded corners, 2.08 to 2.60 m above the rail. Their places, and those of the doors, are set car by car.
-- A green hood level with the body closes each gap between cars, with a dark rubber edge and the dampers below it.
+- A green hood level with the body closes each gap between cars, with a dark rubber edge and the dampers below it. Inside it, each car end has a pale end wall, black bellows with a steel plate to walk on, and an end door with a window and handle, which can also be seen from the vestibule. They are a node `car_ends` of their own, made by `generators/detailed/texkit/hood_ends.py`.
 - **Skirt:** the whole length of the car. Over a bogie only its thin side stands, with open space behind it and the wheels showing below.
 - **Roof:** two dark strips along the middle, and a cable from car 3 to car 7 with covers over its joints.
 - **Cars 3 and 7:** a single arm pantograph between two tall smooth side plates. The one on car 7 is raised, the one on car 3 is down, as the train runs with one.
@@ -106,6 +106,7 @@ Each clip is a translation track per leaf with eased keys (slow start, slow fini
 - The first window of car 9 stands a little higher on the real car.
 - The coupler and the room behind the cover are simplified; how far the coupler slides, how far the halves turn and how long it all takes are estimates.
 - The insulators and arms of the pantographs are simplified.
+- The size of the gangways and the colour of the end walls follow the real cars; the look of the end doors, their window and handle is an estimate.
 - The interior is basic: floor, lit ceiling, seat blocks and plain vestibules.
 
 ## Sources

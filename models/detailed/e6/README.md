@@ -16,14 +16,14 @@ Car 11 (Tokyo end) leads with its headlamps on; car 17 (Akita end) is turned rou
 
 | Car | File | Type | Windows a side | Triangles |
 |---|---|---|---|---|
-| 11 | `car11_e611` | E611, Green, cab | 6 | 36,583 |
-| 12 | `car12_e628` | E628, pantograph, toilets, wheelchair space | 10 | 11,287 |
-| 13 | `car13_e625` | E625, toilets | 15 | 12,647 |
-| 14 | `car14_e625_100` | E625-100, toilets | 15 | 12,527 |
-| 15 | `car15_e627` | E627 | 15 | 12,611 |
-| 16 | `car16_e629` | E629, pantograph, toilets | 15 | 13,330 |
-| 17 | `car17_e621` | E621, cab | 8 | 37,267 |
-| | Total | | | 136,252 |
+| 11 | `car11_e611` | E611, Green, cab | 6 | 37,691 |
+| 12 | `car12_e628` | E628, pantograph, toilets, wheelchair space | 10 | 13,233 |
+| 13 | `car13_e625` | E625, toilets | 15 | 14,593 |
+| 14 | `car14_e625_100` | E625-100, toilets | 15 | 14,473 |
+| 15 | `car15_e627` | E627 | 15 | 14,557 |
+| 16 | `car16_e629` | E629, pantograph, toilets | 15 | 15,276 |
+| 17 | `car17_e621` | E621, cab | 8 | 38,375 |
+| | Total | | | 148,198 |
 
 ## Nose
 
@@ -47,7 +47,7 @@ The cover is two halves, left and right, as on the real train. It is shut as the
 
 - Width 2.945 m, roof 3.65 m. White side with the narrow silver line at 1.88 to 2.03 m, which tapers to a point behind the nose; red roof with a silver edge; light grey skirt below.
 - Windows with rounded corners, 2.07 to 2.57 m above the rail. Their places, and those of the doors, are set car by car.
-- Dark rubber hoods close the gaps between the cars.
+- Dark rubber hoods close the gaps between the cars. Inside them, each car end has a pale end wall, black bellows with a steel plate to walk on, and an end door with a window and handle, which can also be seen from the vestibule. They are a node `car_ends` of their own, made by `generators/detailed/texkit/hood_ends.py`.
 - **Skirt:** the whole length of the car, raised over the bogies so that the wheels show.
 - **Roof:** two grey mats along the middle, and a cable between the pantographs.
 - **Cars 12 and 16:** a single arm pantograph on a low streamlined base between two shields, a wide low part with red ends and a thin fin with a notch above it. The one on car 16 is raised, the one on car 12 is down.
@@ -105,6 +105,7 @@ Each clip has a translation track for every door and a rotation track for every 
 - The coupler and the room behind the cover are simplified; how far the coupler slides, how far the halves turn and how long it all takes are estimates, and so are the insulators and arms of the pantographs.
 - The real steps are up before the doors open, and fold down only once the train has set off. Here they move together with the doors. How fast they swing is an estimate.
 - The drive of the steps is simplified: two arms, a rod and a box.
+- The end walls, gangways and end doors follow those of the E5 in a narrower size, as an estimate.
 - The interior is basic: floor, lit ceiling, seat blocks and plain vestibules.
 
 ## Sources
