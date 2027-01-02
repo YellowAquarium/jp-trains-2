@@ -2,6 +2,23 @@
 <html lang="en-GB">
 <head>
 <meta charset="utf-8">
+<!--
+  HOW TO ADD A LINE TO THE CHANGELOG (on GitHub: press the pencil to edit this file)
+
+  1. Search this file (Ctrl+F) for the list you want:
+       ul id="major"   the summary of the day: big things only, new trains included
+       ul id="log"     every change to the site itself
+  2. Paste the line below right under it, as the newest goes first. Keep the code, change the time and the words:
+
+        <li><time datetime="2027-01-03T04:00Z"></time><span>Added blueprints of every detailed train</span></li>
+
+  3. The time is UTC: Singapore time minus 8 hours. So 12:00 noon on 3 January in Singapore is 2027-01-03T04:00Z,
+     and anything before 8:00 in the morning belongs to the day before.
+  4. Commit to main. The site rebuilds itself.
+
+  For blueprints, put the sheets in blueprints/<set>/, run "python viewer/build_list.py" and commit what it changes,
+  or the viewer won't show them.
+-->
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Japanese Trains 2 model viewer</title>
 <meta name="description" content="Real Japanese trains for Subway Builder as detailed 3D models. Explore each one in your browser, car by car or as a full consist.">
