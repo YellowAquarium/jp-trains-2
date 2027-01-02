@@ -1337,6 +1337,12 @@ const blueprint = {
       b.addEventListener('click', () => this.pick(c.file));
       return b;
     }));
+    if (cars.length) row.append(...(train.noses ?? []).map((file) => { // the nose in contour lines, after the cars
+      const number = file.match(/_car0*(\d+)$/)?.[1], name = number ? t('Nose, car {0}', number) : t('Nose'), b = make('button', { type: 'button', className: 'nose' }, make('span', { className: 'what' }, make('span', { textContent: name })));
+      Object.assign(b.dataset, { file, name: `${t('Blueprint')}, ${name}` });
+      b.addEventListener('click', () => this.pick(file));
+      return b;
+    }));
     row.setAttribute('role', 'group');
     row.setAttribute('aria-label', t('Cars'));
     row.addEventListener('wheel', wheelCars, { passive: false });
@@ -1345,7 +1351,7 @@ const blueprint = {
     box.replaceChildren(make('header', {}, head, shut), row, make('div', { className: 'sheet' }), make('footer', {}, make('p', { innerHTML: LICENCE }), file));
     bars(row);
     this.place();
-    const has = (f) => cars.some((c) => c.file === f);
+    const has = (f) => cars.some((c) => c.file === f) || train.noses?.includes(f);
     this.pick([on, this.file].find(has) ?? cars.reduce((a, c) => (Number(told(train, c)[0]) < Number(told(train, a)[0]) ? c : a)).file);
   },
 

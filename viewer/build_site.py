@@ -130,7 +130,7 @@ def main():
     for t in trains:
         cars += cars_of(t)
         page += write(f"{t['path']}/formation.json", read(os.path.join(ROOT, t["path"], "formation.json")))
-        for n in [f"{c}.svg" for c in t.get("blueprints", [])] + ([f"{t['id']}.pdf"] if t.get("blueprints") else []):
+        for n in [f"{c}.svg" for c in t.get("blueprints", []) + t.get("noses", [])] + ([f"{t['id']}.pdf"] if t.get("blueprints") else []):
             page += write(f"blueprints/{t['id']}/{n}", read(os.path.join(ROOT, "blueprints", t["id"], n)))
     with concurrent.futures.ThreadPoolExecutor() as many: done = list(many.map(pack, cars))
     before, after = (sum(d[i] for d in done) for i in (1, 2))

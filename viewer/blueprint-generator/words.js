@@ -4,7 +4,7 @@ export const words = {
   title: ['Blueprint generator, Japanese Trains 2', '形式図メーカー Japanese Trains 2'],
   heading: ['<b lang="ja">形式図メーカー</b> Blueprint generator', '<b>形式図メーカー</b>'],
   back: ['Back to the trains', '車両一覧に戻る'],
-  intro: ['Turns the 3D model of a train into blueprints: one sheet for each car, one for the whole set, and a PDF with all of them.', '車両の3Dモデルから形式図を作ります。1両ごとの図面、編成全体の図面、全てをまとめたPDFができます。'],
+  intro: ['Turns the 3D model of a train into blueprints: one sheet for each car, one for the whole set, contour lines of a long nose, and a PDF with all of them.', '車両の3Dモデルから形式図を作ります。1両ごとの図面、編成全体の図面、長い先頭部の等高線図、全てをまとめたPDFができます。'],
   private: ['Your models stay on your computer. Only with a key does anything go to the site: the names, version, date and fingerprints of the finished sheets, to stamp them.', 'モデルはお使いのパソコンの中だけで処理されます。キーを使う場合のみ、スタンプのために、完成した図面の名称・バージョン・日付・指紋（ハッシュ値）がサイトに送られます。'],
 
   // the key
@@ -84,6 +84,7 @@ export const words = {
   field_lines: ['Lines', '路線'],
   field_version: ['Version', 'バージョン'],
   field_credit: ['Credit', '作者名'],
+  nose: ['Nose sheet with contour lines. Long noses are ticked already.', '先頭形状の等高線図。長い先頭部は自動で選ばれます。'],
   date: ['Date', '日付'],
   all: ['Tick all', '全て選ぶ'],
   none: ['Untick all', '全て外す'],

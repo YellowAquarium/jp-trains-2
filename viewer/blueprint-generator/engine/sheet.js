@@ -53,14 +53,14 @@ function fitted(s, x, y, t, h, font, wide, col = FG, least = 0.62) { let k = h; 
 const rights = (set) => (set.unofficial ? 'Unofficial, do not distribute' : `\u00a9 ${set.year} ${set.credit}, CC BY-NC 4.0`);
 
 function block(s, set, big, mid, small, rows, sheet, now) {
-  const w = 118, h = 62, x = 412 - w, y = 289 - h, n = set.cars.length, total = n > 1 ? n + 1 : 1;
+  const w = 118, h = 62, x = 412 - w, y = 289 - h, n = set.cars.length, total = (n > 1 ? n + 1 : 1) + (set.noses?.length ?? 0);
   s.shape([[x, y], [x + w, y], [x + w, y + h], [x, y + h]], BG, FG, 0.25);
   const at = x + 4 + s.text(x + 4, y + 6.4, 'JP Trains 2', 2.1, MED, 'l', DIM) + 4, t = SITE.split('//')[1].replace(/\/$/, ''), wide = s.long(t, 2.1);
   s.add({ kind: 'link', to: SITE, x: at, y: y + 3.3, w: wide, h: 4.7 }); s.text(at, y + 6.4, t, 2.1, MED, 'l', DIM); s.lines([[[at, y + 7.6], [at + wide, y + 7.6]]], 0.1, DIM); s.add({ kind: 'unlink' });
   s.text(x + w - 4, y + 6.4, `Sheet ${sheet} of ${total}`, 2.1, MED, 'r', DIM); s.text(x + w - 4, y + 12.6, `v${set.version}`, 2.1, SEMI, 'r'); s.text(x + w - 4, y + 16.4, set.date, 1.75, MED, 'r');
   fitted(s, x + 4, y + 15.2, big, 5.4, BOLD, w - 8 - Math.max(s.long(set.date, 1.75), 14) - 4, FG, set.unofficial ? 0.3 : 0.62); fitted(s, x + 4, y + 22.4, mid, 3.4, SEMI, w - 8); fitted(s, x + 4, y + 27.4, small, 2.1, MED, w - 8, DIM);
   const k = (w - 8) / Math.max(n, 6), yy = y + 31.5, size = Math.min(1.8, k * 0.3);
-  set.cars.forEach((c, i) => { const on = i === now, a = x + 4 + i * k + 0.3, b = a + k - 0.6; s.add({ kind: 'box', x: a, y: yy, w: b - a, h: 5, r: 0.7, fill: on ? FG : null, stroke: FG, width: 0.14 }); s.text((a + b) / 2, yy + 2.5 + size / 2, c.number, size, on ? SEMI : MED, 'm', on ? BG : FG); });
+  set.cars.forEach((c, i) => { const on = i === now || !!now?.includes?.(i), a = x + 4 + i * k + 0.3, b = a + k - 0.6; s.add({ kind: 'box', x: a, y: yy, w: b - a, h: 5, r: 0.7, fill: on ? FG : null, stroke: FG, width: 0.14 }); s.text((a + b) / 2, yy + 2.5 + size / 2, c.number, size, on ? SEMI : MED, 'm', on ? BG : FG); });
   rows.forEach(([a, b], i) => { s.text(x + 4, yy + 10.2 + i * 4, a, 1.75, MED, 'l', DIM); fitted(s, x + 27, yy + 10.2 + i * 4, b, 1.75, MED, w - 31); });
   s.lines([[[x, y + h - 7], [x + w, y + h - 7]]], 0.12); const r = rights(set), left = `Drawn by ${set.credit}`, room = w - 12, k2 = Math.min(1.75, 1.75 * room / (s.long(r, 1.75) + s.long(left, 1.75))); s.text(x + 4, y + h - 2.6, left, k2); s.text(x + w - 4, y + h - 2.6, r, k2, MED, 'r');
 }
@@ -89,6 +89,43 @@ export function carSheet(set, i, letters) {
   const y0 = rail2 + 8.5, [a0, z0, a1, z1] = r.oblique.box, W = 404 - 118 - 12, H = 286 - y0, k = Math.min(W / (a1 - a0), H / (z1 - z0), 13.5); s.view(r.oblique, k, 12 + (W - k * (a1 - a0)) / 2 - a0 * k, 286 - (H - k * (z1 - z0)) / 2 + z0 * k, { thin: Math.min(1, k / 12.5) });
   s.text(14, y0 + 3.2, 'Oblique', 2.1, SEMI); s.text(14, y0 + 6.6, 'not to scale', 1.75, MED, 'l', DIM); s.cube(VIEWS.oblique, 27, y0 + 22, 12, way, label);
   block(s, set, set.name, n > 1 || car.number !== '1' ? `Car ${car.number}: ${car.type}` : car.type, [car.kind, car.plate && `number ${car.plate}`].filter(Boolean).join(', '), [['Lines', set.lines || '\u2013'], ['Scale', `1:${one} when printed on A3`], ['Dimensions', 'in mm, measured from the 3D model']], n > 1 ? i + 2 : 1, i); return s;
+}
+
+/** The noses of a set that are to be drawn, one for each that looks different: [{ nose, cars }], cars by their place in the set. */
+export function noses(cars, want = null) {
+  const out = []; cars.forEach((c, i) => {
+    const n = c.nose; if (!n?.cross || !(want ?? n.long >= LONG)) return; const same = out.find((o) => { const a = o.nose.area, b = n.area; return Math.abs(a.length - b.length) < 2 && a.every((v, k) => Math.abs(v - (b[k] ?? v)) < 0.06); });
+    if (same) same.cars.push(i); else out.push({ nose: n, cars: [i] });
+  }); return out;
+}
+export const LONG = 4; // metres: from here on a nose gets a sheet unasked
+/** The nose as contour lines: every cut in the view that shows its shape, and as a thin straight line with its number in the other two. */
+export function noseSheet(set, k, letters) {
+  const { nose: o, cars } = set.noses[k], names = cars.map((i) => set.cars[i].number), which = `${names.length > 1 ? 'cars' : 'car'} ${names.join(', ').replace(/, ([^,]*)$/, ' and $1')}`, n = set.cars.length;
+  const s = new Sheet(letters, `${set.name}, nose of ${which}`, `v${set.version}, ${set.date}. Contour lines of the nose every ${mm(o.step)} mm, from the side, above, the front and at an angle. ${rights(set)}`, cars.map((i) => set.cars[i].print).join(' ')); s.frame();
+  const fit = (w, h, W, H) => SCALES.find((v) => w * 1000 / v <= W && h * 1000 / v <= H) ?? 1000, one = fit(o.end, o.high + 2 * o.wide, 246, 176), two = fit(2 * o.wide, o.high - o.low, 106, 122), a = 1000 / one, b = 1000 / two, grid = o.level.length > 1 ? o.level[1].at - o.level[0].at : 0.25;
+  const main = (v) => Math.abs(v / MAIN - Math.round(v / MAIN)) < 1e-3, MAIN = o.step >= 0.25 ? 1 : 0.5, lines = (L, sx = 1) => ({ solid: [], lines: L.flatMap((l) => l.curves.map((c) => [main(l.at) ? 1 : 0.5, sx === 1 ? c : c.map((q) => q.map(([x, y]) => [x * sx, y]))])) }), rim = (C) => ({ solid: [], lines: C.map((c) => [3, c]) });
+  const X = 24, rail = 27 + o.high * a, mid = rail - Math.min(0, o.low) * a + 12 + o.wide * a, right = X + o.end * a, fx = 346, base = 30 + o.high * b;
+  const thin = (L) => s.lines(L, 0.06, DIM, { faint: 0.55 }), tag = (x, y, t, strong, anchor = 'l', box = false) => { const h = strong ? 1.5 : 1.25, w = s.long(t, h, strong ? SEMI : MED), x0 = x - { l: 0, m: w / 2, r: w }[anchor]; if (box) s.shape([[x0 - 0.5, y - h - 0.45], [x0 + w + 0.5, y - h - 0.45], [x0 + w + 0.5, y + 0.45], [x0 - 0.5, y + 0.45]], BG); s.text(x, y, t, h, strong ? SEMI : MED, anchor, strong ? FG : DIM); };
+  /** A row of numbers, as many as have room. */
+  const row = (L, place, room, draw) => { const at = []; for (const l of [...L].sort((p, q) => main(q.at) - main(p.at))) { const p = place(l); if (p === null || at.some((q) => Math.abs(q - p) < room)) continue; at.push(p); draw(p, l); } };
+  // the cuts that are straight lines here
+  const far = mid + o.wide * a + 2, sides = o.along.flatMap((l) => (l.at ? [l, { ...l, at: -l.at }] : [l])).map((l) => ({ at: l.at }));
+  thin(o.cross.map((l) => [[X + l.at * a, 25], [X + l.at * a, far]])); thin(o.level.map((l) => [[X - 3, rail - l.at * a], [right + 1.5, rail - l.at * a]])); thin(sides.map((l) => [[X - 3, mid + l.at * a], [right + 1.5, mid + l.at * a]]));
+  thin(o.level.map((l) => [[fx - o.wide * b - 1.5, base - l.at * b], [fx + o.wide * b + 1.5, base - l.at * b]])); thin(sides.map((l) => [[fx + l.at * b, base - o.high * b - 1.5], [fx + l.at * b, base - o.low * b + 1.5]]));
+  row(o.cross, (l) => X + l.at * a, 5.6, (p, l) => tag(p, 24, mm(l.at), main(l.at), 'm')); row(o.level, (l) => rail - l.at * a, 2.4, (p, l) => tag(right + 2.2, p + 0.6, mm(l.at), main(l.at))); row(sides, (l) => mid + l.at * a, 2.4, (p, l) => tag(right + 2.2, p + 0.6, mm(Math.abs(l.at)), main(l.at)));
+  row(o.level, (l) => base - l.at * b, 2.4, (p, l) => tag(fx + o.wide * b + 2.2, p + 0.6, mm(l.at), main(l.at))); row(sides, (l) => fx + l.at * b, 6, (p, l) => tag(p, base - o.low * b + 4, mm(Math.abs(l.at)), main(l.at), 'm'));
+  // the cuts as they are, and the outlines
+  s.view(lines(o.along), a, X, rail); s.view(rim(o.side), a, X, rail); s.view(lines(o.level), a, X, mid); s.view(rim(o.top), a, X, mid); s.view(lines(o.cross), b, fx, base); s.view(rim(o.front), b, fx, base);
+  const on = (l, axis, near) => { let best = null; for (const c of l.curves) for (const q of c) for (const p of [q[0], q[3]]) if (Math.abs(p[axis]) < near && (best === null || (axis ? p[0] < best : p[1 - axis] > best))) best = p[1 - axis]; return best; }; // where a cut passes the middle
+  row(o.cross.filter((l) => main(l.at)), (l) => { const y = on(l, 0, 0.12); return y === null ? null : base - y * b; }, 2.6, (p, l) => tag(fx, p + 0.75, mm(l.at), true, 'm', true)); row(o.level, (l) => { const x = on(l, 1, 0.12); return x === null ? null : X + x * a; }, 6.5, (p, l) => tag(p, mid + 0.6, mm(l.at), main(l.at), 'm', true));
+  for (const [t, x, y] of [['Side', X, 17], ['Top', X, mid - o.wide * a - 3.4], ['Front', fx - o.wide * b, 17]]) s.text(x, y, t, 2.1, SEMI);
+  s.text(X + s.long('Side', 2.1, SEMI) + 3, 17, 'distance from the tip', 1.5, MED, 'l', DIM); s.text(right + 2.2, rail + 5, 'over', 1.3, MED, 'l', DIM); s.text(right + 2.2, rail + 7, 'the rails', 1.3, MED, 'l', DIM); s.text(right + 2.2, far + 2, 'from the', 1.3, MED, 'l', DIM); s.text(right + 2.2, far + 4, 'middle', 1.3, MED, 'l', DIM);
+  const v = o.oblique, [a0, z0, a1, z1] = v.box, beside = right < 150, top = beside ? 26 : far + 5, H = (beside ? 275 : 285) - top, W = beside ? 260 - right : 226, left = beside ? right + 18 : 58, q = Math.min(W / (a1 - a0), H / (z1 - z0)), ox = left + (W - q * (a1 - a0)) / 2 - a0 * q, oy = top + (H + q * (z1 - z0)) / 2 + z0 * q; s.view({ solid: [], lines: v.lines.map(([t, c]) => [main(t) ? 1 : 0.5, c]) }, q, ox, oy, { thin: 0.9 }); s.view(rim(v.rim), q, ox, oy);
+  const tx = beside ? left : 14, ty = beside ? 12 : top; s.text(tx, ty + 5, 'Oblique', 2.1, SEMI); s.text(tx, ty + 8.4, 'not to scale', 1.75, MED, 'l', DIM); s.cube(VIEWS.oblique, tx + 16, ty + 27, beside ? 9 : 11, 0, '');
+  const y = base - o.low * b + 14; if (y < 205) { s.text(fx - 53, y, 'How to read it', 2.1, SEMI); [`The nose is cut every ${mm(o.step)} mm, and each cut is drawn as a line.`, 'Lines that lie close together show a steep part, lines far apart a flat one.', 'The same cut has the same number in every view.', `Every ${mm(MAIN)} mm the line is heavier.`].forEach((t, i) => fitted(s, fx - 53, y + 4.6 + i * 3.4, t, 1.75, MED, 112, DIM)); }
+  const first = set.cars[cars[0]], types = [...new Set(cars.map((i) => set.cars[i].type))].join(', ');
+  block(s, set, set.name, `Nose, ${which}`, types || first.type, [['Lines', set.lines || '\u2013'], ['Scale', `1:${one}, front view 1:${two}, when printed on A3`], ['Dimensions', 'in mm, measured from the 3D model']], (n > 1 ? n + 2 : 2) + k, cars); return s;
 }
 
 /** What is written all over a sheet that was made without a key. It is part of the picture, see flat.js. */

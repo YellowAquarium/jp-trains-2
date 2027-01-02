@@ -1,6 +1,6 @@
 # Blueprint generator
 
-This page draws the blueprints of a train from its 3D model. You drop the files of the train on it, and it gives you a sheet for every car, a sheet of the whole set, and one PDF with all of them. It looks the same for every train: the sheets of the [E231-1000](../../blueprints/e231-1000/) show how they come out.
+This page draws the blueprints of a train from its 3D model. You drop the files of the train on it, and it gives you a sheet for every car, a sheet of the whole set, one with the contour lines of a long nose, and one PDF with all of them. It looks the same for every train: the sheets of the [E231-1000](../../blueprints/e231-1000/) show how they come out.
 
 Open it at https://jptrains-viewer.pages.dev/blueprint-generator/, or in the viewer under the question mark, **Blueprint generator**. There is nothing to install. Your models stay on your computer: the page reads them in your browser and never uploads them.
 
@@ -32,10 +32,11 @@ You need a computer with an up-to-date Chrome, Edge, Firefox or Safari.
 3. **Drag the folder onto the box** that says "Drop a train here", and let go. Or press **Choose a folder**; the browser may ask whether you want to "upload" the folder, which here only means that the page may read it.
 4. **Look at the list of trains.** Under each name it says how many cars were found and whether something is missing. Tick the trains that you want to draw.
 5. **Check what will be printed on the sheets:** the name of the train, its lines, the version and the credit. The credit is the name of whoever made the model. The date is today's unless you change it under the list. Without a key these boxes are locked; see [With a key or without](#with-a-key-or-without).
-6. **Press Draw.** A bar shows how far it is. A car takes a few seconds, a train of ten cars about a minute or two. Keep the page open until it is done.
-7. **Look at the sheets.** Pick one from the list above the picture. The wheel zooms in, a drag moves the sheet, and a double click goes back to the whole of it.
-8. **Read what the check says,** under the sheets. See [What the check finds](#what-the-check-finds).
-9. **Save them.** Without a key there is one button, for the PDF. With one, "Save everything" gives a .zip file with all the sheets and the PDF, in the folders that this project uses. The other two buttons save only the PDF, or only the sheet on show.
+6. **Choose whether you want the nose sheet:** the box "Nose sheet with contour lines" is ticked by itself for noses of 4 m and longer, as on the N700S or the E5. Tick or untick it as you like. See [The nose sheet](#the-nose-sheet).
+7. **Press Draw.** A bar shows how far it is. A car takes a few seconds, a train of ten cars about a minute or two. Keep the page open until it is done.
+8. **Look at the sheets.** Pick one from the list above the picture. The wheel zooms in, a drag moves the sheet, and a double click goes back to the whole of it.
+9. **Read what the check says,** under the sheets. See [What the check finds](#what-the-check-finds).
+10. **Save them.** Without a key there is one button, for the PDF. With one, "Save everything" gives a .zip file with all the sheets and the PDF, in the folders that this project uses. The other two buttons save only the PDF, or only the sheet on show.
 
 ### What the check finds
 
@@ -52,6 +53,19 @@ Otherwise it says how many places to look at. Open the list: each place names th
 | Lettering too small to trace cleanly | The letters are only a few pixels high | Paint them larger or sharper, or use the raw version in place of the baked one |
 
 These are hints, not errors. If a place looks right to you, for example because the real train has a line that ends there, keep it as it is. The check knows clean lines, not trains: whether a door is in the right place is for you to see.
+
+### The nose sheet
+
+It shows the shape of a nose the way a map shows a hill. The nose is cut into slices at even steps, and the edge of each slice is a line. Where the lines are close together the nose is steep, where they are far apart it is flat.
+
+- **Front view:** cuts across the train, one inside the other. The number on a line is its distance from the tip.
+- **Side view:** cuts along the train, at even distances from its middle.
+- **Top view:** level cuts. The number on a line is its height over the rails.
+- **At an angle:** the cuts of all three together.
+
+The step is 250 mm on a long nose and smaller on a short one; the sheet says which. The same cut has the same number in every view, so you can find a line of one view in the others. Every fourth or fifth line is heavier. All of it comes from the outer skin alone, without lamps, wipers and couplers. When the two ends of a train have the same nose, one sheet is enough, otherwise there is one for each.
+
+It is made for long noses. On a flat cab it also works, but there it tells little, and the skirt under it can look rough.
 
 ### Many trains at once
 
@@ -105,6 +119,7 @@ Official sheets are licensed under [CC BY-NC 4.0](https://creativecommons.org/li
 ## What a sheet holds
 
 - **Views of the car:** from the front, the left, the top, the right and the rear, at the same scale, and one at an angle that is not to scale. Lines behind other parts are left out.
+- **Nose sheet, if there is one:** contour lines of the nose from the front, the side, the top and at an angle, see [above](#the-nose-sheet).
 - **Scale:** the largest one that fits on A3 for the longest car of the train, such as 1:80 for cars of 20 m and 1:110 for a Shinkansen.
 - **Dimensions in millimetres:** length, width, height, bogie centres, wheelbase and the centres of the doors, measured from the model.
 - **Painted detail:** seams, grilles, stripes and lettering that are only in the texture are traced from it and drawn as lines.
@@ -134,7 +149,8 @@ It is a page without a build step. Serve the main folder of the repo with `pytho
 | `engine/check.js` | Closes small gaps in the finished drawing, and lists what still looks wrong |
 | `spots.js` | The enlarged spots in that list |
 | `engine/measure.js` | The dimensions |
-| `engine/sheet.js` | Lays out the sheet of a car and that of the whole set |
+| `engine/nose.js` | The contour lines of a nose, and how long it is |
+| `engine/sheet.js` | Lays out the sheets of the cars, the whole set and the nose |
 | `engine/svg.js`, `engine/pdf.js`, `engine/zip.js` | Write the files |
 | `engine/inter/` | The outlines of the letters, from [Inter](https://github.com/rsms/inter) (SIL Open Font License). Every sheet carries the ones that it needs, so it looks the same everywhere. |
 

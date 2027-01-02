@@ -174,6 +174,7 @@ The [blueprint generator](blueprint-generator/README.md) draws them: enter your 
 That is `blueprints/<set>/`, where `<set>` is its folder name under `models/detailed/`:
 
 - **A sheet for each car:** an .svg file with the name of the car's .glb file, such as `car04_saro_e230_1000.svg`. It has a `viewBox`, and everything it needs is in it. Its own styles do not touch the page.
+- **The nose in contour lines:** `<set>_nose.svg`, if there is one, or `<set>_nose_car01.svg` and so on where the two ends differ. Its button comes after the cars.
 - **All of them in one:** `<set>.pdf`.
 - **The whole set on one sheet:** `<set>_whole_set.svg`, if there is one. The page does not show it, but it is in the .pdf as well.
 

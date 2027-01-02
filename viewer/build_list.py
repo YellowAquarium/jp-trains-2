@@ -76,13 +76,14 @@ def folder_key(name):
 
 def drawings(d, files):
     """The cars of a set that have a sheet in blueprints/<set>/, for the viewer's blueprint window. The file with all of them, <set>.pdf, has to be there too.
+    <set>_nose.svg, or <set>_nose_car01.svg and so on where the two ends differ, is the nose in contour lines: the window has it after the cars.
     <set>_whole_set.svg may lie beside them: the page does not show it, the .pdf has it."""
     folder = os.path.join(ROOT, "blueprints", d)
     if not os.path.isdir(folder): return {}
-    sheets = [f for f in files if os.path.exists(os.path.join(folder, f + ".svg"))]; odd = sorted({n[:-4] for n in os.listdir(folder) if n.endswith(".svg")} - set(sheets) - {d + "_whole_set"})
+    sheets = [f for f in files if os.path.exists(os.path.join(folder, f + ".svg"))]; odd = sorted({n[:-4] for n in os.listdir(folder) if n.endswith(".svg")} - set(sheets) - {d + "_whole_set"}); noses = [n for n in odd if re.fullmatch(re.escape(d) + r"_nose(_car\d+)?", n)]; odd = [n for n in odd if n not in noses]
     if odd: sys.exit(f"blueprints/{d}: no car of the set is called {', '.join(odd)}. A sheet has the name of its .glb file")
     if sheets and not os.path.exists(os.path.join(folder, d + ".pdf")): sys.exit(f"blueprints/{d}: {d}.pdf is missing")
-    return dict(blueprints=sheets) if sheets else {}
+    return dict(blueprints=sheets, **(dict(noses=noses) if noses else {})) if sheets else {}
 
 def track(cls, gauge, row=None):
     """What the train runs on, for the viewer's track."""
