@@ -33,7 +33,7 @@ You need a computer with an up-to-date Chrome, Edge, Firefox or Safari.
 4. **Look at the list of trains.** Under each name it says how many cars were found and whether something is missing. Tick the trains that you want to draw.
 5. **Check what will be printed on the sheets:** the name of the train, its lines, the version and the credit. The credit is the name of whoever made the model. The date is today's unless you change it under the list. Without a key these boxes are locked; see [With a key or without](#with-a-key-or-without).
 6. **Choose whether you want the nose sheet:** the box "Nose sheet with contour lines" is ticked by itself for noses of 4 m and longer, as on the N700S or the E5. Tick or untick it as you like. See [The nose sheet](#the-nose-sheet).
-7. **Press Draw.** A bar shows how far it is. A car takes a few seconds, a train of ten cars about a minute or two. Keep the page open until it is done.
+7. **Press Draw.** An E231-1000 runs back and forth while the page is at work, and the track under it fills up. A car takes a few seconds, a train of ten cars about a minute or two. Keep the page open until it is done.
 8. **Look at the sheets.** Pick one from the list above the picture. The wheel zooms in, a drag moves the sheet, and a double click goes back to the whole of it.
 9. **Read what the check says,** under the sheets. See [What the check finds](#what-the-check-finds).
 10. **Save them.** Without a key there is one button, for the PDF. With one, "Save everything" gives a .zip file with all the sheets and the PDF, in the folders that this project uses. The other two buttons save only the PDF, or only the sheet on show.
@@ -132,6 +132,7 @@ It is a page without a build step. Serve the main folder of the repo with `pytho
 | File | What it does |
 | --- | --- |
 | `index.html`, `page.css`, `page.js` | The page: taking the files, the list, the progress and the downloads |
+| `train.svg` | The train that runs while the page draws, made from the side view of the E231-1000's own blueprint |
 | `words.js` | All its words, in English and Japanese |
 | `trains.js` | Finds the trains in what was dropped, names their cars, and tells whether their sheets are up to date |
 | `key.js` | Checks the key with the site, and gets the stamps |

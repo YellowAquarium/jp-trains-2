@@ -54,8 +54,8 @@ def joined(files):
         if not n.endswith(".html"): continue
         page = files[n].decode("utf-8").replace("\r\n", "\n"); need = re.findall(r'<script type="module" src="([^"]+)"', page)
         for m in need: need += [a for a in asks[m] if a not in need] # the list grows as it goes
-        page = re.sub(r'((?:href|src)=")([\w./-]+\.(?:css|js))"', lambda m: f'{m[1]}{at(m[2])}"', page)
-        guard = GUARD.replace("VERSION", f"'{number}'").replace("LIST", json.dumps(sorted(need))).replace("FILES", json.dumps([at(f) for f in sorted(files) if f.endswith((".js", ".json", ".css"))]))
+        page = re.sub(r'((?:href|src)=")([\w./-]+\.(?:css|js|svg))"', lambda m: f'{m[1]}{at(m[2])}"', page)
+        guard = GUARD.replace("VERSION", f"'{number}'").replace("LIST", json.dumps(sorted(need))).replace("FILES", json.dumps([at(f) for f in sorted(files) if f.endswith((".js", ".json", ".css", ".svg"))]))
         page, done = re.subn(r"(?=<link rel=\"stylesheet\")", lambda m: guard, page, count=1)
         if not done or not need: raise ValueError(f"{n} of the blueprint generator has no place for its version")
         out[n] = page.encode("utf-8")
