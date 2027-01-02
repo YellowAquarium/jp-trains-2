@@ -1,6 +1,6 @@
 # Blueprint generator
 
-This page draws the blueprints of a train from its 3D model. You drop the files of the train on it, and it gives you a sheet for every car, a sheet of the whole set, one with the contour lines of a long nose, and one PDF with all of them. It looks the same for every train: the sheets of the [E231-1000](../../blueprints/e231-1000/) show how they come out.
+This page draws the blueprints of a train from its 3D model. You drop the files of the train on it, and it gives you a sheet for every car, one with the contour lines of a long nose, one of the whole set, and one PDF with all of them in this order. Car 1 is on sheet 1, and the whole set is on the last one. It looks the same for every train: the sheets of the [E231-1000](../../blueprints/e231-1000/) show how they come out.
 
 Open it at https://jptrains-viewer.pages.dev/blueprint-generator/, or in the viewer under the question mark, **Blueprint generator**. There is nothing to install. Your models stay on your computer: the page reads them in your browser and never uploads them.
 

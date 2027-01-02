@@ -52,6 +52,7 @@ export class Sheet {
 function fitted(s, x, y, t, h, font, wide, col = FG, least = 0.62) { let k = h; while (k > h * least && s.long(t, k, font) > wide) k -= 0.1; while (t.length > 2 && s.long(t, k, font) > wide) t = `${t.slice(0, -2).trimEnd()}\u2026`; s.text(x, y, t, k, font, 'l', col); }
 const rights = (set) => (set.unofficial ? 'Unofficial, do not distribute' : `\u00a9 ${set.year} ${set.credit}, CC BY-NC 4.0`);
 
+// The order of the sheets: the cars, then the nose, and the whole set at the end
 function block(s, set, big, mid, small, rows, sheet, now) {
   const w = 118, h = 62, x = 412 - w, y = 289 - h, n = set.cars.length, total = (n > 1 ? n + 1 : 1) + (set.noses?.length ?? 0);
   s.shape([[x, y], [x + w, y], [x + w, y + h], [x, y + h]], BG, FG, 0.25);
@@ -88,7 +89,7 @@ export function carSheet(set, i, letters) {
   s.cube(VIEWS.top, 69, yt, 9, way, label); s.cube(VIEWS.left, 76.6, rail - high, 7.4, way, label); s.cube(VIEWS.right, 76.6, rail2 - high, 7.4, way, label); s.cube(VIEWS.front, FX, py - 12, 9); s.cube(VIEWS.rear, RX, py - 12, 9);
   const y0 = rail2 + 8.5, [a0, z0, a1, z1] = r.oblique.box, W = 404 - 118 - 12, H = 286 - y0, k = Math.min(W / (a1 - a0), H / (z1 - z0), 13.5); s.view(r.oblique, k, 12 + (W - k * (a1 - a0)) / 2 - a0 * k, 286 - (H - k * (z1 - z0)) / 2 + z0 * k, { thin: Math.min(1, k / 12.5) });
   s.text(14, y0 + 3.2, 'Oblique', 2.1, SEMI); s.text(14, y0 + 6.6, 'not to scale', 1.75, MED, 'l', DIM); s.cube(VIEWS.oblique, 27, y0 + 22, 12, way, label);
-  block(s, set, set.name, n > 1 || car.number !== '1' ? `Car ${car.number}: ${car.type}` : car.type, [car.kind, car.plate && `number ${car.plate}`].filter(Boolean).join(', '), [['Lines', set.lines || '\u2013'], ['Scale', `1:${one} when printed on A3`], ['Dimensions', 'in mm, measured from the 3D model']], n > 1 ? i + 2 : 1, i); return s;
+  block(s, set, set.name, n > 1 || car.number !== '1' ? `Car ${car.number}: ${car.type}` : car.type, [car.kind, car.plate && `number ${car.plate}`].filter(Boolean).join(', '), [['Lines', set.lines || '\u2013'], ['Scale', `1:${one} when printed on A3`], ['Dimensions', 'in mm, measured from the 3D model']], i + 1, i); return s;
 }
 
 /** The noses of a set that are to be drawn, one for each that looks different: [{ nose, cars }], cars by their place in the set. */
@@ -125,7 +126,7 @@ export function noseSheet(set, k, letters) {
   const tx = beside ? left : 14, ty = beside ? 12 : top; s.text(tx, ty + 5, 'Oblique', 2.1, SEMI); s.text(tx, ty + 8.4, 'not to scale', 1.75, MED, 'l', DIM); s.cube(VIEWS.oblique, tx + 16, ty + 27, beside ? 9 : 11, 0, '');
   const y = base - o.low * b + 14; if (y < 205) { s.text(fx - 53, y, 'How to read it', 2.1, SEMI); [`The nose is cut every ${mm(o.step)} mm, and each cut is drawn as a line.`, 'Lines that lie close together show a steep part, lines far apart a flat one.', 'The same cut has the same number in every view.', `Every ${mm(MAIN)} mm the line is heavier.`].forEach((t, i) => fitted(s, fx - 53, y + 4.6 + i * 3.4, t, 1.75, MED, 112, DIM)); }
   const first = set.cars[cars[0]], types = [...new Set(cars.map((i) => set.cars[i].type))].join(', ');
-  block(s, set, set.name, `Nose, ${which}`, types || first.type, [['Lines', set.lines || '\u2013'], ['Scale', `1:${one}, front view 1:${two}, when printed on A3`], ['Dimensions', 'in mm, measured from the 3D model']], (n > 1 ? n + 2 : 2) + k, cars); return s;
+  block(s, set, set.name, `Nose, ${which}`, types || first.type, [['Lines', set.lines || '\u2013'], ['Scale', `1:${one}, front view 1:${two}, when printed on A3`], ['Dimensions', 'in mm, measured from the 3D model']], n + 1 + k, cars); return s;
 }
 
 /** Where the views of a car are on its sheet: { top: [x, y, scale], ... }. A place [u, v] of a view, in metres, is at x + u * scale and y - v * scale. */
@@ -166,7 +167,7 @@ export function setSheet(set, letters) {
   }
   const last = first + (rows - 1) * step, y = rows > 3 ? last + 21 : Math.max(last + 31, 110), row = Math.min(7.6, (283 - y - 8) / n), h = Math.min(1.9, row * 0.3), plates = set.cars.some((c) => c.plate), X = plates ? [x0, x0 + 14, x0 + 54, x0 + 92, x0 + 158] : [x0, x0 + 14, x0 + 58, x0 + 158];
   s.text(x0, y, 'Carriages', 2.6, SEMI); ['Car', 'Type', ...(plates ? ['Number'] : []), 'Kind', 'Sheet'].forEach((t, i) => s.text(X[i], y + 7, t, 1.75, MED, 'l', DIM)); const y0 = y + 7.8;
-  set.cars.forEach((c, i) => { const at = y0 + i * row; s.lines([[[x0, at], [x0 + 168, at]]], 0.08, DIM); const b = at + row / 2 + h / 2 + 0.1; s.text(X[0], b, c.number, h, SEMI); fitted(s, X[1], b, c.type, h, MED, plates ? 38 : 42); if (plates) fitted(s, X[2], b, c.plate ?? '', h, MED, 36); fitted(s, X.at(-2), b, c.kind, h, MED, plates ? 62 : 96); s.text(X.at(-1), b, String(i + 2), h); }); s.lines([[[x0, y0 + n * row], [x0 + 168, y0 + n * row]]], 0.08, DIM);
+  set.cars.forEach((c, i) => { const at = y0 + i * row; s.lines([[[x0, at], [x0 + 168, at]]], 0.08, DIM); const b = at + row / 2 + h / 2 + 0.1; s.text(X[0], b, c.number, h, SEMI); fitted(s, X[1], b, c.type, h, MED, plates ? 38 : 42); if (plates) fitted(s, X[2], b, c.plate ?? '', h, MED, 36); fitted(s, X.at(-2), b, c.kind, h, MED, plates ? 62 : 96); s.text(X.at(-1), b, String(i + 1), h); }); s.lines([[[x0, y0 + n * row], [x0 + 168, y0 + n * row]]], 0.08, DIM);
   const v = set.cars[0].views.oblique, [a0, z0, a1, z1] = v.box, q = Math.min(196 / (a1 - a0), (219 - y - 2) / (z1 - z0)); s.view(v, q, 208 + (196 - q * (a1 - a0)) / 2 - a0 * q, 219 + z0 * q, { thin: Math.min(1, 0.09 * q) }); s.text(208, y, `Car ${set.cars[0].number}`, 2.1, SEMI); s.text(208, y + 3.4, 'not to scale', 1.75, MED, 'l', DIM);
-  block(s, set, set.name, `${n}-car set`, set.note ?? '', [['Lines', set.lines || '\u2013'], ['Scale', `1:${one} when printed on A3`], ['Dimensions', 'on the carriage sheets, in mm']], 1, -1); return s;
+  block(s, set, set.name, `${n}-car set`, set.note ?? '', [['Lines', set.lines || '\u2013'], ['Scale', `1:${one} when printed on A3`], ['Dimensions', 'on the carriage sheets, in mm']], n + 1 + (set.noses?.length ?? 0), -1); return s;
 }
