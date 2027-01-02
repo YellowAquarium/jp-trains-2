@@ -185,6 +185,7 @@ Then run `python viewer/build_list.py`, which adds the sheets to `trains.json`, 
 
 - **Cars:** packed with gzip, to about a fifth of their size, and unpacked in the browser. Nothing is lost: the script unpacks every car again and compares it with the original. The files in the repo stay plain, and the page reads both kinds.
 - **Scripts of the page:** without their comments.
+- **Blueprint generator:** the addresses of its scripts get the number of its version, so a browser never mixes old and new ones. If it still does, the page asks the visitor to refresh and draws nothing. This happens by itself, there is nothing to run.
 - **Page:** in the main folder of the site, so its address has no `viewer/` in it. Addresses with `viewer/` lead there too.
 - **Old address:** the viewer used to be on GitHub Pages. `index.html` here and in the main folder send visitors from there to the new address, with the train they had picked. The script leaves that part out of the public site.
 - **Missing files:** the script stops with an error, so that a broken site is not published.
@@ -214,6 +215,7 @@ It needs only Python 3, and [Cloudflare Pages](https://developers.cloudflare.com
 | `routes.js` | The route map: drawing it |
 | `blueprint.js` | The sheet in the blueprint window |
 | `check_stamps.py` | Checks the stamps on the blueprints |
+| `one_version.py` | Keeps the files of the blueprint generator of one version on the public site, see above |
 | `blueprint-generator/` | The page that draws the blueprints, see its [README](blueprint-generator/README.md). It is linked in the note about the site. |
 | `hold.js` | Zooming and moving the route map and the blueprints |
 | `routes.json`, `routes-close.json` | The coast, railway lines and stations of the map, written by `make_routes.py`. The page fetches them when the map is opened and when somebody zooms in. Made from [station_database](https://github.com/Seo-4d696b75/station_database), with lines from MLIT and a coast from GSI, simplified: [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/), not MIT. |

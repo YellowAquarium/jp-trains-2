@@ -6,7 +6,8 @@ It writes the folder site/ in the main folder of the repo (not part of the repo 
 
 - the page, straight in the main folder of the site, without the scripts and READMEs beside it; the comments are left out of
   its .js files, and nothing else in them changes
-- the blueprint generator, a page of its own in blueprint-generator/
+- the blueprint generator, a page of its own in blueprint-generator/, with the number of its version in all its addresses, see
+  one_version.py
 - the sounds, as they are
 - for every train in trains.json, its formation.json and its cars. A set that is not listed there stays off the site
 - the cars packed with gzip, under their usual names; the page unpacks them, see unpack() in stage.js. Nothing is lost: each
@@ -20,7 +21,7 @@ placeholder whose train has a detailed set, see build_list.py. A car that has no
 the same every time, so visitors only fetch the ones that have. It needs only Python 3.
 """
 import concurrent.futures, gzip, json, os, re, shutil, struct, sys
-import check_stamps
+import check_stamps, one_version
 
 HERE = os.path.dirname(os.path.abspath(__file__)); ROOT = os.path.dirname(HERE); SITE = os.path.join(ROOT, "site")
 LEFT_OUT = (".py", ".mjs", ".md", ".pyc") # of the files in viewer/, besides the folder signage/
@@ -52,6 +53,13 @@ def bare(code):
     code = code.replace("\r\n", "\n")
     code = re.sub(r"^[ \t]*/\*(?:(?!\*/).)*\*/[ \t]*\n", lambda m: m[0] if "@license" in m[0] else "", code, flags=re.M | re.S)
     return re.sub(r"^[ \t]*//.*\n", "", code, flags=re.M)
+
+def drawing():
+    """The files of the blueprint generator and the scripts of the viewer that it borrows, without comments, by their names in its folder."""
+    top = os.path.join(HERE, "blueprint-generator"); files = {n: os.path.join(HERE, n) for n in one_version.BORROWED.values()}
+    for folder, _, names in os.walk(top):
+        files |= {os.path.relpath(os.path.join(folder, n), top).replace(os.sep, "/"): os.path.join(folder, n) for n in names if not n.endswith(LEFT_OUT)}
+    return {n: bare(read(p).decode("utf-8")).encode("utf-8") if n.endswith(".js") else read(p) for n, p in files.items()}
 
 def moved_out(page):
     """The page without the script that sends visitors on from the old address."""
@@ -99,7 +107,7 @@ def check(trains):
 
 def main():
     with open(os.path.join(HERE, "trains.json"), encoding="utf-8") as f: trains = json.load(f)
-    check(trains)
+    check(trains); generator = one_version.joined(drawing())
     if "--check" in sys.argv: import build_list; build_list.once(); print("The cars have their couplers and the materials for their liveries, no train is listed twice, and the blueprints are in order"); return
     check_stamps.all_stamped()
     if os.path.isdir(SITE): shutil.rmtree(SITE)
@@ -111,7 +119,9 @@ def main():
             data = read(os.path.join(folder, n))
             if n.endswith(".js"): data = bare(data.decode("utf-8")).encode("utf-8")
             if n == "index.html" and folder == HERE: data = moved_out(data.decode("utf-8")).encode("utf-8")
-            page += write(os.path.relpath(os.path.join(folder, n), HERE).replace(os.sep, "/"), data)
+            name = os.path.relpath(os.path.join(folder, n), HERE).replace(os.sep, "/")
+            if not name.startswith("blueprint-generator/"): page += write(name, data)
+    for n, data in generator.items(): page += write(f"blueprint-generator/{n}", data)
     for n in ("LICENSE", "ASSETS-LICENSE.md"): page += write(n, read(os.path.join(ROOT, n)))
     page += write("_redirects", REDIRECTS.encode()) + write("404.html", NOT_FOUND.encode())
 

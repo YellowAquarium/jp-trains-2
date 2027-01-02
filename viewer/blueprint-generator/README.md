@@ -98,6 +98,7 @@ Official sheets are licensed under [CC BY-NC 4.0](https://creativecommons.org/li
 | "Keys are not switched on here yet" | Official blueprints can't be made for the moment. Try again another day. |
 | "The site could not be reached to stamp the sheets" | Draw the train again in a little while. On a copy of the page on your own computer keys never work: use the public one. |
 | "This train could not be drawn" | The message names the car. Open it in the viewer, or another program that shows .glb files, to see whether the file is in order. |
+| "Your browser still has some of its old files" | The page was updated and your browser kept a part of the old one. Press **Refresh**. |
 | The page gets slow or the browser closes it | The computer ran out of memory. Close other tabs and draw fewer trains at once. |
 | The cars have odd names | Without a `README.md` they come from the names of the files. Name a car `car02_moha_e230_3500.glb` to get "MoHa E230-3500". |
 
@@ -124,6 +125,7 @@ It is a page without a build step. Serve the main folder of the repo with `pytho
 | `check.html`, `check.js` | The page that tells whether a file is official |
 | `../../functions/stamps/[do].js` | The part on the server: checks keys and makes stamps |
 | `../check_stamps.py` | Checks the stamps before the site is built |
+| `../one_version.py` | Gives all files of the page the number of their version when the site is built, so that old and new ones never mix |
 | `worker.js` | Draws one car in the background. Up to four run at once. |
 | `engine/glb.js` | Reads a .glb file with its doors shut and its pictures |
 | `engine/draw.js` | The lines of a view: edges, outlines, and what hides what |
