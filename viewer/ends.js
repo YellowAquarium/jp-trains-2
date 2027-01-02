@@ -7,6 +7,13 @@
 import { BoxGeometry, BufferAttribute, BufferGeometry, Group, Mesh, MeshStandardMaterial, ShapeUtils, Vector2, Vector3 } from 'three';
 
 export const RAIL_HEAD = 0.065; // metres
+export const RAIL_FOOT = -0.15; // metres: the underside of the rails
+
+/** Marks what lies under and round the rails and can be taken away from them: the stones, the sleepers and the buffer stops. See setBed() in stage.js. */
+export function bedding(part) {
+  part.traverse((o) => { if (o.isMesh) o.userData.bedding = true; });
+  return part;
+}
 export const ROOM = 14; // metres between the train and the face of the buffer stop
 const LIGHTER = 2.5; // the stones from below, where no lamp shines: how much lighter they are, or they would be lost against the dark backdrop
 const BEHIND = { rails: 1.5, stones: 2.3 }; // metres of rail and of level stones behind that face

@@ -7,7 +7,7 @@ import {
 } from 'three';
 import { Controls } from './controls.js';
 import { daylight } from './daylight.js';
-import { RAIL_HEAD, bed, box, bufferStops, lengths, lengthsOn } from './ends.js';
+import { RAIL_FOOT, RAIL_HEAD, bed, bedding, box, bufferStops, lengths, lengthsOn } from './ends.js';
 import { GLTFLoader } from './lib/three/loaders/GLTFLoader.js';
 
 // A long train gets few shadow points per metre along its length, and a surface that slopes away from the lamp within the points that
@@ -293,24 +293,24 @@ export function buildTrack(track, from, to, on = false, stony = true) {
     for (const s of [-1, 1]) g.add(box(x0, x1, -0.12, 0, s * track.half - 0.28, s * track.half + 0.28, concrete));
   } else {
     const half = track.gauge / 2;
-    if (stony) g.add(bed(level[0], level[1], half + 0.82, -0.19, ground, 0.6, new MeshStandardMaterial({ map: speckle(104, 158), roughness: 1 }), 0.42));
+    if (stony) g.add(bedding(bed(level[0], level[1], half + 0.82, -0.19, ground, 0.6, new MeshStandardMaterial({ map: speckle(104, 158), roughness: 1 }), 0.42)));
     for (const s of [-1, 1]) {
       const z = s * (half + RAIL_HEAD / 2);
       g.add(
         box(x0, x1, -0.045, 0, z - RAIL_HEAD / 2, z + RAIL_HEAD / 2, steel),
         box(x0, x1, -0.13, -0.045, z - 0.009, z + 0.009, steel),
-        box(x0, x1, -0.15, -0.13, z - 0.06, z + 0.06, steel),
+        box(x0, x1, RAIL_FOOT, -0.13, z - 0.06, z + 0.06, steel),
       );
     }
     const pitch = 0.62, n = Math.floor((x1 - x0) / pitch);
     const sleepers = new InstancedMesh(new BoxGeometry(0.22, 0.1, 2 * half + 0.93), new MeshStandardMaterial({ color: 0xb4b0a7, roughness: 0.9 }), n);
     const m = new Matrix4();
     for (let i = 0; i < n; i++) sleepers.setMatrixAt(i, m.makeTranslation(x0 + (i + 0.5) * pitch, -0.2, 0));
-    g.add(sleepers);
+    g.add(bedding(sleepers));
   }
   let stops = bufferStops(track, Math.min(from, to), Math.max(from, to), concrete);
   if (on) stops = [stops[+(to > from)]];
-  g.add(...stops);
+  g.add(...(track.kind === 'rail' ? stops.map(bedding) : stops)); // a guideway is all there is under its train, and stays whole
   g.traverse((o) => {
     if (!o.isMesh) return;
     o.castShadow = o.receiveShadow = true;
@@ -357,6 +357,9 @@ export class Stage {
     this.ground.receiveShadow = true;
     this.scene.add(this.ground);
     this.wire = false;
+    this.bedded = true; // see setBed()
+    this.onRails = false;
+    this.level = 0; // the height of the baseboard under the track on show
     this.lines = [wireLines(true), wireLines(false)];
     this.bodies = [wireBody(FrontSide), wireBody(DoubleSide)];
     this.hour = null; // the hour of the light, or null for that of a studio, see setHour()
@@ -370,6 +373,7 @@ export class Stage {
       onReset: () => this.onReset?.(), // the page puts its own buttons back as well, see app.js
       onDoors: () => this.onDoors?.(),
       onHorn: () => this.onHorn?.(),
+      onBed: () => this.onBed?.(),
       onAgain: () => this.onAgain?.(),
     });
 
@@ -496,6 +500,26 @@ export class Stage {
         m.emissiveIntensity = on * (DISPLAY.test(m.name) ? 1 : 1.5);
       }
     }
+  }
+
+  /** Whether the track on show has a bed that can be taken away: one on rails does, a guideway does not. */
+  get hasBed() { return this.onRails; }
+
+  /** Shows the track with its stones, sleepers and buffer stops, or nothing of it but the rails. It stays like that when another train comes on. */
+  setBed(on) {
+    this.bedded = on;
+    this.#settle();
+    this.#shade();
+  }
+
+  #settle() {
+    for (const track of [this.track, this.more]) track?.traverse((o) => {
+      if (!o.userData.bedding) return;
+      o.visible = this.bedded;
+      if (this.bedded) delete o.raycast;
+      else o.raycast = untouched; // the pointer goes through what is not there
+    });
+    this.ground.position.y = this.bedded || !this.hasBed ? this.level : RAIL_FOOT; // so that the shadows lie where the rails do
   }
 
   /** Switches the wireframe view on or off. It stays as it is when another train comes on. The cars' own materials are never touched. */
@@ -726,7 +750,8 @@ export class Stage {
     }
     const t = yard ? yard.track(track, b.max.x) : buildTrack(track, own.min.x, own.max.x);
     this.track = t.group;
-    this.ground.position.y = t.ground;
+    this.level = t.ground;
+    this.onRails = track.kind === 'rail';
     if (joint) {
       const [end, far] = joint.side > 0 ? [own.max.x, b.max.x + AWAY] : [own.min.x, b.min.x - AWAY], on = buildTrack(track, end, far, true);
       this.more = on.group;
@@ -739,6 +764,7 @@ export class Stage {
       this.#light(0, b, t, track);
       if (yard) this.#light(1, b, t, track); // for a train that is picked out, see pickOut()
     }
+    this.#settle();
     this.#dress();
     this.scene.add(train, this.track);
     this.bed = t.bed ?? new Box3().setFromObject(this.track);

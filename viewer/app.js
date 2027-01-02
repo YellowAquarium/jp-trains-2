@@ -568,6 +568,7 @@ async function open() {
   remember(train, livery);
   if (stage.hasDoors) sounds.prepare(train, stage.hasEnds);
   doorButton();
+  bedButton();
   if (comes && moves) {
     $('couple').disabled = true;
     stage.meet({ edge: edge() });
@@ -884,6 +885,21 @@ function doorButton() {
   $('doors').setAttribute('aria-pressed', String(!!stage.doors?.open));
 }
 
+/** Shows or hides everything of the track but the rails, for every train until it is pressed again. */
+function trackBed() {
+  if (!picked || !now.train || sheet.on || !stage.hasBed) return;
+  const on = !stage.bedded;
+  stage.setBed(on);
+  try { localStorage.setItem('bed', on ? 'on' : 'off'); } catch { /* storage switched off: it lasts until the page closes */ }
+  bedButton();
+}
+
+/** Its button under the view cube: not for a guideway, which has nothing to take away. */
+function bedButton() {
+  $('bed').hidden = !stage.hasBed;
+  $('bed').setAttribute('aria-pressed', String(stage.bedded));
+}
+
 /** Back to the view that this train or car opened with. */
 function reset() {
   if (!now.train || !stage.box) return;
@@ -906,6 +922,7 @@ function viewCube() {
     turn: { start: () => stage.controls?.turnStart(), by: (x, y) => stage.controls?.turnBy(x, y), end: () => stage.controls?.turnEnd() },
   });
   $('house').addEventListener('click', reset);
+  $('bed').addEventListener('click', trackBed);
 }
 
 // ---------------------------------------------------------------- phones
@@ -1674,7 +1691,7 @@ async function start() {
   } catch {
     // The list and the names still work, with an empty stage
     const no = t('This browser could not start 3D graphics (WebGL 2), which the viewer needs.');
-    stage = { setMode() {}, setHour() {}, setWire() {}, resize() {}, frame() {}, clear() {}, paint() {}, home() {}, visit() {}, face() {}, turnTo() {}, pickOut() {}, swing() {}, couple(joining, at, ended) { ended(); }, meet() {}, show: async () => { setTimeout(say, 0, no, '3D表示をご利用になれません'); return true; } };
+    stage = { setMode() {}, setHour() {}, setWire() {}, setBed() {}, resize() {}, frame() {}, clear() {}, paint() {}, home() {}, visit() {}, face() {}, turnTo() {}, pickOut() {}, swing() {}, couple(joining, at, ended) { ended(); }, meet() {}, show: async () => { setTimeout(say, 0, no, '3D表示をご利用になれません'); return true; } };
     say(no, '3D表示をご利用になれません');
   }
   const size = () => stage.resize($('canvas').clientWidth, $('canvas').clientHeight, devicePixelRatio);
@@ -1733,6 +1750,8 @@ async function start() {
   stage.onLook = (camera) => viewCube.cube.show(camera);
   stage.onDoors = doors;
   stage.onHorn = horn;
+  stage.onBed = trackBed;
+  try { if (localStorage.getItem('bed') === 'off') stage.setBed(false); } catch { /* storage switched off */ }
   stage.onAgain = () => $('again').click(); // nothing for a line-up, whose button is off
   $('open').addEventListener('click', back);
   $('before').addEventListener('click', () => step(-1));

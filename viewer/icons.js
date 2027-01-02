@@ -7,6 +7,8 @@ const EYE = 'M2.8 12Q7 6 12 6T21.2 12Q17 18 12 18T2.8 12z';
 // The train and the member of staff keep the proportions of the public pictogram for station staff, 1600 units each way
 const TRAIN = `<path fill="${INK}" fill-rule="evenodd" d="M1083 166H1277A56 56 0 0 1 1333 222V412Q1333 462 1309 510L1271 517L1339 602H1290L1250 552H1109L1069 602H1020L1089 517L1050 510Q1026 462 1026 412V222A57 56 0 0 1 1083 166zM1112 187Q1104 187 1104 195V214Q1104 222 1112 222H1247Q1255 222 1255 214V195Q1255 187 1247 187zM1076 252Q1057 252 1057 271V357Q1057 376 1076 376H1283Q1302 376 1302 357V271Q1302 252 1283 252zM1095 421a25 25 0 1 0 0 50a25 25 0 1 0 0 -50zM1264 421a25 25 0 1 0 0 50a25 25 0 1 0 0 -50z"/>`;
 const SHAPES = {
+  // a track that runs off into the distance; the sleepers go as the button is switched off, see #bed in style.css
+  bed: `<path class="ties" fill="${INK}" d="M7 4.200H17V5.900H7zM5.600 8H18.400V10.100H5.600zM4 12.400H20V14.900H4zM2.200 17.400H21.800V20.300H2.200z"/><path fill="none" stroke="#ffffff" stroke-width="4" d="M9.900 3L6.700 21.400M14.100 3L17.300 21.400"/><path fill="none" stroke="${INK}" stroke-width="2" d="M9.900 3L6.700 21.400M14.100 3L17.300 21.400"/>`,
   // a train from the front
   car: `<g transform="translate(-35.660 -3.500) scale(.0404)">${TRAIN}</g>`,
   // three coupled cars from the side

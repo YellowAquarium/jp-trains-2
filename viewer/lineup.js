@@ -10,7 +10,7 @@
 import {
   BoxGeometry, Box3, BufferAttribute, BufferGeometry, Color, DoubleSide, FrontSide, Group, InstancedMesh, Matrix3, Matrix4, Mesh, MeshBasicMaterial, MeshStandardMaterial, Vector3,
 } from 'three';
-import { bed, box } from './ends.js';
+import { RAIL_FOOT, bed, bedding, box } from './ends.js';
 import { buildTrack, speckle } from './stage.js';
 
 const FRONT = 26; // metres of track in front of the trains, besides what every track has behind its end
@@ -139,7 +139,7 @@ function yard(track, rows, far) {
   const steel = new MeshStandardMaterial({ color: 0x9da1a4, roughness: 0.6, metalness: 0.3 }), dark = new MeshStandardMaterial({ color: 0x2c2e31, roughness: 0.6, metalness: 0.3 });
   const { first, every, top, deep, beside } = POLES, [from, to] = [low - beside, high + beside], wires = new Group(), [x0, x1] = reach;
   for (let x = first; x < x1; x += every) {
-    for (const z of [from, to]) loose.add(box(x - 0.15, x + 0.15, ground, top + 0.1, z - 0.15, z + 0.15, steel));
+    for (const z of [from, to]) loose.add(box(x - 0.15, x + 0.15, RAIL_FOOT, top + 0.1, z - 0.15, z + 0.15, steel), bedding(box(x - 0.15, x + 0.15, ground, RAIL_FOOT, z - 0.15, z + 0.15, steel))); // without the stones they stand as high as the rails
     const n = Math.round((to - from) / 1.1), z = (i) => from + (i * (to - from)) / n;
     for (const s of [-0.25, 0.25]) {
       for (const y of [top, top - deep]) loose.add(bar([x + s, y, from], [x + s, y, to], 0.08, steel));
@@ -152,15 +152,16 @@ function yard(track, rows, far) {
     for (let x = 7.2 - DROPS * Math.floor((7.2 - x0) / DROPS); x < x1; x += DROPS) wires.add(bar([x, WIRE, row], [x, WIRE + ABOVE, row], 0.012, dark));
   }
   // The wires are one plain grey that shows against the light backdrop as well as the dark one
-  const joined = [[loose, cornered({})], [wires, new MeshBasicMaterial({ color: 0x7f878c })]].map(([group, material]) => {
+  const joined = [[loose, cornered({})], [loose, cornered({}), true], [wires, new MeshBasicMaterial({ color: 0x7f878c })]].map(([group, material, under = false]) => {
     group.updateMatrixWorld(true);
     const parts = [];
-    group.traverse((o) => { if (o.isMesh) parts.push(o); });
+    group.traverse((o) => { if (o.isMesh && !!o.userData.bedding === under) parts.push(o); });
     const mesh = new Mesh(join(parts), material);
     for (const m of new Set(parts.map((o) => o.material))) m.dispose();
     return mesh;
   });
-  for (const o of [stones, sleepers, joined[0]]) o.castShadow = o.receiveShadow = true;
+  for (const o of [stones, sleepers, joined[1]]) bedding(o); // the buffer stops and the lowest part of the posts
+  for (const o of [stones, sleepers, joined[0], joined[1]]) o.castShadow = o.receiveShadow = true;
   all.add(stones, sleepers, ...joined); // the wires cast no shadow: it would lie across every train
   return { group: all, ground, reach, bed: new Box3(new Vector3(x0, ground, from), new Vector3(x1, 0, to)) };
 }

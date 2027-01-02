@@ -330,7 +330,7 @@ a { color: var(--link); text-decoration: underline; text-decoration-color: var(-
 .stick i { width: 48px; height: 48px; background: var(--accent); border: 1px solid #16181a; border-radius: 50%; pointer-events: none; }
 
 /* The view cube, over the row of cars at the right. Its sides are white like the signs, in both modes */
-.cube { position: fixed; right: 20px; bottom: calc(var(--foot-height, 194px) - 14px); width: 124px; height: 124px; pointer-events: none; }
+.cube { position: fixed; z-index: 1; right: 20px; bottom: calc(var(--foot-height, 194px) + 20px); width: 124px; height: 124px; pointer-events: none; }
 .cube > svg { display: block; width: 100%; height: 100%; overflow: visible; touch-action: none; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
 .cube > svg g { pointer-events: auto; cursor: pointer; }
 .cube .held g { cursor: grabbing; }
@@ -347,9 +347,15 @@ a { color: var(--link); text-decoration: underline; text-decoration-color: var(-
 #house { position: absolute; top: 0; left: -6px; display: grid; place-items: center; width: 28px; height: 28px; padding: 0; background: var(--raised); border: 1px solid var(--line); pointer-events: auto; }
 #house:hover { border-color: var(--accent); }
 #house svg { width: 18px; height: 18px; }
-.touch .cube { bottom: calc(var(--foot-height, 194px) + 72px); } /* over the horn */
-@media (min-width: 821px) and (min-height: 501px) and (max-height: 640px) { .touch .cube { right: 236px; bottom: calc(var(--foot-height, 194px) - 14px); } } /* beside the horn and the stick */
-@media (min-width: 821px) and (max-height: 600px) { .cube { width: 88px; height: 88px; bottom: calc(var(--foot-height, 194px) - 36px); } } /* clear of the buttons in a low window */
+/* The bed of the track, under the cube. The cube keeps its place where there is no such button */
+#bed { position: absolute; top: calc(100% + 2px); left: calc(50% - 14px); display: grid; width: 28px; height: 28px; padding: 0; background: none; border: 0; pointer-events: auto; }
+#bed[hidden] { display: none; }
+#bed .pict { width: 28px; height: 28px; }
+@media (hover: hover) { #bed:hover .pict { box-shadow: 0 0 0 2px var(--accent); } }
+#bed[aria-pressed="false"] .ties { display: none; }
+.touch .cube { bottom: calc(var(--foot-height, 194px) + 106px); } /* over the horn */
+@media (min-width: 821px) and (min-height: 501px) and (max-height: 640px) { .touch .cube { right: 236px; bottom: calc(var(--foot-height, 194px) + 20px); } } /* beside the horn and the stick */
+@media (min-width: 821px) and (max-height: 600px) { .cube { width: 88px; height: 88px; bottom: calc(var(--foot-height, 194px) + 2px); } } /* clear of the buttons in a low window */
 
 /* Light and dark: a switch that fills up the row, so that "Reset view" starts where the volume does.
    The knob covers its own sign under it and part of the other one */
@@ -552,10 +558,12 @@ a { color: var(--link); text-decoration: underline; text-decoration-color: var(-
   .settings .mode { display: block; width: 100px; height: 46px; }
 
   /* Under the sign, across from those two */
-  .cube, .touch .cube { position: relative; right: auto; bottom: auto; order: 1; width: 100px; height: 100px; margin: -4px -50px -52px 6px; }
+  .cube, .touch .cube { position: relative; z-index: auto; right: auto; bottom: auto; order: 1; width: 100px; height: 100px; margin: -4px -50px -52px 6px; }
   .quick { order: 2; }
   #house { left: 6px; top: 104px; width: 40px; height: 40px; }
   #house svg { width: 24px; height: 24px; }
+  #bed { left: 52px; top: 104px; width: 40px; height: 40px; }
+  #bed .pict { width: 40px; height: 40px; }
 
   /* What is used all the time, over the cars */
   .tools { display: flex; position: fixed; bottom: calc(187px + env(safe-area-inset-bottom)); left: 12px; right: 12px; margin-bottom: 0; gap: 8px; }
@@ -654,7 +662,7 @@ a { color: var(--link); text-decoration: underline; text-decoration-color: var(-
 }
 @media (max-width: 380px) {
   .cube, .touch .cube { width: 88px; height: 88px; margin-left: 2px; margin-bottom: -40px; }
-  #house { top: 92px; }
+  #house, #bed { top: 92px; }
 }
 @media (max-width: 370px) {
   .switch [data-pict] { gap: 5px; padding: 0 8px 0 6px; font-size: 14px; }
@@ -676,6 +684,7 @@ a { color: var(--link); text-decoration: underline; text-decoration-color: var(-
   .quick { flex: none; padding: 0 var(--right) 0 0; }
   .cube, .touch .cube { position: absolute; top: 48px; right: calc(var(--right) + 4px); width: 104px; height: 104px; margin: 0; }
   #house { left: -36px; top: 4px; }
+  #bed { left: -36px; top: 50px; }
   .settings { top: 52px; right: var(--right); max-height: calc(100dvh - 72px); }
   .tools { bottom: calc(100px + env(safe-area-inset-bottom)); left: auto; right: var(--right); }
   .touch .stick { left: var(--left); bottom: calc(122px + env(safe-area-inset-bottom)); width: 104px; height: 104px; }

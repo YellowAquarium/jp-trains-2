@@ -73,6 +73,7 @@ export default {
   'Move and zoom 3x faster': '移動と拡大・縮小が3倍速',
   'First person and back': '一人称視点との切り替え',
   'Doors and moving parts': 'ドアなどの可動部',
+  'Sleepers, ballast and buffer stops on or off': 'まくらぎ・バラスト・車止めの表示切り替え', 'Sleepers, ballast and buffer stops (B)': 'まくらぎ・バラスト・車止め（B）', 'Sleepers, ballast and buffer stops': 'まくらぎ・バラスト・車止め',
   'Horn': '警笛',
   'Leave a tip': '応援する',
   'Everything here is free and stays free. If you enjoy the trains, a tip is welcome but never expected.': 'ここにあるものはすべて無料で、これからも無料です。車両を楽しんでいただけましたら、チップは歓迎しますが、どうぞお気遣いなく。',
@@ -104,7 +105,7 @@ export default {
   'The change on {1}': '{1}の変更を表示（1件）',
 
   // the stage
-  '3D model. Drag with the left button to move, with the right button to turn, use the wheel to zoom, and the keys W, A, S, D, Q and E to move the camera. C swaps to first person and back, Space opens or closes the doors and everything else that moves, H sounds the horn, and J plays the arrival sound again.': '3Dモデル。左ドラッグで移動、右ドラッグで回転、ホイールで拡大・縮小します。W・A・S・D・Q・Eキーでカメラが移動します。Cキーで一人称視点と切り替え、スペースキーでドアなどの可動部を開閉し、Hキーで警笛を鳴らし、Jキーで到着音をもう一度再生します。',
+  '3D model. Drag with the left button to move, with the right button to turn, use the wheel to zoom, and the keys W, A, S, D, Q and E to move the camera. C swaps to first person and back, Space opens or closes the doors and everything else that moves, B shows or hides the sleepers, ballast and buffer stops, H sounds the horn, and J plays the arrival sound again.': '3Dモデル。左ドラッグで移動、右ドラッグで回転、ホイールで拡大・縮小します。W・A・S・D・Q・Eキーでカメラが移動します。Cキーで一人称視点と切り替え、スペースキーでドアなどの可動部を開閉し、Bキーでまくらぎ・バラスト・車止めの表示を切り替え、Hキーで警笛を鳴らし、Jキーで到着音をもう一度再生します。',
   'Back to the list of trains': '車両一覧に戻る',
   'Back': '戻る',
   'The train before in this group': 'このグループの前の車両',

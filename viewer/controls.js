@@ -11,6 +11,7 @@
 //   Q, E                     straight down and straight up from the ground, however the camera is tilted; three times as fast with Shift, like W, A, S, D
 //   C                        swap between turning round the train and first person
 //   Space                    open or close the doors and everything else that moves
+//   B                        show or hide the sleepers, the ballast and the buffer stops
 //
 // Nothing holds the camera back: it goes as far away as one likes, through the train, under the track, and over the top until it is upside down.
 import { Plane, Quaternion, Raycaster, Vector2, Vector3 } from 'three';
@@ -32,8 +33,8 @@ export class Controls {
   /**
    * scene() gives what is on show: {box, solid, rows}: the train's box, the objects that can be taken hold of, and where the trains of a line-up stand, from side to side.
    */
-  constructor(camera, canvas, { scene, onChange, onStart, onReset, onDoors, onHorn, onAgain }) {
-    Object.assign(this, { camera, canvas, scene, onChange, onStart, onReset, onDoors, onHorn, onAgain });
+  constructor(camera, canvas, { scene, onChange, onStart, onReset, onDoors, onHorn, onAgain, onBed }) {
+    Object.assign(this, { camera, canvas, scene, onChange, onStart, onReset, onDoors, onHorn, onAgain, onBed });
     this.target = new Vector3(); // the point straight ahead that the view was set up with; it moves along with the camera
     this.fingers = new Map();
     this.drag = null;
@@ -192,12 +193,13 @@ export class Controls {
     this.fast = e.shiftKey;
     if (e.code === 'Tab') this.tabbed = true;
     if (e.defaultPrevented || typing(e.target) || !this.scene().box || this.paused) return; // no box: no train has been picked yet
-    if (e.code === 'KeyC' || e.code === 'KeyH' || e.code === 'KeyJ' || (e.code === 'Space' && !this.#presses(e))) {
+    if (e.code === 'KeyC' || e.code === 'KeyH' || e.code === 'KeyJ' || e.code === 'KeyB' || (e.code === 'Space' && !this.#presses(e))) {
       e.preventDefault(); // Space would scroll the page or press the button that was clicked last
       if (e.repeat) return;
       if (e.code === 'KeyC') this.setFirstPerson(!this.firstPerson);
       else if (e.code === 'KeyH') this.onHorn();
       else if (e.code === 'KeyJ') this.onAgain();
+      else if (e.code === 'KeyB') this.onBed();
       else this.onDoors();
       return;
     }
