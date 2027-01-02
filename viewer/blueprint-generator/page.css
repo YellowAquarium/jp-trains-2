@@ -85,6 +85,11 @@ article select { flex: 1 1 200px; min-width: 0; }
 .check li button { display: flex; gap: 12px; align-items: center; width: 100%; padding: 0; text-align: left; white-space: normal; }
 .check img { flex: none; display: block; }
 .check span { padding-right: 10px; }
+.check li { display: flex; flex-direction: column; background: var(--raised); }
+.check li button { flex: 1; }
+.check label { display: flex; align-items: center; gap: 10px; min-height: 40px; padding: 0 12px; cursor: pointer; }
+.check label input { flex: none; width: 18px; height: 18px; min-height: 0; margin: 0; accent-color: var(--accent); }
+.check .ignored button { opacity: 0.45; }
 .check li button[aria-current] { background: #ffd400; border-color: #ffd400; color: #0b0d0f; } /* the yellow of the box on the sheet */
 footer { margin: 28px 0 32px; color: var(--soft); font-size: 13px; }
 @media (max-width: 560px) { .fields { padding-left: 0; } .row > button { flex: 1 1 auto; } }

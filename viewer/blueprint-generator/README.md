@@ -51,7 +51,7 @@ Otherwise it says how many places to look at. Open the list: each place names th
 | A short bit of a line that belongs to nothing | A leftover of a line that is mostly hidden, or a stray mark in the texture | Remove the mark if it isn't on the real train. If it is, leave it. |
 | Lettering too small to trace cleanly | The letters are only a few pixels high | Paint them larger or sharper, or use the raw version in place of the baked one |
 
-These are hints, not errors. If a place looks right to you, for example because the real train has a line that ends there, keep it as it is. The check knows clean lines, not trains: whether a door is in the right place is for you to see.
+These are hints, not errors. If a place looks right to you, for example because the real train has a line that ends there, keep it as it is, and tick **Ignore** under it in the list. The entry turns pale, and the heading counts only what is left. The page remembers it in your browser, so the tick is still there when you draw the same train again, until the check no longer finds the place. Untick it to bring it back. It changes nothing in the files that you save. The check knows clean lines, not trains: whether a door is in the right place is for you to see.
 
 ### The nose sheet
 
