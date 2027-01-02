@@ -61,7 +61,7 @@ A list of the cars from front to rear. Each car has:
 
 **The blueprints**
 
-- A finished train also comes with its blueprints, in `blueprints/<set>/`: one .svg sheet per car, the sheet of the whole set, and one .pdf with all of them. The [E231-1000's](blueprints/e231-1000/) show how they look.
+- A finished train also comes with its blueprints, in `blueprints/<set>/`: one .svg sheet per car, the nose in contour lines, the sheet of the whole set, and one .pdf with all of them. The [E231-1000's](blueprints/e231-1000/) show how they look.
 - The [blueprint generator](https://jptrains-viewer.pages.dev/blueprint-generator/) draws them for you. It is a web page: there is nothing to install, and your models stay on your computer. For official blueprints you need a key of your own. Ask YellowAquarium for one in your pull request; you can add the blueprints to it afterwards.
   1. Finish the raw set and bake it first, as the blueprints have to fit the final model.
   2. Open the page, enter your key under **Key**, and drag the folder `models/detailed/<set>/` onto it.

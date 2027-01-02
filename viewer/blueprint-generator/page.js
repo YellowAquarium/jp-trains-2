@@ -3,7 +3,7 @@
 // Without one they are unofficial: nothing can be filled in, and there is only a PDF of flat pictures with a watermark, see flat.js.
 import { show } from '../blueprint.js';
 import { find, printOf, kinds, dateOf, halves } from './trains.js';
-import { carSheet, setSheet, noseSheet, noses, placed, LONG } from './engine/sheet.js';
+import { carSheet, setSheet, noseSheet, noses, placed } from './engine/sheet.js';
 import { svg } from './engine/svg.js';
 import { pdf } from './engine/pdf.js';
 import { zip } from './engine/zip.js';
@@ -66,27 +66,19 @@ function list() {
     const tick = el('input', { type: 'checkbox', checked: t.on, id: `t${i}` }); tick.addEventListener('change', () => { t.on = tick.checked; count(); });
     const n = t.list.length, bare = t.list.filter((c) => c.isBaked).length, about = [say('cars', n), bare === n ? say('onlyBaked') : bare ? say('someBaked', bare) : '', say(`state_${t.state}`, t.had), t.missing.length ? say('missing', t.missing.join(', ')) : '', t.extra.length ? say('extra', t.extra.join(', ')) : '', !t.order && n > 1 ? say('noOrder') : ''].filter(Boolean);
     const field = (key, wide, pattern) => { const input = el('input', { type: 'text', value: (who ? t : LOCKED)[key] ?? '', spellcheck: false, disabled: !who }); if (pattern) input.pattern = pattern; input.addEventListener('input', () => { t[key] = input.value.trim(); }); return el('label', { className: wide }, el('span', { textContent: say(`field_${key}`) }), input); };
-    const nose = el('input', { type: 'checkbox', checked: !!(t.nose ?? t.long >= LONG), id: `n${i}` }); nose.addEventListener('change', () => { t.nose = nose.checked; });
-    return el('li', {}, el('div', { className: 'head' }, tick, el('label', { htmlFor: `t${i}` }, el('b', { textContent: t.name || t.id }), el('small', { textContent: about.join(' ') }))), el('div', { className: 'fields' }, field('name', 'wide'), field('lines', 'wide'), field('version', 'short', '\\d+\\.\\d+\\.\\d+'), field('credit', 'mid')), el('label', { className: 'nose' }, nose, el('span', { textContent: say('nose') })));
-  })); count(); measure();
+    return el('li', {}, el('div', { className: 'head' }, tick, el('label', { htmlFor: `t${i}` }, el('b', { textContent: t.name || t.id }), el('small', { textContent: about.join(' ') }))), el('div', { className: 'fields' }, field('name', 'wide'), field('lines', 'wide'), field('version', 'short', '\\d+\\.\\d+\\.\\d+'), field('credit', 'mid')));
+  })); count();
 }
 function count() { const n = trains.filter((t) => t.on).length; $('draw').disabled = busy || !n; $('draw').textContent = say('draw', n); $('all').hidden = trains.length < 3; $('all').textContent = say(n === trains.length ? 'none' : 'all'); }
 $('all').addEventListener('click', () => { const on = trains.some((t) => !t.on); for (const t of trains) t.on = on; list(); });
-
-/** Finds the long noses among the trains in the list, one train after another, and ticks their box unless someone has set it already. */
-let ruler = null; async function measure() {
-  if (ruler || !trains.some((t) => t.long === undefined)) return; ruler = new Crew(1);
-  for (let t; !busy && (t = trains.find((q) => q.long === undefined));) { t.long = 0; for (const c of new Set([t.list[0], t.list.at(-1)])) { const { long } = await ruler.draw(() => c.source.arrayBuffer(), { only: true }).catch(() => ({ long: 0 })); t.long = Math.max(t.long, long); } const box = $(`n${trains.indexOf(t)}`); if (box && t.nose === undefined) box.checked = t.long >= LONG; }
-  ruler.end(); ruler = null;
-}
 
 // ---------------------------------------------------------------- drawing
 /** Several cars at once, each in a worker of its own. */
 class Crew {
   constructor(n) { this.free = []; this.wait = []; this.jobs = new Map(); this.id = 0; for (let i = 0; i < n; i++) this.hire(); }
   hire() { const w = new Worker(new URL('./worker.js', import.meta.url), { type: 'module' }); w.onmessage = ({ data }) => { const j = this.jobs.get(data.id); this.jobs.delete(data.id); this.free.push(w); if (data.version !== globalThis.version) { globalThis.stale?.(); data.error = 'old'; } if (data.error) j.no(new Error(data.error)); else j.yes(data); this.next(); }; w.onerror = (e) => { e.preventDefault(); const mine = [...this.jobs].find(([, j]) => j.w === w); w.terminate(); if (mine) { this.jobs.delete(mine[0]); mine[1].no(new Error(e.message || 'the browser stopped it')); } this.broken = (this.broken ?? 0) + 1; if (this.broken < 12) this.hire(); }; this.free.push(w); this.next(); }
-  draw(read, more = {}) { return new Promise((yes, no) => { this.wait.push({ read, more, yes, no }); this.next(); }); }
-  async next() { if (!this.free.length || !this.wait.length) return; const w = this.free.pop(), j = this.wait.shift(), id = this.id++; j.w = w; this.jobs.set(id, j); try { const bytes = await j.read(); w.postMessage({ id, bytes, version: globalThis.version, ...j.more }, [bytes]); } catch (e) { this.jobs.delete(id); this.free.push(w); j.no(e); this.next(); } }
+  draw(read) { return new Promise((yes, no) => { this.wait.push({ read, yes, no }); this.next(); }); }
+  async next() { if (!this.free.length || !this.wait.length) return; const w = this.free.pop(), j = this.wait.shift(), id = this.id++; j.w = w; this.jobs.set(id, j); try { const bytes = await j.read(); w.postMessage({ id, bytes, version: globalThis.version }, [bytes]); } catch (e) { this.jobs.delete(id); this.free.push(w); j.no(e); this.next(); } }
   end() { for (const w of [...this.free, ...[...this.jobs.values()].map((j) => j.w)]) w.terminate(); }
 }
 $('draw').addEventListener('click', async () => {
@@ -98,8 +90,8 @@ $('draw').addEventListener('click', async () => {
     for (const t of todo) {
       if (stop) break; step(t);
       try {
-        const cars = await Promise.all(t.list.map(async (c) => { const print = { v: '' }; const r = await crew.draw(async () => { if (stop) throw new Error('stopped'); const b = await c.source.arrayBuffer(); print.v = await printOf(c.isBaked, b.slice(0)); return b; }, { want: t.nose }).catch((e) => { throw new Error(stop ? 'stopped' : `${c.file}: ${e.message}`); }); n++; step(t); return { ...c, ...r, print: print.v }; })); kinds(cars);
-        const date = me && $('date').value ? $('date').value : today(), set = { name: t.name, lines: t.lines, version: t.version, credit: t.credit, date: dateOf(date), year: date.slice(0, 4), note: halves(t.list), cars, noses: noses(cars, t.nose) };
+        const cars = await Promise.all(t.list.map(async (c) => { const print = { v: '' }; const r = await crew.draw(async () => { if (stop) throw new Error('stopped'); const b = await c.source.arrayBuffer(); print.v = await printOf(c.isBaked, b.slice(0)); return b; }).catch((e) => { throw new Error(stop ? 'stopped' : `${c.file}: ${e.message}`); }); n++; step(t); return { ...c, ...r, print: print.v }; })); kinds(cars);
+        const date = me && $('date').value ? $('date').value : today(), set = { name: t.name, lines: t.lines, version: t.version, credit: t.credit, date: dateOf(date), year: date.slice(0, 4), note: halves(t.list), cars, noses: noses(cars) };
         let made = null; if (me) try { made = await official(t, set); } catch (e) { if (!e.why) throw e; message(`stamp_${e.why}`); if (e.why === 'wrong' || e.why === 'cancelled') { forget(); who = null; trouble = e.why; lock(); list(); } }
         if (stop) break; result(t, made ?? await unofficial(t, set), cars, !!made);
       } catch (e) { if (stop) break; n = todo.slice(0, todo.indexOf(t) + 1).reduce((a, q) => a + q.list.length, 0); done.unshift(fault(t, e.message)); results(); }

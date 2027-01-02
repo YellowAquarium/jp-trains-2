@@ -419,8 +419,8 @@ function circle(P, k) {
   return span > 1.05 && span < 6.6 ? { x, y, r, k, span } : null;
 }
 /** A thin line in a wide curve wavers with the pixels that it crosses: it is smoothed over as long a stretch as keeps it within half a pixel of where it was, so that corners stay. */
-export function soften(P, most = 0.5, widest = 48) {
-  const n = P.length; if (n < 24) return P; const ring = Math.hypot(P[0][0] - P[n - 1][0], P[0][1] - P[n - 1][1]) < 1.5, at = (i) => (ring ? P[((i % (n - 1)) + n - 1) % (n - 1)] : P[i]);
+export function soften(P, most = 0.5, widest = 48, near = 1.5) {
+  const n = P.length; if (n < 24) return P; const ring = Math.hypot(P[0][0] - P[n - 1][0], P[0][1] - P[n - 1][1]) < near, at = (i) => (ring ? P[((i % (n - 1)) + n - 1) % (n - 1)] : P[i]);
   const mean = (i, r) => { let x = 0, y = 0, m = 0; for (let k = -r; k <= r; k++) { const q = at(i + k), g = Math.exp(-3 * (k / r) ** 2); x += q[0] * g; y += q[1] * g; m += g; } return [x / m, y / m]; };
   const room = P.map((p, i) => { for (const r of [130, 95, 68, 48, 34, 24, 17, 12, 8, 5, 3]) { if (r > widest || r > n / 3 || (!ring && r > Math.min(i, n - 1 - i))) continue; const q = mean(i, r); if (Math.hypot(q[0] - p[0], q[1] - p[1]) < most) return r; } return 0; });
   const even = room.slice(); for (let i = 1; i < n; i++) even[i] = Math.min(even[i], even[i - 1] + 1); for (let i = n - 2; i >= 0; i--) even[i] = Math.min(even[i], even[i + 1] + 1);
