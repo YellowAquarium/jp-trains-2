@@ -134,7 +134,7 @@ It is a page without a build step. Serve the main folder of the repo with `pytho
 | File | What it does |
 | --- | --- |
 | `index.html`, `page.css`, `page.js` | The page: taking the files, the list, the progress and the downloads |
-| `train.svg` | The train that runs while the page draws, made from the side view of the E231-1000's own blueprint |
+| `train.svg` | The train that runs while the page draws: cars 1 and 10 of the E231-1000, after the side view of their models |
 | `words.js` | All its words, in English and Japanese |
 | `trains.js` | Finds the trains in what was dropped, names their cars, and tells whether their sheets are up to date |
 | `key.js` | Checks the key with the site, and gets the stamps |
