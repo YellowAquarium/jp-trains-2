@@ -7,7 +7,7 @@ const NEAREST = 40; // times as large as at first
 const kept = {}; // address: the file
 
 /** Shows the file at `url` in `box`, which it fills. `wanted` tells whether it still is the one to show once it has come. `proved`, where it is given,
- * tells from the bytes of the file whether it may be shown at all. `mark`, a place on the sheet ({ x, y, half, near } in its own units), gets a red box, and
+ * tells from the bytes of the file whether it may be shown at all. `mark`, a place on the sheet ({ x, y, half, near } in its own units), gets a yellow box, and
  * the view goes from the whole sheet to it, `near` times as large as at first. */
 export async function show(box, url, name, wanted, proved, mark) {
   kept[url] ??= fetch(url, { cache: 'no-cache' }).then(async (answer) => {
@@ -63,7 +63,7 @@ export async function show(box, url, name, wanted, proved, mark) {
   box.replaceChildren(sheet);
   if (mark) {
     const r = document.createElementNS('http://www.w3.org/2000/svg', 'rect');
-    for (const [key, value] of Object.entries({ x: mark.x - mark.half, y: mark.y - mark.half, width: 2 * mark.half, height: 2 * mark.half, fill: 'none', stroke: '#ff2d2d', 'stroke-width': 4, 'vector-effect': 'non-scaling-stroke' })) r.setAttribute(key, value);
+    for (const [key, value] of Object.entries({ x: mark.x - mark.half, y: mark.y - mark.half, width: 2 * mark.half, height: 2 * mark.half, fill: 'none', stroke: '#ffd400', 'stroke-width': 4, 'vector-effect': 'non-scaling-stroke' })) r.setAttribute(key, value);
     svg.append(r);
     went.at = matchMedia('(prefers-reduced-motion: reduce)').matches ? performance.now() - 1300 : performance.now(); requestAnimationFrame(go);
   }

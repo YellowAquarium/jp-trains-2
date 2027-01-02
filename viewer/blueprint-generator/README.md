@@ -41,7 +41,7 @@ You need a computer with an up-to-date Chrome, Edge, Firefox or Safari.
 
 After drawing, the page goes over every line of every view, so that you don't have to hunt for faults with the zoom. It closes small gaps, and shortens or lengthens lines that miss the next one by a few centimetres, by itself. Then it lists what is left. "Nothing looks wrong" means that the sheets are ready to send; nobody has to approve them first.
 
-Otherwise it says how many places to look at. Open the list: each place names the car and the view, and shows the spot enlarged with a ring round it. Press one, and the page goes to its sheet, zooms in on the place and marks it with a red box. A double click on the sheet goes back to the whole of it, with the box still there, so you can see where on the car it is. The box is never in the files that you save.
+Otherwise it says how many places to look at. Open the list: each place names the car and the view, and shows the spot enlarged with a ring round it. Press one, and the page goes to its sheet, zooms in on the place and marks it with a yellow box. The place that you pressed stays yellow in the list, until you press another one or turn to another sheet. A double click on the sheet goes back to the whole of it, with the box still there, so you can see where on the car it is. The box is never in the files that you save.
 
 | The list says | What it usually is | What to do |
 | --- | --- | --- |
