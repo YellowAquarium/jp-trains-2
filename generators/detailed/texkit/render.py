@@ -9,6 +9,12 @@ def to_srgb(c):
     c = np.clip(np.asarray(c, float), 0, 1)
     return np.where(c <= 0.0031308, c * 12.92, 1.055 * c ** (1 / 2.4) - 0.055)
 
+def turned(P, N, door, doors):
+    """Corners and normals of a door part that swings about its hinge, such as a folding step (extras.door.openTurn, degrees about the length of the car): doors 0 to 1"""
+    a = math.radians(doors * (door or {}).get("openTurn", 0))
+    if not a: return P, N
+    m = np.array([[1, 0, 0], [0, math.cos(a), math.sin(a)], [0, -math.sin(a), math.cos(a)]], np.float32); return P @ m, N @ m
+
 def load_glb(path, doors=0.0, sides=("left", "right")):
     """Reads every mesh node, applying the node translations. doors: 0 = closed, 1 = fully open, for the passenger
     door leaves on the given sides (each opens by extras.door.openOffset; the root node is the car's origin)."""
@@ -31,10 +37,10 @@ def load_glb(path, doors=0.0, sides=("left", "right")):
         if "mesh" not in nd: continue
         t = np.array(nd.get("translation", [0, 0, 0]), np.float32)
         ex = nd.get("extras", {}).get("door")
-        if doors and ex and ex.get("side") in sides:
-            t = t + doors * np.array(ex["openOffset"], np.float32)
+        moved = doors if ex and ex.get("side") in sides else 0
+        if moved: t = t + doors * np.array(ex["openOffset"], np.float32)
         for p in js["meshes"][nd["mesh"]]["primitives"]:
-            P = acc(p["attributes"]["POSITION"]); N = acc(p["attributes"]["NORMAL"])
+            P, N = turned(acc(p["attributes"]["POSITION"]), acc(p["attributes"]["NORMAL"]), ex, moved)
             if "indices" in p:
                 idx = acc(p["indices"]); P = P[idx]; N = N[idx]
             mat = js["materials"][p["material"]]

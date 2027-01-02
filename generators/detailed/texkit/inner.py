@@ -25,7 +25,7 @@ FEW = 20                                                    # fewer pixels than 
 THIN = .003                                                 # how far a thinned out rounded sheet may stray
 GLASS = ("glass", "glass_inner", "cabgl")
 # What stays as it is: the interior's own surfaces, dark and rubber parts, lamps, displays, whatever is on the roof and under the floor. Everything else is paint
-PLAIN = re.compile(r"(lining|ceiling|lightstrip|floor|carpet|doorfl|curtain|inner|cabint|cablin|g?seat[a-z]*|desk|screen|toilet|wc.*|step|sill"
+PLAIN = re.compile(r"(lining|ceiling|lightstrip|floor|carpet|doorfl|curtain|inner|cabint|cablin|g?seat[a-z]*|desk|screen|toilet|wc.*|step|steprim|sill"
                    r"|black|dark|rubber|gasket|reveal|glass.*|cabgl|gangway|bellows|hollow|shield|lampblk"
                    r"|head|headoff|tail|tailoff|lens|lamp.*|sidelamp|display.*|roof|roofbox|ac|accap|unit|aerial|antenna|mast|vent|insul|panto|carrier|gutter|hv|horn"
                    r"|bogie|wheel|equip2?|under|cover|foot|collar|damper|skirt|skirtd|rail|post|bar|coupler.*|sticker.*)$")
@@ -45,10 +45,11 @@ def pieces(js, bb, pose=0.):
         if "mesh" not in n: continue
         t = np.array(n.get("translation", [0, 0, 0]), float); d = n.get("extras", {}).get("door")
         if d: t = t + pose * np.array(d["openOffset"], float)
+        a = np.radians(pose * d.get("openTurn", 0)) if d else 0; turn = np.array([[1, 0, 0], [0, np.cos(a), np.sin(a)], [0, -np.sin(a), np.cos(a)]])      # a folding step swings about its hinge
         for q in js["meshes"][n["mesh"]]["primitives"]:
             P = F.acc(js, bb, q["attributes"]["POSITION"]).astype(float); N = F.acc(js, bb, q["attributes"]["NORMAL"]).astype(float)
             I = F.acc(js, bb, q["indices"]).ravel().astype(int) if "indices" in q else np.arange(len(P))
-            out.append((k, q, js["materials"][q["material"]], P[I].reshape(-1, 3, 3) + t, N[I].reshape(-1, 3, 3)))
+            out.append((k, q, js["materials"][q["material"]], (P[I] @ turn if a else P[I]).reshape(-1, 3, 3) + t, (N[I] @ turn if a else N[I]).reshape(-1, 3, 3)))
     return out
 
 def reach(o, d, T):
@@ -95,6 +96,7 @@ def looks(js, bb, step, rng=None):
     return L, mat, out[:, 1], out[:, 0]
 
 def is_sheet(m): return m["name"] == "lining" and not m.get("doubleSided")
+BAY = "steprim"                                             # the recess of a folding step
 SEAM = "seam"                                               # mark of the strips of seam(), in the extras of their primitive
 
 def seam(T, N, lo, hi):
@@ -114,9 +116,10 @@ def corners(E, n, C):
             if ((w.min(0) > -.0015) & (((t - p) @ n).min(1) < -.004)).any(): out[i] = True; break
     return out
 
-def flat(T, n, C, dark):
+def flat(T, n, C, dark, bay=()):
     """triangles of one plane, as few larger ones: they are melted together, and seams under 2 mm close. C: every triangle of the same part of the car.
-    dark: its rubber seals. Last comes which triangles reach out of the sheet with a thin tip. Before that comes a list of the edges beside those (point, point, way out): the sheet gets a dark rim there, or a flat look into the seam between two door leaves would meet paint"""
+    dark: its rubber seals. Last comes which triangles reach out of the sheet with a thin tip. Before that comes a list of the edges beside those (point, point, way out): the sheet gets a dark rim there, or a flat look into the seam between two door leaves would meet paint.
+    bay: triangles of an open recess in this wall, such as the one of a folding step: no sheet runs on in front of those, where it would show from outside"""
     u = np.cross(n, np.eye(3)[np.argmin(np.abs(n))]); u /= np.linalg.norm(u); w = np.cross(n, u); o = T[0, 0]; Q = np.stack([(T - o) @ u, (T - o) @ w], -1)
     wide = lambda A, d: A.buffer(d, join_style="mitre", mitre_limit=2.)
     A = wide(shapely.union_all([wide(Polygon(q), .001) for q in Q]), -.001).simplify(8e-4); A = wide(wide(A, -.003), .003).simplify(8e-4)
@@ -141,7 +144,15 @@ def flat(T, n, C, dark):
         if not q.is_valid or abs(q.area - Polygon(g.exterior).area) > .02 * g.length: q = Polygon(g.exterior)
         for h in g.interiors: q = q.difference(wide(Polygon(h), -OVER) if not corners([(o + h.coords[0][0] * u + h.coords[0][1] * w, o + h.coords[1][0] * u + h.coords[1][1] * w)], n, C)[0] else Polygon(h))
         parts.append(q)
-    A = shapely.set_precision(shapely.union_all(parts), 1e-4); V, I = [], []; at = {}
+    A = shapely.union_all(parts)
+    gone = []
+    for t in bay:                                            # its back, its walls and what stands in it, put into this plane straight across the car
+        d = (o - t) @ n
+        if abs(n[2]) > .9 and d.min() > -.02 and d.max() < .12 and d.max() > .02:
+            p = Polygon(np.stack([((q := t + np.outer(d / n[2], (0, 0, 1))) - o) @ u, (q - o) @ w], -1))
+            if p.area > 1e-8: gone.append(wide(p, 5e-4))
+    if gone: A = wide(wide(A.difference(shapely.union_all(gone).simplify(3e-4)), -5e-4), 5e-4)
+    A = shapely.set_precision(A, 1e-4); V, I = [], []; at = {}
     for g in shapely.get_parts(A):
         if g.geom_type != "Polygon" or g.area < 1e-6: continue
         for t in shapely.constrained_delaunay_triangles(g).geoms:
@@ -212,8 +223,8 @@ def rounded(T):
     C = np.array([[*V[v], *(lambda q: q / (np.linalg.norm(q) + 1e-15))(sum(f[j] for j in own[v] if a[j] @ a[k] > .8))] for k, t in enumerate(J) for v in t]); C, ix = np.unique(C.round(5), axis=0, return_inverse=True)      # smooth, but for the creases
     return C[:, :3], C[:, 3:], ix.reshape(-1, 3)
 
-def sheet(T, N, C, dark, own=None):
-    """points, normals and triangles of the sheet behind the triangles T, whose corners have the normals N, then the triangles of its rims with their normals; C, dark: see flat; own: which of T get one more of their own"""
+def sheet(T, N, C, dark, own=None, bay=()):
+    """points, normals and triangles of the sheet behind the triangles T, whose corners have the normals N, then the triangles of its rims with their normals; C, dark: see flat; own: which of T get one more of their own; bay: see flat"""
     n = np.cross(T[:, 1] - T[:, 0], T[:, 2] - T[:, 0]); a = np.linalg.norm(n, axis=1); k = a > 1e-9; own = np.zeros(k.sum(), bool) if own is None else own[k]; T, N, n = T[k], N[k], n[k] / a[k][:, None]
     if not len(T): return None
     small = a[k] < .004                                     # a sliver that faces the other way than all round it: its sheet would lie outside
@@ -232,7 +243,7 @@ def sheet(T, N, C, dark, own=None):
         if area < .015: bent[g] = True; del key[q]
     bent |= own
     for q, g in key.items():
-        V, I, rims, tips = flat(T[g], np.array(q[:3]) / np.linalg.norm(q[:3]), C, dark)
+        V, I, rims, tips = flat(T[g], np.array(q[:3]) / np.linalg.norm(q[:3]), C, dark, bay)
         bent[np.array(g)[tips]] = True                      # these get one more of their own
         if len(I): out.append((V - np.array(q[:3]) * DEPTH, np.tile(-np.array(q[:3]), (len(V), 1)), I))
         for p0, p1, way in rims:
@@ -331,7 +342,8 @@ def add(js, bb, chosen, L, seen=None, inward=None, lids=()):
         js["accessors"].append(dict(bufferView=len(js["bufferViews"]) - 1, componentType=5123 if i.dtype == np.uint16 else 5125, count=int(i.size), type="SCALAR")); return len(js["accessors"]) - 1
     for k, q in parts.items():
         move = np.array(js["nodes"][k].get("translation", [0, 0, 0]), float); C = np.concatenate([P for j, _, _, P, _ in L if j == k]) - move; dark = [P for j, _, m, P, _ in L if j == k and m["name"] in ("black", "rubber")] if "door" in js["nodes"][k].get("extras", {}) else []
-        S = sheet(np.concatenate([p for p, _, _ in q]), np.concatenate([n for _, n, _ in q]), C, np.concatenate(dark) - move if dark else dark, np.concatenate([o for _, _, o in q])); mesh = js["nodes"][k]["mesh"]; assert users[mesh] == 1, "two parts share a mesh"
+        bay = np.concatenate([np.zeros((0, 3, 3)), *(P - move for j, _, m, P, _ in L if j == k and m["name"] == BAY)])
+        S = sheet(np.concatenate([p for p, _, _ in q]), np.concatenate([n for _, n, _ in q]), C, np.concatenate(dark) - move if dark else dark, np.concatenate([o for _, _, o in q]), bay); mesh = js["nodes"][k]["mesh"]; assert users[mesh] == 1, "two parts share a mesh"
         if not S: continue
         V, N = (np.round(a, 4).astype(np.float32) + np.float32(0) for a in S[:2]); i = S[2].astype(np.uint16 if len(V) < 65535 else np.uint32); total += len(i)
         at = dict(POSITION=once("place", V, lambda: add_accessor(js, bb, V, minmax=True)), NORMAL=once("way", N, lambda: add_accessor(js, bb, N)))
@@ -386,6 +398,11 @@ def behind_glass(which, T, mat, deep=.08):
         out[i] = ((t > 0) & (t < deep) & (np.minimum(u, v) >= -.01) & (u + v <= 1.01)).any()
     return out
 
+def islands(T):
+    """the corner points of each group of triangles that hang together"""
+    P = T.reshape(-1, 3); near = cKDTree(P).query_pairs(.0015, output_type="ndarray"); I = np.arange(len(P)).reshape(-1, 3); e = np.concatenate([near, I[:, :2], I[:, 1:]]); n, c = connected_components(coo_matrix((np.ones(len(e)), (e[:, 0], e[:, 1])), (len(P), len(P))), directed=False)
+    return [P[c == i] for i in range(n)]
+
 def whole(chosen, may, L):
     """chosen, and the small triangles between them that no view caught: all three corners are those of chosen ones. They would stay behind as flecks of paint"""
     T = np.concatenate([q[3] for q in L]).reshape(-1, 3) + np.repeat(np.concatenate([np.full(len(q[3]), 100. * q[0]) for q in L]), 3)[:, None]; w = np.where(np.repeat(may, 3))[0]; near = cKDTree(T[w]).query_pairs(.0015, output_type="ndarray")
@@ -403,7 +420,12 @@ def inner(path, dst=None, log=print):
     for m in np.unique(mat[wrong]): w = wrong & (mat == m); wrong &= ~w | ((w.sum() > 2) & (pane[w].mean() < .5))      # one or two alone are part of a box as well
     for i, (k, q, m, P, N) in enumerate(L): w = wrong[a:a + len(P)]; a += len(P); P, N = P.copy(), N.copy(); P[w], N[w] = P[w][:, ::-1], -N[w][:, ::-1]; L[i] = (k, q, m, P, N)
     n, front = np.where(wrong, front, n), np.where(wrong, n, front); out[wrong] = out[wrong][:, ::-1]; inward = (out[:, 0] < .2 * front) & (front > 10 * FEW); above |= np.where(wrong, under[:, 0], under[:, 1]) < 3; above &= ~((mat == "cabroof") & (np.abs(T[..., 2]).min(1) > .9) & (np.ptp(T[..., 1], axis=1) < .03))     # nor the eaves of a cab roof, which show from beside the track
-    lids = chinks(js, L, paint & ~above & (n > 5 * FEW) & (T[..., 1].max(1) < min(floor, default=0)))
+    steps = np.concatenate([np.full(len(q[3]), "openTurn" in js["nodes"][q[0]].get("extras", {}).get("door", {})) for q in L])      # a folding step is outside altogether, and so is the strip of the wall between its recess and the floor
+    B = T[(mat == BAY) & ~leaf]
+    if len(B):
+        for x0, x1, y, s in {(*P[:, [0]].min(0).round(2), *P[:, [0]].max(0).round(2), P[:, 1].max().round(3), np.sign(P[:, 2].mean())) for P in islands(B)}:
+            steps |= (T[..., 0].min(1) > x0 - .02) & (T[..., 0].max(1) < x1 + .02) & (T[..., 1].min(1) > y - .002) & (T[..., 1].max(1) < min(floor, default=y) + .002) & (T[..., 2].mean(1) * s > 1)
+    above &= ~steps; lids = chinks(js, L, paint & ~above & ~steps & (n > 5 * FEW) & (T[..., 1].max(1) < min(floor, default=0)))
     chosen = paint & above & (leaf | (n > FEW)); rng = np.random.default_rng(7)
     import copy
     seen = np.zeros(len(mat), bool)

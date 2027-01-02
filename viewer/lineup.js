@@ -2,7 +2,7 @@
 // when one is opened. showcases.json says which trains stand where, app.js puts them together, and stage.js shows them as it shows one train.
 //
 // Six full trains come to more than 60 cars, so here they take far less of the graphics card than a train by itself:
-// - each car is melted into a few pieces: the body and the doors that slide each way, every piece once in solid and once in glass. The colour,
+// - each car is melted into a few pieces: the body, the doors that slide each way and the steps that swing each way, every piece once in solid and once in glass. The colour,
 //   finish and glow of its materials go into the corners of its triangles, so one car takes about 6 steps to draw instead of 100
 // - the pictures on the cars have their full size only on the leading car of each train, and half of it behind that. Phones and tablets have
 //   half of either again
@@ -64,35 +64,47 @@ function join(meshes) {
   return g;
 }
 
-/** A car in a few pieces, from its file as stage.js reads it: {car, moves}. `slides` are its doors, see moves() in stage.js: they only slide here, and those that slide alike become one piece. */
+/**
+ * A car in a few pieces, from its file as stage.js reads it: {car, moves}. `slides` are its doors and other moving parts, see moves() in stage.js. Doors that slide alike become one piece, and so do
+ * steps that swing alike: those whose hinges lie on one line along the car, on the same side.
+ */
 function melt(car, slides) {
   car.updateMatrixWorld(true);
-  const ways = new Map(), wayOf = new Map(), pieces = new Map();
+  const ways = new Map(), wayOf = new Map(), pieces = new Map(), track = (what, times, values) => ({ what, nose: false, times, values: new Float32Array(values) });
   let map = null;
-  for (const { name, times, values } of slides) {
-    const by = Array.from(values, (x, i) => x - values[i % 3]), key = String([...times, ...by].map((x) => Math.round(1000 * x)));
-    if (!ways.has(key)) ways.set(key, { name: `way${ways.size}`, what: 'position', nose: false, times, values: new Float32Array(by) });
-    wayOf.set(name, ways.get(key).name);
+  for (const name of new Set(slides.map((m) => m.name))) {
+    const [slide, turn] = ['position', 'quaternion'].map((what) => slides.find((m) => m.name === name && m.what === what)), home = new Vector3(), tracks = [];
+    if (!slide && !turn) continue; // it only stretches, which is not for a line-up
+    if (turn) { // it keeps its own pivot
+      home.copy(car.getObjectByName(name).position);
+      if (!slide && turn.values.every((v, i) => i % 4 === 0 || i % 4 === 3 || Math.abs(v) < 1e-4)) home.x = 0; // a hinge along the car: where on it does not matter
+      tracks.push(track('quaternion', turn.times, turn.values));
+      if (slide) tracks.push(track('position', slide.times, slide.values));
+    } else tracks.push(track('position', slide.times, slide.values.map((x, i) => x - slide.values[i % 3])));
+    const key = String([...home, ...tracks.flatMap((t) => [...t.times, ...t.values])].map((x) => Math.round(1000 * x)));
+    if (!ways.has(key)) ways.set(key, { name: `way${ways.size}`, home, tracks });
+    wayOf.set(name, ways.get(key));
   }
   car.traverse((o) => {
     if (!o.isMesh) return;
     let up = o;
     while (up && !wayOf.has(up.name)) up = up.parent;
-    const key = `${up ? wayOf.get(up.name) : 'body'} ${o.material.transparent ? 'clear' : 'solid'}`;
+    const key = `${up ? wayOf.get(up.name).name : 'body'} ${o.material.transparent ? 'clear' : 'solid'}`;
     pieces.set(key, [...(pieces.get(key) ?? []), o]);
     map ??= o.material.map;
   });
-  const whole = new Group(), solid = cornered({ map }), clear = cornered({ map, transparent: true, depthWrite: false }), parts = new Map();
+  const whole = new Group(), homes = new Map([...ways.values()].map(({ name, home }) => [name, home])), solid = cornered({ map }), clear = cornered({ map, transparent: true, depthWrite: false }), parts = new Map();
   for (const [key, meshes] of pieces) {
     const [way, kind] = key.split(' ');
     if (!parts.has(way)) parts.set(way, Object.assign(new Group(), { name: way }));
     if (kind === 'clear') meshes.sort((a, b) => LAST.indexOf(a.material.name) - LAST.indexOf(b.material.name));
-    const mesh = new Mesh(join(meshes), kind === 'solid' ? solid : clear);
+    const home = homes.get(way), mesh = new Mesh(join(meshes), kind === 'solid' ? solid : clear);
+    if (home) { mesh.geometry.translate(-home.x, -home.y, -home.z); parts.get(way).position.copy(home); }
     mesh.castShadow = mesh.receiveShadow = kind === 'solid';
     parts.get(way).add(mesh);
   }
   whole.add(...parts.values());
-  return { car: whole, moves: [...ways.values()] };
+  return { car: whole, moves: [...ways.values()].flatMap(({ name, tracks }) => tracks.map((t) => ({ name, ...t }))) };
 }
 
 // ---------------------------------------------------------------- tracks and wires

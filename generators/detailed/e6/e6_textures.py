@@ -123,6 +123,22 @@ def plain(a, b, sd, marks, taper=False):
 def leaf(w, sd):
     h = w / 2; c = K.Chart(-h, h, *D.DOOR_Z, 200, fac="white", bg=WHITE); paint_wall(c); poly = lambda L, col: c.poly(L, col); line = lambda L, col, q: c.d.line(c.P(L), fill=(*col, 255), width=max(1, round(q * c.du * SS)), joint="curve")
     leaf_art(poly, line, 0, w); z0, z1 = D.DOOR_Z; outline(line, [(-h + .004, z0 + .002), (h - .004, z0 + .002), (h - .004, z1 - .004), (-h + .004, z1 - .004)], .012); return c
+RIM, TREAD, BAY = (226, 227, 230), (44, 46, 50), (190, 192, 194)
+def tread(w):
+    """The black top of a step, as it hangs: fine ribs along it against slipping"""
+    z1 = D.STEP_HINGE[1]; c = K.Chart(-w / 2, w / 2, z1 - D.STEP_OUT, z1 - D.STEP_STRIP, 90, 360, fac="step", bg=TREAD)
+    for z in np.arange(z1 - D.STEP_OUT + .012, z1, .0115): c.hline(z, (58, 60, 65), .004)
+    return c
+def rim(w):
+    """The light front edge of a step: the joints of its corner pieces, with a screw on either side, and two more between"""
+    h = w / 2 - .012; c = K.Chart(-h, h, -.002, D.STEP_T + .002, 240, 700, fac="steprim", bg=RIM)
+    for e in (-1, 1): c.vline(e * (h - .075), (150, 152, 156), .005); [c.disc(e * (h - q), .021, .0045, (74, 76, 80)) for q in (.060, .090)]
+    [c.disc(x, .021, .0045, (74, 76, 80)) for x in (-.21, .21) if h > .4]; c.hline(0, (176, 178, 182), .006); return c
+def bay(w):
+    """The back of the recess: two panels with the joint between them, and the drive's shade under the plate"""
+    z0, z1 = D.STEP_Z; h = w / 2; c = K.Chart(-h, h, z0, z1, 150, 300, fac="steprim", bg=BAY); c.rect(-9, 1.105, 9, 9, (168, 170, 172)); c.rect(-9, 1.225, 9, 9, (120, 122, 125)); c.hline(1.062, (112, 114, 117), .006); c.hline(z0 + .004, (140, 142, 146), .010)
+    for e in (-1, 1): c.vline(e * (h - .055), (134, 136, 139), .005); [c.disc(e * (h - .030), z, .006, (104, 106, 110)) for z in (1.02, 1.16)]
+    c.rr(-.06, 1.082, .02, 1.096, .005, (78, 80, 84)); return c
 _E = dict(a=[1.20, 2.75, 3.83, 5.12], b=[15.39, 16.68, 17.77, 19.32]); _M = {     # joints between the covers, dark louvres (from, to, lower, upper), fine slots, small doors: along the car
     12: ([5.72, 6.64, 7.15, 8.22, 8.86, 10.02, 10.97, 11.41, 12.27, 13.41, 13.86, 14.48], [(10.10, 10.90, .37, .78), (11.47, 12.20, .37, .78), (12.34, 13.34, .37, .78)], [(5.16, 6.60), (7.19, 9.98), (11.00, 11.38), (13.90, 15.35)], [6.90, 13.63]),
     13: ([5.72, 6.70, 7.16, 8.28, 9.34, 10.02, 10.87, 12.00, 13.40, 13.86], [(7.24, 8.21, .44, .68), (8.33, 9.30, .44, .68), (10.07, 10.81, .37, .78), (10.93, 11.94, .37, .78)], [(5.16, 6.66), (9.38, 9.98), (12.04, 13.36), (13.90, 15.35)], [6.93, 13.63]),
@@ -170,13 +186,20 @@ def assign(car, lay, info, log):
     for x in ({11: (22.25, 20.3), 17: (22.0, 20.4), 12: (5.6,)}.get(no, (19.2,))):
         if put(x, "type", NUM[no]): break
     else: log("no room for the type number")
-    off = 0.0; skin = np.isin(M, ["white", "akane", "silver", "cover", "cabgl"]); door = np.isin(car.N, list(car.door)); xb = D.CAB_LEN if cab else D.MID_LEN; flat = {m: K.Chart(0, .1, 0, .1, 80, fac="white", bg=q) for m, q in (("white", WHITE), ("akane", AKANE), ("silver", SILVER), ("cover", SKIRT))}
+    off = 0.0; skin = np.isin(M, ["white", "akane", "silver", "cover", "cabgl"]); door = np.isin(car.N, list(car.door)); xb = D.CAB_LEN if cab else D.MID_LEN; flat = {m: K.Chart(0, .1, 0, .1, 80, fac="white", bg=q) for m, q in (("white", WHITE), ("akane", AKANE), ("silver", SILVER), ("cover", SKIRT), ("step", TREAD), ("steprim", RIM))}; bays = [(d, D.STEP_W[w]) for d, w in dl] + [(D.CREW_X, D.CREW_STEP)] * cab
     for i in range(len(T)):
         m = M[i]; x = c_[i, 0]; sd = 1 if c_[i, 1] > 0 else -1
         def one(): return (chart(("flat", m), lambda: flat[m]), None, m)
         if m == "dest": k = np.isclose(X[i], X[i].max()); R[i] = (None, np.stack([(k if sd < 0 else ~k).astype(float), np.isclose(Z[i], Z[i].min(), atol=.01).astype(float)], -1), "display_side_destination"); continue
         if m == "wheel" and abs(n[i, 1]) > .9 and np.ptp(X[i]) > 0:
             bc = min(D.CAB_BOGIES if cab else D.MID_BOGIES, key=lambda q: abs(q - x)); xc = bc + (1.25 if x > bc else -1.25); R[i] = (chart("wheel", lambda: K.Painter.wheel(FAKE) and FAKE.C["wheel"]), np.c_[X[i] - xc, Z[i] - .43] / .46, m); continue
+        if m in ("step", "steprim"):                      # the steps and their recesses, as they are with the doors shut
+            d, w = min(bays, key=lambda q: abs(q[0] - x)); u = (X[i] - d) * -sd; yh, zh = D.STEP_HINGE; y = np.abs(Y[i])
+            if m == "step" and abs(n[i, 1]) > .9 and np.abs(y - yh).max() < .002: R[i] = (chart(("tread", w), lambda: tread(w)), np.c_[u, Z[i]], m)
+            elif m == "steprim" and abs(n[i, 2]) > .99 and np.abs(Z[i] - zh + D.STEP_OUT).max() < .002: R[i] = (chart(("rim", w), lambda: rim(w)), np.c_[u, yh - y], m)
+            elif m == "steprim" and abs(n[i, 1]) > .9 and np.abs(y - D.width(D.STEP_Z[1]) + D.STEP_DEEP).max() < .002: R[i] = (chart(("bay", w), lambda: bay(w)), np.c_[u, Z[i]], m)
+            else: R[i] = one()
+            continue
         if not skin[i]: R[i] = (None, None, "glass_inner" if m == "glass" else m); continue
         if cab and X[i].max() <= D.NOSE_LEN + 1e-4 and Z[i].min() > .10:
             if X[i].min() < N.xs[0] - 1e-4: R[i] = one(); continue
@@ -222,6 +245,6 @@ def surface(car):
     if dl.any():                                          # the door leaves lie a little behind the side: the same directions
         q = car.T[k].copy(); q[..., 1] += np.sign(q[..., 1]) * D.DI; T_ = car.T; car.T = T_.copy(); car.T[k] = q; _, z = put(k, lambda P: np.full(len(P), D.NOSE_LEN), .008); car.T = T_; r[dl] = z.reshape(-1, 3, 3)[dl]
     bad = np.isnan(r).any((1, 2)) | ((r.mean(1) * n[k]).sum(1) ** 2 < .8); r[bad] = np.nan; out[k] = r; return out
-SPEC = K.Spec(livery={}, cars=CARS, body=(), leaves=(), nose=SKIN, displays=("dest",), face=None, fac={m: SAME for m in ("white", "akane", "silver", "cover")}, base={m: SAME for m in SKIN}); SPEC.surface = surface; SPEC.soft = ("shield", "red", "gasket")
+SPEC = K.Spec(livery={}, cars=CARS, body=(), leaves=(), nose=SKIN, displays=("dest",), face=None, fac={m: SAME for m in ("white", "akane", "silver", "cover", "step", "steprim")}, base={m: SAME for m in (*SKIN, "step", "steprim")}); SPEC.surface = surface; SPEC.soft = ("shield", "red", "gasket", "steprim")
 FAKE = _F()
 if __name__ == "__main__": S.run(SPEC, sys.argv)

@@ -12,6 +12,7 @@ uniform mat4 mvp; in vec3 p; in float i; flat out float id; void main(){ gl_Posi
 FS = """#version 330
 flat in float id; out vec4 f; void main(){ int k = int(id + .5); f = vec4(float(k & 255), float((k >> 8) & 255), float((k >> 16) & 255), gl_FrontFacing ? 255. : 128.) / 255.; }"""
 GLASS = ("glass", "glass_inner", "cabgl")
+KEEP = ("steprim",)                                         # the recess behind a folding step: the step hides it from every view, and the set's own generator has it the right way round
 
 def tris(js, bb):
     names = [m["name"] for m in js["materials"]]; out = []
@@ -59,7 +60,7 @@ def outward(path):
         q = np.array(q); s = seen[q]
         if s.any() and not s.all(): t = (np.where(flip[q][s], -1, 1) * sg[q][s] * v[q][s].sum(1).clip(1)).sum(); flip[q[~s]] = sg[q[~s]] * (1 if t >= 0 else -1) < 0
     for p, name, I, P in L:
-        f = flip[a:a + len(P)]; a += len(P); at = p["attributes"]; keys = [s for s in ("POSITION", "NORMAL", "TEXCOORD_0") if s in at]; V = np.concatenate([F.acc(js, bb, at[s]) for s in keys], 1)[I].reshape(len(P), 3, -1).astype(float)
+        f = flip[a:a + len(P)] & (name not in KEEP); a += len(P); at = p["attributes"]; keys = [s for s in ("POSITION", "NORMAL", "TEXCOORD_0") if s in at]; V = np.concatenate([F.acc(js, bb, at[s]) for s in keys], 1)[I].reshape(len(P), 3, -1).astype(float)
         V[f] = V[f][:, ::-1]; fn = np.cross(V[:, 1, :3] - V[:, 0, :3], V[:, 2, :3] - V[:, 0, :3]); bad = np.einsum("ijk,ik->ij", V[..., 3:6], fn) < 0; V[..., 3:6][bad] *= -1
         if not f.any() and not bad.any(): continue
         U, ix = np.unique(np.round(V.reshape(-1, V.shape[2]), 6).astype(np.float32), axis=0, return_inverse=True); c = 0

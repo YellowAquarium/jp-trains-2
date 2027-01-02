@@ -38,7 +38,7 @@ A list of the cars from front to rear. Each car has:
 
 **Doors**
 
-- Every passenger door leaf is its own node (`door_L1a`, `door_R2` and so on), with `extras.door` giving its side and its `openOffset`.
+- Every passenger door leaf is its own node (`door_L1a`, `door_R2` and so on), with `extras.door` giving its side and its `openOffset`. A part that swings, such as the folding steps of the [E6](models/detailed/e6/README.md), has its pivot at the hinge and an `openTurn` as well, in degrees about the length of the car.
 - Every car has six animation clips: `doors_open_left`, `doors_open_right`, `doors_open_both`, `doors_close_left`, `doors_close_right` and `doors_close_both`.
 - Crew doors stay shut. The [E235-1000 README](models/detailed/e235-1000/README.md) has the full description.
 

@@ -423,7 +423,7 @@ def write(car, path, T, NR, name, node, U, look):
         if prims: G["meshes"].append(dict(name=js["meshes"][n["mesh"]].get("name", n.get("name", "")), primitives=prims)); n["mesh"] = len(G["meshes"]) - 1
         else: del n["mesh"]
     D = [i for i, n in enumerate(G["nodes"]) if is_door(n)]                    # the doors slide straight along the car
-    for i in D: o = G["nodes"][i]["extras"]["door"]["openOffset"]; o[:] = [o[0], 0.0, 0.0]
+    for i in D: o = G["nodes"][i]["extras"]["door"]["openOffset"]; o[:] = [o[0], 0.0, 0.0]; G["nodes"][i]["extras"]["door"].pop("openTurn", None)          # a folding step stays folded
     clips = []
     for act, sec in (("open", OPEN), ("close", SHUT)):
         for side in ("left", "right", "both"):
@@ -496,7 +496,7 @@ def check(old, new, q, p):
         if n.get("translation") != m.get("translation"): bad.append(f"door {n['name']}: stands elsewhere")
         u, v = n["extras"]["door"].get("openOffset", (0, 0, 0)), m["extras"]["door"].get("openOffset", (0, 0, 0))
         if abs(u[0] - v[0]) > 1e-4 or abs(v[1]) + abs(v[2]) > 1e-6: bad.append(f"door {n['name']}: opens the wrong way")
-        elif abs(v[0]) < .2: bad.append(f"door {n['name']}: opens only {abs(v[0]) * 100:.0f} cm along the car")
+        elif abs(v[0]) < .2 and "openTurn" not in n["extras"]["door"]: bad.append(f"door {n['name']}: opens only {abs(v[0]) * 100:.0f} cm along the car")
     clips = {c["name"]: c for c in b.get("animations", [])}; name = {i: n for i, n in enumerate(b["nodes"])}
     for side in ("left", "right"):
         K = [m for _, m in D if m["extras"]["door"].get("side") == side]

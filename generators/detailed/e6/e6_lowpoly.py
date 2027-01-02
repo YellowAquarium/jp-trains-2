@@ -17,7 +17,7 @@ AKANE, SILVER, WHITE, SKIRT = (214, 26, 66), (166, 171, 180), (241, 242, 245), (
 MAT.update({
     "akane": dict(c=AKANE, metal=0.1, rough=0.32), "silver": dict(c=SILVER, metal=0.35, rough=0.38), "white": dict(c=WHITE, metal=0.05, rough=0.35), "cover": dict(c=SKIRT, metal=0.1, rough=0.45),
     "screen": dict(c=(12, 16, 24), metal=0.0, rough=0.30), "cabgl": dict(c=(20, 34, 46), metal=0.0, rough=0.15, alpha=0.62), "under": dict(c=(70, 72, 77), metal=0.2, rough=0.7), "gasket": dict(c=(34, 36, 40), metal=0.0, rough=0.85),
-    "shield": dict(c=(206, 209, 212), metal=0.1, rough=0.5), "red": dict(c=(196, 40, 74), metal=0.2, rough=0.45), "step": dict(c=(52, 54, 58), metal=0.2, rough=0.7), "cablin": dict(c=(58, 62, 68), metal=0.0, rough=0.9), "dest": dict(c=(14, 14, 16), metal=0.0, rough=0.35),
+    "shield": dict(c=(206, 209, 212), metal=0.1, rough=0.5), "red": dict(c=(196, 40, 74), metal=0.2, rough=0.45), "step": dict(c=(46, 48, 52), metal=0.1, rough=0.8), "steprim": dict(c=(226, 227, 230), metal=0.1, rough=0.5), "cablin": dict(c=(58, 62, 68), metal=0.0, rough=0.9), "dest": dict(c=(14, 14, 16), metal=0.0, rough=0.35),
     "hollow": dict(c=(38, 40, 44), metal=0.1, rough=0.85), "steel": dict(c=(142, 146, 152), metal=0.5, rough=0.4),
     "seatg": dict(c=(122, 98, 80), metal=0.0, rough=0.85), "seatc": dict(c=(232, 226, 210), metal=0.0, rough=0.7), "seat": dict(c=(214, 172, 74), metal=0.0, rough=0.85), "carpet": dict(c=(46, 84, 128), metal=0.0, rough=0.9)})
 
@@ -61,9 +61,11 @@ def pane(M, s, w, h):
     h = bent([tuple(p) for p in h])
     M.ring_wall("reveal", [A(u, s * width(v), v) for u, v in h], [A(u, s * LIN, v) for u, v in h]); M.fan("glass", [A(u, s * (width(v) - .012), v) for u, v in h])
 def hole(w): return rrect(w[0], w[1], w[2], w[3], R_WIN, seg=3)
-def wall(M, s, xa, xb, wins=(), z0=None, z1=None, cab=False):
-    """One stretch of side wall with its window holes and glass; the stripe is part of the wall itself"""
-    z0, z1 = SKIRT_Z if z0 is None else z0, WALLTOP if z1 is None else z1; hs = [hole(w) for w in wins if xa < (w[0] + w[1]) / 2 < xb]; P = Polygon([(xa, z0), (xb, z0), (xb, z1), (xa, z1)], hs); S_ = P.intersection(stripe(xa, xb, cab)); zone(M, "white", s, P.difference(S_)); zone(M, "silver", s, S_)
+def wall(M, s, xa, xb, wins=(), z0=None, z1=None, cab=False, steps=()):
+    """One stretch of side wall with its window holes and glass; the stripe is part of the wall itself. steps: the recesses of the steps, cut out of it"""
+    z0, z1 = SKIRT_Z if z0 is None else z0, WALLTOP if z1 is None else z1; hs = [hole(w) for w in wins if xa < (w[0] + w[1]) / 2 < xb]; P = Polygon([(xa, z0), (xb, z0), (xb, z1), (xa, z1)], hs)
+    for q in steps: P = P.difference(q) if P.intersects(q) else P
+    S_ = P.intersection(stripe(xa, xb, cab)); zone(M, "white", s, P.difference(S_)); zone(M, "silver", s, S_)
     for h in hs: pane(M, s, None, h)
 def roof(M, x0, x1):
     P = [(width(WALLTOP), WALLTOP)] + [p for p in UP if p[1] > WALLTOP + 0.004]
@@ -105,24 +107,38 @@ def opening(M, s, x0, x1, at=None):
     for a, b in zip(X, X[1:]):
         for m, z, d0, d1 in (("white", z1, 0, WALL_T), ("steel", z0, 0, WALL_T)): M.quad(m, A(a, s * (at(a, z) - d0), z), A(b, s * (at(b, z) - d0), z), A(b, s * (at(b, z) - d1), z), A(a, s * (at(a, z) - d1), z))
         M.quad("floor", A(a, s * (at(a, z0) - WALL_T), z0), A(b, s * (at(b, z0) - WALL_T), z0), A(b, s * (at(b, z0) - WALL_T), FLOOR), A(a, s * (at(a, z0) - WALL_T), FLOOR))
-def step(M, s, xc, w):
-    """The folded step below a door: a dark recess with a light frame and the edge of the step on top"""
-    a, b = xc - w / 2, xc + w / 2; o = lambda x, z, d: A(x, s * (width(z) + d), z); R = rows(.975, 1.245)
-    for u, v in zip(R, R[1:]): face4(M, "step", s, a, b, u, v, off=.008)
-    for x0, x1, z0, z1 in ((a - .03, a, .955, 1.265), (b, b + .03, .955, 1.265), (a, b, .955, .975)):
-        c = [(x0, z0), (x1, z0), (x1, z1), (x0, z1)]; M.fan("white", [o(x, z, .014) for x, z in c]); M.ring_wall("white", [o(x, z, 0) for x, z in c], [o(x, z, .014) for x, z in c])
-def tread(M, s, xc, w):
-    c = [(xc - w / 2, 1.245), (xc + w / 2, 1.245), (xc + w / 2, 1.275), (xc - w / 2, 1.275)]; yo, yi = width(1.26) + .018, width(1.26) - .12
-    M.fan("cover", [A(x, s * yo, z) for x, z in c]); M.ring_wall("steel", [A(x, s * yo, z) for x, z in c], [A(x, s * yi, z) for x, z in c])
-STEP_W = {.73: 1.39, .917: 1.44}
+# the step below a door: a plate that hangs in a shallow recess, its black tread outwards, and swings up about its upper edge until it lies level below the sill
+STEP_W = {.73: 1.39, .917: 1.44}; STEP_Z = (.962, 1.262); STEP_DEEP, STEP_OUT, STEP_T, STEP_STRIP = .078, .285, .040, .042          # length and heights of the recess, its depth; the plate from its hinge to its front edge, its thickness, the metal strip along the hinge
+STEP_HINGE = (width(1.0) - .008, STEP_Z[1] - .004); STEP_UP = .4          # the hinge: from the middle of the car, above the rail; the share of the doors' clip after which the step is up
+def recess(xc, w):
+    """Outline of the recess (x, z): square above, a little rounded below"""
+    a, b, (z0, z1), r = xc - w / 2, xc + w / 2, STEP_Z, .03; q = np.radians((0, 30, 60, 90)); return [(a, z1)] + [(a + r - r * np.cos(t), z0 + r - r * np.sin(t)) for t in q] + [(b - r + r * np.sin(t), z0 + r - r * np.cos(t)) for t in q] + [(b, z1)]
+def step_bay(M, s, xc, w):
+    """The recess behind the plate, with the drive of the step"""
+    R = bent(recess(xc, w))[::-s]; yb = width(STEP_Z[1]) - STEP_DEEP; B = [(x, max(z, STEP_Z[0] + .012)) for x, z in R]; M.ring_wall("steprim", [A(x, s * width(z), z) for x, z in R], [A(x, s * yb, z) for x, z in B]); M.fan("steprim", [A(x, s * yb, z) for x, z in B])          # its floor slopes a little to the outside
+    b = lambda m, x0, x1, z0, z1, d: M.box(m, xc + x0, xc + x1, s * yb, s * (yb + d), z0, z1); h = w / 2
+    for e in (-1, 1): b("step", e * (h - .19) - .022, e * (h - .19) + .022, 1.090, 1.235, .021)          # the arms that lift the plate
+    b("steprim", .19 - h, h - .19, 1.180, 1.212, .018); b("steel", .19 - h, h - .19, 1.135, 1.153, .014); b("steprim", h - .14, h - .06, 1.120, 1.225, .020)
+def step_plate(M, s, xc, w):
+    """The plate as it hangs: tread outwards, light rim with rounded front corners. u along the car, v from the hinge to the front edge"""
+    h, D, r = w / 2 - .012, STEP_OUT, .034; yh, zh = STEP_HINGE; at = lambda u, v, d=0.0: A(xc + u, s * (yh - d), zh - v); q = np.radians(np.linspace(0, 90, 6))
+    O = [(-h, 0)] + [(-h + r - r * np.cos(t), D - r + r * np.sin(t)) for t in q] + [(h - r + r * np.sin(t), D - r + r * np.cos(t)) for t in q] + [(h, 0)]; P = Polygon(O)
+    T = P.buffer(-.008, join_style="mitre").intersection(sbox(-h, STEP_STRIP, h, D)).union(P.intersection(sbox(-h + .008, STEP_STRIP, h - .008, STEP_STRIP + .02))).difference(sbox(-h + .055, D - .020, h - .055, D)); S_ = P.intersection(sbox(-h, 0, h, STEP_STRIP))
+    for m, g in (("step", T), ("steel", S_), ("steprim", P.difference(T).difference(S_))):
+        for p in shapely.get_parts(g):
+            if p.geom_type != "Polygon" or p.area < 1e-7: continue
+            for t in shapely.constrained_delaunay_triangles(p).geoms: M.tri(m, *[at(*c) for c in list(t.exterior.coords)[:3]][::-s])
+    def slab(m, O, t):                                         # the sides and the back, facing out of the plate
+        M.ring_wall(m, [at(*p) for p in O[::-s]], [at(*p, t) for p in O[::-s]]); M.fan("steel", [at(*p, t) for p in O[::s]])
+    v = STEP_STRIP - .006; slab("steprim", [(-h, v)] + O[1:-1] + [(h, v)], STEP_T); slab("steel", [(-h, 0), (-h, v), (h, v), (h, 0)], .009)          # thin along the hinge
 def door(M, s, xc, w, slide):
     x0, x1 = xc - w / 2, xc + w / 2; z0, z1 = DOOR_Z
-    for lo, hi in ((SKIRT_Z, z0), (z1, WALLTOP)):
-        for a, b in zip(r := rows(lo, hi), r[1:]): face4(M, "white", s, x0, x1, a, b)
-    opening(M, s, x0, x1); g = ("door", s, round(xc, 3)); step(M, s, xc, STEP_W[w])
+    zone(M, "white", s, sbox(x0, SKIRT_Z, x1, z0).difference(Polygon(recess(xc, STEP_W[w]))))
+    for a, b in zip(r := rows(z1, WALLTOP), r[1:]): face4(M, "white", s, x0, x1, a, b)
+    opening(M, s, x0, x1); g = ("door", s, round(xc, 3)); step_bay(M, s, xc, STEP_W[w])
     with K.leaf(M, s, x0, x1, slide, group=g, y=HALF_W - DI, zc=(z0 + z1) / 2):
         for a, b in zip(R := rows(z0, z1, (*STRIPE,)), R[1:]): face4(M, mat_at((a + b) / 2), s, x0, x1, a, b, off=-DI)
-    with M.part(f"step{len(M.parts)}", kind="door", group=g, ref=A(xc + .01, s * HALF_W, 1.26), moves=[(0.0, A(0, 0, 0)), (1.0, A(0, s * .11, 0))]): tread(M, s, xc, STEP_W[w] - .02)          # the step comes out as the door opens
+    with K.fold(M, s, xc + .01, *STEP_HINGE, STEP_UP, g): step_plate(M, s, xc, STEP_W[w])          # the step swings up as the door opens
 def vestibule(M, doors, x_lo, x_hi, rooms):
     """Plain vestibule behind each pair of doors, so that the open doorway shows an inside. rooms: x ranges already fitted out by interior()"""
     yi, yf = LIN, width(DOOR_Z[0]) - WALL_T
@@ -202,7 +218,7 @@ def stretch(a, b, wins):
 def body(M, x0, x1, doors, wins, cab=False):
     cuts = [x0] + [v for d, w in sorted(doors) for v in (d - w / 2, d + w / 2)] + [x1]
     for a, b in zip(cuts[::2], cuts[1::2]):
-        for s in (-1, 1): [wall(M, s, p, q, wins, cab=cab) for p, q in stretch(a, b, wins)]
+        for s in (-1, 1): [wall(M, s, p, q, wins, cab=cab, steps=[Polygon(recess(d, STEP_W[w])) for d, w in doors]) for p, q in stretch(a, b, wins)]
     roof(M, x0, x1)
 
 # ---------------- roof parts
@@ -291,7 +307,7 @@ LAMP = [(3.80, 10.85), (3.88, 10.15), (4.02, 9.65), (4.25, 9.35), (4.60, 9.35), 
 def rounded(P, r): q = affinity.scale(Polygon(P), 1, .13, origin=(0, 0)).buffer(-r).buffer(r * 2, quad_segs=5).buffer(-r); return affinity.scale(q, 1, 1 / .13, origin=(0, 0))
 def disc(x, t, r): dt = r / .149; return Polygon([(x + r / .36 * np.cos(a), t + dt * np.sin(a)) for a in np.radians(np.arange(0, 360, 24))])
 LAMPS = [(4.17, 10.88), (4.77, 10.28)]; TAIL = [(5.10, 10.30), (5.34, 10.62), (5.32, 11.05), (5.06, 10.92)]
-CREW_X = 11.44; CREW = (11.27, 11.63, 2.33, 2.87)
+CREW_X = 11.44; CREW_STEP = .60; CREW = (11.27, 11.63, 2.33, 2.87)
 # the paint, read off along the nose as (x, t): lower edge of the pink, upper edge of its wedge, lower edge of the roof's pink, lower edge of the silver
 EDGE_B = [(3.26, 12.3), (3.50, 13.25), (3.73, 14.0), (4.0, 14.58), (4.35, 14.90), (5.15, 14.93), (6.0, 14.93), (6.7, 14.93), (7.35, 14.97), (7.9, 15.18), (8.45, 15.68), (9.0, 16.30), (9.4, 16.62), (9.75, 16.86)]
 EDGE_A = [(XS[0], T_A), (8.6, T_A), (9.0, 16.97), (9.4, 16.92), (9.75, 16.86)]
@@ -439,7 +455,7 @@ def nose_gap(b):
 def build_cab(no, lamps):
     M = Mesh(); dl, win = layout(no); L = nose_layers(lamps); b0, b1 = CAB_BOGIES; well = (b0 - WELL, b0 + WELL); x1 = CAB_LEN - ENDX; nw = [w for w in win if w[1] < NOSE_LEN]; bw = [w for w in win if w[0] > NOSE_LEN]; G = nose_gap(b0)
     for s in (-1, 1):
-        N.paint(M, L + [(None, nose_hole(w)) for w in nw] + [(None, G), (None, COVER)], s); [nose_window(M, s, w) for w in nw]
+        N.paint(M, L + [(None, nose_hole(w)) for w in nw] + [(None, G), (None, COVER), (None, Polygon(tline(fine(recess(CREW_X, CREW_STEP), .06), 22)))], s); [nose_window(M, s, w) for w in nw]
         X = [well[0]] + [x for x in XS if well[0] < x < well[1]] + [well[1]]; tz = lambda x, z: N.t_of(x, z, 22, FOOT); inn = lambda x, z: A(x, s * (N.at(x, tz(x, z))[1] - .035), z); Z = [RAISE, .5, .7, SKIRT_Z]
         for a, b in zip(X, X[1:]):
             for u, v in zip(Z, Z[1:]): M.quad("under", inn(a, u), inn(b, u), inn(b, v), inn(a, v))
@@ -452,10 +468,8 @@ def build_cab(no, lamps):
     bogie(M, b0, True); bogie(M, b1, True); skirt(M, NOSE_LEN, x1, [b1]); dest(M, CARS[no]["dest"])
     return M
 def nose_step(M):
-    """The folded step below the crew door"""
-    a, b = CREW_X - .30, CREW_X + .30
-    for s in (-1, 1):
-        o = lambda x, z, d: A(x, s * (N.at(x, N.t_of(x, z, 22, FOOT))[1] + d), z); c = [(a, .985), (b, .985), (b, 1.265), (a, 1.265)]; M.fan("step", [o(x, z, .012) for x, z in c]); M.ring_wall("white", [o(x, z, -.01) for x, z in c], [o(x, z, .012) for x, z in c])
+    """The folded step below the crew door. The side of the nose has its full width there, so it is built like the others"""
+    for s in (-1, 1): step_bay(M, s, CREW_X, CREW_STEP); step_plate(M, s, CREW_X, CREW_STEP)
 def build_mid(no):
     M = Mesh(); x0, x1 = ENDX, MID_LEN - ENDX; dl, win = layout(no); c = CARS[no]; body(M, x0, x1, dl, win); main = win[:9] if no == 12 else win
     room = (main[0][0] - .42, main[-1][1] + .42); passenger_doors(M, dl, win, x0, x1, [room]); end_wall(M, x0, -1); end_wall(M, x1, 1); interior(M, *room, win, "std", seats=(main[0][0] - .2, main[-1][0] - .1))

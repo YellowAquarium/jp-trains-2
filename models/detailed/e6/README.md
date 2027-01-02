@@ -1,6 +1,6 @@
 # JR East E6 (Akita Shinkansen Komachi, 7 cars)
 
-7 cars in deep red, white and silver, 149 m long. The nose, body, roof and running gear are the set's own, in `generators/detailed/e6/`. The cars are narrower than those of the other Shinkansen, because the train also runs on the older lines to Akita, so a step folds out below every door. The nose cover opens and the coupler slides out, ready for an E5.
+7 cars in deep red, white and silver, 149 m long. The nose, body, roof and running gear are the set's own, in `generators/detailed/e6/`. The cars are narrower than those of the other Shinkansen, because the train also runs on the older lines to Akita, so a step folds up below every door. The nose cover opens and the coupler slides out, ready for an E5.
 
 The set keeps its colours, because the E6 runs in one livery. The red of the roof, white, the silver line and the grey of the skirt are each a material of their own (`akane`, `white`, `silver`, `cover`).
 
@@ -16,14 +16,14 @@ Car 11 (Tokyo end) leads with its headlamps on; car 17 (Akita end) is turned rou
 
 | Car | File | Type | Windows a side | Triangles |
 |---|---|---|---|---|
-| 11 | `car11_e611` | E611, Green, cab | 6 | 35,488 |
-| 12 | `car12_e628` | E628, pantograph, toilets, wheelchair space | 10 | 10,280 |
-| 13 | `car13_e625` | E625, toilets | 15 | 11,676 |
-| 14 | `car14_e625_100` | E625-100, toilets | 15 | 11,556 |
-| 15 | `car15_e627` | E627 | 15 | 11,640 |
-| 16 | `car16_e629` | E629, pantograph, toilets | 15 | 12,359 |
-| 17 | `car17_e621` | E621, cab | 8 | 36,189 |
-| | Total | | | 129,188 |
+| 11 | `car11_e611` | E611, Green, cab | 6 | 36,243 |
+| 12 | `car12_e628` | E628, pantograph, toilets, wheelchair space | 10 | 10,607 |
+| 13 | `car13_e625` | E625, toilets | 15 | 11,967 |
+| 14 | `car14_e625_100` | E625-100, toilets | 15 | 11,847 |
+| 15 | `car15_e627` | E627 | 15 | 11,931 |
+| 16 | `car16_e629` | E629, pantograph, toilets | 15 | 12,650 |
+| 17 | `car17_e621` | E621, cab | 8 | 36,927 |
+| | Total | | | 132,172 |
 
 ## Nose
 
@@ -59,10 +59,10 @@ Every passenger door opens, and a script can open and close the doors on either 
 
 ### How the doors are built
 
-- Each door leaf and each folding step is its own node, a child of the car's root node, with its own mesh. The node's translation is its pivot, at its centre when shut. Move the node and the whole leaf moves.
+- Each door leaf and each folding step is its own node, a child of the car's root node, with its own mesh. The node's translation is its pivot: the centre of a door when shut, the hinge of a step. Move or turn the node and the whole part follows.
 - Names: `door_L1a` is the door and `door_L1b` its step, and the same with R. L or R is the side; each car has one doorway a side.
 - Sides: left and right are as seen looking towards the x = 0 end of the car. In the glTF file that makes +Z the left side and -Z the right side (Y is up and the car runs along +X). In formation.json a car with `"flip": true` is turned round in the train, so on that car the train's left is the car's right.
-- Each leaf node carries `extras.door`: `side` ("left" or "right"), `number`, `leaf` (`a` for the door, `b` for the step) and `openOffset`, the move from shut to fully open in metres along the glTF axes.
+- Each leaf node carries `extras.door`: `side` ("left" or "right"), `number`, `leaf` (`a` for the door, `b` for the step) and `openOffset`, the move from shut to fully open in metres along the glTF axes. A step stays where it is and turns, so its `openOffset` is 0 and it has `openTurn` as well: the turn from folded to fully up in degrees about the glTF X axis, 90 on the right side and -90 on the left.
 - The car's root node carries `extras.doors`: the leaf names for each doorway on each side, the clip names and the timings.
 
 ### Clips
@@ -72,14 +72,15 @@ Every passenger door opens, and a script can open and close the doors on either 
 | `doors_open_left`, `doors_open_right`, `doors_open_both` | open the doors on that side, 2.0 seconds |
 | `doors_close_left`, `doors_close_right`, `doors_close_both` | shut them again, 2.5 seconds |
 
-Each clip is a translation track per leaf with eased keys (slow start, slow finish), so it plays as it is with linear interpolation. Play an open clip and hold its last frame to keep the doors open, then play the matching close clip. The close clips start from fully open.
+Each clip has a translation track for every door and a rotation track for every step, with eased keys (slow start, slow finish), so it plays as it is with linear interpolation. Play an open clip and hold its last frame to keep the doors open, then play the matching close clip. The close clips start from fully open.
 
 ### This set
 
 - One sliding door a side on every car, one leaf each, set into the side, which slides into the wall. The doors of cars 11 and 12 are 0.92 m wide, the others 0.73 m.
-- **Steps:** a dark folded step below each door comes out 11 cm as the door opens and goes back as it closes. Nothing else is needed: it moves with the same clips.
+- **Steps:** below each door hangs a plate, 4 cm thick, in a shallow recess of the side, with its black tread to the outside. It swings up about its upper edge until it lies level just below the sill, 26 cm out from the side. It leads the door: it is up after 0.8 seconds of the opening clip, and in the closing clip it folds down in the last second. Nothing else is needed: it moves with the same clips.
+- Behind the plate are the light walls of the recess, with a simplified drive.
 - Behind each pair of doors is a plain vestibule, so you see an inside through an open door.
-- The crew doors have their steps too, drawn shut.
+- The crew doors have the same steps, always folded.
 
 ### Not checked
 
@@ -102,6 +103,8 @@ Each clip is a translation track per leaf with eased keys (slow start, slow fini
 - The nose is good to about 3 cm, the shoulder of the roof behind the windscreen to about 5 cm.
 - The hoods between the cars are all black, as on the later sets.
 - The coupler and the room behind the cover are simplified; how far the coupler slides, how far the halves turn and how long it all takes are estimates, and so are the insulators and arms of the pantographs.
+- The real steps are up before the doors open, and fold down only once the train has set off. Here they move together with the doors. How fast they swing is an estimate.
+- The drive of the steps is simplified: two arms, a rod and a box.
 - The interior is basic: floor, lit ceiling, seat blocks and plain vestibules.
 
 ## Sources
@@ -110,3 +113,4 @@ Each clip is a translation track per leaf with eased keys (slow start, slow fini
 - English and Japanese Wikipedia (E6 Series Shinkansen): car types, lengths 23.075 m and 20.5 m, width 2.945 m, height 3.65 m, bogie centres and wheelbase, pantographs on cars 12 and 16, toilets on cars 12, 13, 14 and 16, names of the colours.
 - ne.jp/asahi/naga-ten/marron/newpage187.html: car numbers of set Z2.
 - jr-shinkansen.net/articles/kurumaisu/: wheelchair space in car 12.
+- hotel-ace.co.jp (25 June 2019, video of the steps at Morioka): how the steps hang and that they are up before the doors open. A video on YouTube of an E3 leaving Tokyo (9I-YPTtDWVw): they fold down on the way.

@@ -38,9 +38,10 @@ def load(path, doors=0.0, sides=("left", "right")):
     for nd in js["nodes"]:
         if "mesh" not in nd: continue
         t = np.array(nd.get("translation", [0, 0, 0]), np.float32); ex = nd.get("extras", {}).get("door")
-        if doors and ex and ex["side"] in sides: t = t + doors * np.array(ex["openOffset"], np.float32)
+        moved = doors if ex and ex["side"] in sides else 0
+        if moved: t = t + doors * np.array(ex["openOffset"], np.float32)
         for p in js["meshes"][nd["mesh"]]["primitives"]:
-            P = acc(p["attributes"]["POSITION"]) + t; N = acc(p["attributes"]["NORMAL"]); at = p["attributes"]
+            at = p["attributes"]; P, N = R.turned(acc(at["POSITION"]), acc(at["NORMAL"]), ex, moved); P = P + t
             I = acc(p["indices"]).ravel() if "indices" in p else slice(None); P, N = P[I], N[I]
             m = js["materials"][p["material"]]; pbr = m.get("pbrMetallicRoughness", {}); em = m.get("emissiveFactor")
             tx = "emissiveTexture" in m or "baseColorTexture" in pbr

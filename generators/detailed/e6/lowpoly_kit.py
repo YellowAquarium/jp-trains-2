@@ -401,6 +401,11 @@ def door_track(moves, seconds, reverse=False, steps=8):
     if reverse: T = 1 - T[::-1]; V = V[::-1]
     return T * seconds, V
 
+def fold(M, s, x, y, z, until, group, angle=90.0):
+    """with fold(...): draws a step that hangs from a hinge along the car at height z, y from the centre line, on side s, as it is with
+    the doors shut. When the door opens it swings up and out by angle (degrees), done at the share `until` of the clip."""
+    o = A(0, 0, 0); return M.part(f"fold{len(M.parts)}", kind="door", group=group, ref=A(x, s * y, z), moves=[(0.0, o), (1.0, o)], turns=[(0.0, 0.0), (until, s * angle), (1.0, s * angle)])
+
 # ---- glTF writer ----
 def lin(c):
     c = np.array(c, float) / 255
@@ -410,7 +415,7 @@ def _gl(p): return [float(p[0]), float(p[2]), float(-p[1])]          # build spa
 
 def write_glb(M, path, name, generator="JP Trains 2 builder"):
     """Writes the car: the fixed body as one mesh with one primitive per material (flat shading, face normals), and
-    each passenger door leaf as a child node with its own mesh, pivot at the middle of the leaf. Adds the door clips
+    each passenger door leaf as a child node with its own mesh, pivot at the middle of the leaf (a folding step: at its hinge). Adds the door clips
     doors_open_left/right/both and doors_close_left/right/both. Left and right are as seen looking towards the
     x = 0 end of the car (the front of a car that is not turned round). Returns the triangle count."""
     bin_ = bytearray(); views, accs, mats, matidx = [], [], [], {}
@@ -472,7 +477,7 @@ def write_glb(M, path, name, generator="JP Trains 2 builder"):
                 opened = I["moves"][-1][1]
                 nodes.append(dict(name=nm, mesh=len(meshes) - 1, translation=_gl(I["ref"]),
                                   extras=dict(door=dict(side=side, number=k, leaf="abcd"[j] if len(L) > 1 else "",
-                                                        openOffset=[round(v, 4) for v in _gl(opened)]))))
+                                                        openOffset=[round(v, 4) for v in _gl(opened)], **(dict(openTurn=I["turns"][-1][1]) if "turns" in I else {})))))
                 tracks[side].append((len(nodes) - 1, I))
                 entry["leaves"].append(nm)
             summary[side].append(entry)
@@ -498,6 +503,11 @@ def write_glb(M, path, name, generator="JP Trains 2 builder"):
                 chans, samps, tcache = [], [], {}
                 for side in (("left", "right") if which == "both" else (which,)):
                     for ni, I in tracks[side]:
+                        if "turns" in I:           # a folding step: it turns about its hinge, which stays where it is
+                            T, V = door_track(I["turns"], secs, rev); a = np.radians(V) / 2; tk = tuple(np.round(T, 6))
+                            if tk not in tcache: tcache[tk] = add(T.reshape(-1, 1), typ="SCALAR", target=None, minmax=True)
+                            samps.append(dict(input=tcache[tk], output=add(np.c_[np.sin(a), 0 * a, 0 * a, np.cos(a)], typ="VEC4", target=None), interpolation="LINEAR"))
+                            chans.append(dict(sampler=len(samps) - 1, target=dict(node=ni, path="rotation"))); continue
                         T, V = door_track(I["moves"], secs, rev)
                         tk = tuple(np.round(T, 6))
                         if tk not in tcache: tcache[tk] = add(T.reshape(-1, 1), typ="SCALAR", target=None, minmax=True)

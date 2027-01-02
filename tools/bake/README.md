@@ -62,7 +62,7 @@ A train built by [BUILD-WITH-AN-LLM.md](../../BUILD-WITH-AN-LLM.md) bakes as it 
 
 - **The texture** is inside the .glb file. Lines have clear edges and an even colour. A soft shadow or a colour gradient comes out as steps.
 - **Lines are at least 2 pixels wide,** at about 200 pixels to the metre. Thinner or fainter ones may be left out.
-- **Door leaves** are parts of their own with `extras.door`: `side` and `openOffset`.
+- **Door leaves** are parts of their own with `extras.door`: `side` and `openOffset`. A folding step with an `openTurn` stays folded in the baked version.
 - **Material names:** `glass` and `cabgl` for windows, `wheel` and `bogie` for the running gear, names that start with `display_` for destination displays.
 - **`formation.json`** lists the cars. If a car has no `length`, the tool works it out from the car.
 
