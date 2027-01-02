@@ -92,7 +92,7 @@ export function carSheet(set, i, letters) {
 }
 
 /** What is written all over a sheet that was made without a key. It is part of the picture, see flat.js. */
-export const MARK = 'UNOFFICIAL DO NOT DISTRIBUTE';
+export const MARK = 'UNOFFICIAL | DO NOT DISTRIBUTE';
 export function mark(s) {
   const h = 7, a = -28 * Math.PI / 180, [c, d] = [Math.cos(a), Math.sin(a)], wide = s.long(MARK, h, BOLD) + 16;
   for (let j = -9; j < 10; j++) for (let i = -3; i < 4; i++) { const x = (i + (j % 2) / 2) * wide, y = j * 27; s.add({ kind: 'text', x: 0, y: 0, t: MARK, em: h / CAP, font: BOLD, col: '#ff9900', fade: 0.5, matrix: [c, d, -d, c, 210 + x * c - y * d, 148.5 + x * d + y * c] }); }

@@ -9,7 +9,7 @@ Open it at https://jptrains-viewer.pages.dev/blueprint-generator/, or in the vie
 | | Without a key | With a key |
 | --- | --- | --- |
 | **You get** | one PDF for each train, every page a flat picture | the .svg sheets and the PDF, also together as a .zip file |
-| **On the sheets** | the name "UNOFFICIAL JPT2 BLUEPRINT DO NOT DISTRIBUTE", the credit "JPT2 viewer site", and a watermark all over | the name, lines, version, date and credit, which you can change |
+| **On the sheets** | the name "UNOFFICIAL JPT2 BLUEPRINT \| DO NOT DISTRIBUTE", the credit "JPT2 viewer site", and the watermark "UNOFFICIAL \| DO NOT DISTRIBUTE" all over | the name, lines, version, date and credit, which you can change |
 | **Official** | no | yes, with a stamp in each file |
 
 Contributors get a key of their own from YellowAquarium. Type or paste yours under **Key** and press **Unlock**. The browser remembers it until you press **Forget the key on this device**; do that on a computer that isn't yours. Don't pass it on: every stamp has your name in it.

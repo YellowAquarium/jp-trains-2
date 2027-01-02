@@ -15,7 +15,7 @@ import { words } from './words.js';
 const $ = (id) => document.getElementById(id), ja = () => document.documentElement.lang === 'ja', say = (key, ...v) => { const w = words[key][ja() ? 1 : 0]; return typeof w === 'function' ? w(...v) : w; };
 const el = (tag, props = {}, ...kids) => { const e = Object.assign(document.createElement(tag), props); e.append(...kids); return e; };
 const get = async (url) => { const r = await fetch(url); if (!r.ok) throw new Error(url); return r.json(); };
-const LOCKED = { name: 'UNOFFICIAL JPT2 BLUEPRINT DO NOT DISTRIBUTE', lines: '', version: '0.A.Q', credit: 'JPT2 viewer site' }, today = () => new Date(Date.now() - new Date().getTimezoneOffset() * 6e4).toISOString().slice(0, 10);
+const LOCKED = { name: 'UNOFFICIAL JPT2 BLUEPRINT | DO NOT DISTRIBUTE', lines: '', version: '0.A.Q', credit: 'JPT2 viewer site' }, today = () => new Date(Date.now() - new Date().getTimezoneOffset() * 6e4).toISOString().slice(0, 10);
 let who = null, trouble = null, trains = [], busy = false, stop = false, letters = null; const done = [];
 
 /** The words of the page in the language picked, in everything that carries data-say. */
