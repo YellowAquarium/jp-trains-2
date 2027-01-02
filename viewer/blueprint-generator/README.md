@@ -8,7 +8,7 @@ Open it at https://jptrains-viewer.pages.dev/blueprint-generator/, or in the vie
 
 You need a computer with an up-to-date Chrome, Edge, Firefox or Safari.
 
-1. **Get the files of the train.** For a train of this project, press the green **Code** button on its [GitHub page](https://github.com/YellowAquarium/jp-trains-2), then **Download ZIP**, and unpack the .zip file with a right-click and **Extract All**. The trains are in `models/detailed/`, one folder each. For a train of your own, put its files in one folder:
+1. **Get the files of the train.** For a train of this project, press the green **Code** button on its [GitHub page](https://github.com/YellowAquarium/jp-trains-2), then **Download ZIP**, and unpack the .zip file with a right-click and **Extract All**. The trains are in `models/detailed/`, one folder each. The page only accepts .glb files, and only trains from this repo, or built by [its guide](../../BUILD-WITH-AN-LLM.md), convert cleanly: it goes by their part names, sizes and textures. For a train that you built for this project, put its files in one folder:
    - a .glb file for each car, with names that start with the number of the car, such as `car01_kuha_e230_8000.glb`
    - `formation.json`, if you have it: it gives the order of the cars and the gaps between them
    - `README.md`, if you have it: its table of cars gives the types and numbers that are printed on the sheets

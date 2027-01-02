@@ -75,7 +75,7 @@ The main README has more under [Conventions](README.md#conventions) and [Liverie
 ## 3. Ownership, licence and trademarks
 
 - **Your work stays yours.** You keep the copyright to the models and textures you make. By opening a pull request you let YellowAquarium host, display, modify and distribute them with the Japanese Trains mod and the web viewer, under [ASSETS-LICENSE.md](ASSETS-LICENSE.md). You also let anyone reuse parts of them in models contributed to this repo, with a disclaimer and credit.
-- **Submit only your own work,** or work that you have written permission to submit. Don't convert, trace or copy parts from models outside this repo.
+- **Submit only your own work,** or work that you have written permission to submit. Tracing from any source is fine, but don't convert or copy the files of models outside this repo, or parts of them.
 - **You may reuse parts of any model in this repo,** whoever made it, with a disclaimer and credit. Its shapes, textures and scripts can go into a model that you contribute here, and nowhere else. Fill in the "Reused parts" line of the template below: which parts, from which set, who made them, and whether you changed them.
 - **Credit yourself.** The README of your set must have the Author / Copyright line from the template below. A set without that line is YellowAquarium's own.
 - **Changing an existing set:** keep the credit that is already there, and add yours for the part you made.

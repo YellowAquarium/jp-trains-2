@@ -26,7 +26,7 @@ export const words = {
 
   // the files
   drop: ['Drop a train here', 'ここに車両をドロップ'],
-  drop_what: ['A .glb file, the folder of a train, or a folder with many trains', '.glbファイル、編成のフォルダー、複数の編成が入ったフォルダー'],
+  drop_what: ['A .glb file, the folder of a train, or a folder with many trains. Only trains from this project\'s repo convert cleanly.', '.glbファイル、編成のフォルダー、複数の編成が入ったフォルダー。きれいに変換できるのは、このプロジェクトのリポジトリにある車両だけです。'],
   files: ['Choose files', 'ファイルを選ぶ'],
   folder: ['Choose a folder', 'フォルダーを選ぶ'],
   looking: ['Looking through the files', 'ファイルを確認しています'],
