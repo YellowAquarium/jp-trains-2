@@ -11,14 +11,15 @@
 //   Q, E                     straight down and straight up from the ground, however the camera is tilted; three times as fast with Shift, like W, A, S, D
 //   C                        swap between turning round the train and first person
 //   Space                    open or close the doors and everything else that moves
-import { Plane, Quaternion, Raycaster, Spherical, Vector2, Vector3, Matrix4 } from 'three';
+//
+// Nothing holds the camera back: it goes as far away as one likes, through the train, under the track, and over the top until it is upside down.
+import { Plane, Quaternion, Raycaster, Vector2, Vector3 } from 'three';
 
-const CLOSEST = 0.9; // metres between the camera and what it looks at
+const LEAST = 0.03; // metres: how far one notch of the wheel goes at the least, so that it does not stop in front of a wall but goes through it
 const STEP = 0.95; // what one notch of the wheel leaves of the distance
 const ROLLS = 250; // ms: a wheel that was turned this shortly ago is still being turned
 const FAST = 3; // Shift: as many notches at once, and as many times the speed of the keys
-const LOWEST = 0.25; // metres between the camera and the baseboard
-const PACE = { share: 0.5, least: 3, most: 30 }; // the keys, each second: half the way to the train, in metres within these two
+const PACE = { share: 0.5, least: 3, most: 30, far: 1 / 3 }; // the keys, each second: half the way to the train, in metres within these two, and from far away a third of the way
 // The keys by where they sit, so that they lie together on any keyboard: [forwards, right, up]
 const KEYS = { KeyW: [1, 0, 0], KeyS: [-1, 0, 0], KeyD: [0, 1, 0], KeyA: [0, -1, 0], KeyE: [0, 0, 1], KeyQ: [0, 0, -1] };
 const TAP = { time: 300, again: 350, mouse: 5, touch: 14, apart: 34 }; // a press this short (ms) and still (pixels) is a tap; two of them this soon and close are a double one
@@ -29,8 +30,7 @@ const typing = (el) => !!el?.matches?.('input:not([type="range"]), textarea, sel
 
 export class Controls {
   /**
-   * scene() gives what is on show: {box, solid, ground, farthest, rows}: the train's box, the objects that can be taken hold of,
-   * the height of the baseboard, the longest distance from the train, and where the trains of a line-up stand, from side to side.
+   * scene() gives what is on show: {box, solid, rows}: the train's box, the objects that can be taken hold of, and where the trains of a line-up stand, from side to side.
    */
   constructor(camera, canvas, { scene, onChange, onStart, onReset, onDoors, onHorn, onAgain }) {
     Object.assign(this, { camera, canvas, scene, onChange, onStart, onReset, onDoors, onHorn, onAgain });
@@ -111,12 +111,12 @@ export class Controls {
     }) ?? near[0];
   }
 
-  /** Where a point lies in the picture, from -1 to 1 each way; null behind the camera. */
-  #seen(point) {
+  /** Where a point lies in the picture, from -1 to 1 each way; null behind the camera, or closer to it than `least` metres. */
+  #seen(point, least = 0.5) {
     const { camera } = this;
     camera.updateMatrixWorld();
     const v = point.clone().applyMatrix4(camera.matrixWorldInverse);
-    if (v.z > -0.5) return null;
+    if (v.z > -least) return null;
     const h = Math.tan((camera.fov * Math.PI) / 360) * -v.z;
     return { x: v.x / (h * camera.aspect), y: v.y / h, w: h * camera.aspect, h };
   }
@@ -160,56 +160,28 @@ export class Controls {
 
   /** Moves the view so that spot lies under the pointer, without changing direction or distance. */
   #carry(spot, p) {
-    const before = this.#seen(this.#centre());
     this.#shift(spot.clone().sub(this.#onSheet(p, spot)));
-    this.#stayNear(before);
-  }
-
-  /** Turns the view by angles, round a point that keeps its place in the picture. Only in first person can it look up into the sky. */
-  #turn(centre, across, down) {
-    const { camera } = this, { ground } = this.scene();
-    const back = new Vector3(0, 0, 1).applyQuaternion(camera.quaternion);
-    const from = new Spherical().setFromVector3(back);
-    const facing = (phi, theta) => new Quaternion().setFromRotationMatrix(new Matrix4().lookAt(new Vector3().setFromSpherical(new Spherical(1, phi, theta)), new Vector3(), UP));
-    const before = facing(from.phi, from.theta).invert();
-    const theta = from.theta - across;
-    const steepest = this.firstPerson ? Math.PI - 0.03 : Math.max(Math.PI / 2, from.phi);
-    for (const phi of [Math.min(steepest, Math.max(0.03, from.phi - down)), from.phi]) {
-      const by = facing(phi, theta).multiply(before);
-      const eye = camera.position.clone().sub(centre).applyQuaternion(by).add(centre);
-      if (eye.y < ground + LOWEST && eye.y < camera.position.y) continue; // not below the baseboard: then only sideways
-      camera.position.copy(eye);
-      this.target.sub(centre).applyQuaternion(by).add(centre);
-      camera.quaternion.copy(facing(phi, theta));
-      break;
-    }
-  }
-
-  /** Brings the camera to `left` of its distance from a spot, which keeps its place in the picture. */
-  #zoom(spot, left) {
-    const { box, ground, farthest } = this.scene(), eye = this.camera.position;
-    const away = eye.distanceTo(spot);
-    if (left < 1) left = Math.min(1, Math.max(left, CLOSEST / away));
-    const to = eye.clone().sub(spot).multiplyScalar(left).add(spot);
-    const far = box.distanceToPoint(to);
-    if (far > farthest && far > box.distanceToPoint(eye)) return;
-    if (to.y < ground + LOWEST) return;
-    eye.copy(to);
-    this.target.sub(spot).multiplyScalar(left).add(spot);
   }
 
   /**
-   * The train cannot be dragged out of the picture altogether. Where the keys had already moved it out, it can stay as far out as it
-   * was before the drag: `before` says where that was.
+   * Turns the view by angles, round a point that keeps its place in the picture: across round the upright, and down or up as the camera nods. It can go on over the top and
+   * from below, where the picture stands on its head, and the horizon stays level.
    */
-  #stayNear(before) {
-    const { ground } = this.scene(), { camera } = this, now = this.#seen(this.#centre());
-    if (now && before) {
-      const x = Math.max(0.96, Math.abs(before.x)), y = Math.max(0.92, Math.abs(before.y));
-      const over = new Vector3((now.x - Math.min(x, Math.max(-x, now.x))) * now.w, (now.y - Math.min(y, Math.max(-y, now.y))) * now.h, 0);
-      if (over.x || over.y) this.#shift(over.applyQuaternion(camera.quaternion));
-    }
-    if (camera.position.y < ground + LOWEST) this.#shift(new Vector3(0, ground + LOWEST - camera.position.y, 0));
+  #turn(centre, across, down) {
+    const { camera } = this, right = new Vector3(1, 0, 0).applyQuaternion(camera.quaternion);
+    const by = new Quaternion().setFromAxisAngle(UP, -across).multiply(new Quaternion().setFromAxisAngle(right, -down));
+    camera.position.sub(centre).applyQuaternion(by).add(centre);
+    this.target.sub(centre).applyQuaternion(by).add(centre);
+    camera.quaternion.premultiply(by).normalize();
+  }
+
+  /** Brings the camera to `left` of its distance from a spot, which keeps its place in the picture. Right in front of the spot it goes on through it. */
+  #zoom(spot, left) {
+    if (left === 1) return;
+    const eye = this.camera.position, way = spot.clone().sub(eye), away = way.length(), least = LEAST * (Math.log(left) / Math.log(STEP)); // above 0 on the way in
+    const go = left < 1 ? Math.max(least, away * (1 - left)) : Math.min(least, away * (1 - left));
+    const by = (away > 1e-6 ? way.divideScalar(away) : this.camera.getWorldDirection(way)).multiplyScalar(go);
+    if (by.length() < 1e9) this.#shift(by); // further than that there is nothing left to count with
   }
 
   // -------------------------------------------------------------- keys
@@ -265,7 +237,7 @@ export class Controls {
 
   turnBy(across, down) {
     if (!this.hand) return;
-    this.#turn(this.hand.centre, across, down);
+    this.#turn(this.hand.centre, across * this.hand.side, down);
     this.onChange();
   }
 
@@ -305,24 +277,17 @@ export class Controls {
     const time = Math.min(0.25, (now - this.clock) / 1000);
     if (time <= 0) return;
     this.clock = now;
-    const { box, ground, farthest } = this.scene(), { camera } = this, eye = camera.position;
+    const { box } = this.scene(), { camera } = this, eye = camera.position;
     const way = [...this.stick, 0];
     for (const k of this.held) KEYS[k].forEach((v, i) => { way[i] += v; });
     const pull = Math.hypot(...way); // a key counts as 1, and the stick by how far it is pushed
     if (!pull || !box) return;
-    const pace = Math.min(PACE.most, Math.max(PACE.least, PACE.share * box.distanceToPoint(eye))) * (this.fast ? FAST : 1);
-    const from = eye.clone();
+    const far = box.distanceToPoint(eye), pace = Math.max(PACE.far * far, Math.min(PACE.most, Math.max(PACE.least, PACE.share * far))) * (this.fast ? FAST : 1);
     const axes = [camera.getWorldDirection(new Vector3()), new Vector3(1, 0, 0).applyQuaternion(camera.quaternion), UP];
-    axes.forEach((axis, i) => {
-      if (!way[i]) return;
-      const to = eye.clone().addScaledVector(axis, (way[i] * pace * time) / Math.max(1, pull));
-      if (to.y < ground + LOWEST) to.y = Math.max(ground + LOWEST, Math.min(eye.y, to.y)); // along the baseboard, not through it
-      const far = box.distanceToPoint(to);
-      if (far > farthest && far > box.distanceToPoint(eye)) return;
-      this.#shift(to.sub(eye));
-    });
-    const by = eye.clone().sub(from);
+    const by = new Vector3();
+    axes.forEach((axis, i) => by.addScaledVector(axis, (way[i] * pace * time) / Math.max(1, pull)));
     if (!by.lengthSq()) return;
+    this.#shift(by);
     // A drag goes on from the new place
     if (this.drag?.spot) this.drag.spot.add(by);
     else if (this.drag) Object.assign(this.drag, this.#pivot());
@@ -377,14 +342,15 @@ export class Controls {
   /**
    * What the view turns round, and how fast: the camera itself in first person, or else the train. Where the train is out of the
    * picture, or only its far end is in the middle of it, the turn goes round a point straight ahead, about as far off as the train.
+   * side: -1 where the camera is upside down, so that the picture still follows the pointer.
    */
   #pivot() {
-    const eye = this.camera.position;
-    if (this.firstPerson) return { centre: eye.clone(), angle: this.#ball() };
+    const eye = this.camera.position, side = new Vector3(0, 1, 0).applyQuaternion(this.camera.quaternion).y < -1e-6 ? -1 : 1;
+    if (this.firstPerson) return { centre: eye.clone(), angle: this.#ball(), side };
     const centre = this.#centre(), seen = this.#seen(centre), away = this.scene().box.distanceToPoint(eye);
     const good = seen && Math.abs(seen.x) <= 1 && Math.abs(seen.y) <= 1 && eye.distanceTo(centre) <= Math.max(40, 4 * away);
     if (!good) centre.copy(eye).addScaledVector(this.camera.getWorldDirection(new Vector3()), Math.max(5, away));
-    return { centre, angle: this.#gearing(centre) };
+    return { centre, angle: this.#gearing(centre), side };
   }
 
   /** The fingers changed: take hold afresh with those that are down. */
@@ -409,7 +375,9 @@ export class Controls {
         const f = [...this.fingers.values()], apart = this.#apart(f);
         this.#zoom(drag.spot, drag.apart / apart);
         drag.apart = apart;
-        this.#carry(drag.spot, this.#between(f));
+        const middle = this.#between(f);
+        if (this.#seen(drag.spot, 0.05)) this.#carry(drag.spot, middle);
+        else drag.spot = this.#spot(middle); // the camera has got to it: take hold of what comes next
         this.onChange();
         return;
       }
@@ -420,7 +388,7 @@ export class Controls {
     if (drag.spot) {
       this.#carry(drag.spot, e);
     } else {
-      this.#turn(drag.centre, (e.clientX - drag.x) * drag.angle, (e.clientY - drag.y) * drag.angle);
+      this.#turn(drag.centre, (e.clientX - drag.x) * drag.angle * drag.side, (e.clientY - drag.y) * drag.angle);
       drag.x = e.clientX;
       drag.y = e.clientY;
     }
@@ -454,9 +422,7 @@ export class Controls {
     if (e.shiftKey) notches *= FAST;
     this.wheeled = performance.now();
     this.onStart();
-    const before = this.#seen(this.#centre());
     this.#zoom(this.#spot(e), STEP ** -notches);
-    this.#stayNear(before);
     this.onChange();
   }
 }

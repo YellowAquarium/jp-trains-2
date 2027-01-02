@@ -39,6 +39,7 @@ const WIRE = {
   light: { body: 0xc6cbcf, lines: 0x10151a },
   dark: { body: 0x5a6268, lines: 0xffffff },
 };
+const CLOSE_BY = 0.25, TOUCHING = 0.002; // metres: what is nearer than the first is drawn by itself, and nothing is nearer than the second, see #shoot()
 const OVER = 1; // seconds from one light to another, see setHour()
 const INSIDE = /^(ceiling|lining|floor|carpet|curtain|inner|lcd|cabint|cablin|g?seat[a-z]*)$/, DISPLAY = /^(display_.*|disp|dest)$/; // what shines at night, by the names of the materials in the files
 const WARM = new Color(1, 0.9, 0.72); // the light of the lamps
@@ -359,7 +360,7 @@ export class Stage {
 
     this.camera = new PerspectiveCamera(FIELD_OF_VIEW, 1, 0.1, 5000);
     this.controls = new Controls(this.camera, canvas, {
-      scene: () => ({ box: this.box, solid: [this.train, this.track, this.more].filter(Boolean), ground: this.ground.position.y, farthest: this.farthest, rows: this.yard?.rows }),
+      scene: () => ({ box: this.box, solid: [this.train, this.track, this.more].filter(Boolean), rows: this.yard?.rows }),
       onChange: () => { this.dirty = true; },
       onStart: () => { this.flight = null; }, // the visitor ends the movement that is on, but not those that are still to come, see #lead()
       onReset: () => this.onReset?.(), // the page puts its own buttons back as well, see app.js
@@ -740,7 +741,6 @@ export class Stage {
     if (this.more) this.bed.union(new Box3().setFromObject(this.more));
     this.#cast(this.there > 0);
     this.#shade();
-    this.farthest = Math.max(90, 2.2 * (b.max.x - b.min.x)); // metres from the train
     this.dirty = true;
     if (failed.length) throw Object.assign(new Error('Some cars did not load'), { failed });
     return true;
@@ -782,7 +782,7 @@ export class Stage {
       v.set(x, y, z).applyMatrix4(c.matrixWorldInverse);
       if (v.z < 0 && Math.abs(v.x) <= -v.z * wide) { from = Math.min(from, x); to = Math.max(to, x); }
     }
-    if (from > to) from = to = this.controls.target.x; // so close that the picture falls between two of the places looked at
+    if (from > to) from = to = Math.max(lit.min.x, Math.min(lit.max.x, this.controls.target.x)); // so close that the picture falls between two of the places looked at, or the train is out of it
     const far = step + Math.max(5, (5 * Math.abs(this.from.x)) / this.from.y); // what stands beside the picture throws its shadow into it
     from = Math.max(lit.min.x, from - far);
     to = Math.min(lit.max.x, to + far);
@@ -1122,9 +1122,10 @@ export class Stage {
     return { eye: cam.position.clone(), target };
   }
 
-  /** Moves the view, or puts it there at once. With `round` it goes round the train on the way, not through it. */
+  /** Moves the view, or puts it there at once. With `round` it goes round the train on the way, not through it, as it always does from upside down. */
   #go(to, smooth, time = 0.55, round = false) {
     this.flight = null;
+    if (new Vector3(0, 1, 0).applyQuaternion(this.camera.quaternion).y < -1e-6) round = true;
     if (smooth) {
       this.flight = { from: { eye: this.camera.position.clone(), target: this.controls.target.clone() }, to, time, round, start: null };
     } else {
@@ -1254,24 +1255,27 @@ export class Stage {
     else {
       this.camera.position.lerpVectors(f.from.eye, f.to.eye, e);
       this.controls.target.lerpVectors(f.from.target, f.to.target, e);
+      this.camera.lookAt(this.controls.target);
     }
-    this.camera.lookAt(this.controls.target);
     if (k === 1) this.flight = null;
     this.dirty = true;
   }
 
-  /** One step round the train: the direction turns by `e` of the way, the shorter way round, and what it turns round moves by `on`, while the camera is clear of the train. */
+  /**
+   * One step round the train: the direction turns by `e` of the way, the shorter way round, and what it turns round moves by `on`, while the camera is clear of the train.
+   * phi is the angle from straight above, less than 0 where the camera has gone over the top and is upside down: it comes back the same way, and the horizon stays level.
+   */
   #orbit(f, e, on) {
+    const { camera, controls } = this, turned = (theta, phi) => new Quaternion().setFromAxisAngle(new Vector3(0, 1, 0), theta).multiply(new Quaternion().setFromAxisAngle(new Vector3(1, 0, 0), phi - Math.PI / 2));
     if (!f.arc) {
-      const back = new Vector3(0, 0, 1).applyQuaternion(this.camera.quaternion), far = Math.max(1, f.from.eye.distanceTo(f.from.target));
-      const [a, b] = [back, f.to.eye.clone().sub(f.to.target)].map((v) => new Spherical().setFromVector3(v));
-      const by = Math.atan2(Math.sin(b.theta - a.theta), Math.cos(b.theta - a.theta));
-      f.arc = { phi: [a.phi, b.phi], theta: [a.theta, a.theta + by], far: [far, b.radius], centre: f.from.eye.clone().addScaledVector(back, -far) };
+      const [right, back] = [new Vector3(1, 0, 0), new Vector3(0, 0, 1)].map((v) => v.applyQuaternion(camera.quaternion)), far = Math.max(1, f.from.eye.distanceTo(f.from.target));
+      const theta = Math.atan2(-right.z, right.x), phi = Math.atan2(back.x * Math.sin(theta) + back.z * Math.cos(theta), back.y), b = new Spherical().setFromVector3(f.to.eye.clone().sub(f.to.target));
+      f.arc = { phi: [phi, b.phi], theta: [theta, theta + Math.atan2(Math.sin(b.theta - theta), Math.cos(b.theta - theta))], far: [far, b.radius], centre: f.from.eye.clone().addScaledVector(back, -far) };
     }
     const { phi, theta, far, centre } = f.arc, between = ([a, b]) => a + (b - a) * e;
-    this.controls.target.lerpVectors(centre, f.to.target, on);
-    this.camera.position.setFromSphericalCoords(far[0] * (far[1] / far[0]) ** e, between(phi), between(theta)).add(this.controls.target);
-    this.camera.position.y = Math.max(this.ground.position.y + 0.25, this.camera.position.y);
+    controls.target.lerpVectors(centre, f.to.target, on);
+    camera.quaternion.copy(turned(between(theta), between(phi)));
+    camera.position.set(0, 0, far[0] * (far[1] / far[0]) ** e).applyQuaternion(camera.quaternion).add(controls.target);
   }
 
   draw() {
@@ -1279,7 +1283,8 @@ export class Stage {
     if (b) {
       // Keep the camera's depth range tight, so that thin parts do not flicker far away
       const near = Math.min(this.bed.distanceToPoint(c.position), ...(this.yard ? this.places.filter(Boolean) : [b]).map((p) => p.distanceToPoint(c.position))), size = b.max.x - b.min.x;
-      c.near = Math.max(0.08, near * 0.4);
+      c.near = Math.max(CLOSE_BY, near * 0.4);
+      this.touching = near < 2 * CLOSE_BY;
       c.far = near + size + 2500;
       c.updateProjectionMatrix();
     }
@@ -1306,7 +1311,23 @@ export class Stage {
     this.#follow(+!both);
     this.renderer.shadowMap.needsUpdate = this.stale[+!both];
     this.stale[+!both] = false;
-    this.renderer.render(this.scene, this.camera);
+    this.#shoot();
+  }
+
+  /**
+   * One picture. Where the camera is right at the train, or in it, it is drawn in two goes, first all that is further off and then, over it, what is close by. A single one would either cut
+   * open what is in front of the lens, or have too few steps of depth left for the thin parts further off, which would flicker.
+   */
+  #shoot() {
+    const { renderer: r, scene, camera: c, touching } = this, { near, far } = c;
+    r.render(scene, c);
+    if (!touching) return;
+    Object.assign(c, { near: TOUCHING, far: near * 1.0005 }).updateProjectionMatrix();
+    r.autoClear = false;
+    r.clearDepth();
+    r.render(scene, c);
+    r.autoClear = true;
+    Object.assign(c, { near, far }).updateProjectionMatrix();
   }
 
   /**

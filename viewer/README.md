@@ -32,16 +32,17 @@ The web page where you can explore every train in this repo in 3D, car by car or
   - A press on a side, an edge or a corner goes round the train to exactly that view, and that part of the cube is lit until the view is turned. There is no view from below.
   - It shows the car or the train of a line-up that is picked in the row. Otherwise the front and the rear are those of the whole train, coupled sets included, and the side and the top start at car 1, or at the part that the view was at where that is further back. Like the opening view, each of them has one place for all trains.
   - Square on to a side, four small arrows lead to the sides next to it. A drag turns the view, or looks round in first person. The house goes back to the opening view, like the Reset view button.
+- **No limits:** the camera goes anywhere, by mouse, touch or keys: as far away as one likes, sideways until the train is out of the picture, under the track, and through walls into the cars. Turned over the top, the picture stands on its head; the horizon always stays level, and Reset view and the view cube turn it the right way up again. What is right in front of the lens is drawn in a go of its own, so that nothing is cut open there and nothing flickers further off, see `#shoot()` in `stage.js`.
 - **Mouse:** everything follows the cursor directly, with no smoothing.
   - Left button and drag: move. The spot you take hold of stays under the cursor.
   - Right button and drag: turn round the train, or in first person look round from where the camera is. The C key swaps between the two.
-  - Wheel: zoom towards the cursor. With Shift held it is three times as fast.
+  - Wheel: zoom towards the cursor, and on through what is there. With Shift held it is three times as fast.
   - Middle button, or a double click: back to the opening view, like the Reset view button.
 - **Keyboard:** W, A, S, D, Q and E move the camera itself, for as long as they are held.
   - W, A, S and D: forwards (the way the camera looks), left, back and right.
   - Q and E: straight down and straight up from the ground, however the camera is tilted.
   - Shift: three times as fast.
-  - The speed goes by the distance from the train, from 3 metres a second close up to 30 far away. The camera stops just above the baseboard, and a few train lengths out.
+  - The speed goes by the distance from the train, from 3 metres a second close up to 30, and faster from more than 90 metres away.
   - The keys go by their place on the keyboard, so they lie together on other layouts too. They do nothing while you type in the search box, and shortcuts such as Ctrl + S stay with the browser.
   - They work during a drag as well.
   - C: swaps the right drag between turning round the train and first person. The picture stays as it is. The page opens turning round the train, and Reset view goes back to that.
