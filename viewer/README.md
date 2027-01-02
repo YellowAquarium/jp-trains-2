@@ -169,7 +169,7 @@ Then open http://localhost:8000/viewer/
 
 ## Adding blueprints
 
-The [blueprint generator](blueprint-generator/README.md) draws them: drop the train on its page, save everything, and unpack the .zip file in the main folder of the repo. The files then are where the page looks for them.
+The [blueprint generator](blueprint-generator/README.md) draws them: enter your key, drop the train on its page, save everything, and unpack the .zip file in the main folder of the repo. The files then are where the page looks for them.
 
 That is `blueprints/<set>/`, where `<set>` is its folder name under `models/detailed/`:
 
@@ -177,7 +177,7 @@ That is `blueprints/<set>/`, where `<set>` is its folder name under `models/deta
 - **All of them in one:** `<set>.pdf`.
 - **The whole set on one sheet:** `<set>_whole_set.svg`, if there is one. The page does not show it, but it is in the .pdf as well.
 
-Then run `python viewer/build_list.py`, which adds the sheets to `trains.json`, and the page shows them. It stops when a sheet has no car or the .pdf is missing. The page fetches a sheet when it is first looked at. A train without sheets of its own shows `blueprints/placeholder.svg`, one blank sheet for all of them.
+Then run `python viewer/build_list.py`, which adds the sheets to `trains.json`, and the page shows them. It stops when a sheet has no car or the .pdf is missing. `python viewer/build_site.py` also stops when a file has no good stamp, as only official sheets go on the site: `python viewer/check_stamps.py` lists every sheet and whose key stamped it. Stamps are asked for as soon as `blueprint-generator/stamps.json` has a public key in it. The page looks at the stamp once more before it shows a sheet. The page fetches a sheet when it is first looked at. A train without sheets of its own shows `blueprints/placeholder.svg`, one blank sheet for all of them.
 
 ## Packing the public site
 
@@ -213,6 +213,7 @@ It needs only Python 3, and [Cloudflare Pages](https://developers.cloudflare.com
 | `liveries.json` | The liveries, their colours, and the names of the railway lines and services, see above |
 | `routes.js` | The route map: drawing it |
 | `blueprint.js` | The sheet in the blueprint window |
+| `check_stamps.py` | Checks the stamps on the blueprints |
 | `blueprint-generator/` | The page that draws the blueprints, see its [README](blueprint-generator/README.md). It is linked in the note about the site. |
 | `hold.js` | Zooming and moving the route map and the blueprints |
 | `routes.json`, `routes-close.json` | The coast, railway lines and stations of the map, written by `make_routes.py`. The page fetches them when the map is opened and when somebody zooms in. Made from [station_database](https://github.com/Seo-4d696b75/station_database), with lines from MLIT and a coast from GSI, simplified: [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/), not MIT. |

@@ -1263,6 +1263,14 @@ const LICENCE = '© 2026 YellowAquarium, <a href="https://creativecommons.org/li
 
 const BLANK = 'placeholder'; // the one sheet of all trains that have no drawings of their own yet
 
+/** Whether a sheet carries a good stamp, see blueprint-generator/stamp.js. While there is no public key in stamps.json, all of them pass. */
+async function official(bytes) {
+  const { check } = await import('./blueprint-generator/stamp.js');
+  stamps ??= await (await fetch(new URL('blueprint-generator/stamps.json', import.meta.url), { cache: 'no-cache' })).json();
+  return !stamps.keys.length || (await check(bytes, stamps)).state === 'official';
+}
+let stamps = null;
+
 /** The drawings of the train on show, a sheet for each car, or the blank one. Its button stands after "Wireframe", see drawLiveries(); only the line-ups of the showcase have none. */
 const blueprint = {
   ...growing,
@@ -1351,7 +1359,7 @@ const blueprint = {
     const wanted = () => this.file === file && this.drawn === drawn;
     try {
       const { show } = await import('./blueprint.js');
-      await show(here, new URL(`blueprints/${from}`, root).href, name, wanted);
+      await show(here, new URL(`blueprints/${from}`, root).href, name, wanted, file === BLANK ? null : official);
     } catch {
       if (wanted()) here.replaceChildren(make('p', { textContent: t('The blueprint could not be loaded.') }));
     }

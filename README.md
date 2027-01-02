@@ -43,7 +43,7 @@ Everything here is free and stays free. If you enjoy the trains, a tip is welcom
 | `showcase/` | Renders of the detailed sets lined up in a depot, and the renderer that made them. |
 | `viewer/` | The web page that shows the models in 3D, `build_list.py`, which writes its list of trains, and `build_site.py`, which packs the public site. |
 | `viewer/blueprint-generator/` | A web page that draws the blueprints: drop a train on it and save the sheets. [Its README](viewer/blueprint-generator/README.md) goes through it step by step. |
-| `functions/` | The visit counter of the public site. |
+| `functions/` | The parts of the public site that run on its server: the visit counter, and the keys and stamps of the blueprint generator. |
 
 ### Detailed sets and the mod entries they stand for
 
@@ -215,7 +215,7 @@ This repository uses a split license:
 - **Web Viewer & Metadata (`MIT`):** The 3D web viewer (`viewer/`, `index.html`), its signs and icons (`viewer/signage/`) and data tables (`models/trains.csv`, `formation.json`) are licensed under the [MIT License](LICENSE). The few signs and letters that come from others keep their own free terms, see [their README](viewer/signage/README.md).
 - **Route map data (`CC BY-SA 4.0`):** `viewer/routes.json` and `viewer/routes-close.json` are made from [station_database](https://github.com/Seo-4d696b75/station_database), with data from MLIT and GSI, simplified, and stay under [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/).
 - **Sounds (not covered):** The sound files in `viewer/sounds/` are recordings of railway sounds that belong to their respective owners. Neither license covers them.
-- **Blueprints (`CC BY-NC 4.0`):** The drawings in `blueprints/` are Copyright (c) 2026 YellowAquarium (and the respective model contributor, where applicable), licensed under [CC BY-NC 4.0](https://creativecommons.org/licenses/by-nc/4.0/). You may share, print and change them for any non-commercial purpose, as long as you credit the listed author(s), link the license and say what you changed. The models they are drawn from stay All Rights Reserved.
+- **Blueprints (`CC BY-NC 4.0`):** The drawings in `blueprints/` are Copyright (c) 2026 YellowAquarium (and the respective model contributor, where applicable), licensed under [CC BY-NC 4.0](https://creativecommons.org/licenses/by-nc/4.0/). You may share, print and change them for any non-commercial purpose, as long as you credit the listed author(s), link the license and say what you changed. Changing one breaks its stamp, so a changed sheet is no longer an official one. The unofficial, watermarked PDFs that the blueprint generator makes without a key are not under this license and not for distribution. The models they are drawn from stay All Rights Reserved.
 - **All 3D Models, Generators & Renders (`All Rights Reserved`):** All files in `models/`, `generators/`, and `showcase/` are **All Rights Reserved** (Copyright (c) 2026 YellowAquarium, unless credited otherwise in a set's `README.md`). You may view them in the browser and download/use them locally for personal gameplay or study, but you may not redistribute, re-upload, sell, or port them into other projects without written permission. When bundling these models into mod releases, include `ASSETS-LICENSE.md`. See [ASSETS-LICENSE.md](ASSETS-LICENSE.md) for full terms.
 
 ### Contributing Models

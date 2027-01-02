@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="en-GB" data-mode="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Check a blueprint, Japanese Trains 2</title>
+<meta name="description" content="Drop a blueprint to see whether it is official and unchanged.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%230b0d0f'/%3E%3Crect x='8' y='6' width='16' height='17' fill='%23ff9900'/%3E%3Crect x='10' y='9' width='12' height='6' fill='%230b0d0f'/%3E%3Cpath d='M10 27l3-4m9 4l-3-4' stroke='%23ff9900' stroke-width='2'/%3E%3C/svg%3E">
+<script>
+// The look and the language picked on the page of the trains
+try {
+  if (localStorage.getItem('look') === 'light') document.documentElement.dataset.mode = 'light';
+  if (localStorage.getItem('language') === 'ja') document.documentElement.lang = 'ja';
+} catch { /* storage switched off */ }
+</script>
+<link rel="stylesheet" href="page.css">
+<script type="module" src="check.js"></script>
+</head>
+<body>
+<header>
+  <div>
+    <h1 data-say="heading"></h1>
+    <a class="button" href="./" data-say="check_back"></a>
+    <button id="language" type="button"></button>
+  </div>
+</header>
+<main>
+  <section>
+    <h2 data-say="check_title"></h2>
+    <p class="intro" data-say="check_intro"></p>
+  </section>
+  <section class="drop" id="drop">
+    <h2 data-say="check_drop"></h2>
+    <p class="row"><button class="main" id="pick-files" type="button" data-say="files"></button></p>
+    <input id="files" type="file" accept=".svg,.pdf" multiple hidden>
+    <p class="soft" data-say="check_picture"></p>
+  </section>
+  <ul class="states" id="states" role="status"></ul>
+</main>
+</body>
+</html>

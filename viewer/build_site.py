@@ -11,7 +11,7 @@ It writes the folder site/ in the main folder of the repo (not part of the repo 
 - for every train in trains.json, its formation.json and its cars. A set that is not listed there stays off the site
 - the cars packed with gzip, under their usual names; the page unpacks them, see unpack() in stage.js. Nothing is lost: each
   one is unpacked again here and compared with the original
-- the blueprints of the trains that have some, as they are, and the blank one for all others
+- the blueprints of the trains that have some, as they are and only with a good stamp, see check_stamps.py, and the blank one for all others
 - the licences
 
 It stops with an error when a file is missing, or when a car has lost a part that the page works with, see check() below, so
@@ -20,6 +20,7 @@ placeholder whose train has a detailed set, see build_list.py. A car that has no
 the same every time, so visitors only fetch the ones that have. It needs only Python 3.
 """
 import concurrent.futures, gzip, json, os, re, shutil, struct, sys
+import check_stamps
 
 HERE = os.path.dirname(os.path.abspath(__file__)); ROOT = os.path.dirname(HERE); SITE = os.path.join(ROOT, "site")
 LEFT_OUT = (".py", ".mjs", ".md", ".pyc") # of the files in viewer/, besides the folder signage/
@@ -99,7 +100,8 @@ def check(trains):
 def main():
     with open(os.path.join(HERE, "trains.json"), encoding="utf-8") as f: trains = json.load(f)
     check(trains)
-    if "--check" in sys.argv: import build_list; build_list.once(); print("The cars have their couplers and the materials for their liveries, and no train is listed twice"); return
+    if "--check" in sys.argv: import build_list; build_list.once(); print("The cars have their couplers and the materials for their liveries, no train is listed twice, and the blueprints are in order"); return
+    check_stamps.all_stamped()
     if os.path.isdir(SITE): shutil.rmtree(SITE)
     page = 0
     for folder, _, names in os.walk(HERE):

@@ -21,7 +21,7 @@ export function svg(s) {
     else if (o.kind === 'curves') body.push(`<path ${paint} d="${o.d.map((b, i) => `${i ? '' : `M${b[0].map(f2).join(' ')}`}C${b.slice(1).map((p) => p.map(f2).join(' ')).join(' ')}`).join('')}"/>`);
     else if (o.kind === 'text') {
       let at = 0; const g = []; for (const c of o.t) { const l = s.letters[o.font][c]; if (l?.[1]) g.push(`<use href="#${glyph(o.font, c)}" x="${at}"/>`); at += l?.[0] ?? 500; }
-      const k = o.em / 1000, t = `<g fill="${o.col}" transform="translate(${f2(o.x)} ${f2(o.y)})scale(${k.toFixed(5)})">${g.join('')}</g>`; body.push(o.matrix ? `<g transform="matrix(${o.matrix.map((v) => +v.toFixed(4)).join(' ')})">${t}</g>` : t);
+      const k = o.em / 1000, t = `<g fill="${o.col}"${o.fade ? ` fill-opacity="${o.fade}"` : ''} transform="translate(${f2(o.x)} ${f2(o.y)})scale(${k.toFixed(5)})">${g.join('')}</g>`; body.push(o.matrix ? `<g transform="matrix(${o.matrix.map((v) => +v.toFixed(4)).join(' ')})">${t}</g>` : t);
     } else if (o.kind === 'view') {
       let t = `<g transform="scale(.01)"><g fill="none" stroke="#ffffff" stroke-linecap="round" stroke-linejoin="round">`;
       for (const w of [0.25, 0.5, 1, 2, 3]) { if (o.without.includes(w)) continue; const d = o.v.lines.filter((l) => l[0] === w).map((l) => data(l[1], o.scale, o.x, o.y)).join(''); if (d) t += `<path stroke-width="${(WIDTHS[w] * 100 * o.thin).toFixed(1)}" d="${d}"/>`; }

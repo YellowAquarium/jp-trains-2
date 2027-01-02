@@ -49,8 +49,8 @@ export class Sheet {
   }
 }
 /** Text that fits into `wide`: smaller first, then cut short. */
-function fitted(s, x, y, t, h, font, wide, col = FG) { let k = h; while (k > h * 0.62 && s.long(t, k, font) > wide) k -= 0.1; while (t.length > 2 && s.long(t, k, font) > wide) t = `${t.slice(0, -2).trimEnd()}\u2026`; s.text(x, y, t, k, font, 'l', col); }
-const rights = (set) => `\u00a9 ${set.year} ${set.credit}, CC BY-NC 4.0`;
+function fitted(s, x, y, t, h, font, wide, col = FG, least = 0.62) { let k = h; while (k > h * least && s.long(t, k, font) > wide) k -= 0.1; while (t.length > 2 && s.long(t, k, font) > wide) t = `${t.slice(0, -2).trimEnd()}\u2026`; s.text(x, y, t, k, font, 'l', col); }
+const rights = (set) => (set.unofficial ? 'Unofficial, do not distribute' : `\u00a9 ${set.year} ${set.credit}, CC BY-NC 4.0`);
 
 function block(s, set, big, mid, small, rows, sheet, now) {
   const w = 118, h = 62, x = 412 - w, y = 289 - h, n = set.cars.length, total = n > 1 ? n + 1 : 1;
@@ -58,7 +58,7 @@ function block(s, set, big, mid, small, rows, sheet, now) {
   const at = x + 4 + s.text(x + 4, y + 6.4, 'JP Trains 2', 2.1, MED, 'l', DIM) + 4, t = SITE.split('//')[1].replace(/\/$/, ''), wide = s.long(t, 2.1);
   s.add({ kind: 'link', to: SITE, x: at, y: y + 3.3, w: wide, h: 4.7 }); s.text(at, y + 6.4, t, 2.1, MED, 'l', DIM); s.lines([[[at, y + 7.6], [at + wide, y + 7.6]]], 0.1, DIM); s.add({ kind: 'unlink' });
   s.text(x + w - 4, y + 6.4, `Sheet ${sheet} of ${total}`, 2.1, MED, 'r', DIM); s.text(x + w - 4, y + 12.6, `v${set.version}`, 2.1, SEMI, 'r'); s.text(x + w - 4, y + 16.4, set.date, 1.75, MED, 'r');
-  fitted(s, x + 4, y + 15.2, big, 5.4, BOLD, w - 8 - Math.max(s.long(set.date, 1.75), 14) - 4); fitted(s, x + 4, y + 22.4, mid, 3.4, SEMI, w - 8); fitted(s, x + 4, y + 27.4, small, 2.1, MED, w - 8, DIM);
+  fitted(s, x + 4, y + 15.2, big, 5.4, BOLD, w - 8 - Math.max(s.long(set.date, 1.75), 14) - 4, FG, set.unofficial ? 0.3 : 0.62); fitted(s, x + 4, y + 22.4, mid, 3.4, SEMI, w - 8); fitted(s, x + 4, y + 27.4, small, 2.1, MED, w - 8, DIM);
   const k = (w - 8) / Math.max(n, 6), yy = y + 31.5, size = Math.min(1.8, k * 0.3);
   set.cars.forEach((c, i) => { const on = i === now, a = x + 4 + i * k + 0.3, b = a + k - 0.6; s.add({ kind: 'box', x: a, y: yy, w: b - a, h: 5, r: 0.7, fill: on ? FG : null, stroke: FG, width: 0.14 }); s.text((a + b) / 2, yy + 2.5 + size / 2, c.number, size, on ? SEMI : MED, 'm', on ? BG : FG); });
   rows.forEach(([a, b], i) => { s.text(x + 4, yy + 10.2 + i * 4, a, 1.75, MED, 'l', DIM); fitted(s, x + 27, yy + 10.2 + i * 4, b, 1.75, MED, w - 31); });
@@ -89,6 +89,14 @@ export function carSheet(set, i, letters) {
   const y0 = rail2 + 8.5, [a0, z0, a1, z1] = r.oblique.box, W = 404 - 118 - 12, H = 286 - y0, k = Math.min(W / (a1 - a0), H / (z1 - z0), 13.5); s.view(r.oblique, k, 12 + (W - k * (a1 - a0)) / 2 - a0 * k, 286 - (H - k * (z1 - z0)) / 2 + z0 * k, { thin: Math.min(1, k / 12.5) });
   s.text(14, y0 + 3.2, 'Oblique', 2.1, SEMI); s.text(14, y0 + 6.6, 'not to scale', 1.75, MED, 'l', DIM); s.cube(VIEWS.oblique, 27, y0 + 22, 12, way, label);
   block(s, set, set.name, n > 1 || car.number !== '1' ? `Car ${car.number}: ${car.type}` : car.type, [car.kind, car.plate && `number ${car.plate}`].filter(Boolean).join(', '), [['Lines', set.lines || '\u2013'], ['Scale', `1:${one} when printed on A3`], ['Dimensions', 'in mm, measured from the 3D model']], n > 1 ? i + 2 : 1, i); return s;
+}
+
+/** What is written all over a sheet that was made without a key. It is part of the picture, see flat.js. */
+export const MARK = 'UNOFFICIAL DO NOT DISTRIBUTE';
+export function mark(s) {
+  const h = 7, a = -28 * Math.PI / 180, [c, d] = [Math.cos(a), Math.sin(a)], wide = s.long(MARK, h, BOLD) + 16;
+  for (let j = -9; j < 10; j++) for (let i = -3; i < 4; i++) { const x = (i + (j % 2) / 2) * wide, y = j * 27; s.add({ kind: 'text', x: 0, y: 0, t: MARK, em: h / CAP, font: BOLD, col: '#ff9900', fade: 0.5, matrix: [c, d, -d, c, 210 + x * c - y * d, 148.5 + x * d + y * c] }); }
+  return s;
 }
 
 /** A view for a small scale: without the fine lines, but for the outer ones of windows and doors. */

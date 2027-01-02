@@ -36,6 +36,14 @@ button:disabled { opacity: 0.5; cursor: default; }
 .drop.over { border-color: var(--accent); background: rgb(255 153 0 / 0.12); }
 .drop h2 { font-size: 22px; }
 .drop .row { justify-content: center; margin: 16px 0; }
+.key { padding-top: 20px; border-top: 1px solid var(--line); }
+.key form { margin: 12px 0 0; }
+.key label.wide { flex: 0 1 380px; }
+.key .soft { margin-top: 10px; }
+.key .message { margin-top: 12px; }
+.key p.row { align-items: center; }
+input:disabled { opacity: 0.7; cursor: not-allowed; }
+.unofficial { font-weight: 600; color: var(--link); }
 .message { padding: 12px 14px; border-left: 8px solid var(--accent); background: var(--raised); overflow-wrap: anywhere; }
 
 .trains { padding: 0; margin-bottom: 16px; list-style: none; border-top: 1px solid var(--line); }
@@ -69,3 +77,8 @@ article select { flex: 1 1 200px; min-width: 0; }
 .check span { padding-right: 10px; }
 footer { margin: 28px 0 32px; color: var(--soft); font-size: 13px; }
 @media (max-width: 560px) { .fields { padding-left: 0; } .row > button { flex: 1 1 auto; } }
+
+.states { display: grid; gap: 10px; margin-top: 20px; padding: 0; list-style: none; }
+.states li { padding: 12px 14px; background: var(--raised); border-left: 8px solid #ff5a6e; overflow-wrap: anywhere; }
+.states li.official { border-color: #3fbf6f; }
+.states li.off { border-color: var(--soft); }

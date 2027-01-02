@@ -62,6 +62,22 @@ try {
     <p class="soft" data-say="private"></p>
   </section>
 
+  <section class="key">
+    <h2 data-say="key"></h2>
+    <div id="locked">
+      <p data-say="key_what"></p>
+      <form class="row" id="enter">
+        <label class="wide"><span data-say="key_yours"></span><input id="key" type="password" autocomplete="off" spellcheck="false" maxlength="80"></label>
+        <button id="unlock" type="submit" data-say="unlock"></button>
+      </form>
+    </div>
+    <div id="unlocked" hidden>
+      <p class="row"><b id="by"></b> <button id="forget" type="button" data-say="forget"></button></p>
+    </div>
+    <p class="message" id="trouble" role="status" hidden></p>
+    <p class="soft"><a href="check.html" data-say="to_check"></a></p>
+  </section>
+
   <p class="message" id="message" role="status" hidden></p>
 
   <section id="found" hidden>

@@ -1,4 +1,5 @@
 // Writes sheets as one .pdf file, a page each, as lines all through. The address in the title block is a link there too.
+// A sheet with a `photo`, { bytes, w, h } of a .jpg file, becomes that picture and nothing else.
 import { WIDTHS } from './sheet.js';
 const PT = 72 / 25.4, n3 = (v) => String(+v.toFixed(3)), rgb = (c) => [1, 3, 5].map((i) => n3(parseInt(c.slice(i, i + 2), 16) / 255)).join(' ');
 const bytes = (t) => Uint8Array.from(t, (c) => c.charCodeAt(0) & 255);
@@ -37,10 +38,11 @@ export async function pdf(sheets, { title, author, subject, marks }) {
   const parts = [], place = []; let long = 0; const add = (b) => { b = typeof b === 'string' ? bytes(b) : b; parts.push(b); long += b.length; }, object = (id, t) => { place[id] = long; add(`${id} 0 obj\n${t}\nendobj\n`); };
   add('%PDF-1.5\n%\xe2\xe3\xcf\xd3\n'); const n = sheets.length, first = 6; // 1 catalogue, 2 pages, 3 properties, 4 the faint grid, 5 bookmarks; then page, drawing, bookmark and link of each sheet
   const kids = []; for (let i = 0; i < n; i++) {
-    const { text, links } = page(sheets[i]), z = await pack(text), id = first + i * 4, s = sheets[i]; kids.push(`${id} 0 R`);
-    object(id, `<</Type/Page/Parent 2 0 R/MediaBox[0 0 ${n3(s.w * PT)} ${n3(s.h * PT)}]/Contents ${id + 1} 0 R/Resources<</ExtGState<</F 4 0 R>>>>${links.length ? `/Annots[${id + 3} 0 R]` : ''}>>`);
+    const photo = sheets[i].photo, { text, links } = photo ? { text: `q ${n3(sheets[i].w * PT)} 0 0 ${n3(sheets[i].h * PT)} 0 0 cm /P Do Q`, links: [] } : page(sheets[i]), z = await pack(text), id = first + i * 4, s = sheets[i]; kids.push(`${id} 0 R`);
+    object(id, `<</Type/Page/Parent 2 0 R/MediaBox[0 0 ${n3(s.w * PT)} ${n3(s.h * PT)}]/Contents ${id + 1} 0 R/Resources<</ExtGState<</F 4 0 R>>${photo ? `/XObject<</P ${id + 3} 0 R>>` : ''}>>${links.length ? `/Annots[${id + 3} 0 R]` : ''}>>`);
     place[id + 1] = long; add(`${id + 1} 0 obj\n<</Length ${z.length}/Filter/FlateDecode>>\nstream\n`); add(z); add('\nendstream\nendobj\n');
     object(id + 2, `<</Title ${words(marks[i])}/Parent 5 0 R/Dest[${id} 0 R/Fit]${i ? `/Prev ${id - 2} 0 R` : ''}${i < n - 1 ? `/Next ${id + 6} 0 R` : ''}>>`);
+    if (photo) { place[id + 3] = long; add(`${id + 3} 0 obj\n<</Type/XObject/Subtype/Image/Width ${photo.w}/Height ${photo.h}/ColorSpace/DeviceRGB/BitsPerComponent 8/Filter/DCTDecode/Length ${photo.bytes.length}>>\nstream\n`); add(photo.bytes); add('\nendstream\nendobj\n'); continue; }
     const l = links[0]; object(id + 3, l ? `<</Type/Annot/Subtype/Link/Border[0 0 0]/Rect[${[l.x, s.h - l.y - l.h, l.x + l.w, s.h - l.y].map((v) => n3(v * PT)).join(' ')}]/A<</S/URI/URI(${l.to})>>>>` : 'null');
   }
   object(1, `<</Type/Catalog/Pages 2 0 R/Outlines 5 0 R>>`); object(2, `<</Type/Pages/Count ${n}/Kids[${kids.join(' ')}]>>`); object(3, `<</Title ${words(title)}/Author ${words(author)}/Subject ${words(subject)}>>`); object(4, '<</CA .07>>'); object(5, `<</Type/Outlines/First ${first + 2} 0 R/Last ${first + (n - 1) * 4 + 2} 0 R/Count ${n}>>`);

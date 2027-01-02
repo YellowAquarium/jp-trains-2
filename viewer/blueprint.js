@@ -6,11 +6,14 @@ import { hold } from './hold.js';
 const NEAREST = 40; // times as large as at first
 const kept = {}; // address: the file
 
-/** Shows the file at `url` in `box`, which it fills. `wanted` tells whether it still is the one to show once it has come. */
-export async function show(box, url, name, wanted) {
-  kept[url] ??= fetch(url, { cache: 'no-cache' }).then((answer) => {
+/** Shows the file at `url` in `box`, which it fills. `wanted` tells whether it still is the one to show once it has come. `proved`, where it is given,
+ * tells from the bytes of the file whether it may be shown at all. */
+export async function show(box, url, name, wanted, proved) {
+  kept[url] ??= fetch(url, { cache: 'no-cache' }).then(async (answer) => {
     if (!answer.ok) throw new Error(answer.status);
-    return answer.text();
+    const bytes = new Uint8Array(await answer.arrayBuffer());
+    if (proved && !await proved(bytes)) throw new Error('not official');
+    return new TextDecoder().decode(bytes);
   });
   kept[url].catch(() => { delete kept[url]; }); // another try the next time
   const text = await kept[url];

@@ -1,0 +1,2 @@
+# The stamp on a blueprint covers every byte of it, so git must not touch its line ends
+blueprints/** -text

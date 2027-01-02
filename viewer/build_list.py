@@ -17,6 +17,7 @@ ids, as the names often differ. The list is not written while one of them is sti
 table; see twice_over() below. `build_site.py --check` looks for the same.
 """
 import csv, json, os, re, sys
+import check_stamps
 
 HERE = os.path.dirname(os.path.abspath(__file__)); ROOT = os.path.dirname(HERE)
 DETAILED = os.path.join(ROOT, "models", "detailed"); PLACEHOLDERS = os.path.join(ROOT, "models", "placeholders")
@@ -134,9 +135,10 @@ def twice_over():
     return wrong
 
 def once():
-    """Stops when a train would be listed twice."""
+    """Stops when a train would be listed twice, or when a blueprint is not official, see check_stamps.py."""
     wrong = twice_over()
     if wrong: sys.exit("\n  ".join(["A train with a detailed set has no placeholder beside it. To put right:", *wrong]))
+    check_stamps.all_stamped()
 
 REAL = json.loads(read(os.path.join(HERE, "formations.json")))
 

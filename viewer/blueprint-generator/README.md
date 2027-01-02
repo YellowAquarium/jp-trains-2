@@ -2,7 +2,23 @@
 
 This page draws the blueprints of a train from its 3D model. You drop the files of the train on it, and it gives you a sheet for every car, a sheet of the whole set, and one PDF with all of them. It looks the same for every train: the sheets of the [E231-1000](../../blueprints/e231-1000/) show how they come out.
 
-Open it at https://jptrains-viewer.pages.dev/blueprint-generator/, or in the viewer under the question mark, **Blueprint generator**. There is nothing to install. Your files stay on your computer: the page reads them in your browser and uploads nothing.
+Open it at https://jptrains-viewer.pages.dev/blueprint-generator/, or in the viewer under the question mark, **Blueprint generator**. There is nothing to install. Your models stay on your computer: the page reads them in your browser and never uploads them.
+
+## With a key or without
+
+| | Without a key | With a key |
+| --- | --- | --- |
+| **You get** | one PDF for each train, every page a flat picture | the .svg sheets and the PDF, also together as a .zip file |
+| **On the sheets** | the name "UNOFFICIAL JPT2 BLUEPRINT DO NOT DISTRIBUTE", the credit "JPT2 viewer site", and a watermark all over | the name, lines, version, date and credit, which you can change |
+| **Official** | no | yes, with a stamp in each file |
+
+Contributors get a key of their own from YellowAquarium. Type or paste yours under **Key** and press **Unlock**. The browser remembers it until you press **Forget the key on this device**; do that on a computer that isn't yours. Don't pass it on: every stamp has your name in it.
+
+**The stamp** covers the whole file. If anything in it changes, even one letter, it is no longer official, so don't open and save a sheet in another program. [The check page](https://jptrains-viewer.pages.dev/blueprint-generator/check.html) tells whether a file is official, whose key it was stamped with, and when. The viewer shows only stamped sheets.
+
+**What the site gets:** without a key, nothing. With one, it gets the key and, for each finished file, its name and its fingerprint (a SHA-256), together with the folder, name, version and date of the train. It keeps the name that goes with the key, when the key was last used and how many files were stamped with it. Against guessing, it also keeps a scrambled form of the internet address that a wrong key came from, which is cleared after an hour or two.
+
+If the site can't be reached, or the key has been cancelled, you get the unofficial version, and the page says why.
 
 ## Step by step
 
@@ -15,11 +31,11 @@ You need a computer with an up-to-date Chrome, Edge, Firefox or Safari.
 2. **Open the page,** and the folder with your train beside it.
 3. **Drag the folder onto the box** that says "Drop a train here", and let go. Or press **Choose a folder**; the browser may ask whether you want to "upload" the folder, which here only means that the page may read it.
 4. **Look at the list of trains.** Under each name it says how many cars were found and whether something is missing. Tick the trains that you want to draw.
-5. **Check what will be printed on the sheets:** the name of the train, its lines, the version and the credit. The credit is the name of whoever made the model. The date is today's unless you change it under the list.
+5. **Check what will be printed on the sheets:** the name of the train, its lines, the version and the credit. The credit is the name of whoever made the model. The date is today's unless you change it under the list. Without a key these boxes are locked; see [With a key or without](#with-a-key-or-without).
 6. **Press Draw.** A bar shows how far it is. A car takes a few seconds, a train of ten cars about a minute or two. Keep the page open until it is done.
 7. **Look at the sheets.** Pick one from the list above the picture. The wheel zooms in, a drag moves the sheet, and a double click goes back to the whole of it.
 8. **Read what the check says,** under the sheets. See [What the check finds](#what-the-check-finds).
-9. **Save them.** "Save everything" gives a .zip file with all the sheets and the PDF, in the folders that this project uses. The other two buttons save only the PDF, or only the sheet on show.
+9. **Save them.** Without a key there is one button, for the PDF. With one, "Save everything" gives a .zip file with all the sheets and the PDF, in the folders that this project uses. The other two buttons save only the PDF, or only the sheet on show.
 
 ### What the check finds
 
@@ -64,12 +80,12 @@ Both versions of a train work. When you drop both, the page draws the raw one: i
 
 ## Adding the blueprints to the project
 
-1. Draw the train, press "Save everything" and unpack the .zip file. It holds `blueprints/<set>/`.
+1. Enter your key, draw the train, press "Save everything" and unpack the .zip file. It holds `blueprints/<set>/`. Put the files in as they are, as a change breaks their stamps. No key yet? Ask YellowAquarium for one in your pull request.
 2. Put that folder in the main folder of the project, so that the sheets are in `blueprints/<set>/`, for example `blueprints/e231-1000/`.
 3. Run `python viewer/build_list.py`. The Blueprint button of the train in the viewer then shows them, in place of the blank placeholder.
 4. Send the sheets in the same pull request as the raw and baked models. For a train that you made, the credit is your name and YellowAquarium's, such as "Your Name and YellowAquarium". [CONTRIBUTING.md](../../CONTRIBUTING.md) has the rest.
 
-The sheets are licensed under [CC BY-NC 4.0](https://creativecommons.org/licenses/by-nc/4.0/). Only draw models that are yours, or whose maker agrees.
+Official sheets are licensed under [CC BY-NC 4.0](https://creativecommons.org/licenses/by-nc/4.0/). Only draw models that are yours, or whose maker agrees.
 
 ## When something goes wrong
 
@@ -78,6 +94,9 @@ The sheets are licensed under [CC BY-NC 4.0](https://creativecommons.org/license
 | "There are no trains in these files" | The page looks for .glb files. Drop the folder that they are in, or the files themselves. Unpack a .zip file first. |
 | "Listed in formation.json but not here" | A car is missing from the folder, or its file has another name than in `formation.json`. |
 | "Not listed in formation.json, so left out" | The set has spare cars. To draw them, drop a copy of the folder without `formation.json`. |
+| "This key is not right" | Copy the whole key again, from `JPT2-` to its last letter. Small letters, spaces and missing dashes don't matter. |
+| "Keys are not switched on here yet" | Official blueprints can't be made for the moment. Try again another day. |
+| "The site could not be reached to stamp the sheets" | Draw the train again in a little while. On a copy of the page on your own computer keys never work: use the public one. |
 | "This train could not be drawn" | The message names the car. Open it in the viewer, or another program that shows .glb files, to see whether the file is in order. |
 | The page gets slow or the browser closes it | The computer ran out of memory. Close other tabs and draw fewer trains at once. |
 | The cars have odd names | Without a `README.md` they come from the names of the files. Name a car `car02_moha_e230_3500.glb` to get "MoHa E230-3500". |
@@ -99,6 +118,12 @@ It is a page without a build step. Serve the main folder of the repo with `pytho
 | `index.html`, `page.css`, `page.js` | The page: taking the files, the list, the progress and the downloads |
 | `words.js` | All its words, in English and Japanese |
 | `trains.js` | Finds the trains in what was dropped, names their cars, and tells whether their sheets are up to date |
+| `key.js` | Checks the key with the site, and gets the stamps |
+| `stamp.js`, `stamps.json` | The stamp itself: how it is made, put into a file and checked; and the public key that it is checked with |
+| `flat.js` | Turns a sheet into a flat picture with the watermark, for those without a key |
+| `check.html`, `check.js` | The page that tells whether a file is official |
+| `../../functions/stamps/[do].js` | The part on the server: checks keys and makes stamps |
+| `../check_stamps.py` | Checks the stamps before the site is built |
 | `worker.js` | Draws one car in the background. Up to four run at once. |
 | `engine/glb.js` | Reads a .glb file with its doors shut and its pictures |
 | `engine/draw.js` | The lines of a view: edges, outlines, and what hides what |
